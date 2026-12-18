@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ReduceIt</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <button id="btnPrev" class="btn btn-nav" type="button">Prev</button>
+      <div class="title-block">
+        <div id="puzzleTitle" class="puzzle-title">Puzzle 1</div>
+        <div id="puzzleStats" class="puzzle-stats">moves = 0, best = __</div>
+      </div>
+      <button id="btnNext" class="btn btn-nav" type="button">Next</button>
+    </div>
+
+    <div class="progress-track" aria-hidden="true">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="graphCanvas"></canvas>
+      <div id="victoryBanner" class="victory-banner"></div>
+    </div>
+
+    <div class="zoom-bar">
+      <button id="btnZoomOut" class="zoom-icon-btn" type="button" aria-label="Zoom out" title="Zoom out">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zM7 9h5v1H7z"/></svg>
+      </button>
+      <input id="zoomSlider" type="range" min="25" max="400" value="100" aria-label="Zoom" />
+      <button id="btnZoomIn" class="zoom-icon-btn" type="button" aria-label="Zoom in" title="Zoom in">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zm2.5-4h-2v2H9v-2H7V9h2V7h1v2h2v1z"/></svg>
+      </button>
+    </div>
+
+    <div class="bottom-bar">
+      <button id="btnHelp" class="btn" type="button">Help</button>
+      <button id="btnRestart" class="btn" type="button">Restart</button>
+      <button id="btnClear" class="btn" type="button">Clear</button>
+      <button id="btnSpread" class="btn" type="button">Spread</button>
+      <button id="btnUndo" class="btn" type="button">Undo</button>
+    </div>
+  </div>
+
+  <!-- Help modal -->
+  <div id="helpModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Help</h2>
+        <button id="btnHelpClose" class="modal-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <p class="help-text">The aim is to eliminate all vertices by a sequence of these four transformations:</p>
+      <img class="help-img" src="instructions.svg" alt="Double tap a vertex of degree no more than 3 or select a triangle." />
+      <p class="help-text">The transformations 2 and 3 do NOT add a new edge if it already exists.</p>
+    </div>
+  </div>
+
+  <!-- Restart confirmation modal -->
+  <div id="restartModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Restart Puzzle?</h2>
+        <button id="btnRestartCancelX" class="modal-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <p>Are you sure you want to restart? You cannot undo this!</p>
+      <div class="modal-actions">
+        <button id="btnRestartNo" class="btn" type="button">No</button>
+        <button id="btnRestartYes" class="btn btn-primary" type="button">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="puzzles.js"></script>
+  <script src="game.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
