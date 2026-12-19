@@ -24,7 +24,7 @@ The moves in ReduceIt (Dead-end, Series, Parallel, Wye–Delta, and Delta–Wye)
 
 #### Research Preprints
 
-1. **[Planarity and Genus Thresholds for Electrical Networks: Universal 5-Terminal Realizability and a Quantitative *K*<sub>*r*,*s*</sub>-Minor-Free Obstruction Theorem](/assets/reduce-it/electroid-planarity-threshold.pdf)** *(PDF, 23 pp.)*  
+1. **[Planarity and Genus Thresholds for Electrical Networks: Universal 5-Terminal Realizability and a Quantitative *K*<sub>*r*,*s*</sub>-Minor-Free Obstruction Theorem](/assets/reduce-it/electroid-planarity-threshold.pdf)** *(PDF, 23 pp. · [Hexagon 2612.04231v1](https://hexagonmath.org/2612.04231v1))*  
    Establishes the exact planarity threshold for electrical response matrices—showing universal planar realizability holds at 5 terminals via the octahedron *K*<sub>2,2,2</sub> but fails quantitatively at 6 terminals (with sharpened upper bounds *c* ≤ 1 and *c* ≤ √2/2 ≈ 0.707 against an exact 1-crossing planar lower bound *c* ≥ 1/2)—and proves a universal *K*<sub>*r*,*s*</sub>-minor-free electrical obstruction theorem with constants independent of *r* and *s*.
 
 2. **[Degree-Bounded Pauli-*Y* Reductions and the Ancilla Unlocking Number of Graph States](/assets/reduce-it/mod2-ydelta-ancilla.pdf)** *(PDF, 8 pp.)*  
