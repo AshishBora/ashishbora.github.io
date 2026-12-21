@@ -278,4 +278,54 @@ permalink: /games/
     </aside>
   </section>
 
+  <!-- Pursuit-Evasion -->
+  <section class="game-card">
+    <a class="game-thumb" href="/games/pursuit-evasion/" aria-label="Play Pursuit-Evasion">
+      <svg width="114" height="90" viewBox="0 0 134 102" aria-hidden="true">
+        <line x1="67" y1="16" x2="104" y2="42" stroke="#94a3b8" stroke-width="2.2"/>
+        <line x1="104" y1="42" x2="90" y2="84" stroke="#94a3b8" stroke-width="2.2"/>
+        <line x1="90" y1="84" x2="44" y2="84" stroke="#94a3b8" stroke-width="2.2"/>
+        <line x1="44" y1="84" x2="30" y2="42" stroke="#94a3b8" stroke-width="2.2"/>
+        <line x1="30" y1="42" x2="67" y2="16" stroke="#94a3b8" stroke-width="2.2"/>
+        <line x1="67" y1="16" x2="67" y2="52" stroke="#94a3b8" stroke-width="2.2"/>
+        <line x1="30" y1="42" x2="67" y2="52" stroke="#94a3b8" stroke-width="2.2"/>
+        <line x1="104" y1="42" x2="67" y2="52" stroke="#94a3b8" stroke-width="2.2"/>
+        <line x1="44" y1="84" x2="67" y2="52" stroke="#94a3b8" stroke-width="2.2"/>
+        <line x1="90" y1="84" x2="67" y2="52" stroke="#94a3b8" stroke-width="2.2"/>
+        <circle cx="67" cy="16" r="6" fill="#ffffff" stroke="#475569" stroke-width="2.2"/>
+        <circle cx="90" cy="84" r="6" fill="#ffffff" stroke="#475569" stroke-width="2.2"/>
+        <circle cx="44" cy="84" r="6" fill="#ffffff" stroke="#475569" stroke-width="2.2"/>
+        <!-- Blue Cops -->
+        <circle cx="30" cy="42" r="8.5" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+        <circle cx="104" cy="42" r="8.5" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+        <!-- Red Robber -->
+        <circle cx="67" cy="52" r="8.5" fill="#e11d48" stroke="#ffffff" stroke-width="2"/>
+      </svg>
+    </a>
+
+    <div class="game-main">
+      <h3><a href="/games/pursuit-evasion/">Pursuit&ndash;Evasion (Cops &amp; Robbers)</a></h3>
+      <p>Classic graph-theoretic pursuit&ndash;evasion game with an exact retrograde minimax solver. Play as Cops, Robber, or 2P across curated graphs (Trees, Grids, Cube Q&#x2083;, Petersen, Dodecahedron, Torus) and variants including Fast Robber, Helicopter Cops, and Fog of War.</p>
+      <div class="game-pills">
+        <span class="game-pill">Exact Minimax AI</span>
+        <span class="game-pill">Classic &middot; Fast &middot; Helicopter &middot; Fog</span>
+        <span class="game-pill">Custom Graph Editor</span>
+      </div>
+      <a class="game-play-btn indigo" href="/games/pursuit-evasion/">Play Pursuit&ndash;Evasion &rarr;</a>
+    </div>
+
+    <aside class="game-links">
+      <div class="game-links-heading">Papers &amp; Formal Proofs</div>
+      <ul>
+        <li>
+          <span class="game-meta">Research &amp; Lean 4 formalization in progress</span>
+        </li>
+        <li>
+          <a href="https://en.wikipedia.org/wiki/Pursuit%E2%80%93evasion">Wikipedia: Pursuit&ndash;evasion</a>
+          <span class="game-meta">&middot; Cop number, treewidth &amp; pathwidth</span>
+        </li>
+      </ul>
+    </aside>
+  </section>
+
 </div>

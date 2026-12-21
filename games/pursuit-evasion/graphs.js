@@ -1,0 +1,519 @@
+// graphs.js — Curated Pursuit-Evasion Graph Gallery + Random & Custom Graph Builders
+
+/**
+ * Normalize a graph definition: deduplicate undirected simple edges, build adjacency list,
+ * compute shortest-path distance matrix, and check connectivity.
+ */
+export function normalizeGraph(raw) {
+  const n = raw.nodes.length;
+  const nodes = raw.nodes.map((nd, idx) => ({
+    id: idx,
+    x: nd.x,
+    y: nd.y,
+    label: nd.label !== undefined ? String(nd.label) : String(idx),
+  }));
+
+  const adjSet = Array.from({ length: n }, () => new Set());
+  const edges = [];
+  const seen = new Set();
+
+  for (const e of raw.edges || []) {
+    const u = e[0];
+    const v = e[1];
+    if (u === v || u < 0 || v < 0 || u >= n || v >= n) continue;
+    const a = Math.min(u, v);
+    const b = Math.max(u, v);
+    const key = `${a},${b}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    adjSet[a].add(b);
+    adjSet[b].add(a);
+    edges.push([a, b, e[2] || null]); // optional curve metadata for torus wrap-around
+  }
+
+  const adj = adjSet.map((s) => Array.from(s).sort((a, b) => a - b));
+  const dist = computeAllPairsDistances(n, adj);
+  const connected = n <= 1 || dist[0].every((d) => d >= 0);
+
+  return {
+    id: raw.id || 'custom',
+    name: raw.name || 'Custom Graph',
+    subtitle: raw.subtitle || `${n} vertices, ${edges.length} edges`,
+    copNumber: raw.copNumber ?? null,
+    treewidth: raw.treewidth ?? null,
+    description: raw.description || '',
+    nodes,
+    edges,
+    adj,
+    dist,
+    connected,
+  };
+}
+
+export function computeAllPairsDistances(n, adj) {
+  const dist = Array.from({ length: n }, () => new Int16Array(n).fill(-1));
+  const queue = new Int32Array(n);
+  for (let s = 0; s < n; s++) {
+    const ds = dist[s];
+    ds[s] = 0;
+    let head = 0;
+    let tail = 0;
+    queue[tail++] = s;
+    while (head < tail) {
+      const u = queue[head++];
+      const du = ds[u] + 1;
+      const nbrs = adj[u];
+      for (let i = 0; i < nbrs.length; i++) {
+        const v = nbrs[i];
+        if (ds[v] === -1) {
+          ds[v] = du;
+          queue[tail++] = v;
+        }
+      }
+    }
+  }
+  return dist;
+}
+
+// ---------- Parametric Graph Builders (exported for gallery & tests) ----------
+
+export function buildCompleteGraph(n) {
+  const nodes = [];
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+    nodes.push({ x: 0.5 + 0.36 * Math.cos(a), y: 0.5 + 0.36 * Math.sin(a), label: String(i) });
+  }
+  const edges = [];
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) edges.push([i, j]);
+  }
+  return normalizeGraph({
+    id: `k${n}`,
+    name: `Complete Graph K${n}`,
+    subtitle: `Every pair adjacent · c = 1`,
+    copNumber: 1,
+    treewidth: n - 1,
+    description: `All vertices are mutually adjacent, so a single cop captures the robber in 1 move.`,
+    nodes,
+    edges,
+  });
+}
+
+export function buildCycleGraph(n) {
+  const nodes = [];
+  const edges = [];
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+    nodes.push({ x: 0.5 + 0.36 * Math.cos(a), y: 0.5 + 0.36 * Math.sin(a), label: String(i) });
+    edges.push([i, (i + 1) % n]);
+  }
+  const c = n <= 3 ? 1 : 2;
+  return normalizeGraph({
+    id: `c${n}`,
+    name: `Cycle C${n}`,
+    subtitle: n >= 4 ? `Girth ${n} · c = 2` : `Triangle · c = 1`,
+    copNumber: c,
+    treewidth: 2,
+    description:
+      n >= 4
+        ? `A single cop can never catch the robber on a cycle of length ≥ 4; two cops easily pinch the robber from opposite directions.`
+        : `A triangle is cop-win (c = 1).`,
+    nodes,
+    edges,
+  });
+}
+
+export function buildTree10() {
+  const nodes = [
+    { x: 0.50, y: 0.13, label: '0' },
+    { x: 0.28, y: 0.36, label: '1' },
+    { x: 0.72, y: 0.36, label: '2' },
+    { x: 0.14, y: 0.62, label: '3' },
+    { x: 0.36, y: 0.62, label: '4' },
+    { x: 0.62, y: 0.62, label: '5' },
+    { x: 0.86, y: 0.62, label: '6' },
+    { x: 0.08, y: 0.86, label: '7' },
+    { x: 0.25, y: 0.86, label: '8' },
+    { x: 0.72, y: 0.86, label: '9' },
+  ];
+  const edges = [
+    [0, 1], [0, 2],
+    [1, 3], [1, 4],
+    [2, 5], [2, 6],
+    [3, 7], [3, 8],
+    [5, 9],
+  ];
+  return normalizeGraph({
+    id: 'tree10',
+    name: 'Tree (10 nodes)',
+    subtitle: 'Dismantlable · c = 1',
+    copNumber: 1,
+    treewidth: 1,
+    description:
+      'Every tree is dismantlable (repeatedly remove leaves) and therefore cop-win: 1 cop always drives the robber into a leaf.',
+    nodes,
+    edges,
+  });
+}
+
+export function buildChordalGraph() {
+  // 8-node chordal (triangulated / 2-tree) graph: guaranteed dismantlable => c = 1
+  const nodes = [
+    { x: 0.50, y: 0.14, label: '0' },
+    { x: 0.25, y: 0.34, label: '1' },
+    { x: 0.75, y: 0.34, label: '2' },
+    { x: 0.50, y: 0.50, label: '3' },
+    { x: 0.16, y: 0.68, label: '4' },
+    { x: 0.84, y: 0.68, label: '5' },
+    { x: 0.36, y: 0.84, label: '6' },
+    { x: 0.64, y: 0.84, label: '7' },
+  ];
+  const edges = [
+    [0, 1], [0, 2], [0, 3],
+    [1, 2], [1, 3], [2, 3],
+    [1, 4], [3, 4],
+    [2, 5], [3, 5],
+    [3, 6], [4, 6],
+    [3, 7], [5, 7], [6, 7],
+  ];
+  return normalizeGraph({
+    id: 'chordal',
+    name: 'Chordal Graph (8 nodes)',
+    subtitle: 'Triangulated · c = 1',
+    copNumber: 1,
+    treewidth: 3,
+    description:
+      'Every chordal graph has a simplicial elimination ordering (no induced cycles of length ≥ 4), making it cop-win (c = 1).',
+    nodes,
+    edges,
+  });
+}
+
+export function buildGridGraph(rows = 4, cols = 4) {
+  const nodes = [];
+  const edges = [];
+  const padX = 0.16;
+  const padY = 0.16;
+  const spanX = 1 - 2 * padX;
+  const spanY = 1 - 2 * padY;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const id = r * cols + c;
+      nodes.push({
+        x: padX + (cols > 1 ? (c / (cols - 1)) * spanX : 0.5 * spanX),
+        y: padY + (rows > 1 ? (r / (rows - 1)) * spanY : 0.5 * spanY),
+        label: String(id),
+      });
+      if (c + 1 < cols) edges.push([id, id + 1]);
+      if (r + 1 < rows) edges.push([id, id + cols]);
+    }
+  }
+  const copNum = rows === 1 || cols === 1 ? 1 : 2;
+  return normalizeGraph({
+    id: `grid${rows}x${cols}`,
+    name: `Grid ${rows}×${cols}`,
+    subtitle: `Cartesian product P${rows} □ P${cols} · c = ${copNum}`,
+    copNumber: copNum,
+    treewidth: Math.min(rows, cols),
+    description:
+      'Classic grid pursuit: 2 cops match the robber’s row and column coordinates, shrinking the bounding box until capture.',
+    nodes,
+    edges,
+  });
+}
+
+export function buildCubeQ3() {
+  // 3-cube Q3: outer square 0-1-2-3, inner square 4-5-6-7
+  const nodes = [
+    { x: 0.18, y: 0.18, label: '0' },
+    { x: 0.82, y: 0.18, label: '1' },
+    { x: 0.82, y: 0.82, label: '2' },
+    { x: 0.18, y: 0.82, label: '3' },
+    { x: 0.35, y: 0.35, label: '4' },
+    { x: 0.65, y: 0.35, label: '5' },
+    { x: 0.65, y: 0.65, label: '6' },
+    { x: 0.35, y: 0.65, label: '7' },
+  ];
+  const edges = [
+    [0, 1], [1, 2], [2, 3], [3, 0],
+    [4, 5], [5, 6], [6, 7], [7, 4],
+    [0, 4], [1, 5], [2, 6], [3, 7],
+  ];
+  return normalizeGraph({
+    id: 'cube',
+    name: 'Cube Q₃',
+    subtitle: '3-Hypercube · c = 2',
+    copNumber: 2,
+    treewidth: 3,
+    description:
+      'The 3-dimensional hypercube Q₃ has cop number 2 (in general, c(Qₙ) = ⌈(n+1)/2⌉).',
+    nodes,
+    edges,
+  });
+}
+
+export function buildPetersenGraph() {
+  // Classic 5-pointed star inside pentagon
+  const nodes = [];
+  const R1 = 0.40;
+  const R2 = 0.19;
+  for (let i = 0; i < 5; i++) {
+    const a = -Math.PI / 2 + (2 * Math.PI * i) / 5;
+    nodes.push({ x: 0.5 + R1 * Math.cos(a), y: 0.5 + R1 * Math.sin(a), label: String(i) });
+  }
+  for (let i = 0; i < 5; i++) {
+    const a = -Math.PI / 2 + (2 * Math.PI * i) / 5;
+    nodes.push({ x: 0.5 + R2 * Math.cos(a), y: 0.5 + R2 * Math.sin(a), label: String(i + 5) });
+  }
+  const edges = [];
+  for (let i = 0; i < 5; i++) {
+    edges.push([i, (i + 1) % 5]); // outer pentagon
+    edges.push([i, i + 5]); // spokes
+    edges.push([i + 5, ((i + 2) % 5) + 5]); // inner pentagram
+  }
+  return normalizeGraph({
+    id: 'petersen',
+    name: 'Petersen Graph',
+    subtitle: 'Girth 5, min degree 3 · c = 3',
+    copNumber: 3,
+    treewidth: 4,
+    description:
+      'By Aigner & Fromme (1984), any graph with girth ≥ 5 has c(G) ≥ δ(G). The Petersen graph has girth 5 and minimum degree 3, so 2 cops can never catch the robber!',
+    nodes,
+    edges,
+  });
+}
+
+export function buildDodecahedron() {
+  // Planar Schlegel diagram: 4 concentric pentagons (outer 0-4, mid-outer 5-9, mid-inner 10-14, inner 15-19)
+  const nodes = [];
+  const radii = [0.43, 0.31, 0.21, 0.11];
+  const phase = [0, 0, Math.PI / 5, Math.PI / 5];
+  for (let ring = 0; ring < 4; ring++) {
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + phase[ring] + (2 * Math.PI * i) / 5;
+      nodes.push({
+        x: 0.5 + radii[ring] * Math.cos(a),
+        y: 0.5 + radii[ring] * Math.sin(a),
+        label: String(ring * 5 + i),
+      });
+    }
+  }
+  const edges = [];
+  for (let i = 0; i < 5; i++) {
+    edges.push([i, (i + 1) % 5]); // outer ring
+    edges.push([i, 5 + i]); // outer -> mid-outer
+    edges.push([5 + i, 10 + i]); // mid-outer -> mid-inner
+    edges.push([5 + ((i + 1) % 5), 10 + i]); // zigzag
+    edges.push([10 + i, 15 + i]); // mid-inner -> inner
+    edges.push([15 + i, 15 + ((i + 1) % 5)]); // inner ring
+  }
+  return normalizeGraph({
+    id: 'dodecahedron',
+    name: 'Dodecahedron',
+    subtitle: 'Planar maximum · c = 3',
+    copNumber: 3,
+    treewidth: 6,
+    description:
+      'Aigner & Fromme proved every planar graph has c(G) ≤ 3. The dodecahedron (planar, girth 5, degree 3) achieves the maximum c = 3!',
+    nodes,
+    edges,
+  });
+}
+
+export function buildTorusGraph(rows = 4, cols = 4) {
+  const nodes = [];
+  const edges = [];
+  const padX = 0.20;
+  const padY = 0.20;
+  const spanX = 1 - 2 * padX;
+  const spanY = 1 - 2 * padY;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const id = r * cols + c;
+      nodes.push({
+        x: padX + (c / (cols - 1)) * spanX,
+        y: padY + (r / (rows - 1)) * spanY,
+        label: String(id),
+      });
+    }
+  }
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const id = r * cols + c;
+      if (c + 1 < cols) {
+        edges.push([id, id + 1]);
+      } else {
+        // Horizontal wrap-around arc
+        const bend = r < rows / 2 ? -0.11 : 0.11;
+        edges.push([id, r * cols, { wrap: true, bendY: bend }]);
+      }
+      if (r + 1 < rows) {
+        edges.push([id, id + cols]);
+      } else {
+        // Vertical wrap-around arc
+        const bend = c < cols / 2 ? -0.11 : 0.11;
+        edges.push([id, c, { wrap: true, bendX: bend }]);
+      }
+    }
+  }
+  return normalizeGraph({
+    id: `torus${rows}x${cols}`,
+    name: `Torus Grid ${rows}×${cols}`,
+    subtitle: `C${rows} □ C${cols} (genus 1) · c = 3`,
+    copNumber: 3,
+    treewidth: 2 * Math.min(rows, cols),
+    description:
+      'A 4×4 grid with wrap-around edges (dashed arcs). Unlike the flat grid (c = 2), the torus C₄ □ C₄ requires 3 cops!',
+    nodes,
+    edges,
+  });
+}
+
+// ---------- Random Graph Generators ----------
+
+function segmentsIntersect(a, b, c, d) {
+  const ccw = (p1, p2, p3) => (p3.y - p1.y) * (p2.x - p1.x) > (p2.y - p1.y) * (p3.x - p1.x);
+  return ccw(a, c, d) !== ccw(b, c, d) && ccw(a, b, c) !== ccw(a, b, d);
+}
+
+export function buildRandomPlanarGraph(n = 11) {
+  const nodes = [];
+  let attempts = 0;
+  while (nodes.length < n && attempts < 2000) {
+    attempts++;
+    const x = 0.12 + Math.random() * 0.76;
+    const y = 0.12 + Math.random() * 0.76;
+    let ok = true;
+    for (const nd of nodes) {
+      if (Math.hypot(nd.x - x, nd.y - y) < 0.17) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) nodes.push({ x, y, label: String(nodes.length) });
+  }
+  const actualN = nodes.length;
+
+  // Candidate edges sorted by Euclidean length (produces clean planar embeddings)
+  const candidates = [];
+  for (let i = 0; i < actualN; i++) {
+    for (let j = i + 1; j < actualN; j++) {
+      candidates.push({
+        u: i,
+        v: j,
+        d: Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y),
+      });
+    }
+  }
+  candidates.sort((a, b) => a.d - b.d);
+
+  const edges = [];
+  const parent = Array.from({ length: actualN }, (_, i) => i);
+  const find = (x) => (parent[x] === x ? x : (parent[x] = find(parent[x])));
+  const union = (a, b) => {
+    const ra = find(a);
+    const rb = find(b);
+    if (ra !== rb) {
+      parent[ra] = rb;
+      return true;
+    }
+    return false;
+  };
+
+  const crossesExisting = (u, v) => {
+    for (const [a, b] of edges) {
+      if (a === u || a === v || b === u || b === v) continue;
+      if (segmentsIntersect(nodes[u], nodes[v], nodes[a], nodes[b])) return true;
+    }
+    return false;
+  };
+
+  // First add MST edges for connectivity, then add non-crossing chords with probability 0.55
+  const extras = [];
+  for (const c of candidates) {
+    if (union(c.u, c.v)) {
+      edges.push([c.u, c.v]);
+    } else {
+      extras.push(c);
+    }
+  }
+  const targetEdges = Math.min(2 * actualN - 4, Math.floor(actualN * 1.65));
+  for (const c of extras) {
+    if (edges.length >= targetEdges) break;
+    if (Math.random() < 0.6 && !crossesExisting(c.u, c.v)) {
+      edges.push([c.u, c.v]);
+    }
+  }
+
+  return normalizeGraph({
+    id: 'random-planar',
+    name: `Random Planar (${actualN} nodes)`,
+    subtitle: 'Planar · c ≤ 3 guaranteed',
+    copNumber: null,
+    description:
+      'Randomly generated non-crossing planar graph. By Aigner & Fromme’s theorem, its cop number is always at most 3.',
+    nodes,
+    edges,
+  });
+}
+
+export function buildRandomERGraph(n = 10, p = 0.34) {
+  const nodes = [];
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+    const r = 0.36 + (i % 2 === 0 ? 0.03 : -0.04);
+    nodes.push({ x: 0.5 + r * Math.cos(a), y: 0.5 + r * Math.sin(a), label: String(i) });
+  }
+  const edges = [];
+  const parent = Array.from({ length: n }, (_, i) => i);
+  const find = (x) => (parent[x] === x ? x : (parent[x] = find(parent[x])));
+
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      if (Math.random() < p) {
+        edges.push([i, j]);
+        const ra = find(i);
+        const rb = find(j);
+        if (ra !== rb) parent[ra] = rb;
+      }
+    }
+  }
+  // Ensure connectivity
+  for (let i = 1; i < n; i++) {
+    if (find(0) !== find(i)) {
+      const target = Math.floor(Math.random() * i);
+      edges.push([target, i]);
+      parent[find(i)] = find(target);
+    }
+  }
+
+  return normalizeGraph({
+    id: 'random-er',
+    name: `Erdős–Rényi G(${n}, ${p})`,
+    subtitle: `${n} nodes, ${edges.length} edges`,
+    copNumber: null,
+    description: `Connected random Erdős–Rényi graph G(${n}, ${p}).`,
+    nodes,
+    edges,
+  });
+}
+
+export const CURATED_GRAPHS = [
+  { id: 'tree10', label: 'Tree (10) — c = 1', build: buildTree10 },
+  { id: 'chordal', label: 'Chordal (8) — c = 1', build: buildChordalGraph },
+  { id: 'c6', label: 'Cycle C₆ — c = 2', build: () => buildCycleGraph(6) },
+  { id: 'grid4x4', label: 'Grid 4×4 — c = 2', build: () => buildGridGraph(4, 4) },
+  { id: 'cube', label: 'Cube Q₃ — c = 2', build: buildCubeQ3 },
+  { id: 'petersen', label: 'Petersen — c = 3', build: buildPetersenGraph },
+  { id: 'dodecahedron', label: 'Dodecahedron — c = 3', build: buildDodecahedron },
+  { id: 'torus4x4', label: 'Torus 4×4 — c = 3', build: () => buildTorusGraph(4, 4) },
+];
+
+export function getGraphById(id) {
+  const entry = CURATED_GRAPHS.find((g) => g.id === id);
+  if (entry) return entry.build();
+  if (id === 'random-planar') return buildRandomPlanarGraph();
+  if (id === 'random-er') return buildRandomERGraph();
+  return buildCycleGraph(6);
+}

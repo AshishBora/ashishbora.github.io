@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pursuit–Evasion (Cops &amp; Robbers)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="top-bar">
+      <a class="back-link" href="/games/" title="Back to Games">&larr; Games</a>
+      <div class="title-block">
+        <div class="game-title">Pursuit&ndash;Evasion</div>
+        <div id="statusText" class="status-text">Place Cop 1 of 2</div>
+      </div>
+      <button id="theoryPill" class="meta-pill" type="button" title="Click for graph theory details">
+        c(G) = 2 &middot; Cop-win
+      </button>
+    </header>
+
+    <div class="config-bar" role="toolbar" aria-label="Game settings">
+      <div class="seg-group" role="group" aria-label="Play as">
+        <button id="roleCops" class="seg-btn active" type="button">Cops</button>
+        <button id="roleRobber" class="seg-btn" type="button">Robber</button>
+        <button id="role2P" class="seg-btn" type="button">2P</button>
+      </div>
+
+      <div class="config-right">
+        <label class="inline-select" for="graphSelect">
+          <span>Graph</span>
+          <select id="graphSelect" aria-label="Graph selection">
+            <optgroup label="Curated Gallery">
+              <option value="tree10">Tree (10) &mdash; c = 1</option>
+              <option value="chordal">Chordal (8) &mdash; c = 1</option>
+              <option value="c6" selected>Cycle C&#x2086; &mdash; c = 2</option>
+              <option value="grid4x4">Grid 4&times;4 &mdash; c = 2</option>
+              <option value="cube">Cube Q&#x2083; &mdash; c = 2</option>
+              <option value="petersen">Petersen &mdash; c = 3</option>
+              <option value="dodecahedron">Dodecahedron &mdash; c = 3</option>
+              <option value="torus4x4">Torus 4&times;4 &mdash; c = 3</option>
+            </optgroup>
+            <optgroup label="Generators &amp; Custom">
+              <option value="random-planar">Random Planar</option>
+              <option value="random-er">Random Erd&#x151;s&ndash;R&eacute;nyi</option>
+              <option value="custom">Custom Graph</option>
+            </optgroup>
+          </select>
+        </label>
+
+        <label class="inline-select" for="kSelect" title="Number of cops">
+          <span>Cops k</span>
+          <select id="kSelect" aria-label="Number of cops">
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </label>
+
+        <label class="inline-select" for="variantSelect" title="Pursuit-evasion rule variant">
+          <span>Variant</span>
+          <select id="variantSelect" aria-label="Game variant">
+            <option value="classic" selected>Classic (s = 1)</option>
+            <option value="fast2">Fast Robber (s = 2)</option>
+            <option value="fastInf">Infinite Speed (s = &infin;)</option>
+            <option value="helicopter">Helicopter Cops</option>
+            <option value="fog">Fog of War</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <!-- Floating info & controls inside stage -->
+      <div class="stage-hud-left">
+        <span id="hudTurn" class="hud-chip">Turn 0</span>
+        <span id="hudSub" class="hud-chip muted">Cycle C&#x2086;</span>
+      </div>
+
+      <div class="stage-hud-right">
+        <button id="btnHistory" class="hud-btn" type="button" title="Toggle move history">Log (0)</button>
+      </div>
+
+      <!-- Custom Graph Editor Toolbar -->
+      <div id="editorBar" class="editor-bar" hidden>
+        <span class="editor-label">Graph Editor:</span>
+        <button id="edToolConnect" class="ed-btn active" type="button">Add / Edge</button>
+        <button id="edToolDelete" class="ed-btn" type="button">Delete Node</button>
+        <button id="edClear" class="ed-btn" type="button">Clear</button>
+        <button id="edDone" class="ed-btn primary" type="button">Done &amp; Play</button>
+      </div>
+
+      <!-- Interactive SVG Board -->
+      <svg id="boardSvg" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Pursuit-Evasion Graph Board">
+        <defs>
+          <filter id="pieceShadow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.22" />
+          </filter>
+          <marker id="hintArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
+          </marker>
+        </defs>
+        <g id="layerEdges"></g>
+        <g id="layerFog"></g>
+        <g id="layerHints"></g>
+        <g id="layerNodes"></g>
+        <g id="layerPieces"></g>
+      </svg>
+
+      <!-- Move History Drawer -->
+      <aside id="historyDrawer" class="history-drawer" hidden>
+        <div class="history-header">
+          <span>Move History</span>
+          <button id="btnHistoryClose" class="icon-close" type="button" aria-label="Close">&times;</button>
+        </div>
+        <ol id="historyList" class="history-list"></ol>
+      </aside>
+
+      <div id="toast" class="toast" aria-live="polite"></div>
+
+      <div id="gameOverBanner" class="gameover-banner" hidden>
+        <div id="gameOverTitle" class="gameover-title"></div>
+        <div id="gameOverSub" class="gameover-sub"></div>
+        <button id="btnPlayAgain" class="btn btn-primary" type="button">Play Again</button>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <button id="btnTheory" class="btn" type="button">Theory</button>
+      <button id="btnHint" class="btn" type="button">Hint</button>
+      <button id="btnStay" class="btn" type="button">Stay</button>
+      <button id="btnUndo" class="btn" type="button">Undo</button>
+      <button id="btnEdit" class="btn" type="button">Edit</button>
+      <button id="btnRestart" class="btn btn-accent" type="button">New Game</button>
+    </div>
+  </div>
+
+  <!-- Rules & Theory Modal -->
+  <div id="theoryModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Pursuit&ndash;Evasion &amp; Graph Theory</h2>
+        <button id="btnTheoryClose" class="modal-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="help-body">
+        <div id="modalGraphSummary" class="theory-box"></div>
+
+        <h3>How to Play</h3>
+        <ol>
+          <li><strong>Placement:</strong> Cops choose starting vertices first (multiple cops may share a vertex). Then the Robber chooses a starting vertex.</li>
+          <li><strong>Alternating Turns:</strong> On the Cops' turn, each cop moves to an adjacent vertex or stays put. Click a cop to select it, then click a highlighted vertex (or press <em>Stay</em>). On the Robber's turn, the Robber moves along edges to evade capture.</li>
+          <li><strong>Win Condition:</strong> Cops win if any cop lands on the Robber's vertex. The Robber wins by evading indefinitely (or surviving 40 turns in play).</li>
+        </ol>
+
+        <h3>Variants &amp; Graph Parameters</h3>
+        <ul class="theory-list">
+          <li><strong>Classic (Cop Number <em>c</em>(<em>G</em>)):</strong> Cop-win graphs (<em>c</em> = 1) are exactly <em>dismantlable</em> graphs (trees, chordal graphs). Aigner &amp; Fromme (1984) proved every planar graph has <em>c</em>(<em>G</em>) &le; 3 (attained by the Dodecahedron) and every graph of girth &ge; 5 has <em>c</em>(<em>G</em>) &ge; &delta;(<em>G</em>) (so Petersen has <em>c</em> = 3).</li>
+          <li><strong>Fast Robber (<em>s</em> = 2 or &infin;):</strong> The Robber can traverse up to <em>s</em> edges along a cop-free path per turn. Infinite speed links pursuit&ndash;evasion to brambles and <em>treewidth</em>.</li>
+          <li><strong>Helicopter Cops (Seymour&ndash;Thomas):</strong> Cops can fly to any vertex! While helicopters are airborne, the Robber can dash at infinite speed through any path not blocked by stationary cops. The minimum helicopter cops needed is exactly <strong>treewidth(<em>G</em>) + 1</strong>.</li>
+          <li><strong>Fog of War (Invisible Robber):</strong> The Robber is hidden unless adjacent to a Cop. Green vertices are <em>cleared</em>; amber halos mark the exact <em>possible robber region</em>. Zero-visibility graph searching characterizes <strong>pathwidth</strong>.</li>
+        </ul>
+
+        <p class="help-tip">
+          Tip: Click <em>Edit</em> to build your own graph (click empty space to add a node, click two nodes to toggle an edge). The exact retrograde minimax solver automatically analyzes small-to-medium graphs!
+        </p>
+        <p class="help-link">
+          <a href="https://en.wikipedia.org/wiki/Pursuit%E2%80%93evasion" target="_blank" rel="noopener noreferrer">
+            Read more on Wikipedia: Pursuit&ndash;evasion &rarr;
+          </a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>
