@@ -371,7 +371,16 @@ permalink: /games/
       <div class="game-links-heading">Papers &amp; Formal Proofs</div>
       <ul>
         <li>
-          <span class="game-meta">Research &amp; Lean 4 formalization in progress</span>
+          <a href="https://github.com/AshishBora/billiards-lean">Lean 4 Formalization</a>
+          <span class="game-meta">&middot; 9 modules, 49 theorems, 0 sorrys</span>
+        </li>
+        <li>
+          <a href="/assets/billiards/toric-refraction-billiards.pdf">P1: Toric Refraction Billiards &amp; Conjecture Disproofs</a>
+          <span class="game-meta">&middot; 13 pp.</span>
+        </li>
+        <li>
+          <a href="/assets/billiards/grid-polygon-billiards.pdf">P2: All-Genera Grid-Polygon Billiards</a>
+          <span class="game-meta">&middot; 13 pp.</span>
         </li>
         <li>
           <a href="https://en.wikipedia.org/wiki/Dynamical_billiards">Wikipedia: Dynamical billiards</a>
