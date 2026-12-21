@@ -256,19 +256,23 @@ permalink: /games/
     </div>
 
     <aside class="game-links">
-      <div class="game-links-heading">Theory &amp; References</div>
+      <div class="game-links-heading">Papers &amp; Formal Proofs</div>
       <ul>
+        <li>
+          <a href="https://github.com/AshishBora/sprouts-lean">Lean 4 Formalization</a>
+          <span class="game-meta">&middot; 7 modules, 0 sorrys</span>
+        </li>
+        <li>
+          <a href="/assets/sprouts/extremal-ksprouts-brussels.pdf">P1: Extremal (k,d)-Sprouts &amp; Surface Brussels</a>
+          <span class="game-meta">&middot; 16 pp.</span>
+        </li>
+        <li>
+          <a href="/assets/sprouts/surface-sprouts-limit-genus.pdf">P2: Surface Sprouts Limit Genus &amp; Counterexamples</a>
+          <span class="game-meta">&middot; 14 pp.</span>
+        </li>
         <li>
           <a href="https://en.wikipedia.org/wiki/Sprouts_(game)">Wikipedia: Sprouts (game)</a>
           <span class="game-meta">&middot; Rules &amp; history</span>
-        </li>
-        <li>
-          <a href="https://arxiv.org/abs/1008.2320">Lemoine &amp; Viennot (2010)</a>
-          <span class="game-meta">&middot; Nimber analysis</span>
-        </li>
-        <li>
-          <a href="https://arxiv.org/abs/0812.0081">Sprouts on Compact Surfaces</a>
-          <span class="game-meta">&middot; arXiv:0812.0081</span>
         </li>
       </ul>
     </aside>
