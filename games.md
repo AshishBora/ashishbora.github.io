@@ -322,11 +322,16 @@ permalink: /games/
       <div class="game-links-heading">Papers &amp; Formal Proofs</div>
       <ul>
         <li>
-          <span class="game-meta">Research &amp; Lean 4 formalization in progress</span>
+          <a href="https://github.com/AshishBora/pursuit-evasion-lean">Lean 4 Formalization</a>
+          <span class="game-meta">&middot; 9 modules, 0 sorrys</span>
         </li>
         <li>
-          <a href="https://en.wikipedia.org/wiki/Pursuit%E2%80%93evasion">Wikipedia: Pursuit&ndash;evasion</a>
-          <span class="game-meta">&middot; Cop number, treewidth &amp; pathwidth</span>
+          <a href="/assets/pursuit-evasion/digraph-capture-time.pdf">P1: Extremal Directed &amp; Oriented Capture Time</a>
+          <span class="game-meta">&middot; 15 pp.</span>
+        </li>
+        <li>
+          <a href="/assets/pursuit-evasion/damage-number-spectrum.pdf">P2: Damage&ndash;Capture Spectrum &amp; Cox&ndash;Sanaei 6.1</a>
+          <span class="game-meta">&middot; 15 pp.</span>
         </li>
       </ul>
     </aside>
