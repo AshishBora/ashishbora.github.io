@@ -4,6 +4,18 @@ title: Games
 permalink: /games/
 ---
 
+### [Sprouts](/games/sprouts/)
+
+The classic topological paper-and-pencil game invented by John Horton Conway and Michael S. Paterson. Take turns drawing non-crossing curves between live spots and adding a new spot along each curve, with at most 3 lines per spot.
+
+- **1-Player (vs AI)** and **2-Player** modes
+- **2 to 6 starting spots**, **Normal** and **Misère** play rules
+- Real-time crossing detection, exact planar region/game-over detection, undo, hint, and touch/pan/zoom support
+
+**[Play Sprouts →](/games/sprouts/)**
+
+---
+
 ### [ReduceIt](/games/reduce-it/)
 
 A planar graph reduction puzzle game inspired by electrical resistor networks. Reduce each undirected graph to zero vertices using Dead-end, Series, Wye-Delta, and Delta-Wye transformations.
