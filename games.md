@@ -176,6 +176,10 @@ permalink: /games/
       <div class="game-links-heading">Papers &amp; Formal Proofs</div>
       <ul>
         <li>
+          <a href="/games/reduce-it/tutorial.html">Visual Math Textbook</a>
+          <span class="game-meta">&middot; 7 chapters, 22 diagrams</span>
+        </li>
+        <li>
           <a href="https://github.com/AshishBora/reduce-it-lean">Lean 4 Formalization</a>
           <span class="game-meta">&middot; 38 modules, 0 sorrys</span>
         </li>
