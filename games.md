@@ -4,49 +4,249 @@ title: Games
 permalink: /games/
 ---
 
-### [Sprouts](/games/sprouts/)
+<style>
+.games-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 8px;
+}
+.game-card {
+  display: grid;
+  grid-template-columns: 126px 1fr 255px;
+  gap: 16px;
+  align-items: start;
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+.game-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 126px;
+  height: 104px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  text-decoration: none;
+  overflow: hidden;
+}
+.game-thumb:hover {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+}
+.game-main h3 {
+  margin: 0 0 6px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.game-main h3 a {
+  color: #0f172a;
+  text-decoration: none;
+}
+.game-main h3 a:hover {
+  color: #2563eb;
+}
+.game-main p {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #475569;
+}
+.game-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+.game-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+}
+.game-play-btn {
+  display: inline-block;
+  text-decoration: none !important;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 13px;
+  border-radius: 7px;
+  background: #0f172a;
+  color: #ffffff !important;
+}
+.game-play-btn:hover {
+  background: #1e293b;
+}
+.game-play-btn.teal {
+  background: #0f766e;
+}
+.game-play-btn.teal:hover {
+  background: #115e59;
+}
+.game-links {
+  border-left: 1px solid #e2e8f0;
+  padding-left: 16px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.game-links-heading {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #64748b;
+  margin: 0 0 8px;
+}
+.game-links ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.game-links li {
+  margin: 0;
+}
+.game-links a {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 500;
+}
+.game-links a:hover {
+  text-decoration: underline;
+}
+.game-meta {
+  color: #64748b;
+  font-size: 11.5px;
+}
+@media (max-width: 720px) {
+  .game-card {
+    grid-template-columns: 1fr;
+  }
+  .game-thumb {
+    width: 100%;
+    height: 110px;
+  }
+  .game-links {
+    border-left: none;
+    border-top: 1px solid #e2e8f0;
+    padding-left: 0;
+    padding-top: 12px;
+  }
+}
+</style>
 
-The classic topological paper-and-pencil game invented by John Horton Conway and Michael S. Paterson. Take turns drawing non-crossing curves between live spots and adding a new spot along each curve, with at most 3 lines per spot.
+<div class="games-list">
 
-- **1-Player (vs AI)** and **2-Player** modes
-- **2 to 6 starting spots**, **Normal** and **Misère** play rules
-- Real-time crossing detection, exact planar region/game-over detection, undo, hint, and touch/pan/zoom support
+  <!-- ReduceIt -->
+  <section class="game-card">
+    <a class="game-thumb" href="/games/reduce-it/" aria-label="Play ReduceIt">
+      <svg width="114" height="90" viewBox="0 0 134 102" aria-hidden="true">
+        <polygon points="36,22 98,22 67,78" fill="none" stroke="#334155" stroke-width="2.6"/>
+        <line x1="67" y1="44" x2="36" y2="22" stroke="#00b894" stroke-width="2.4" stroke-dasharray="4 3"/>
+        <line x1="67" y1="44" x2="98" y2="22" stroke="#00b894" stroke-width="2.4" stroke-dasharray="4 3"/>
+        <line x1="67" y1="44" x2="67" y2="78" stroke="#00b894" stroke-width="2.4" stroke-dasharray="4 3"/>
+        <circle cx="36" cy="22" r="6.5" fill="#1e293b"/>
+        <circle cx="98" cy="22" r="6.5" fill="#1e293b"/>
+        <circle cx="67" cy="78" r="6.5" fill="#1e293b"/>
+        <circle cx="67" cy="44" r="6.5" fill="#00b894"/>
+      </svg>
+    </a>
 
-**[Play Sprouts →](/games/sprouts/)**
+    <div class="game-main">
+      <h3><a href="/games/reduce-it/">ReduceIt</a></h3>
+      <p>A planar graph reduction puzzle inspired by electrical resistor networks. Reduce each undirected graph to zero vertices using Dead-end, Series, Wye&ndash;Delta, and Delta&ndash;Wye transformations.</p>
+      <div class="game-pills">
+        <span class="game-pill">100 Planar Puzzles</span>
+        <span class="game-pill">Desktop &amp; Mobile</span>
+        <span class="game-pill">Auto-save</span>
+      </div>
+      <a class="game-play-btn" href="/games/reduce-it/">Play ReduceIt &rarr;</a>
+    </div>
 
----
+    <aside class="game-links">
+      <div class="game-links-heading">Papers &amp; Formal Proofs</div>
+      <ul>
+        <li>
+          <a href="https://github.com/AshishBora/reduce-it-lean">Lean 4 Formalization</a>
+          <span class="game-meta">&middot; 38 modules, 0 sorrys</span>
+        </li>
+        <li>
+          <a href="/assets/reduce-it/electroid-planarity-threshold.pdf">P1: Planarity &amp; Genus Thresholds</a>
+          <span class="game-meta">&middot; 35 pp. &middot; <a href="https://hexagonmath.org/2612.04231">Hexagon</a></span>
+        </li>
+        <li>
+          <a href="/assets/reduce-it/mod2-ydelta-ancilla.pdf">P2: Pauli-Y &amp; Ancilla Unlocking</a>
+          <span class="game-meta">&middot; 13 pp.</span>
+        </li>
+        <li>
+          <a href="/assets/reduce-it/surface-apex-ydelta.pdf">P3: Complete Toroidal Y&ndash;&Delta; Classification</a>
+          <span class="game-meta">&middot; 22 pp.</span>
+        </li>
+        <li>
+          <a href="/assets/reduce-it/feynman-delta-yy.pdf">P4: 6D &phi;&sup3; Feynman &Delta;&ndash;YY</a>
+          <span class="game-meta">&middot; 26 pp.</span>
+        </li>
+        <li>
+          <a href="/assets/reduce-it/ydelta-complexity-treewidth.pdf">P5: Optimal Y&ndash;&Delta; &amp; Treewidth</a>
+          <span class="game-meta">&middot; 25 pp.</span>
+        </li>
+      </ul>
+    </aside>
+  </section>
 
-### [ReduceIt](/games/reduce-it/)
+  <!-- Sprouts -->
+  <section class="game-card">
+    <a class="game-thumb" href="/games/sprouts/" aria-label="Play Sprouts">
+      <svg width="114" height="90" viewBox="0 0 134 102" aria-hidden="true">
+        <path d="M 30 56 C 14 14, 72 8, 68 46" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 68 46 C 65 76, 118 82, 104 42" fill="none" stroke="#e11d48" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 30 56 C 42 94, 92 94, 104 42" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="30" cy="56" r="7" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+        <circle cx="68" cy="46" r="7" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+        <circle cx="104" cy="42" r="7" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+        <circle cx="52" cy="21" r="6" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+        <circle cx="68" cy="84" r="6" fill="#475569" stroke="#334155" stroke-width="2"/>
+      </svg>
+    </a>
 
-A planar graph reduction puzzle game inspired by electrical resistor networks. Reduce each undirected graph to zero vertices using Dead-end, Series, Wye-Delta, and Delta-Wye transformations.
+    <div class="game-main">
+      <h3><a href="/games/sprouts/">Sprouts</a></h3>
+      <p>Conway &amp; Paterson's topological paper-and-pencil game. Take turns drawing non-crossing curves between live spots and adding a new spot along each curve (at most 3 lines per spot).</p>
+      <div class="game-pills">
+        <span class="game-pill">1P vs AI</span>
+        <span class="game-pill">2 Players</span>
+        <span class="game-pill">2&ndash;6 Spots</span>
+        <span class="game-pill">Normal &amp; Mis&egrave;re</span>
+      </div>
+      <a class="game-play-btn teal" href="/games/sprouts/">Play Sprouts &rarr;</a>
+    </div>
 
-- **100 solvable planar puzzles**
-- Works on desktop and mobile (drag vertices, pan, zoom / pinch-to-zoom, undo, spread)
-- Progress saved automatically in your browser
+    <aside class="game-links">
+      <div class="game-links-heading">Theory &amp; References</div>
+      <ul>
+        <li>
+          <a href="https://en.wikipedia.org/wiki/Sprouts_(game)">Wikipedia: Sprouts (game)</a>
+          <span class="game-meta">&middot; Rules &amp; history</span>
+        </li>
+        <li>
+          <a href="https://arxiv.org/abs/1008.2320">Lemoine &amp; Viennot (2010)</a>
+          <span class="game-meta">&middot; Nimber analysis</span>
+        </li>
+        <li>
+          <a href="https://arxiv.org/abs/0812.0081">Sprouts on Compact Surfaces</a>
+          <span class="game-meta">&middot; arXiv:0812.0081</span>
+        </li>
+      </ul>
+    </aside>
+  </section>
 
-**[Play ReduceIt →](/games/reduce-it/)**
-
----
-
-### Mathematical Theory & Formal Proofs (ReduceIt)
-
-The moves in ReduceIt (Dead-end, Series, Parallel, Wye–Delta, and Delta–Wye) come from electrical network equivalence and graph-minor theory. Accompanying the game are five research preprints and a machine-checked Lean 4 formalization:
-
-- **Formal Verification (Lean 4):** [AshishBora/reduce-it-lean](https://github.com/AshishBora/reduce-it-lean) — 38 self-contained Lean 4 modules proving the core algebraic, topological, quantum, and combinatorial theorems (zero external dependencies, 0 `sorry`s, standard axioms only).
-
-#### Research Preprints
-
-1. **[Planarity and Genus Thresholds for Electrical Networks: Universal 5-Terminal Realizability and a Quantitative *K*<sub>*r*,*s*</sub>-Minor-Free Obstruction Theorem](/assets/reduce-it/electroid-planarity-threshold.pdf)** *(PDF, 35 pp. · [Hexagon 2612.04231](https://hexagonmath.org/2612.04231))*  
-   Establishes the exact planarity threshold for electrical response matrices—showing universal planar realizability holds at 5 terminals via the octahedron *K*<sub>2,2,2</sub> but fails quantitatively at 6 terminals with the **exact sharp constant** *c*<sup>*</sup><sub>planar</sub> = *c*<sup>*</sup><sub>*K*<sub>3,3</sub></sub> = 1/2 (*c*<sup>*</sup><sub>geo</sub> = 1) via a Quantitative Hanani–Tutte Lemma—proves a universal *K*<sub>*r*,*s*</sub>-minor-free obstruction theorem, a sharp planar Θ(1/(*rs*)) vs. *K*<sub>*r*,*s*</sub>-free Θ(1) scaling dichotomy, an ℝP² covering-space lifting theorem (*m*² ≤ 4*S*<sub>*A*</sub>*S*<sub>*B*</sub> at *K*<sub>3,9</sub>), an exact ℤ₂ Hanani–Tutte dichotomy on ℝP², and 4 kernel-verified surface combinatorial maps.
-
-2. **[Degree-Bounded Pauli-*Y* Reductions and the Ancilla Unlocking Number of Graph States](/assets/reduce-it/mod2-ydelta-ancilla.pdf)** *(PDF, 13 pp.)*  
-   Characterizes degree-bounded local-complementation (mod-2 Y–Δ) reductions of graph states and proves sharp bounds on the ancilla unlocking number *u*(*G*): exact quadratic asymptotics on *K*<sub>*n*</sub> and *K*<sub>*m*,*m*</sub>, exact **Θ(*n*)** unlocking for planar and 3-connected maximal planar triangulations (*e* = 3*n* − 6) via Boundary-Isolated Block Packing (*u*(*G*) ≥ ⌈*k*/3⌉), non-triviality *u*(octa_chain(3)) ≤ 2 < 3, and exact *u* = 1 on the Dodecahedron, Icosahedron, and fullerenes up to *C*<sub>60</sub> / *C*<sub>100</sub>.
-
-3. **[Complete Toroidal Y–Δ / Δ–Y Classification, Zero-Euler-Characteristic Obstructions, and 1-Apex Planar Thresholds](/assets/reduce-it/surface-apex-ydelta.pdf)** *(PDF, 22 pp.)*  
-   Completely settles the toroidal Y–Δ / Δ–Y classification (closing Gitler–Sandoval-Angeles 2026): proves a toroidal graph is Y–Δ / Δ–Y reducible **if and only if** it avoids the 8 obstructions 𝒫<sub>7</sub> ∪ {*K*<sub>5,5</sub> − *M*} (no 9th toroidal forbidden minor exists), machine-verified by a formally proved Lean 4 certificate checker across all 160,762 live and 76,229 pruned states, alongside a Structural Chirality Theorem for *K*<sub>5,5</sub> − *M*, universal frozen collapse on 𝕋² and 𝕂², exact 1-apex planar thresholds (*d*<sup>*</sup><sub>frozen</sub> = 8 vs. *d*<sup>*</sup> = 4), and the *C*<sub>3</sub> □ *C*<sub>*q*</sub> dichotomy.
-
-4. **[Structure of Δ–YY Equivalence Classes on 6-Regular Multigraphs and 6D φ³ Feynman Periods](/assets/reduce-it/feynman-delta-yy.pdf)** *(PDF, 26 pp.)*  
-   Resolves open problems of Jeffries and Yeats on degree-preserving Δ–YY transformations: proves the exact finiteness dichotomy (*[2H]* finite ⇔ girth(*H*) ≥ 6), simple-graph reachability (bipartite with girth ≥ 6), Conjecture 4.8 for all cubic graphs of girth ≥ 6, essential 8-edge-connectivity invariance (ℰ<sub>8</sub>), strict (*|V|* < *n*/2) 3-connected and planar girth-4 counterexamples, exact sharpness of girth 6 for bipartiteness/vertex-count invariance (`2*Petersen ~ 2*H'_12`), and simple-graph non-uniqueness at *n* = 11.
-
-5. **[Optimal Y–Δ Reduction Complexity: Minor-Monotonicity, Embedding-Free Lower Bounds, Treewidth Preservation, Lune Bounds, and Exact Bit-Complexity](/assets/reduce-it/ydelta-complexity-treewidth.pdf)** *(PDF, 25 pp.)*  
-   Proves quantitative minor-monotonicity and exact greedy-SP optimality, exact pure-Y–Δ characterization (reducible ⇔ tw(*G*) ≤ 3), general leaf-free tw-preserving edge deletion for all *k* ≥ 3, unrestricted 2-sum superadditivity, exact wheels *L*(*W*<sub>*k*</sub>) = *k* − 2, universal upper bounds on *G*<sub>3×*k*</sub> and Prism<sub>*k*</sub>, an embedding-free Ω(*n*) lower bound on *k* × *k* grids, medial lune-potential Θ(√*m*) bounds, and Θ(*n*) exact integer bit-complexity via the Carroll–Speyer cube recurrence.
+</div>
