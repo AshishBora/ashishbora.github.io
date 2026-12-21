@@ -71,6 +71,11 @@ permalink: /games/
   background: #f1f5f9;
   color: #334155;
 }
+.game-play-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .game-play-btn {
   display: inline-block;
   text-decoration: none !important;
@@ -83,6 +88,18 @@ permalink: /games/
 }
 .game-play-btn:hover {
   background: #1e293b;
+}
+.game-play-btn.indigo {
+  background: #4f46e5;
+}
+.game-play-btn.indigo:hover {
+  background: #4338ca;
+}
+.game-play-btn.emerald {
+  background: #059669;
+}
+.game-play-btn.emerald:hover {
+  background: #047857;
 }
 .game-play-btn.teal {
   background: #0f766e;
@@ -169,7 +186,11 @@ permalink: /games/
         <span class="game-pill">Desktop &amp; Mobile</span>
         <span class="game-pill">Auto-save</span>
       </div>
-      <a class="game-play-btn" href="/games/reduce-it/">Play ReduceIt &rarr;</a>
+      <div class="game-play-row">
+        <a class="game-play-btn" href="/games/reduce-it/">Play ReduceIt &rarr;</a>
+        <a class="game-play-btn indigo" href="/games/reduce-it/quantum.html">Play Quantum Version &rarr;</a>
+        <a class="game-play-btn emerald" href="/games/reduce-it/nim.html">Play Two-Player Version &rarr;</a>
+      </div>
     </div>
 
     <aside class="game-links">

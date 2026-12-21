@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ReduceIt: Two-Player Nim (Simple-OR vs Quantum XOR)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #f8f9fb;
+      color: #141414;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .page-shell {
+      display: flex;
+      width: 100%;
+      height: 100dvh;
+      max-width: 1280px;
+      margin: 0 auto;
+      background: #ffffff;
+    }
+
+    /* Left Help Sidebar */
+    .help-sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      height: 100%;
+      overflow-y: auto;
+      border-right: 1px solid #e5e7eb;
+      background: #f8fafc;
+      padding: 12px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .back-link {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #4b5563;
+      text-decoration: none;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .back-link:hover {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .sidebar-close {
+      display: none;
+      border: none;
+      background: transparent;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      color: #444;
+      padding: 2px 6px;
+    }
+
+    .mode-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .mode-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .mode-pill:hover {
+      background: #d1d5db;
+    }
+
+    .mode-pill.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .sidebar-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 12px 13px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .sidebar-card h2 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .sidebar-card h3 {
+      margin: 12px 0 5px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #4b5563;
+    }
+
+    .sidebar-lead {
+      margin: 0 0 8px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #374151;
+    }
+
+    .sidebar-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #374151;
+    }
+
+    .sidebar-list li {
+      margin-bottom: 6px;
+    }
+
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 90;
+    }
+
+    .sidebar-backdrop[hidden] {
+      display: none;
+    }
+
+    .help-sidebar.flash {
+      box-shadow: inset 0 0 0 2px #2563eb;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+      height: 100dvh;
+      padding: 6px 10px 8px;
+      gap: 6px;
+      background: #ffffff;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .title-block {
+      flex: 1;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .puzzle-title {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-nim {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    .puzzle-stats {
+      font-size: 12.5px;
+      color: #444;
+      margin-top: 2px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Mode toggles strip */
+    .controls-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: #eef0f3;
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #4b5563;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 120ms, color 120ms;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: #111827;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .lab-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .lab-toggle.active {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+
+    /* Turn + Math Lab bar */
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    .turn-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+    }
+
+    .turn-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .math-lab-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+    }
+
+    .math-lab-pill[hidden] {
+      display: none;
+    }
+
+    .pill-win {
+      color: #059669;
+    }
+
+    .pill-lose {
+      color: #e11d48;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+    }
+
+    #graphCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #graphCanvas:active {
+      cursor: grabbing;
+    }
+
+    .gameover-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid #2563eb;
+      border-radius: 14px;
+      padding: 18px 26px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+      z-index: 20;
+      min-width: 260px;
+    }
+
+    .gameover-card[hidden] {
+      display: none;
+    }
+
+    .gameover-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .gameover-sub {
+      font-size: 13px;
+      color: #4b5563;
+      margin: 6px 0 14px;
+    }
+
+    .gameover-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+      font-size: 11.5px;
+      color: #555;
+      flex-wrap: wrap;
+    }
+
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: -1px;
+    }
+
+    .zoom-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    .zoom-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      border-radius: 50%;
+      cursor: pointer;
+      padding: 4px;
+      color: #555;
+    }
+
+    .zoom-icon-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    #zoomSlider {
+      flex: 1;
+      height: 24px;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+
+    .bottom-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .btn {
+      height: 42px;
+      border: none;
+      border-radius: 7px;
+      background: #e2e5e9;
+      color: #141414;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.35px;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      background: #cbd0d6;
+    }
+
+    .btn-nav {
+      min-width: 68px;
+      padding: 0 12px;
+      font-size: 12px;
+      height: 38px;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 12px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 85dvh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .modal-close {
+      border: none;
+      background: transparent;
+      font-size: 22px;
+      cursor: pointer;
+      color: #444;
+    }
+
+    .help-list {
+      margin: 8px 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #222;
+    }
+
+    .help-list li {
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 899px) {
+      .help-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(310px, 86vw);
+        z-index: 100;
+        transform: translateX(-105%);
+        transition: transform 200ms ease;
+        box-shadow: 6px 0 24px rgba(0, 0, 0, 0.18);
+      }
+
+      .help-sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-close {
+        display: inline-block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <aside id="helpSidebar" class="help-sidebar" aria-label="How to Play">
+      <div class="sidebar-header">
+        <a class="back-link" href="../">&larr; Back to Games</a>
+        <button id="btnSidebarClose" class="sidebar-close" type="button" aria-label="Close help">&times;</button>
+      </div>
+
+      <nav class="mode-nav" aria-label="ReduceIt modes">
+        <a class="mode-pill" href="index.html">Classic</a>
+        <a class="mode-pill" href="quantum.html">Quantum</a>
+        <a class="mode-pill active" href="nim.html">Two-Player Nim</a>
+      </nav>
+
+      <div class="sidebar-card">
+        <h2>Two-Player Nim</h2>
+        <p class="sidebar-lead">
+          Take turns clicking any vertex of <strong>degree &le; 3</strong>. Every move deletes 1 vertex, so every game strictly terminates!
+        </p>
+
+        <h3>Simple-OR vs. Quantum-XOR</h3>
+        <ul class="sidebar-list">
+          <li><strong>Pure Y-&Delta; (OR):</strong> Connects N(v) by <strong>Boolean OR</strong> (1 &or; 1 = 1) — missing edges are <strong style="color:#0891b2">created (cyan)</strong>, existing edges <strong style="color:#d97706">auto-merge (amber)</strong>.</li>
+          <li><strong>Quantum mod2-YD (XOR):</strong> Connects N(v) by <strong>Boolean XOR</strong> (1 &oplus; 1 = 0) — existing edges <strong style="color:#e11d48">cancel (rose)</strong>!</li>
+        </ul>
+
+        <h3>Win Conditions &amp; Traps</h3>
+        <ul class="sidebar-list">
+          <li><strong>Normal Play:</strong> Last legal move wins! Leaving your opponent with 0 vertices or a <strong>frozen &delta; &ge; 4 trap</strong> (K₅, Octahedron, Bipyramid) wins immediately — flipping move parity!</li>
+          <li><strong>Misère Play:</strong> Forcing your opponent to take the last legal move wins.</li>
+        </ul>
+
+        <h3>Math Lab Overlay</h3>
+        <ul class="sidebar-list">
+          <li>Toggle <strong>Show Nimbers &amp; Winning Moves</strong> to display the exact Sprague–Grundy value <strong>𝒢(G)</strong> (and component XOR on Board 10), highlighting <strong style="color:#059669">emerald winning moves</strong> and <strong style="color:#e11d48">rose losing moves</strong>.</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul class="sidebar-list">
+          <li><strong>Click deg &le; 3 vertex:</strong> Make your move.</li>
+          <li><strong>Hover:</strong> Preview created / merged / canceled edges.</li>
+          <li><strong>Drag / Scroll / Pinch:</strong> Reposition, pan, and zoom.</li>
+        </ul>
+      </div>
+    </aside>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
+
+    <main class="app">
+    <div class="top-bar">
+      <button id="btnPrev" class="btn btn-nav" type="button">Prev</button>
+      <div class="title-block">
+        <div class="puzzle-title">
+          <span class="badge-nim">Nim</span><span id="boardTitle">Board 1</span>
+        </div>
+        <div id="boardSubtitle" class="puzzle-stats"></div>
+      </div>
+      <button id="btnNext" class="btn btn-nav" type="button">Next</button>
+    </div>
+
+    <div class="controls-strip">
+      <div class="seg-group" role="group" aria-label="Rule set">
+        <button id="ruleOR" class="seg-btn active" type="button">Pure Y-Δ (OR)</button>
+        <button id="ruleXOR" class="seg-btn" type="button">Quantum mod2-YD (XOR)</button>
+      </div>
+      <div class="seg-group" role="group" aria-label="Win condition">
+        <button id="winNormal" class="seg-btn active" type="button">Normal Play</button>
+        <button id="winMisere" class="seg-btn" type="button">Misère Play</button>
+      </div>
+      <div class="seg-group" role="group" aria-label="Opponent">
+        <button id="oppAI" class="seg-btn active" type="button">vs Optimal AI</button>
+        <button id="opp2P" class="seg-btn" type="button">2P Pass-and-Play</button>
+      </div>
+      <button id="btnMathLab" class="lab-toggle" type="button">
+        <span>&#x1F9EA;</span> Show Nimbers &amp; Winning Moves
+      </button>
+    </div>
+
+    <div class="status-strip">
+      <div class="turn-indicator">
+        <span id="turnDot" class="turn-dot" style="background:#2563eb"></span>
+        <span id="turnText">Your Turn</span>
+      </div>
+      <div id="mathLabPill" class="math-lab-pill" hidden></div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="graphCanvas"></canvas>
+
+      <div id="gameoverCard" class="gameover-card" hidden>
+        <div id="gameoverTitle" class="gameover-title">You Win!</div>
+        <div id="gameoverSub" class="gameover-sub"></div>
+        <div class="gameover-actions">
+          <button id="btnRematch" class="btn btn-primary" style="height:36px;padding:0 16px;" type="button">Rematch</button>
+          <button id="btnNextBoard" class="btn" style="height:36px;padding:0 14px;" type="button">Next Board</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend-bar">
+      <div class="legend-items" id="legendItems"></div>
+      <span id="graphMeta" style="font-weight:600;color:#333;"></span>
+    </div>
+
+    <div class="zoom-bar">
+      <button id="btnZoomOut" class="zoom-icon-btn" type="button" aria-label="Zoom out">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zM7 9h5v1H7z"/></svg>
+      </button>
+      <input id="zoomSlider" type="range" min="25" max="400" value="100" aria-label="Zoom" />
+      <button id="btnZoomIn" class="zoom-icon-btn" type="button" aria-label="Zoom in">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zm2.5-4h-2v2H9v-2H7V9h2V7h1v2h2v1z"/></svg>
+      </button>
+    </div>
+
+    <div class="bottom-bar">
+      <button id="btnSwapFirst" class="btn" type="button">AI Goes First</button>
+      <button id="btnUndo" class="btn" type="button">Undo</button>
+      <button id="btnSpread" class="btn" type="button">Spread</button>
+      <button id="btnReset" class="btn" type="button">Reset</button>
+      <button id="btnHelp" class="btn" type="button">Help</button>
+    </div>
+    </main>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const MIN_ZOOM = 0.25;
+    const MAX_ZOOM = 4.0;
+    const TOUCH_SLOP = 8;
+
+    // -------------------------------------------------------------------------
+    // 10 Curated Trap-Rich & OR-vs-XOR Strategic Boards
+    // -------------------------------------------------------------------------
+    function ringPos(n, r, startAngle = -Math.PI / 2, cx = 400, cy = 400) {
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const a = startAngle + (2 * Math.PI * i) / n;
+        pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+      }
+      return pts;
+    }
+
+    const BOARDS = [
+      {
+        name: '1. K₃,₃ + e (Classic Trap!)',
+        subtitle: '6v · 𝒢_OR=2, 𝒢_XOR=2 · Steer Opponent Into Frozen K₅!',
+        build() {
+          const positions = [
+            [215, 175], [215, 400], [215, 625],
+            [585, 175], [585, 400], [585, 625],
+          ];
+          const edges = [[0, 1]];
+          for (let i = 0; i < 3; i++) {
+            for (let j = 3; j < 6; j++) edges.push([i, j]);
+          }
+          return { positions, edges };
+        },
+      },
+      {
+        name: '2. K₅ + Ear (OR vs XOR Flip!)',
+        subtitle: '6v · 𝒢_OR=1 (P1) vs 𝒢_XOR=0 (P2) · Merge Freezes K₅, Cancel Unlocks!',
+        build() {
+          const pent = ringPos(5, 220, -Math.PI / 2, 360, 420);
+          // Ear vertex 5 attached to 0 (top) and 1 (upper-right)
+          const positions = [...pent, [640, 210]];
+          const edges = [];
+          for (let i = 0; i < 5; i++) {
+            for (let j = i + 1; j < 5; j++) edges.push([i, j]);
+          }
+          edges.push([5, 0], [5, 1]);
+          return { positions, edges };
+        },
+      },
+      {
+        name: '3. 7v Split-Octahedron (Trap!)',
+        subtitle: '7v · Planar · OR Freezes 4-Regular Octahedron, XOR Unzips!',
+        build() {
+          const deg = (d) => (d * Math.PI) / 180;
+          const rO = 285, rI = 125;
+          const positions = [
+            [330, 130], // 0 (split-left of top)
+            [400 + rO * Math.cos(deg(30)),  400 + rO * Math.sin(deg(30))],   // 1
+            [400 + rO * Math.cos(deg(150)), 400 + rO * Math.sin(deg(150))],  // 2
+            [400 + rI * Math.cos(deg(-150)), 400 + rI * Math.sin(deg(-150))], // 3
+            [400 + rI * Math.cos(deg(-30)),  400 + rI * Math.sin(deg(-30))],  // 4
+            [400 + rI * Math.cos(deg(90)),   400 + rI * Math.sin(deg(90))],   // 5
+            [470, 130], // 6 (split-right of top)
+          ];
+          const opp = new Set(['0,5','5,0','1,3','3,1','2,4','4,2']);
+          const edges = [];
+          for (let i = 0; i < 6; i++) {
+            for (let j = i + 1; j < 6; j++) {
+              if (!opp.has(i + ',' + j)) {
+                if ((i === 0 && j === 1) || (i === 0 && j === 2)) continue;
+                edges.push([i, j]);
+              }
+            }
+          }
+          edges.push([6, 0], [6, 1], [6, 2]);
+          return { positions, edges };
+        },
+      },
+      {
+        name: '4. 7v Nimber-3 Arena',
+        subtitle: '7v · 𝒢_OR=3 (moves → 0,1,2!) vs 𝒢_XOR=1 · Rare Nimber-3!',
+        build() {
+          // (K3,3 + e) + vertex 6 attached to (0, 3)
+          const positions = [
+            [215, 220], [215, 430], [215, 640],
+            [585, 220], [585, 430], [585, 640],
+            [400, 105], // vertex 6 bridged across (0, 3)
+          ];
+          const edges = [[0, 1], [6, 0], [6, 3]];
+          for (let i = 0; i < 3; i++) {
+            for (let j = 3; j < 6; j++) edges.push([i, j]);
+          }
+          return { positions, edges };
+        },
+      },
+      {
+        name: '5. 7v XOR-Reversal',
+        subtitle: '7v · 𝒢_OR=0 (P2) vs 𝒢_XOR=1 (P1) · Opposite Winners!',
+        build() {
+          // (K3,3 + e) + vertex 6 attached to (2, 3, 4)
+          const positions = [
+            [185, 175], [185, 400], [185, 625],
+            [545, 175], [545, 400], [545, 625],
+            [690, 400], // vertex 6 connected to 2, 3, 4
+          ];
+          const edges = [[0, 1], [6, 2], [6, 3], [6, 4]];
+          for (let i = 0; i < 3; i++) {
+            for (let j = 3; j < 6; j++) edges.push([i, j]);
+          }
+          return { positions, edges };
+        },
+      },
+      {
+        name: '6. Möbius Ladder M₈ (Wagner)',
+        subtitle: '8v · 3-Regular · 𝒢_OR=1 (P1) vs 𝒢_XOR=0 (P2)!',
+        build() {
+          const positions = ringPos(8, 275, -Math.PI / 2 + Math.PI / 8);
+          const edges = [];
+          for (let i = 0; i < 8; i++) edges.push([i, (i + 1) % 8]);
+          for (let i = 0; i < 4; i++) edges.push([i, i + 4]);
+          return { positions, edges };
+        },
+      },
+      {
+        name: '7. 8v Planar Split-Bipyramid',
+        subtitle: '8v · Planar · 𝒢_OR=1 (P1) vs 𝒢_XOR=0 (P2) · 7v Bipyramid Trap!',
+        build() {
+          // Pentagonal bipyramid: equator 0..4, inner pole 5, outer pole 6 (placed cleanly on right/outer)
+          // Split equator vertex 0 into 0={4,5,7} and 7={0,1,6}
+          const eq = ringPos(5, 225, -Math.PI / 2);
+          // Replace vertex 0 (top) with two split vertices 0 (left) and 7 (right)
+          const positions = [
+            [340, 165], // 0
+            eq[1],      // 1
+            eq[2],      // 2
+            eq[3],      // 3
+            eq[4],      // 4
+            [400, 400], // 5 (inner pole)
+            [400, 695], // 6 (outer pole below)
+            [460, 165], // 7 (split-right)
+          ];
+          const bipy = [];
+          for (let i = 0; i < 5; i++) {
+            bipy.push([i, (i + 1) % 5]);
+            bipy.push([5, i]);
+            bipy.push([6, i]);
+          }
+          const edges = bipy.filter(([a, b]) =>
+            !((a === 0 && b === 1) || (a === 1 && b === 0) || (a === 0 && b === 6) || (a === 6 && b === 0))
+          );
+          edges.push([7, 0], [7, 1], [7, 6]);
+          return { positions, edges };
+        },
+      },
+      {
+        name: '8. Cube (Q₃)',
+        subtitle: '8v · 3-Regular · 𝒢_OR=0, 𝒢_XOR=0 · Classic Symmetric Board',
+        build() {
+          const inner = ringPos(4, 130, -Math.PI / 4);
+          const outer = ringPos(4, 285, -Math.PI / 4);
+          const edges = [];
+          for (let i = 0; i < 4; i++) {
+            edges.push([i, (i + 1) % 4]);
+            edges.push([4 + i, 4 + ((i + 1) % 4)]);
+            edges.push([i, 4 + i]);
+          }
+          return { positions: [...inner, ...outer], edges };
+        },
+      },
+      {
+        name: '9. Grid G₃×₃',
+        subtitle: '9v · 3×3 Planar Lattice · 𝒢_OR=1, 𝒢_XOR=1',
+        build() {
+          const positions = [];
+          const edges = [];
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              positions.push([180 + c * 220, 180 + r * 220]);
+              const idx = r * 3 + c;
+              if (c < 2) edges.push([idx, idx + 1]);
+              if (r < 2) edges.push([idx, idx + 3]);
+            }
+          }
+          return { positions, edges };
+        },
+      },
+      {
+        name: '10. Nim Sum: (K₃,₃ + e) ⊔ K₁',
+        subtitle: '7v · 𝒢 = 2 ⊕ 1 = 3! · Avoid the K₅ Trap — Match K₁ with 1 ⊕ 1 = 0!',
+        build() {
+          const positions = [
+            [140, 175], [140, 400], [140, 625],
+            [450, 175], [450, 400], [450, 625],
+            [670, 400], // Isolated K1 component (𝒢 = 1)
+          ];
+          const edges = [[0, 1]];
+          for (let i = 0; i < 3; i++) {
+            for (let j = 3; j < 6; j++) edges.push([i, j]);
+          }
+          return { positions, edges };
+        },
+      },
+    ];
+
+    // -------------------------------------------------------------------------
+    // Simple-Graph State (OR vs XOR)
+    // -------------------------------------------------------------------------
+    let boardIdx = 0;
+    let ruleSet = 'or';     // 'or' (Simple-OR Pure Y-Delta) | 'xor' (Quantum mod2-YD)
+    let winCond = 'normal'; // 'normal' | 'misere'
+    let oppMode = 'ai';     // 'ai' | '2p'
+    let showMathLab = false;
+    let aiPlayer = 2;       // 2 (human first) or 1 (AI first)
+
+    let verts = [];         // array of { id, x, y }
+    let adj = new Map();    // id -> Set<id>
+    let currentPlayer = 1;
+    let moveCount = 0;
+    let gameOver = false;
+    let winner = null;
+    let aiThinking = false;
+    let aiTimer = null;
+    let history = [];
+
+    let hoverVIdx = -1;
+    let animations = [];
+    let animFrameId = null;
+    let currentAnalysis = null;
+
+    function hasEdge(adjMap, u, v) {
+      const s = adjMap.get(u);
+      return s ? s.has(v) : false;
+    }
+
+    function addEdge(adjMap, u, v) {
+      if (u === v) return;
+      if (!adjMap.has(u)) adjMap.set(u, new Set());
+      if (!adjMap.has(v)) adjMap.set(v, new Set());
+      adjMap.get(u).add(v);
+      adjMap.get(v).add(u);
+    }
+
+    function delEdge(adjMap, u, v) {
+      if (adjMap.has(u)) adjMap.get(u).delete(v);
+      if (adjMap.has(v)) adjMap.get(v).delete(u);
+    }
+
+    function totalEdges(adjMap) {
+      let s = 0;
+      for (const set of adjMap.values()) s += set.size;
+      return s >> 1;
+    }
+
+    // -------------------------------------------------------------------------
+    // Compact Simple-Graph Solver (Exact Sprague-Grundy + Misère Minimax)
+    // -------------------------------------------------------------------------
+    // G = { n, mat } where mat is Uint8Array(n * n) with 0/1 entries
+    function toCompact(vertList, adjMap) {
+      const n = vertList.length;
+      const mat = new Uint8Array(n * n);
+      const idToIdx = new Map();
+      vertList.forEach((v, i) => idToIdx.set(v.id, i));
+      for (let i = 0; i < n; i++) {
+        const s = adjMap.get(vertList[i].id);
+        if (!s) continue;
+        for (const vid of s) {
+          const j = idToIdx.get(vid);
+          if (j !== undefined && j !== i) mat[i * n + j] = 1;
+        }
+      }
+      return { n, mat };
+    }
+
+    function compactLegalMoves(g) {
+      const n = g.n, mat = g.mat;
+      const moves = [];
+      for (let i = 0; i < n; i++) {
+        let d = 0;
+        const base = i * n;
+        for (let j = 0; j < n; j++) d += mat[base + j];
+        if (d <= 3) moves.push(i);
+      }
+      return moves;
+    }
+
+    function applyCompactMove(g, u, rules) {
+      const n = g.n, mat = g.mat;
+      const nbrs = [];
+      const base = u * n;
+      for (let j = 0; j < n; j++) {
+        if (mat[base + j]) nbrs.push(j);
+      }
+      const nn = n - 1;
+      const nm = new Uint8Array(nn * nn);
+      const mp = (k) => (k < u ? k : k - 1);
+      for (let i = 0; i < n; i++) {
+        if (i === u) continue;
+        const ni = mp(i);
+        for (let j = 0; j < n; j++) {
+          if (j === u) continue;
+          nm[ni * nn + mp(j)] = mat[i * n + j];
+        }
+      }
+      for (let a = 0; a < nbrs.length; a++) {
+        for (let b = a + 1; b < nbrs.length; b++) {
+          const x = mp(nbrs[a]), y = mp(nbrs[b]);
+          const val = rules === 'or' ? 1 : (nm[x * nn + y] ? 0 : 1);
+          nm[x * nn + y] = val;
+          nm[y * nn + x] = val;
+        }
+      }
+      return { n: nn, mat: nm };
+    }
+
+    function splitComponents(g) {
+      const n = g.n, mat = g.mat;
+      const vis = new Uint8Array(n);
+      const comps = [];
+      for (let s = 0; s < n; s++) {
+        if (vis[s]) continue;
+        const nodes = [];
+        const q = [s];
+        vis[s] = 1;
+        while (q.length) {
+          const u = q.pop();
+          nodes.push(u);
+          const base = u * n;
+          for (let v = 0; v < n; v++) {
+            if (!vis[v] && mat[base + v]) {
+              vis[v] = 1;
+              q.push(v);
+            }
+          }
+        }
+        const cn = nodes.length;
+        const cmat = new Uint8Array(cn * cn);
+        for (let i = 0; i < cn; i++) {
+          for (let j = 0; j < cn; j++) {
+            cmat[i * cn + j] = mat[nodes[i] * n + nodes[j]];
+          }
+        }
+        comps.push({ n: cn, mat: cmat });
+      }
+      return comps;
+    }
+
+    function canonicalKey(g) {
+      const n = g.n, mat = g.mat;
+      if (n <= 1) return String(n);
+      const degs = new Int32Array(n);
+      for (let i = 0; i < n; i++) {
+        let d = 0, base = i * n;
+        for (let j = 0; j < n; j++) d += mat[base + j];
+        degs[i] = d;
+      }
+      const sig = new Int32Array(n);
+      for (let i = 0; i < n; i++) {
+        let s = 0, base = i * n;
+        for (let j = 0; j < n; j++) if (mat[base + j]) s += degs[j];
+        sig[i] = (degs[i] << 10) + s;
+      }
+      const order = Array.from({ length: n }, (_, i) => i);
+      order.sort((a, b) => sig[a] - sig[b]);
+
+      let out = n + ':';
+      for (let i = 0; i < n; i++) {
+        const base = order[i] * n;
+        for (let j = i + 1; j < n; j++) {
+          out += mat[base + order[j]];
+        }
+      }
+      return out;
+    }
+
+    const grundyCache = { or: new Map(), xor: new Map() };
+    const misereCache = { or: new Map(), xor: new Map() };
+
+    function computeGrundy(g, rules, budget) {
+      if (g.n === 0) return 0;
+      const comps = splitComponents(g);
+      if (comps.length > 1) {
+        let xor = 0;
+        for (const c of comps) {
+          const cg = computeGrundy(c, rules, budget);
+          if (cg < 0) return -1;
+          xor ^= cg;
+        }
+        return xor;
+      }
+      const cache = grundyCache[rules];
+      const key = canonicalKey(g);
+      if (cache.has(key)) return cache.get(key);
+
+      if (budget.nodes <= 0) return -1;
+      budget.nodes--;
+
+      const moves = compactLegalMoves(g);
+      if (moves.length === 0) {
+        cache.set(key, 0);
+        return 0;
+      }
+      const seen = new Set();
+      const seenChildren = new Set();
+      for (const u of moves) {
+        const ng = applyCompactMove(g, u, rules);
+        const ck = canonicalKey(ng);
+        if (seenChildren.has(ck)) continue;
+        seenChildren.add(ck);
+        const val = computeGrundy(ng, rules, budget);
+        if (val < 0) return -1;
+        seen.add(val);
+      }
+      let mex = 0;
+      while (seen.has(mex)) mex++;
+      cache.set(key, mex);
+      return mex;
+    }
+
+    function computeMisereWin(g, rules, budget) {
+      const cache = misereCache[rules];
+      const key = canonicalKey(g);
+      if (cache.has(key)) return cache.get(key);
+
+      if (budget.nodes <= 0) return -1;
+      budget.nodes--;
+
+      const moves = compactLegalMoves(g);
+      if (moves.length === 0) {
+        cache.set(key, 1); // No legal moves -> opponent took last move -> current player wins!
+        return 1;
+      }
+      const seenChildren = new Set();
+      for (const u of moves) {
+        const ng = applyCompactMove(g, u, rules);
+        const ck = canonicalKey(ng);
+        if (seenChildren.has(ck)) continue;
+        seenChildren.add(ck);
+        const cw = computeMisereWin(ng, rules, budget);
+        if (cw < 0) return -1;
+        if (cw === 0) {
+          cache.set(key, 1);
+          return 1;
+        }
+      }
+      cache.set(key, 0);
+      return 0;
+    }
+
+    function heuristicScoreMove(g, u, rules, cond) {
+      const ng = applyCompactMove(g, u, rules);
+      const oppMoves = compactLegalMoves(ng);
+      if (oppMoves.length === 0) return cond === 'normal' ? 10000 : -10000;
+      const parity = (ng.n % 2 === 0 ? 15 : -15) * (cond === 'normal' ? 1 : -1);
+      return (cond === 'normal' ? -oppMoves.length * 4 : oppMoves.length * 4) + parity;
+    }
+
+    function analyzePosition() {
+      const g = toCompact(verts, adj);
+      const moves = compactLegalMoves(g);
+      const moveEval = new Map();
+
+      if (moves.length === 0) {
+        currentAnalysis = {
+          exact: true,
+          grundy: 0,
+          compGrundies: [],
+          isWinning: winCond === 'misere',
+          moveEval,
+          moves,
+        };
+        return currentAnalysis;
+      }
+
+      const budget = { nodes: 30000 };
+      let exact = true;
+      let grundy = null;
+      let compGrundies = [];
+      let isWinning = false;
+
+      if (winCond === 'normal') {
+        const comps = splitComponents(g);
+        let xor = 0;
+        for (const c of comps) {
+          const cg = computeGrundy(c, ruleSet, budget);
+          if (cg < 0) { exact = false; break; }
+          compGrundies.push(cg);
+          xor ^= cg;
+        }
+        if (exact) {
+          grundy = xor;
+          isWinning = xor !== 0;
+          for (const u of moves) {
+            const ng = applyCompactMove(g, u, ruleSet);
+            const ngVal = computeGrundy(ng, ruleSet, { nodes: 15000 });
+            moveEval.set(u, ngVal < 0 ? { winning: null, nextGrundy: null } : { winning: ngVal === 0, nextGrundy: ngVal });
+          }
+        }
+      } else {
+        const res = computeMisereWin(g, ruleSet, budget);
+        if (res < 0) {
+          exact = false;
+        } else {
+          isWinning = res === 1;
+          for (const u of moves) {
+            const ng = applyCompactMove(g, u, ruleSet);
+            const cw = computeMisereWin(ng, ruleSet, { nodes: 15000 });
+            moveEval.set(u, cw < 0 ? { winning: null, nextGrundy: null } : { winning: cw === 0, nextGrundy: cw });
+          }
+        }
+      }
+
+      currentAnalysis = { exact, grundy, compGrundies, isWinning, moveEval, moves };
+      return currentAnalysis;
+    }
+
+    // -------------------------------------------------------------------------
+    // Live Graph Execution & Undo
+    // -------------------------------------------------------------------------
+    function snapshot() {
+      const vCopy = verts.map((v) => ({ id: v.id, x: v.x, y: v.y }));
+      const eList = [];
+      for (const [u, s] of adj.entries()) {
+        for (const v of s) {
+          if (u < v) eList.push([u, v]);
+        }
+      }
+      return { verts: vCopy, edges: eList, currentPlayer, moveCount, gameOver, winner };
+    }
+
+    function restoreSnapshot(s) {
+      verts = s.verts.map((v) => ({ id: v.id, x: v.x, y: v.y }));
+      adj = new Map();
+      for (const v of verts) adj.set(v.id, new Set());
+      for (const [u, v] of s.edges) addEdge(adj, u, v);
+      currentPlayer = s.currentPlayer;
+      moveCount = s.moveCount;
+      gameOver = s.gameOver;
+      winner = s.winner;
+    }
+
+    function pushHistory() {
+      history.push(snapshot());
+      if (history.length > 300) history.shift();
+    }
+
+    function executeVertexMove(uIdx, isAI = false) {
+      if (gameOver) return false;
+      const vObj = verts[uIdx];
+      if (!vObj) return false;
+      const vid = vObj.id;
+      const nbrIds = Array.from(adj.get(vid) || []);
+      if (nbrIds.length > 3) return false;
+
+      const nbrObjs = nbrIds.map((nid) => verts.find((x) => x.id === nid)).filter(Boolean);
+      const now = performance.now();
+
+      animations.push({ type: 'pop', x1: vObj.x, y1: vObj.y, player: currentPlayer, start: now, duration: 380 });
+
+      for (const nid of nbrIds) delEdge(adj, vid, nid);
+      adj.delete(vid);
+      verts.splice(uIdx, 1);
+
+      for (let i = 0; i < nbrObjs.length; i++) {
+        for (let j = i + 1; j < nbrObjs.length; j++) {
+          const a = nbrObjs[i], b = nbrObjs[j];
+          const existed = hasEdge(adj, a.id, b.id);
+          if (ruleSet === 'or') {
+            addEdge(adj, a.id, b.id);
+            animations.push({
+              type: existed ? 'merge' : 'create',
+              x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+              start: now, duration: 460,
+            });
+          } else {
+            if (existed) {
+              delEdge(adj, a.id, b.id);
+              animations.push({ type: 'cancel', x1: a.x, y1: a.y, x2: b.x, y2: b.y, start: now, duration: 460 });
+            } else {
+              addEdge(adj, a.id, b.id);
+              animations.push({ type: 'create', x1: a.x, y1: a.y, x2: b.x, y2: b.y, start: now, duration: 460 });
+            }
+          }
+        }
+      }
+
+      moveCount += 1;
+      const mover = currentPlayer;
+      currentPlayer = currentPlayer === 1 ? 2 : 1;
+      hoverVIdx = -1;
+
+      const analysis = analyzePosition();
+      if (analysis.moves.length === 0) {
+        gameOver = true;
+        winner = winCond === 'normal' ? mover : currentPlayer;
+      }
+
+      pushHistory();
+      updateUI();
+      ensureAnimLoop();
+
+      if (!gameOver && oppMode === 'ai' && currentPlayer === aiPlayer && !isAI) {
+        scheduleAIMove();
+      }
+      return true;
+    }
+
+    function scheduleAIMove() {
+      if (aiTimer) clearTimeout(aiTimer);
+      aiThinking = true;
+      updateUI();
+      aiTimer = setTimeout(() => {
+        aiTimer = null;
+        aiThinking = false;
+        if (gameOver || oppMode !== 'ai' || currentPlayer !== aiPlayer) return;
+        const u = chooseAIMove();
+        if (u !== null) executeVertexMove(u, true);
+      }, 340);
+    }
+
+    function chooseAIMove() {
+      const analysis = currentAnalysis || analyzePosition();
+      const moves = analysis.moves;
+      if (!moves || moves.length === 0) return null;
+
+      const winning = moves.filter((u) => {
+        const ev = analysis.moveEval.get(u);
+        return ev && ev.winning === true;
+      });
+      if (winning.length > 0) {
+        return winning[Math.floor(Math.random() * winning.length)];
+      }
+
+      const g = toCompact(verts, adj);
+      let bestScore = -Infinity, bestMoves = [];
+      for (const u of moves) {
+        const sc = heuristicScoreMove(g, u, ruleSet, winCond);
+        if (sc > bestScore) { bestScore = sc; bestMoves = [u]; }
+        else if (sc === bestScore) bestMoves.push(u);
+      }
+      return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+    }
+
+    // -------------------------------------------------------------------------
+    // Viewport & Rendering
+    // -------------------------------------------------------------------------
+    const rOps = {
+      radius: 15,
+      offsetX: 24,
+      offsetY: 24,
+      zoom: 1.0,
+      radiusZoom: 1.0,
+      setZoom(z) {
+        this.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z));
+        this.radiusZoom = Math.sqrt(this.zoom);
+      },
+      zoomAround(factor, fx, fy) {
+        if (!Number.isFinite(factor) || factor <= 0) return;
+        const old = this.zoom;
+        this.setZoom(old * factor);
+        const ratio = this.zoom / old;
+        this.offsetX = fx - (fx - this.offsetX) * ratio;
+        this.offsetY = fy - (fy - this.offsetY) * ratio;
+      },
+      panBy(dx, dy) {
+        this.offsetX += dx;
+        this.offsetY += dy;
+      },
+      screenToGraph(sx, sy) {
+        return { x: (sx - this.offsetX) / this.zoom, y: (sy - this.offsetY) / this.zoom };
+      },
+    };
+
+    const canvas = document.getElementById('graphCanvas');
+    const ctx = canvas.getContext('2d');
+    const boardTitleEl = document.getElementById('boardTitle');
+    const boardSubtitleEl = document.getElementById('boardSubtitle');
+    const turnDot = document.getElementById('turnDot');
+    const turnText = document.getElementById('turnText');
+    const mathLabPill = document.getElementById('mathLabPill');
+    const gameoverCard = document.getElementById('gameoverCard');
+    const gameoverTitle = document.getElementById('gameoverTitle');
+    const gameoverSub = document.getElementById('gameoverSub');
+    const legendItems = document.getElementById('legendItems');
+    const graphMetaEl = document.getElementById('graphMeta');
+    const zoomSlider = document.getElementById('zoomSlider');
+    const btnMathLab = document.getElementById('btnMathLab');
+    const btnSwapFirst = document.getElementById('btnSwapFirst');
+    const helpSidebar = document.getElementById('helpSidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    const btnSidebarClose = document.getElementById('btnSidebarClose');
+
+    function fitViewport() {
+      const w = canvas.clientWidth || 640;
+      const h = canvas.clientHeight || 480;
+      const scale = Math.min((w - 36) / 800, (h - 36) / 800, 1.0);
+      rOps.setZoom(Math.max(MIN_ZOOM, scale));
+      rOps.offsetX = (w - 800 * rOps.zoom) / 2;
+      rOps.offsetY = (h - 800 * rOps.zoom) / 2;
+      syncSlider();
+    }
+
+    function loadBoard(idx) {
+      if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+      aiThinking = false;
+      boardIdx = Math.max(0, Math.min(BOARDS.length - 1, idx));
+      const b = BOARDS[boardIdx];
+      const data = b.build();
+
+      verts = data.positions.map(([x, y], i) => ({ id: i + 1, x, y }));
+      adj = new Map();
+      for (const v of verts) adj.set(v.id, new Set());
+      for (const [u, v] of data.edges) {
+        if (verts[u] && verts[v]) addEdge(adj, verts[u].id, verts[v].id);
+      }
+
+      currentPlayer = 1;
+      moveCount = 0;
+      gameOver = false;
+      winner = null;
+      history = [];
+      animations = [];
+      hoverVIdx = -1;
+
+      analyzePosition();
+      pushHistory();
+      fitViewport();
+      updateUI();
+      render();
+
+      if (oppMode === 'ai' && currentPlayer === aiPlayer && !gameOver) {
+        scheduleAIMove();
+      }
+    }
+
+    function playerLabel(p) {
+      if (oppMode === '2p') return p === 1 ? 'Player 1' : 'Player 2';
+      return p === aiPlayer ? 'Optimal AI' : 'You';
+    }
+
+    function updateUI() {
+      const b = BOARDS[boardIdx];
+      boardTitleEl.textContent = b.name;
+      boardSubtitleEl.textContent = `${b.subtitle}  ·  Moves: ${moveCount}`;
+
+      document.getElementById('ruleOR').classList.toggle('active', ruleSet === 'or');
+      document.getElementById('ruleXOR').classList.toggle('active', ruleSet === 'xor');
+      document.getElementById('winNormal').classList.toggle('active', winCond === 'normal');
+      document.getElementById('winMisere').classList.toggle('active', winCond === 'misere');
+      document.getElementById('oppAI').classList.toggle('active', oppMode === 'ai');
+      document.getElementById('opp2P').classList.toggle('active', oppMode === '2p');
+      btnMathLab.classList.toggle('active', showMathLab);
+      btnSwapFirst.style.opacity = oppMode === 'ai' ? '1' : '0.45';
+      btnSwapFirst.textContent = aiPlayer === 2 ? 'AI Goes First' : 'You Go First';
+
+      if (gameOver) {
+        turnDot.style.background = winner === 1 ? '#2563eb' : '#d97706';
+        turnText.textContent = `Game Over — ${playerLabel(winner)} Win${playerLabel(winner) === 'You' ? '' : 's'}!`;
+      } else if (aiThinking) {
+        turnDot.style.background = '#d97706';
+        turnText.textContent = 'Optimal AI is thinking...';
+      } else {
+        turnDot.style.background = currentPlayer === 1 ? '#2563eb' : '#d97706';
+        turnText.textContent = playerLabel(currentPlayer) === 'You' ? 'Your Turn' : `${playerLabel(currentPlayer)}'s Turn`;
+      }
+
+      if (showMathLab && currentAnalysis) {
+        mathLabPill.hidden = false;
+        if (!currentAnalysis.exact) {
+          mathLabPill.innerHTML = `<span>Heuristic preview</span>`;
+        } else if (winCond === 'normal') {
+          let formula = `𝒢(G) = ${currentAnalysis.grundy}`;
+          if (currentAnalysis.compGrundies.length > 1) {
+            formula = `𝒢(G) = ${currentAnalysis.compGrundies.join(' ⊕ ')} = ${currentAnalysis.grundy}`;
+          }
+          const cls = currentAnalysis.isWinning ? 'pill-win' : 'pill-lose';
+          const tag = currentAnalysis.isWinning ? 'N-pos (Winning)' : 'P-pos (Losing)';
+          mathLabPill.innerHTML = `<span>${formula}</span> <span class="${cls}">[${tag}]</span>`;
+        } else {
+          const cls = currentAnalysis.isWinning ? 'pill-win' : 'pill-lose';
+          const tag = currentAnalysis.isWinning ? 'Misère Winning (N)' : 'Misère Losing (P)';
+          mathLabPill.innerHTML = `<span class="${cls}">${tag}</span>`;
+        }
+      } else {
+        mathLabPill.hidden = true;
+      }
+
+      if (gameOver) {
+        gameoverCard.hidden = false;
+        gameoverTitle.textContent = `${playerLabel(winner)} Win${playerLabel(winner) === 'You' ? '' : 's'}!`;
+        const reason = verts.length === 0
+          ? 'Graph reduced to 0 vertices.'
+          : 'No legal moves remain (frozen δ ≥ 4 trap!).';
+        gameoverSub.textContent = `${reason} (${ruleSet === 'or' ? 'Simple-OR' : 'Quantum XOR'} · ${winCond === 'normal' ? 'Normal' : 'Misère'} · ${moveCount} moves)`;
+        document.getElementById('btnNextBoard').style.display = boardIdx < BOARDS.length - 1 ? '' : 'none';
+      } else {
+        gameoverCard.hidden = true;
+      }
+
+      const opLegend = ruleSet === 'or'
+        ? `<span style="color:#0891b2;font-weight:600;">+Cyan = created</span><span style="color:#d97706;font-weight:600;">●Amber = merged (OR)</span>`
+        : `<span style="color:#0891b2;font-weight:600;">+Cyan = created</span><span style="color:#e11d48;font-weight:600;">&minus;Rose = canceled (XOR)</span>`;
+
+      if (showMathLab) {
+        legendItems.innerHTML =
+          `<span><span class="legend-dot" style="background:#10b981"></span>Winning</span>` +
+          `<span><span class="legend-dot" style="background:#f43f5e"></span>Losing</span>` +
+          `<span><span class="legend-dot" style="background:#94a3b8"></span>Locked</span>` +
+          opLegend;
+      } else {
+        legendItems.innerHTML =
+          `<span><span class="legend-dot" style="background:#2563eb"></span>Legal (deg &le; 3)</span>` +
+          `<span><span class="legend-dot" style="background:#94a3b8"></span>Locked (deg &ge; 4)</span>` +
+          opLegend;
+      }
+      const m = totalEdges(adj);
+      const legalCount = currentAnalysis ? currentAnalysis.moves.length : 0;
+      graphMetaEl.textContent = `|V|=${verts.length}  |E|=${m}  Legal=${legalCount}`;
+    }
+
+    function ensureAnimLoop() {
+      if (animFrameId !== null) return;
+      function tick() {
+        const now = performance.now();
+        animations = animations.filter((a) => now - a.start < a.duration);
+        render();
+        if (animations.length > 0) animFrameId = requestAnimationFrame(tick);
+        else animFrameId = null;
+      }
+      animFrameId = requestAnimationFrame(tick);
+    }
+
+    function syncSlider() {
+      zoomSlider.value = String(Math.max(25, Math.min(400, Math.round(rOps.zoom * 100))));
+    }
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width * dpr));
+      const h = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      render();
+    }
+
+    function render() {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const ox = rOps.offsetX, oy = rOps.offsetY, z = rOps.zoom;
+      const r = rOps.radius * rOps.radiusZoom;
+      const now = performance.now();
+
+      const legalSet = new Set(currentAnalysis ? currentAnalysis.moves : []);
+
+      // 1. Base edges
+      ctx.save();
+      ctx.strokeStyle = '#1f2937';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let i = 0; i < verts.length; i++) {
+        const vi = verts[i];
+        const s = adj.get(vi.id);
+        if (!s) continue;
+        const x1 = z * vi.x + ox, y1 = z * vi.y + oy;
+        for (let j = i + 1; j < verts.length; j++) {
+          if (s.has(verts[j].id)) {
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(z * verts[j].x + ox, z * verts[j].y + oy);
+          }
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. Hover preview (OR: created cyan / merged amber; XOR: created cyan / canceled rose)
+      if (!gameOver && hoverVIdx >= 0 && legalSet.has(hoverVIdx) && verts[hoverVIdx]) {
+        const hv = verts[hoverVIdx];
+        const nbrObjs = Array.from(adj.get(hv.id) || [])
+          .map((nid) => verts.find((x) => x.id === nid))
+          .filter(Boolean);
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.setLineDash([7, 5]);
+        ctx.lineWidth = 3.8;
+        for (let i = 0; i < nbrObjs.length; i++) {
+          for (let j = i + 1; j < nbrObjs.length; j++) {
+            const a = nbrObjs[i], b = nbrObjs[j];
+            const existed = hasEdge(adj, a.id, b.id);
+            if (!existed) {
+              ctx.strokeStyle = '#06b6d4'; // created
+            } else {
+              ctx.strokeStyle = ruleSet === 'or' ? '#f59e0b' : '#f43f5e'; // merged (OR) vs canceled (XOR)
+            }
+            ctx.beginPath();
+            ctx.moveTo(z * a.x + ox, z * a.y + oy);
+            ctx.lineTo(z * b.x + ox, z * b.y + oy);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // 3. Animations
+      for (const a of animations) {
+        const t = Math.min(1, (now - a.start) / a.duration);
+        const alpha = 1 - t;
+        ctx.save();
+        ctx.lineCap = 'round';
+        if (a.type === 'create') {
+          ctx.strokeStyle = `rgba(6, 182, 212, ${alpha})`;
+          ctx.shadowColor = '#06b6d4';
+          ctx.shadowBlur = 10;
+          ctx.lineWidth = 6 * (1 - 0.45 * t);
+          ctx.beginPath();
+          ctx.moveTo(z * a.x1 + ox, z * a.y1 + oy);
+          ctx.lineTo(z * a.x2 + ox, z * a.y2 + oy);
+          ctx.stroke();
+        } else if (a.type === 'merge') {
+          ctx.strokeStyle = `rgba(245, 158, 11, ${alpha})`;
+          ctx.shadowColor = '#f59e0b';
+          ctx.shadowBlur = 10;
+          ctx.lineWidth = 6.5 * (1 - 0.45 * t);
+          ctx.beginPath();
+          ctx.moveTo(z * a.x1 + ox, z * a.y1 + oy);
+          ctx.lineTo(z * a.x2 + ox, z * a.y2 + oy);
+          ctx.stroke();
+        } else if (a.type === 'cancel') {
+          ctx.strokeStyle = `rgba(244, 63, 94, ${alpha})`;
+          ctx.shadowColor = '#f43f5e';
+          ctx.shadowBlur = 10;
+          ctx.lineWidth = 6 * (1 - 0.4 * t);
+          ctx.setLineDash([8, 4]);
+          ctx.beginPath();
+          ctx.moveTo(z * a.x1 + ox, z * a.y1 + oy);
+          ctx.lineTo(z * a.x2 + ox, z * a.y2 + oy);
+          ctx.stroke();
+        } else if (a.type === 'pop') {
+          ctx.strokeStyle = a.player === 1 ? `rgba(37, 99, 235, ${alpha})` : `rgba(217, 119, 6, ${alpha})`;
+          ctx.lineWidth = 3.5 * alpha;
+          ctx.beginPath();
+          ctx.arc(z * a.x1 + ox, z * a.y1 + oy, r * (1 + 1.5 * t), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 4. Vertices
+      for (let i = 0; i < verts.length; i++) {
+        const v = verts[i];
+        const vx = z * v.x + ox, vy = z * v.y + oy;
+        const deg = (adj.get(v.id) || new Set()).size;
+        const isLegal = legalSet.has(i);
+        const isHover = hoverVIdx === i;
+
+        let fill = '#94a3b8';
+        let badge = null;
+        if (isLegal) {
+          fill = '#2563eb';
+          if (showMathLab && currentAnalysis) {
+            const ev = currentAnalysis.moveEval.get(i);
+            if (ev && ev.winning !== null) {
+              fill = ev.winning ? '#10b981' : '#f43f5e';
+              badge = winCond === 'normal' ? '→' + ev.nextGrundy : (ev.winning ? 'WIN' : 'LOSE');
+            }
+          }
+        }
+
+        ctx.save();
+        ctx.shadowBlur = isLegal ? (isHover ? 14 : 7) : 3;
+        ctx.shadowColor = isLegal ? fill + '99' : 'rgba(0,0,0,0.2)';
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.arc(vx, vy, r * (isHover && isLegal ? 1.14 : 1.0), 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 ${Math.round(Math.max(10, r * 0.9))}px -apple-system, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(deg), vx, vy + 0.5);
+
+        if (badge) {
+          ctx.fillStyle = fill;
+          ctx.font = '700 11px ui-monospace, monospace';
+          ctx.fillText(badge, vx, vy - r - 9);
+        }
+        ctx.restore();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Pointer, Drag, Pan, Pinch, Wheel Interaction
+    // -------------------------------------------------------------------------
+    function canvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function findVertexIdxAt(sx, sy) {
+      const gpos = rOps.screenToGraph(sx, sy);
+      const maxR = (2.1 * rOps.radius * rOps.radiusZoom) / rOps.zoom;
+      let best = -1, bestSq = maxR * maxR;
+      for (let i = 0; i < verts.length; i++) {
+        const dx = verts[i].x - gpos.x, dy = verts[i].y - gpos.y;
+        const sq = dx * dx + dy * dy;
+        if (sq < bestSq) { bestSq = sq; best = i; }
+      }
+      return best;
+    }
+
+    const activePointers = new Map();
+    let primaryPointerId = null;
+    let clickedVIdx = -1;
+    let isVertexMoving = false;
+    let isPanning = false;
+    let downX = 0, downY = 0, lastX = 0, lastY = 0;
+    let wasPinching = false, lastPinchDist = 0;
+
+    function pinchMetrics() {
+      const pts = Array.from(activePointers.values());
+      return {
+        dist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y),
+        cx: (pts[0].x + pts[1].x) / 2,
+        cy: (pts[0].y + pts[1].y) / 2,
+      };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      const pt = canvasCoords(e);
+      activePointers.set(e.pointerId, pt);
+
+      if (activePointers.size === 2) {
+        wasPinching = true;
+        primaryPointerId = null;
+        clickedVIdx = -1;
+        isVertexMoving = false;
+        lastPinchDist = pinchMetrics().dist;
+        return;
+      }
+      if (activePointers.size === 1 && !wasPinching) {
+        primaryPointerId = e.pointerId;
+        downX = lastX = pt.x;
+        downY = lastY = pt.y;
+        clickedVIdx = findVertexIdxAt(pt.x, pt.y);
+        isVertexMoving = false;
+        isPanning = false;
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const pt = canvasCoords(e);
+      if (!activePointers.has(e.pointerId)) {
+        const vi = findVertexIdxAt(pt.x, pt.y);
+        if (vi !== hoverVIdx) {
+          hoverVIdx = vi;
+          render();
+        }
+        return;
+      }
+      activePointers.set(e.pointerId, pt);
+
+      if (activePointers.size >= 2) {
+        const m = pinchMetrics();
+        if (lastPinchDist > 1 && m.dist > 1) {
+          rOps.zoomAround(m.dist / lastPinchDist, m.cx, m.cy);
+          syncSlider();
+          render();
+        }
+        lastPinchDist = m.dist;
+        return;
+      }
+      if (wasPinching || e.pointerId !== primaryPointerId) return;
+
+      const movedSq = (pt.x - downX) ** 2 + (pt.y - downY) ** 2;
+      if (clickedVIdx >= 0) {
+        if (!isVertexMoving && movedSq > TOUCH_SLOP * TOUCH_SLOP) isVertexMoving = true;
+        if (isVertexMoving) {
+          const gpos = rOps.screenToGraph(pt.x, pt.y);
+          verts[clickedVIdx].x = gpos.x;
+          verts[clickedVIdx].y = gpos.y;
+          render();
+        }
+      } else {
+        if (movedSq > TOUCH_SLOP * TOUCH_SLOP) isPanning = true;
+        if (isPanning) {
+          rOps.panBy(pt.x - lastX, pt.y - lastY);
+          render();
+        }
+      }
+      lastX = pt.x;
+      lastY = pt.y;
+    });
+
+    function finishPointer(e, canceled) {
+      if (!activePointers.has(e.pointerId)) return;
+      const pt = canvasCoords(e);
+      activePointers.delete(e.pointerId);
+
+      if (activePointers.size < 2) lastPinchDist = 0;
+      if (wasPinching) {
+        if (activePointers.size === 0) wasPinching = false;
+        return;
+      }
+      if (e.pointerId !== primaryPointerId) return;
+      primaryPointerId = null;
+
+      if (!canceled && !isVertexMoving && !isPanning && !gameOver && !aiThinking) {
+        if (!(oppMode === 'ai' && currentPlayer === aiPlayer)) {
+          const vi = findVertexIdxAt(pt.x, pt.y);
+          if (vi >= 0) executeVertexMove(vi, false);
+        }
+      } else if (!canceled && isVertexMoving) {
+        pushHistory();
+      }
+
+      clickedVIdx = -1;
+      isVertexMoving = false;
+      isPanning = false;
+    }
+
+    canvas.addEventListener('pointerup', (e) => finishPointer(e, false));
+    canvas.addEventListener('pointercancel', (e) => finishPointer(e, true));
+    canvas.addEventListener('pointerleave', () => {
+      if (hoverVIdx !== -1) { hoverVIdx = -1; render(); }
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const pt = canvasCoords(e);
+      rOps.zoomAround(e.deltaY < 0 ? 1.12 : 1 / 1.12, pt.x, pt.y);
+      syncSlider();
+      render();
+    }, { passive: false });
+
+    // -------------------------------------------------------------------------
+    // Controls
+    // -------------------------------------------------------------------------
+    function doUndo() {
+      if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; aiThinking = false; }
+      if (history.length <= 1) return;
+      if (oppMode === 'ai' && history.length >= 3 && currentPlayer !== aiPlayer) {
+        history.pop();
+        history.pop();
+      } else {
+        history.pop();
+      }
+      restoreSnapshot(history[history.length - 1]);
+      analyzePosition();
+      updateUI();
+      render();
+    }
+
+    function doSpread() {
+      if (verts.length === 0) return;
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      const pad = Math.min(Math.max(40, rOps.radius * rOps.radiusZoom * 2.5), Math.min(w, h) * 0.15);
+      const tl = rOps.screenToGraph(pad, pad);
+      const br = rOps.screenToGraph(w - pad, h - pad);
+      const cx = (tl.x + br.x) / 2, cy = (tl.y + br.y) / 2;
+      if (verts.length === 1) {
+        verts[0].x = cx; verts[0].y = cy;
+      } else {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const v of verts) {
+          if (v.x < minX) minX = v.x;
+          if (v.x > maxX) maxX = v.x;
+          if (v.y < minY) minY = v.y;
+          if (v.y > maxY) maxY = v.y;
+        }
+        const sx = maxX - minX, sy = maxY - minY;
+        for (const v of verts) {
+          v.x = sx > 1e-3 ? tl.x + ((v.x - minX) / sx) * (br.x - tl.x) : cx;
+          v.y = sy > 1e-3 ? tl.y + ((v.y - minY) / sy) * (br.y - tl.y) : cy;
+        }
+      }
+      pushHistory();
+      render();
+    }
+
+    document.getElementById('ruleOR').addEventListener('click', () => {
+      if (ruleSet === 'or') return;
+      ruleSet = 'or';
+      loadBoard(boardIdx);
+    });
+    document.getElementById('ruleXOR').addEventListener('click', () => {
+      if (ruleSet === 'xor') return;
+      ruleSet = 'xor';
+      loadBoard(boardIdx);
+    });
+    document.getElementById('winNormal').addEventListener('click', () => {
+      if (winCond === 'normal') return;
+      winCond = 'normal';
+      loadBoard(boardIdx);
+    });
+    document.getElementById('winMisere').addEventListener('click', () => {
+      if (winCond === 'misere') return;
+      winCond = 'misere';
+      loadBoard(boardIdx);
+    });
+    document.getElementById('oppAI').addEventListener('click', () => {
+      oppMode = 'ai';
+      loadBoard(boardIdx);
+    });
+    document.getElementById('opp2P').addEventListener('click', () => {
+      oppMode = '2p';
+      loadBoard(boardIdx);
+    });
+    btnMathLab.addEventListener('click', () => {
+      showMathLab = !showMathLab;
+      updateUI();
+      render();
+    });
+    btnSwapFirst.addEventListener('click', () => {
+      if (oppMode !== 'ai') return;
+      aiPlayer = aiPlayer === 2 ? 1 : 2;
+      loadBoard(boardIdx);
+    });
+
+    zoomSlider.addEventListener('input', () => {
+      const targetZoom = Number(zoomSlider.value) / 100;
+      rOps.zoomAround(targetZoom / rOps.zoom, canvas.clientWidth / 2, canvas.clientHeight / 2);
+      render();
+    });
+    function stepZoom(delta) {
+      const target = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, rOps.zoom + delta));
+      rOps.zoomAround(target / rOps.zoom, canvas.clientWidth / 2, canvas.clientHeight / 2);
+      syncSlider();
+      render();
+    }
+    document.getElementById('btnZoomOut').addEventListener('click', () => stepZoom(-0.25));
+    document.getElementById('btnZoomIn').addEventListener('click', () => stepZoom(0.25));
+    document.getElementById('btnPrev').addEventListener('click', () => loadBoard(boardIdx - 1));
+    document.getElementById('btnNext').addEventListener('click', () => loadBoard(boardIdx + 1));
+    document.getElementById('btnUndo').addEventListener('click', doUndo);
+    document.getElementById('btnSpread').addEventListener('click', doSpread);
+    document.getElementById('btnReset').addEventListener('click', () => loadBoard(boardIdx));
+    document.getElementById('btnRematch').addEventListener('click', () => loadBoard(boardIdx));
+    document.getElementById('btnNextBoard').addEventListener('click', () => loadBoard(boardIdx + 1));
+
+    function closeSidebar() {
+      helpSidebar.classList.remove('open');
+      sidebarBackdrop.hidden = true;
+    }
+
+    document.getElementById('btnHelp').addEventListener('click', () => {
+      if (window.innerWidth < 900) {
+        helpSidebar.classList.add('open');
+        sidebarBackdrop.hidden = false;
+      } else {
+        helpSidebar.scrollTo({ top: 0, behavior: 'smooth' });
+        helpSidebar.classList.add('flash');
+        setTimeout(() => helpSidebar.classList.remove('flash'), 600);
+      }
+    });
+    btnSidebarClose.addEventListener('click', closeSidebar);
+    sidebarBackdrop.addEventListener('click', closeSidebar);
+
+    // Debug hook for automated verification
+    window.__NIM_DEBUG__ = {
+      getBoardCount: () => BOARDS.length,
+      loadBoard,
+      setConfig: (opts) => {
+        if (opts.ruleSet) ruleSet = opts.ruleSet;
+        if (opts.winCond) winCond = opts.winCond;
+        if (opts.oppMode) oppMode = opts.oppMode;
+        if (typeof opts.showMathLab === 'boolean') showMathLab = opts.showMathLab;
+        loadBoard(boardIdx);
+      },
+      getAnalysis: () => currentAnalysis,
+      getState: () => ({
+        vCount: verts.length,
+        eCount: totalEdges(adj),
+        currentPlayer,
+        moveCount,
+        gameOver,
+        winner,
+        legalMoves: currentAnalysis ? currentAnalysis.moves.length : 0,
+      }),
+      playMoveIndex: (idx) => {
+        if (!currentAnalysis || currentAnalysis.moves[idx] === undefined) return false;
+        return executeVertexMove(currentAnalysis.moves[idx], false);
+      },
+      setHover: (vIdx) => { hoverVIdx = vIdx; render(); },
+    };
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 900) closeSidebar();
+      resizeCanvas();
+    });
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => resizeCanvas()).observe(canvas.parentElement);
+    }
+    resizeCanvas();
+    loadBoard(0);
+  })();
+  </script>
+</body>
+</html>

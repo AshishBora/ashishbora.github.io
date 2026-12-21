@@ -3,59 +3,90 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ReduceIt</title>
+  <title>ReduceIt — Classic</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="app">
-    <div class="top-bar">
-      <button id="btnPrev" class="btn btn-nav" type="button">Prev</button>
-      <div class="title-block">
-        <div id="puzzleTitle" class="puzzle-title">Puzzle 1</div>
-        <div id="puzzleStats" class="puzzle-stats">moves = 0, best = __</div>
+  <div class="page-shell">
+    <!-- Left Help / How to Play Sidebar (desktop column, mobile slide-over drawer) -->
+    <aside id="helpSidebar" class="help-sidebar" aria-label="How to Play">
+      <div class="sidebar-header">
+        <a class="back-link" href="../">&larr; Back to Games</a>
+        <button id="btnSidebarClose" class="sidebar-close" type="button" aria-label="Close help">&times;</button>
       </div>
-      <button id="btnNext" class="btn btn-nav" type="button">Next</button>
-    </div>
 
-    <div class="progress-track" aria-hidden="true">
-      <div id="progressFill" class="progress-fill"></div>
-    </div>
+      <nav class="mode-nav" aria-label="ReduceIt modes">
+        <a class="mode-pill active" href="index.html">Classic</a>
+        <a class="mode-pill" href="quantum.html">Quantum</a>
+        <a class="mode-pill" href="nim.html">Two-Player Nim</a>
+      </nav>
 
-    <div class="canvas-wrap">
-      <canvas id="graphCanvas"></canvas>
-      <div id="victoryBanner" class="victory-banner"></div>
-    </div>
+      <div class="sidebar-card">
+        <h2>ReduceIt: Classic</h2>
+        <p class="sidebar-lead">
+          Eliminate every vertex by applying graph-reduction moves until the board is empty!
+        </p>
 
-    <div class="zoom-bar">
-      <button id="btnZoomOut" class="zoom-icon-btn" type="button" aria-label="Zoom out" title="Zoom out">
-        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zM7 9h5v1H7z"/></svg>
-      </button>
-      <input id="zoomSlider" type="range" min="25" max="400" value="100" aria-label="Zoom" />
-      <button id="btnZoomIn" class="zoom-icon-btn" type="button" aria-label="Zoom in" title="Zoom in">
-        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zm2.5-4h-2v2H9v-2H7V9h2V7h1v2h2v1z"/></svg>
-      </button>
-    </div>
+        <img class="sidebar-diagram" src="instructions.svg" alt="Double tap a vertex of degree no more than 3 or select a triangle." />
 
-    <div class="bottom-bar">
-      <button id="btnHelp" class="btn" type="button">Help</button>
-      <button id="btnRestart" class="btn" type="button">Restart</button>
-      <button id="btnClear" class="btn" type="button">Clear</button>
-      <button id="btnSpread" class="btn" type="button">Spread</button>
-      <button id="btnUndo" class="btn" type="button">Undo</button>
-    </div>
-  </div>
+        <h3>Transformations</h3>
+        <ul class="sidebar-list">
+          <li><strong>Dead-End / Leaf (deg &le; 1):</strong> Double-tap an isolated vertex or leaf to delete it.</li>
+          <li><strong>Series (deg 2):</strong> Double-tap a degree-2 vertex to delete it and connect its 2 neighbors (auto-merges parallel edges).</li>
+          <li><strong>Wye-Delta (Y-&Delta;, deg 3):</strong> Double-tap a degree-3 vertex to replace it with a triangle among its 3 neighbors (no duplicate edges added).</li>
+          <li><strong>Delta-Wye (&Delta;-Y):</strong> Tap all 3 vertices of a triangle (turns green) to replace the 3 triangle edges with a new central degree-3 vertex!</li>
+        </ul>
 
-  <!-- Help modal -->
-  <div id="helpModal" class="modal-backdrop" hidden>
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2>Help</h2>
-        <button id="btnHelpClose" class="modal-close" type="button" aria-label="Close">&times;</button>
+        <h3>Controls</h3>
+        <ul class="sidebar-list">
+          <li><strong>Tap / Double-tap:</strong> Select vertex (green) or apply Y-&Delta; on deg &le; 3.</li>
+          <li><strong>Drag vertex:</strong> Reposition any node to untangle crossings.</li>
+          <li><strong>Drag canvas / Scroll / Pinch:</strong> Pan and zoom freely.</li>
+          <li><strong>Spread / Undo / Clear:</strong> Re-fit nodes, step back, or clear selection.</li>
+        </ul>
       </div>
-      <p class="help-text">The aim is to eliminate all vertices by a sequence of these four transformations:</p>
-      <img class="help-img" src="instructions.svg" alt="Double tap a vertex of degree no more than 3 or select a triangle." />
-      <p class="help-text">The transformations 2 and 3 do NOT add a new edge if it already exists.</p>
-    </div>
+    </aside>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Right Main Game Column -->
+    <main class="app">
+      <div class="top-bar">
+        <button id="btnPrev" class="btn btn-nav" type="button">Prev</button>
+        <div class="title-block">
+          <div id="puzzleTitle" class="puzzle-title">Puzzle 1</div>
+          <div id="puzzleStats" class="puzzle-stats">moves = 0, best = __</div>
+        </div>
+        <button id="btnNext" class="btn btn-nav" type="button">Next</button>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="graphCanvas"></canvas>
+        <div id="victoryBanner" class="victory-banner"></div>
+      </div>
+
+      <div class="zoom-bar">
+        <button id="btnZoomOut" class="zoom-icon-btn" type="button" aria-label="Zoom out" title="Zoom out">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zM7 9h5v1H7z"/></svg>
+        </button>
+        <input id="zoomSlider" type="range" min="25" max="400" value="100" aria-label="Zoom" />
+        <button id="btnZoomIn" class="zoom-icon-btn" type="button" aria-label="Zoom in" title="Zoom in">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zm2.5-4h-2v2H9v-2H7V9h2V7h1v2h2v1z"/></svg>
+        </button>
+      </div>
+
+      <div class="bottom-bar">
+        <button id="btnHelp" class="btn" type="button">Help</button>
+        <button id="btnRestart" class="btn" type="button">Restart</button>
+        <button id="btnClear" class="btn" type="button">Clear</button>
+        <button id="btnSpread" class="btn" type="button">Spread</button>
+        <button id="btnUndo" class="btn" type="button">Undo</button>
+      </div>
+    </main>
   </div>
 
   <!-- Restart confirmation modal -->

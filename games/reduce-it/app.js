@@ -7,7 +7,7 @@
   const MIN_PUZZLE = 1;
   const MAX_PUZZLE = PUZZLES.length;
   const MEMORY_SIZE = 1000;
-  const TOUCH_SLOP = 8;
+  const TOUCH_SLOP = 8; // CSS px
   const KEY_CURRENT_PUZZLE = 'reduceit_current_puzzle';
   const KEY_PUZZLE_PREFIX = 'reduceit_state_';
 
@@ -18,7 +18,9 @@
   const victoryEl = document.getElementById('victoryBanner');
   const progressFill = document.getElementById('progressFill');
   const zoomSlider = document.getElementById('zoomSlider');
-  const helpModal = document.getElementById('helpModal');
+  const helpSidebar = document.getElementById('helpSidebar');
+  const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+  const btnSidebarClose = document.getElementById('btnSidebarClose');
   const restartModal = document.getElementById('restartModal');
 
   const rOps = new RenderOptions();
@@ -28,7 +30,8 @@
   let history = [];
   let selectedVertices = new Set();
 
-  const activePointers = new Map();
+  // Pointer & pinch tracking
+  const activePointers = new Map(); // pointerId -> {x, y}
   let primaryPointerId = null;
   let clickedVertex = null;
   let isDownOnVertex = false;
@@ -41,15 +44,25 @@
   let lastPinchDist = 0;
 
   function storageGet(key) {
-    try { return window.localStorage.getItem(key); } catch (_) { return null; }
+    try {
+      return window.localStorage.getItem(key);
+    } catch (_) {
+      return null;
+    }
   }
 
   function storageSet(key, value) {
-    try { window.localStorage.setItem(key, value); } catch (_) {}
+    try {
+      window.localStorage.setItem(key, value);
+    } catch (_) {
+      // ignore quota / private-mode errors
+    }
   }
 
   function clearSelection() {
-    for (const v of selectedVertices) v.status = 0;
+    for (const v of selectedVertices) {
+      v.status = 0;
+    }
     selectedVertices.clear();
   }
 
@@ -60,7 +73,9 @@
 
   function addHistoryState() {
     history.push(puzzle.toData());
-    if (history.length > MEMORY_SIZE) history.shift();
+    if (history.length > MEMORY_SIZE) {
+      history.shift();
+    }
   }
 
   function getInitialPuzzleData(num) {
@@ -75,6 +90,7 @@
   }
 
   function fitInitialViewport() {
+    // Fit the 0..800 initial puzzle coordinate range nicely inside the canvas
     const w = canvas.clientWidth || 360;
     const h = canvas.clientHeight || 480;
     const scale = Math.min((w - 48) / 800, (h - 48) / 800, 1.0);
@@ -94,7 +110,11 @@
     if (!forget) {
       const saved = storageGet(KEY_PUZZLE_PREFIX + puzzleNum);
       if (saved) {
-        try { dataToLoad = JSON.parse(saved); } catch (_) { dataToLoad = initData; }
+        try {
+          dataToLoad = JSON.parse(saved);
+        } catch (_) {
+          dataToLoad = initData;
+        }
       }
     }
 
@@ -147,6 +167,7 @@
     const oy = rOps.offsetY;
     const z = rOps.zoom;
 
+    // Draw edges
     ctx.save();
     ctx.strokeStyle = '#101010';
     ctx.lineWidth = 4.5;
@@ -163,6 +184,7 @@
     ctx.stroke();
     ctx.restore();
 
+    // Draw vertices with soft glow
     const r = rOps.radius * rOps.radiusZoom;
     for (const v of puzzle.vertices) {
       const vx = z * v.x + ox;
@@ -286,9 +308,13 @@
     const pt = canvasCoords(e);
     activePointers.delete(e.pointerId);
 
-    if (activePointers.size < 2) lastPinchDist = 0;
+    if (activePointers.size < 2) {
+      lastPinchDist = 0;
+    }
     if (wasPinching) {
-      if (activePointers.size === 0) wasPinching = false;
+      if (activePointers.size === 0) {
+        wasPinching = false;
+      }
       return;
     }
     if (e.pointerId !== primaryPointerId) return;
@@ -330,7 +356,9 @@
         clearSelection();
         puzzle.wyeDelta(target);
         addHistoryState();
-        if (puzzle.vertices.size === 0) puzzle.updateBestMoves();
+        if (puzzle.vertices.size === 0) {
+          puzzle.updateBestMoves();
+        }
         updateUI();
       }
     }
@@ -345,6 +373,7 @@
   canvas.addEventListener('pointerup', (e) => finishPointer(e, false));
   canvas.addEventListener('pointercancel', (e) => finishPointer(e, true));
 
+  // Desktop mouse wheel zoom around cursor
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     const pt = canvasCoords(e);
@@ -354,12 +383,16 @@
     render();
   }, { passive: false });
 
+  // Zoom controls
   zoomSlider.addEventListener('input', () => {
     const targetZoom = Number(zoomSlider.value) / 100.0;
     const cx = canvas.clientWidth / 2;
     const cy = canvas.clientHeight / 2;
-    if (rOps.zoom > 0) rOps.zoomAround(targetZoom / rOps.zoom, cx, cy);
-    else rOps.setZoom(targetZoom);
+    if (rOps.zoom > 0) {
+      rOps.zoomAround(targetZoom / rOps.zoom, cx, cy);
+    } else {
+      rOps.setZoom(targetZoom);
+    }
     render();
   });
 
@@ -375,14 +408,21 @@
   document.getElementById('btnZoomOut').addEventListener('click', () => stepZoom(-0.25));
   document.getElementById('btnZoomIn').addEventListener('click', () => stepZoom(0.25));
 
+  // Navigation & action buttons
   document.getElementById('btnPrev').addEventListener('click', () => {
     savePuzzle();
-    if (puzzleNum > MIN_PUZZLE) { puzzleNum -= 1; startPuzzle(false); }
+    if (puzzleNum > MIN_PUZZLE) {
+      puzzleNum -= 1;
+      startPuzzle(false);
+    }
   });
 
   document.getElementById('btnNext').addEventListener('click', () => {
     savePuzzle();
-    if (puzzleNum < MAX_PUZZLE) { puzzleNum += 1; startPuzzle(false); }
+    if (puzzleNum < MAX_PUZZLE) {
+      puzzleNum += 1;
+      startPuzzle(false);
+    }
   });
 
   document.getElementById('btnClear').addEventListener('click', () => {
@@ -407,7 +447,9 @@
 
   document.getElementById('btnUndo').addEventListener('click', () => {
     const bestMoves = puzzle.bestMoves;
-    if (history.length > 1) history.pop();
+    if (history.length > 1) {
+      history.pop();
+    }
     const last = history[history.length - 1];
     puzzle = new Puzzle();
     puzzle.initFromData(last);
@@ -418,9 +460,25 @@
     render();
   });
 
-  document.getElementById('btnHelp').addEventListener('click', () => { helpModal.hidden = false; });
-  document.getElementById('btnHelpClose').addEventListener('click', () => { helpModal.hidden = true; });
-  helpModal.addEventListener('click', (e) => { if (e.target === helpModal) helpModal.hidden = true; });
+  // Help sidebar (desktop highlight / mobile drawer)
+  function closeSidebar() {
+    if (helpSidebar) helpSidebar.classList.remove('open');
+    if (sidebarBackdrop) sidebarBackdrop.hidden = true;
+  }
+
+  document.getElementById('btnHelp').addEventListener('click', () => {
+    if (!helpSidebar) return;
+    if (window.innerWidth < 900) {
+      helpSidebar.classList.add('open');
+      if (sidebarBackdrop) sidebarBackdrop.hidden = false;
+    } else {
+      helpSidebar.scrollTo({ top: 0, behavior: 'smooth' });
+      helpSidebar.classList.add('flash');
+      setTimeout(() => helpSidebar.classList.remove('flash'), 600);
+    }
+  });
+  if (btnSidebarClose) btnSidebarClose.addEventListener('click', closeSidebar);
+  if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', closeSidebar);
 
   document.getElementById('btnRestart').addEventListener('click', () => { restartModal.hidden = false; });
   const closeRestart = () => { restartModal.hidden = true; };
@@ -436,9 +494,19 @@
     savePuzzle();
   });
 
+  // Init
   const savedNum = parseInt(storageGet(KEY_CURRENT_PUZZLE) || '1', 10);
-  if (savedNum >= MIN_PUZZLE && savedNum <= MAX_PUZZLE) puzzleNum = savedNum;
-  window.addEventListener('resize', resizeCanvas);
+  if (savedNum >= MIN_PUZZLE && savedNum <= MAX_PUZZLE) {
+    puzzleNum = savedNum;
+  }
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 900) closeSidebar();
+    resizeCanvas();
+  });
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => resizeCanvas());
+    ro.observe(canvas.parentElement);
+  }
   resizeCanvas();
   startPuzzle(false);
 })();

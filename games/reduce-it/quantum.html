@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ReduceIt: Quantum Mode (mod2-YD + Ancilla Tokens)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #f8f9fb;
+      color: #141414;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .page-shell {
+      display: flex;
+      width: 100%;
+      height: 100dvh;
+      max-width: 1280px;
+      margin: 0 auto;
+      background: #ffffff;
+    }
+
+    /* Left Help Sidebar */
+    .help-sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      height: 100%;
+      overflow-y: auto;
+      border-right: 1px solid #e5e7eb;
+      background: #f8fafc;
+      padding: 12px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .back-link {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #4b5563;
+      text-decoration: none;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .back-link:hover {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .sidebar-close {
+      display: none;
+      border: none;
+      background: transparent;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      color: #444;
+      padding: 2px 6px;
+    }
+
+    .mode-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .mode-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .mode-pill:hover {
+      background: #d1d5db;
+    }
+
+    .mode-pill.active {
+      background: #7c3aed;
+      color: #ffffff;
+    }
+
+    .sidebar-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 12px 13px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .sidebar-card h2 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .sidebar-card h3 {
+      margin: 12px 0 5px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #4b5563;
+    }
+
+    .sidebar-lead {
+      margin: 0 0 8px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #374151;
+    }
+
+    .sidebar-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #374151;
+    }
+
+    .sidebar-list li {
+      margin-bottom: 6px;
+    }
+
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 90;
+    }
+
+    .sidebar-backdrop[hidden] {
+      display: none;
+    }
+
+    .help-sidebar.flash {
+      box-shadow: inset 0 0 0 2px #7c3aed;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+      height: 100dvh;
+      padding: 6px 10px 8px;
+      gap: 6px;
+      background: #ffffff;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .title-block {
+      flex: 1;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .puzzle-title {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-mode {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #f3e8ff;
+      color: #6d28d9;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    .puzzle-stats {
+      font-size: 12.5px;
+      color: #444;
+      margin-top: 2px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-pill strong {
+      color: #141414;
+    }
+
+    .stat-ancilla {
+      color: #6d28d9;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #e3e6ea;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00b894, #06b6d4);
+      transition: width 180ms ease;
+    }
+
+    /* Hint Drawer */
+    .hint-box {
+      background: #faf5ff;
+      border: 1px solid #d8b4fe;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #3b0764;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hint-box[hidden] {
+      display: none;
+    }
+
+    .hint-close {
+      border: none;
+      background: transparent;
+      color: #6d28d9;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+    }
+
+    #graphCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #graphCanvas:active {
+      cursor: grabbing;
+    }
+
+    #graphCanvas.ancilla-cursor {
+      cursor: crosshair;
+    }
+
+    /* Overlays inside canvas */
+    .overlay-banner {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: calc(100% - 20px);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.11);
+      z-index: 10;
+    }
+
+    .overlay-banner[hidden] {
+      display: none;
+    }
+
+    .banner-deadlock {
+      background: #fff1f2;
+      border: 1.5px solid #fda4af;
+      color: #9f1239;
+    }
+
+    .banner-nudge {
+      background: #f5f3ff;
+      border: 1.5px solid #c4b5fd;
+      color: #5b21b6;
+    }
+
+    .banner-ancilla {
+      background: #fefce8;
+      border: 1.5px solid #f59e0b;
+      color: #78350f;
+    }
+
+    .banner-btn {
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      background: #141414;
+      color: #fff;
+    }
+
+    .banner-btn.btn-purple {
+      background: #7c3aed;
+      color: #fff;
+    }
+
+    .banner-btn.btn-secondary {
+      background: #e5e7eb;
+      color: #141414;
+    }
+
+    .victory-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid #00b894;
+      border-radius: 14px;
+      padding: 20px 26px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+      z-index: 20;
+      min-width: 260px;
+    }
+
+    .victory-card[hidden] {
+      display: none;
+    }
+
+    .victory-stars {
+      font-size: 32px;
+      letter-spacing: 4px;
+      color: #f59e0b;
+      margin-bottom: 4px;
+    }
+
+    .victory-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #065f46;
+    }
+
+    .victory-sub {
+      font-size: 13px;
+      color: #444;
+      margin: 6px 0 14px;
+    }
+
+    .victory-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Legend strip */
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+      font-size: 11.5px;
+      color: #555;
+      flex-wrap: wrap;
+    }
+
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: -1px;
+    }
+
+    .zoom-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    .zoom-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      border-radius: 50%;
+      cursor: pointer;
+      padding: 4px;
+      color: #555;
+    }
+
+    .zoom-icon-btn:active {
+      background: #eaecef;
+    }
+
+    .zoom-icon-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    #zoomSlider {
+      flex: 1;
+      height: 24px;
+      accent-color: #00b894;
+      cursor: pointer;
+    }
+
+    .bottom-bar {
+      display: grid;
+      grid-template-columns: 1.5fr repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .btn {
+      height: 44px;
+      border: none;
+      border-radius: 7px;
+      background: #e2e5e9;
+      color: #141414;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.35px;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 0 6px;
+      white-space: nowrap;
+      transition: background 120ms, transform 80ms;
+    }
+
+    .btn:active {
+      background: #cbd0d6;
+      transform: scale(0.98);
+    }
+
+    .btn-nav {
+      min-width: 68px;
+      padding: 0 12px;
+      font-size: 12px;
+      height: 40px;
+    }
+
+    .btn-ancilla {
+      background: #ede9fe;
+      color: #5b21b6;
+      border: 1.5px solid #c4b5fd;
+    }
+
+    .btn-ancilla.active {
+      background: linear-gradient(135deg, #7c3aed, #d97706);
+      color: #ffffff;
+      border-color: #7c3aed;
+      box-shadow: 0 0 12px rgba(124, 58, 237, 0.4);
+    }
+
+    .btn-ancilla:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-hint {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .btn-hint.active {
+      background: #f59e0b;
+      color: #ffffff;
+    }
+
+    /* Level select & Help modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 12px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 85dvh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .modal-close {
+      border: none;
+      background: transparent;
+      font-size: 22px;
+      cursor: pointer;
+      color: #444;
+      padding: 2px 6px;
+    }
+
+    .help-list {
+      margin: 8px 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #222;
+    }
+
+    .help-list li {
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 899px) {
+      .help-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(310px, 86vw);
+        z-index: 100;
+        transform: translateX(-105%);
+        transition: transform 200ms ease;
+        box-shadow: 6px 0 24px rgba(0, 0, 0, 0.18);
+      }
+
+      .help-sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-close {
+        display: inline-block;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .bottom-bar {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .puzzle-title {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <aside id="helpSidebar" class="help-sidebar" aria-label="How to Play">
+      <div class="sidebar-header">
+        <a class="back-link" href="../">&larr; Back to Games</a>
+        <button id="btnSidebarClose" class="sidebar-close" type="button" aria-label="Close help">&times;</button>
+      </div>
+
+      <nav class="mode-nav" aria-label="ReduceIt modes">
+        <a class="mode-pill" href="index.html">Classic</a>
+        <a class="mode-pill active" href="quantum.html">Quantum</a>
+        <a class="mode-pill" href="nim.html">Two-Player Nim</a>
+      </nav>
+
+      <div class="sidebar-card">
+        <h2>Quantum Mode (mod2-YD)</h2>
+        <p class="sidebar-lead">
+          Reduce the graph to <strong>0 vertices</strong> within the level's <strong>Par Ancilla</strong> budget (★★★ for &le; Par).
+        </p>
+
+        <h3>Quantum Move (mod2-YD)</h3>
+        <ul class="sidebar-list">
+          <li>Click any <strong style="color:#00a884">teal vertex (deg &le; 3)</strong> to delete it and toggle every pair among its neighbors <strong>modulo 2</strong>.</li>
+          <li>Missing edges are <strong style="color:#0891b2">created (cyan)</strong>; existing edges are <strong style="color:#e11d48">canceled (rose)</strong>!</li>
+          <li>Hover any deg &le; 3 vertex to preview created vs. canceled edges before clicking.</li>
+        </ul>
+
+        <h3>Ancilla Tokens</h3>
+        <ul class="sidebar-list">
+          <li>Stuck at <strong>&delta; &ge; 4</strong> or a <strong>girth-5 barrier</strong>? Click <strong>Drop Ancilla</strong>, select <strong>1–3 vertices</strong>, then click <strong>Spawn</strong> (or empty canvas).</li>
+          <li>Click the glowing <strong style="color:#7c3aed">purple/gold Ancilla</strong> to fire a surgical mod-2 toggle — e.g. a deg-3 ancilla on a triangle cancels all 3 edges; a deg-2 ancilla on an edge breaks girth-5!</li>
+        </ul>
+
+        <h3>Controls</h3>
+        <ul class="sidebar-list">
+          <li><strong>Click:</strong> Apply mod2-YD (or pick ancilla targets).</li>
+          <li><strong>Drag vertex:</strong> Reposition nodes freely.</li>
+          <li><strong>Drag canvas / Scroll / Pinch:</strong> Pan &amp; zoom.</li>
+          <li><strong>Paper 2 Hint:</strong> Reveals the exact Par strategy.</li>
+        </ul>
+      </div>
+    </aside>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
+
+    <main class="app">
+    <div class="top-bar">
+      <button id="btnPrev" class="btn btn-nav" type="button">Prev</button>
+      <div class="title-block">
+        <div class="puzzle-title">
+          <span class="badge-mode">Quantum</span><span id="levelTitle">Level 1</span>
+        </div>
+        <div id="levelStats" class="puzzle-stats"></div>
+      </div>
+      <button id="btnNext" class="btn btn-nav" type="button">Next</button>
+    </div>
+
+    <div class="progress-track" aria-hidden="true">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+
+    <div id="hintBox" class="hint-box" hidden>
+      <div><strong>Paper 2 Hint:</strong> <span id="hintText"></span></div>
+      <button id="btnHintClose" class="hint-close" type="button" aria-label="Close hint">&times;</button>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="graphCanvas"></canvas>
+
+      <div id="ancillaBanner" class="overlay-banner banner-ancilla" hidden>
+        <span id="ancillaPrompt">Ancilla Mode: Click 1–3 vertices, then click Spawn or empty canvas</span>
+        <button id="btnSpawnAncilla" class="banner-btn btn-purple" type="button" disabled>Spawn (0/3)</button>
+        <button id="btnCancelAncilla" class="banner-btn btn-secondary" type="button">Cancel</button>
+      </div>
+
+      <div id="statusBanner" class="overlay-banner" hidden>
+        <span id="statusText"></span>
+        <div id="statusActions" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      </div>
+
+      <div id="victoryCard" class="victory-card" hidden>
+        <div id="victoryStars" class="victory-stars">★★★</div>
+        <div class="victory-title">Graph Reduced!</div>
+        <div id="victorySub" class="victory-sub"></div>
+        <div class="victory-actions">
+          <button id="btnVictoryReset" class="btn" style="height:36px;padding:0 14px;" type="button">Replay</button>
+          <button id="btnVictoryNext" class="btn btn-ancilla active" style="height:36px;padding:0 14px;" type="button">Next Level</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend-bar">
+      <div class="legend-items">
+        <span><span class="legend-dot" style="background:#00a884"></span>deg &le; 3 (click to mod2-YD)</span>
+        <span><span class="legend-dot" style="background:#e11d48"></span>deg &ge; 4 (locked)</span>
+        <span><span class="legend-dot" style="background:#7c3aed;box-shadow:0 0 0 2px #f59e0b"></span>Ancilla</span>
+        <span style="color:#0891b2;font-weight:600;">+Cyan = created</span>
+        <span style="color:#e11d48;font-weight:600;">&minus;Rose = canceled</span>
+      </div>
+      <span id="graphMeta" style="font-weight:600;color:#333;"></span>
+    </div>
+
+    <div class="zoom-bar">
+      <button id="btnZoomOut" class="zoom-icon-btn" type="button" aria-label="Zoom out" title="Zoom out">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zM7 9h5v1H7z"/></svg>
+      </button>
+      <input id="zoomSlider" type="range" min="25" max="400" value="100" aria-label="Zoom" />
+      <button id="btnZoomIn" class="zoom-icon-btn" type="button" aria-label="Zoom in" title="Zoom in">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zm2.5-4h-2v2H9v-2H7V9h2V7h1v2h2v1z"/></svg>
+      </button>
+    </div>
+
+    <div class="bottom-bar">
+      <button id="btnAncilla" class="btn btn-ancilla" type="button">Drop Ancilla (0)</button>
+      <button id="btnHint" class="btn btn-hint" type="button">Paper 2 Hint</button>
+      <button id="btnUndo" class="btn" type="button">Undo</button>
+      <button id="btnSpread" class="btn" type="button">Spread</button>
+      <button id="btnReset" class="btn" type="button">Reset</button>
+      <button id="btnHelp" class="btn" type="button">Help</button>
+    </div>
+    </main>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const MIN_ZOOM = 0.25;
+    const MAX_ZOOM = 4.0;
+    const TOUCH_SLOP = 8;
+
+    // -------------------------------------------------------------------------
+    // Graph Generators for 10 Curated Signature Levels
+    // -------------------------------------------------------------------------
+    function normalizePositions(pts, pad = 90) {
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const [x, y] of pts) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+      const spanX = Math.max(1e-6, maxX - minX);
+      const spanY = Math.max(1e-6, maxY - minY);
+      const scale = (800 - 2 * pad) / Math.max(spanX, spanY);
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+      return pts.map(([x, y]) => [400 + (x - cx) * scale, 400 + (y - cy) * scale]);
+    }
+
+    function ringPos(n, r, startAngle = -Math.PI / 2, cx = 400, cy = 400) {
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const a = startAngle + (2 * Math.PI * i) / n;
+        pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+      }
+      return pts;
+    }
+
+    function makeOctaEdges(offset) {
+      // 0..5, opposite pairs: (0,5), (1,3), (2,4)
+      // Outer triangle: 0, 1, 2; Inner inverted triangle: 3, 4, 5
+      // Check: 0-5 opp, 1-3 opp, 2-4 opp.
+      // Edges: outer (0,1),(1,2),(2,0); inner (3,4),(4,5),(5,3);
+      // cross: 0 connected to 3,4; 1 connected to 4,5; 2 connected to 5,3
+      const opp = new Set(['0,5', '5,0', '1,3', '3,1', '2,4', '4,2']);
+      const edges = [];
+      for (let i = 0; i < 6; i++) {
+        for (let j = i + 1; j < 6; j++) {
+          if (!opp.has(i + ',' + j)) {
+            edges.push([offset + i, offset + j]);
+          }
+        }
+      }
+      return edges;
+    }
+
+    function makeOctaPos(cx, cy, rOuter, rInner) {
+      // Outer 0,1,2 at angles -90, 30, 150 deg; Inner 3,4,5 at 90, 210, 330 deg
+      // Verify crossing-free: 0(-90) connects to 3(90? wait!)
+      // Wait: 0 connects to 3,4; 1 connects to 4,5; 2 connects to 5,3!
+      // So 0(-90) should be adjacent to 3(-150) and 4(-30)!
+      // Then 1(30) is adjacent to 4(-30) and 5(90)!
+      // Then 2(150) is adjacent to 5(90) and 3(-150)!
+      // That is 100% planar, zero crossings!
+      const deg = (d) => (d * Math.PI) / 180;
+      return [
+        [cx + rOuter * Math.cos(deg(-90)), cy + rOuter * Math.sin(deg(-90))],   // 0
+        [cx + rOuter * Math.cos(deg(30)),  cy + rOuter * Math.sin(deg(30))],    // 1
+        [cx + rOuter * Math.cos(deg(150)), cy + rOuter * Math.sin(deg(150))],   // 2
+        [cx + rInner * Math.cos(deg(-150)), cy + rInner * Math.sin(deg(-150))], // 3
+        [cx + rInner * Math.cos(deg(-30)),  cy + rInner * Math.sin(deg(-30))],  // 4
+        [cx + rInner * Math.cos(deg(90)),   cy + rInner * Math.sin(deg(90))],   // 5
+      ];
+    }
+
+    function buildCuboctahedron() {
+      // 12v, 4-regular, 3D coords (+/-1, +/-1, 0) & permutations, stereographic from (0, 0, 1.35)
+      const c3 = [];
+      for (const a of [-1, 1]) {
+        for (const b of [-1, 1]) {
+          c3.push([a, b, 0]);
+          c3.push([a, 0, b]);
+          c3.push([0, a, b]);
+        }
+      }
+      const edges = [];
+      for (let i = 0; i < 12; i++) {
+        for (let j = i + 1; j < 12; j++) {
+          const d2 = (c3[i][0] - c3[j][0]) ** 2 + (c3[i][1] - c3[j][1]) ** 2 + (c3[i][2] - c3[j][2]) ** 2;
+          if (Math.abs(d2 - 2) < 1e-4) edges.push([i, j]);
+        }
+      }
+      // Project from (0, 0, 1.55) onto z = 0 (square face at z = 1 projects to outer square!)
+      const raw = c3.map(([x, y, z]) => {
+        const denom = 1.55 - z;
+        return [x / denom, y / denom];
+      });
+      return { positions: normalizePositions(raw, 85), edges };
+    }
+
+    function buildIcosahedron() {
+      // 12v, 5-regular, planar Schlegel projection from center of a triangular face!
+      const phi = (1 + Math.sqrt(5)) / 2;
+      const c3 = [];
+      for (const s1 of [-1, 1]) {
+        for (const s2 of [-1, 1]) {
+          c3.push([0, s1, s2 * phi]);
+          c3.push([s1, s2 * phi, 0]);
+          c3.push([s2 * phi, 0, s1]);
+        }
+      }
+      const edges = [];
+      const adj = Array.from({ length: 12 }, () => []);
+      for (let i = 0; i < 12; i++) {
+        for (let j = i + 1; j < 12; j++) {
+          const d2 = (c3[i][0] - c3[j][0]) ** 2 + (c3[i][1] - c3[j][1]) ** 2 + (c3[i][2] - c3[j][2]) ** 2;
+          if (Math.abs(d2 - 4) < 1e-4) {
+            edges.push([i, j]);
+            adj[i].push(j);
+            adj[j].push(i);
+          }
+        }
+      }
+      // Find a triangle face (a, b, c) and project stereographically from its outward normal
+      let face = [0, 1, 2];
+      outer: for (let i = 0; i < 12; i++) {
+        for (const j of adj[i]) {
+          for (const k of adj[i]) {
+            if (j < k && adj[j].includes(k)) {
+              face = [i, j, k];
+              break outer;
+            }
+          }
+        }
+      }
+      const norm = (v) => {
+        const l = Math.hypot(v[0], v[1], v[2]);
+        return [v[0] / l, v[1] / l, v[2] / l];
+      };
+      const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const cross = (a, b) => [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+      ];
+      const nVec = norm([
+        c3[face[0]][0] + c3[face[1]][0] + c3[face[2]][0],
+        c3[face[0]][1] + c3[face[1]][1] + c3[face[2]][1],
+        c3[face[0]][2] + c3[face[1]][2] + c3[face[2]][2],
+      ]);
+      const tmp = Math.abs(nVec[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+      const e1 = norm(cross(tmp, nVec));
+      const e2 = cross(nVec, e1);
+      const raw = c3.map((p) => {
+        const pn = norm(p);
+        const z = dot(pn, nVec);
+        const denom = 1.25 - z;
+        return [dot(pn, e1) / denom, dot(pn, e2) / denom];
+      });
+      return { positions: normalizePositions(raw, 80), edges };
+    }
+
+    function buildDodecahedron() {
+      // 20v, 3-regular, girth 5: 4 concentric pentagons (planar Schlegel)
+      const p0 = ringPos(5, 78, -Math.PI / 2);
+      const p1 = ringPos(5, 165, -Math.PI / 2);
+      const p2 = ringPos(5, 245, -Math.PI / 2 + Math.PI / 5);
+      const p3 = ringPos(5, 330, -Math.PI / 2 + Math.PI / 5);
+      const positions = [...p0, ...p1, ...p2, ...p3];
+      const edges = [];
+      for (let i = 0; i < 5; i++) {
+        edges.push([i, (i + 1) % 5]);
+        edges.push([i, 5 + i]);
+        edges.push([5 + i, 10 + i]);
+        edges.push([5 + i, 10 + ((i + 4) % 5)]);
+        edges.push([10 + i, 15 + i]);
+        edges.push([15 + i, 15 + ((i + 1) % 5)]);
+      }
+      return { positions, edges };
+    }
+
+    function buildC60() {
+      // 60v Buckminsterfullerene (truncated icosahedron), stereographic Schlegel from a pentagon center
+      const phi = (1 + Math.sqrt(5)) / 2;
+      const ico3 = [];
+      for (const s1 of [-1, 1]) {
+        for (const s2 of [-1, 1]) {
+          ico3.push([0, s1, s2 * phi]);
+          ico3.push([s1, s2 * phi, 0]);
+          ico3.push([s2 * phi, 0, s1]);
+        }
+      }
+      const icoAdj = Array.from({ length: 12 }, () => []);
+      for (let i = 0; i < 12; i++) {
+        for (let j = i + 1; j < 12; j++) {
+          const d2 = (ico3[i][0] - ico3[j][0]) ** 2 + (ico3[i][1] - ico3[j][1]) ** 2 + (ico3[i][2] - ico3[j][2]) ** 2;
+          if (Math.abs(d2 - 4) < 1e-4) {
+            icoAdj[i].push(j);
+            icoAdj[j].push(i);
+          }
+        }
+      }
+      const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const cross = (a, b) => [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+      ];
+      const norm = (v) => {
+        const l = Math.hypot(v[0], v[1], v[2]);
+        return [v[0] / l, v[1] / l, v[2] / l];
+      };
+
+      const keyMap = new Map();
+      const c60_3 = [];
+      for (let u = 0; u < 12; u++) {
+        for (const v of icoAdj[u]) {
+          const idx = c60_3.length;
+          keyMap.set(u + ',' + v, idx);
+          c60_3.push([
+            (2 * ico3[u][0] + ico3[v][0]) / 3,
+            (2 * ico3[u][1] + ico3[v][1]) / 3,
+            (2 * ico3[u][2] + ico3[v][2]) / 3,
+          ]);
+        }
+      }
+      const edgeSet = new Set();
+      const edges = [];
+      const addE = (a, b) => {
+        const lo = Math.min(a, b), hi = Math.max(a, b);
+        const k = lo + ',' + hi;
+        if (!edgeSet.has(k)) {
+          edgeSet.add(k);
+          edges.push([lo, hi]);
+        }
+      };
+
+      for (let u = 0; u < 12; u++) {
+        const pu = ico3[u];
+        const uLen2 = dot(pu, pu);
+        const proj = (v) => {
+          const dv = [ico3[v][0] - pu[0], ico3[v][1] - pu[1], ico3[v][2] - pu[2]];
+          const t = dot(dv, pu) / uLen2;
+          return [dv[0] - t * pu[0], dv[1] - t * pu[1], dv[2] - t * pu[2]];
+        };
+        const nbrs = icoAdj[u].slice();
+        const e1 = proj(nbrs[0]);
+        const e2 = cross(pu, e1);
+        nbrs.sort((a, b) => {
+          const pa = proj(a), pb = proj(b);
+          return Math.atan2(dot(pa, e2), dot(pa, e1)) - Math.atan2(dot(pb, e2), dot(pb, e1));
+        });
+        for (let i = 0; i < 5; i++) {
+          addE(keyMap.get(u + ',' + nbrs[i]), keyMap.get(u + ',' + nbrs[(i + 1) % 5]));
+        }
+        for (const v of nbrs) {
+          addE(keyMap.get(u + ',' + v), keyMap.get(v + ',' + u));
+        }
+      }
+
+      // Stereographic projection from pentagon 0 (centered along ico3[0])
+      const nVec = norm(ico3[0]);
+      const tmp = Math.abs(nVec[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+      const e1 = norm(cross(tmp, nVec));
+      const e2 = cross(nVec, e1);
+      const raw = c60_3.map((p) => {
+        const pn = norm(p);
+        const z = dot(pn, nVec);
+        const denom = 1.18 - z;
+        return [dot(pn, e1) / denom, dot(pn, e2) / denom];
+      });
+      return { positions: normalizePositions(raw, 48), edges };
+    }
+
+    const LEVELS = [
+      {
+        name: '1. Cube (Q₃)',
+        subtitle: '8v · Warm-Up',
+        par: 0,
+        hint: 'No ancilla needed! Click any corner of the cube to start; mod-2 cancellation creates triangles and unzips all 8 vertices cleanly.',
+        build() {
+          const inner = ringPos(4, 130, -Math.PI / 4);
+          const outer = ringPos(4, 290, -Math.PI / 4);
+          const edges = [];
+          for (let i = 0; i < 4; i++) {
+            edges.push([i, (i + 1) % 4]);
+            edges.push([4 + i, 4 + ((i + 1) % 4)]);
+            edges.push([i, 4 + i]);
+          }
+          return { positions: [...inner, ...outer], edges };
+        },
+      },
+      {
+        name: '2. K₃,₃ + e',
+        subtitle: '6v · Non-Confluence Trap!',
+        par: 0,
+        hint: 'Watch the extra edge between the two degree-4 vertices on the left! Do NOT click the lonely degree-3 vertex on the left (it turns the graph into a frozen K₅!). Instead, click any degree-3 vertex on the right so its neighborhood contains the extra edge and cancels it!',
+        build() {
+          const positions = [
+            [210, 180], [210, 400], [210, 620], // left side: 0, 1 (extra edge 0-1), 2 (trap!)
+            [590, 180], [590, 400], [590, 620], // right side: 3, 4, 5 (safe!)
+          ];
+          const edges = [[0, 1]];
+          for (let i = 0; i < 3; i++) {
+            for (let j = 3; j < 6; j++) edges.push([i, j]);
+          }
+          return { positions, edges };
+        },
+      },
+      {
+        name: '3. Octahedron (K₂,₂,₂)',
+        subtitle: '6v · δ = 4 Deadlock',
+        par: 1,
+        hint: 'Every vertex has degree 4, so no classical move is legal. Drop 1 degree-3 Ancilla attached to any triangle (e.g. the 3 outer vertices), then click the Ancilla to cancel all 3 triangle edges and drop their degrees to 2!',
+        build() {
+          return { positions: makeOctaPos(400, 400, 290, 120), edges: makeOctaEdges(0) };
+        },
+      },
+      {
+        name: '4. K₆ (Complete Graph)',
+        subtitle: '6v · Non-Minor-Closure!',
+        par: 1,
+        hint: 'Classically impossible, yet quantum-unlockable with just 1 Ancilla! Attach 1 degree-3 Ancilla to any 3 vertices of K₆ and click it: it cancels their entire triangle, dropping all 3 vertices from degree 5 to degree 3!',
+        build() {
+          const positions = ringPos(6, 260, -Math.PI / 2);
+          const edges = [];
+          for (let i = 0; i < 6; i++) {
+            for (let j = i + 1; j < 6; j++) edges.push([i, j]);
+          }
+          return { positions, edges };
+        },
+      },
+      {
+        name: '5. Cuboctahedron',
+        subtitle: '12v · 4-Regular',
+        par: 1,
+        hint: 'Drop 1 degree-3 Ancilla on any triangular face of the Cuboctahedron and click it. Canceling that triangle drops its 3 vertices to degree 2 and unzips all 12 vertices!',
+        build: buildCuboctahedron,
+      },
+      {
+        name: '6. Icosahedron',
+        subtitle: '12v · δ = 5 Barrier!',
+        par: 1,
+        hint: 'Every vertex has degree 5! Drop 1 degree-3 Ancilla on any triangular face (such as the 3 outer corners) and click it — canceling all 3 edges drops all 3 vertices from degree 5 straight down to degree 3!',
+        build: buildIcosahedron,
+      },
+      {
+        name: '7. Dodecahedron (C₂₀)',
+        subtitle: '20v · Girth-5 Barrier!',
+        par: 1,
+        hint: 'Girth 5 means there are NO triangles or 4-cycles, so clicking degree-3 vertices without an ancilla raises neighbor degrees to 4 and deadlocks. Drop 1 degree-2 Ancilla on any single edge (2 adjacent vertices) and click it to cancel that edge — both endpoints drop to degree 2 and unzip the entire Dodecahedron!',
+        build: buildDodecahedron,
+      },
+      {
+        name: '8. Octahedron Pair',
+        subtitle: '12v · octa_chain(2)',
+        par: 2,
+        hint: 'Two 4-regular octahedra joined by a single bridge edge. A single bridge cannot carry an edge-cancellation across blocks, so drop 1 degree-3 Ancilla on a triangle of the left octahedron, unzip it, then drop your 2nd Ancilla on a triangle of the right octahedron!',
+        build() {
+          const left = makeOctaPos(215, 400, 155, 64);
+          const right = makeOctaPos(585, 400, 155, 64);
+          const edges = [...makeOctaEdges(0), ...makeOctaEdges(6), [1, 8]]; // right corner of left block (1) to left corner of right block (2+6=8)
+          return { positions: [...left, ...right], edges };
+        },
+      },
+      {
+        name: '9. Octahedron Triple',
+        subtitle: '18v · Cross-Block Magic!',
+        par: 2,
+        hint: '2 Ancillas unlock 3 blocks — beating 1-per-block! Notice the 2-edge bridge between the middle and right octahedra: spend Ancilla 1 on the left block, and Ancilla 2 on the middle block — when the middle block reduces, the 2-edge bridge carries a mod-2 cancellation straight into the right block and unlocks it for FREE!',
+        build() {
+          const b0 = makeOctaPos(135, 400, 108, 44);
+          const b1 = makeOctaPos(400, 400, 108, 44);
+          const b2 = makeOctaPos(665, 400, 108, 44);
+          // 1-edge bridge B0-B1: vertex 1 (right of B0) to vertex 8 (left of B1)
+          // 2-edge bridge B1-B2: edge (6+0, 6+1)=(6,7) in B1 to edge (12+0, 12+2)=(12,14) in B2
+          // Specifically: (6, 12) [top-to-top] and (7, 14) [right-of-B1 to left-of-B2], where (6,7) is an edge in B1 and (12,14) is an edge in B2!
+          const edges = [
+            ...makeOctaEdges(0),
+            ...makeOctaEdges(6),
+            ...makeOctaEdges(12),
+            [1, 8],
+            [6, 12],
+            [7, 14],
+          ];
+          return { positions: [...b0, ...b1, ...b2], edges };
+        },
+      },
+      {
+        name: '10. Buckminsterfullerene (C₆₀)',
+        subtitle: '60v · Boss Level!',
+        par: 1,
+        hint: 'Zoom in on the inner pentagon and drop 1 degree-3 Ancilla on a 2-edge path (3 consecutive vertices of a pentagon, or 1 degree-2 Ancilla on a single edge). Click the Ancilla, then peel outward along degree ≤ 2 vertices and triangles to unzip all 60 vertices!',
+        build: buildC60,
+      },
+    ];
+
+    // -------------------------------------------------------------------------
+    // State & Graph Model
+    // -------------------------------------------------------------------------
+    class Vertex {
+      constructor(id, x, y, isAncilla = false) {
+        this.id = id;
+        this.x = x;
+        this.y = y;
+        this.isAncilla = isAncilla;
+        this.neighbors = new Set();
+      }
+    }
+
+    let levelIdx = 0;
+    let vertices = new Set();
+    let nextVertexId = 1;
+    let initialVertexCount = 1;
+    let moves = 0;
+    let ancillasUsed = 0;
+    let tokensLeft = 0;
+    let bonusTokensUsed = 0;
+    let history = [];
+
+    // Ancilla placement mode
+    let ancillaMode = false;
+    let ancillaTargets = []; // array of Vertex (max 3)
+
+    // Hover & animations
+    let hoverVertex = null;
+    let animations = []; // { type: 'create'|'cancel'|'pop', x1, y1, x2, y2, start, duration }
+    let animFrameId = null;
+
+    // Render options
+    const rOps = {
+      radius: 14,
+      offsetX: 24,
+      offsetY: 24,
+      zoom: 1.0,
+      radiusZoom: 1.0,
+      setZoom(z) {
+        this.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z));
+        this.radiusZoom = Math.sqrt(this.zoom);
+      },
+      zoomAround(factor, fx, fy) {
+        if (!Number.isFinite(factor) || factor <= 0) return;
+        const old = this.zoom;
+        this.setZoom(old * factor);
+        const ratio = this.zoom / old;
+        this.offsetX = fx - (fx - this.offsetX) * ratio;
+        this.offsetY = fy - (fy - this.offsetY) * ratio;
+      },
+      panBy(dx, dy) {
+        this.offsetX += dx;
+        this.offsetY += dy;
+      },
+      screenToGraph(sx, sy) {
+        return { x: (sx - this.offsetX) / this.zoom, y: (sy - this.offsetY) / this.zoom };
+      },
+      graphToScreen(gx, gy) {
+        return { x: gx * this.zoom + this.offsetX, y: gy * this.zoom + this.offsetY };
+      },
+      hitSqDist() {
+        const r = (2.1 * this.radius * this.radiusZoom) / this.zoom;
+        return r * r;
+      },
+    };
+
+    // DOM Elements
+    const canvas = document.getElementById('graphCanvas');
+    const ctx = canvas.getContext('2d');
+    const levelTitleEl = document.getElementById('levelTitle');
+    const levelStatsEl = document.getElementById('levelStats');
+    const progressFill = document.getElementById('progressFill');
+    const graphMetaEl = document.getElementById('graphMeta');
+    const zoomSlider = document.getElementById('zoomSlider');
+    const btnAncilla = document.getElementById('btnAncilla');
+    const btnHint = document.getElementById('btnHint');
+    const hintBox = document.getElementById('hintBox');
+    const hintText = document.getElementById('hintText');
+    const ancillaBanner = document.getElementById('ancillaBanner');
+    const ancillaPrompt = document.getElementById('ancillaPrompt');
+    const btnSpawnAncilla = document.getElementById('btnSpawnAncilla');
+    const btnCancelAncilla = document.getElementById('btnCancelAncilla');
+    const statusBanner = document.getElementById('statusBanner');
+    const statusText = document.getElementById('statusText');
+    const statusActions = document.getElementById('statusActions');
+    const victoryCard = document.getElementById('victoryCard');
+    const victoryStars = document.getElementById('victoryStars');
+    const victorySub = document.getElementById('victorySub');
+    const helpSidebar = document.getElementById('helpSidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    const btnSidebarClose = document.getElementById('btnSidebarClose');
+
+    // -------------------------------------------------------------------------
+    // Snapshot / Undo
+    // -------------------------------------------------------------------------
+    function snapshot() {
+      const list = Array.from(vertices);
+      const idToIdx = new Map();
+      list.forEach((v, i) => idToIdx.set(v, i));
+      return {
+        verts: list.map((v) => ({ id: v.id, x: v.x, y: v.y, isAncilla: v.isAncilla })),
+        adj: list.map((v) => Array.from(v.neighbors).map((n) => idToIdx.get(n))),
+        moves,
+        ancillasUsed,
+        tokensLeft,
+        bonusTokensUsed,
+        nextVertexId,
+      };
+    }
+
+    function restoreSnapshot(snap) {
+      vertices = new Set();
+      const list = snap.verts.map((d) => new Vertex(d.id, d.x, d.y, d.isAncilla));
+      list.forEach((v) => vertices.add(v));
+      snap.adj.forEach((nbrs, i) => {
+        for (const j of nbrs) {
+          if (list[j] && j !== i) list[i].neighbors.add(list[j]);
+        }
+      });
+      moves = snap.moves;
+      ancillasUsed = snap.ancillasUsed;
+      tokensLeft = snap.tokensLeft;
+      bonusTokensUsed = snap.bonusTokensUsed;
+      nextVertexId = snap.nextVertexId;
+    }
+
+    function pushHistory() {
+      history.push(snapshot());
+      if (history.length > 500) history.shift();
+    }
+
+    // -------------------------------------------------------------------------
+    // Graph Metrics (edge count, min degree, exact girth)
+    // -------------------------------------------------------------------------
+    function edgeCount() {
+      let s = 0;
+      for (const v of vertices) s += v.neighbors.size;
+      return s >> 1;
+    }
+
+    function minDegree() {
+      let d = Infinity;
+      for (const v of vertices) {
+        if (v.neighbors.size < d) d = v.neighbors.size;
+      }
+      return d;
+    }
+
+    function computeGirth() {
+      if (vertices.size < 3) return Infinity;
+      let best = Infinity;
+      const list = Array.from(vertices);
+      for (const start of list) {
+        const dist = new Map([[start, 0]]);
+        const parent = new Map([[start, null]]);
+        const q = [start];
+        let head = 0;
+        while (head < q.length) {
+          const u = q[head++];
+          const du = dist.get(u);
+          if (du * 2 + 1 >= best) break;
+          for (const w of u.neighbors) {
+            if (!dist.has(w)) {
+              dist.set(w, du + 1);
+              parent.set(w, u);
+              q.push(w);
+            } else if (parent.get(u) !== w) {
+              const cyc = du + dist.get(w) + 1;
+              if (cyc < best) best = cyc;
+            }
+          }
+        }
+        if (best === 3) return 3;
+      }
+      return best;
+    }
+
+    // -------------------------------------------------------------------------
+    // Core Mechanics: mod2-YD & Ancilla Spawn
+    // -------------------------------------------------------------------------
+    function applyMod2YD(v) {
+      if (!vertices.has(v) || v.neighbors.size > 3) return false;
+      const nbrs = Array.from(v.neighbors);
+      const now = performance.now();
+
+      animations.push({ type: 'pop', x1: v.x, y1: v.y, isAncilla: v.isAncilla, start: now, duration: 360 });
+
+      // Remove v from neighbors
+      for (const u of nbrs) {
+        u.neighbors.delete(v);
+      }
+      vertices.delete(v);
+
+      // Toggle all pairs mod 2
+      for (let i = 0; i < nbrs.length; i++) {
+        for (let j = i + 1; j < nbrs.length; j++) {
+          const a = nbrs[i], b = nbrs[j];
+          if (a.neighbors.has(b)) {
+            a.neighbors.delete(b);
+            b.neighbors.delete(a);
+            animations.push({ type: 'cancel', x1: a.x, y1: a.y, x2: b.x, y2: b.y, start: now, duration: 480 });
+          } else {
+            a.neighbors.add(b);
+            b.neighbors.add(a);
+            animations.push({ type: 'create', x1: a.x, y1: a.y, x2: b.x, y2: b.y, start: now, duration: 480 });
+          }
+        }
+      }
+
+      moves += 1;
+      hoverVertex = null;
+      pushHistory();
+      updateUI();
+      ensureAnimLoop();
+      return true;
+    }
+
+    function spawnAncilla(customPos) {
+      if (ancillaTargets.length < 1 || ancillaTargets.length > 3 || tokensLeft <= 0) return false;
+      let ax, ay;
+      if (customPos) {
+        ax = customPos.x;
+        ay = customPos.y;
+      } else {
+        ax = ancillaTargets.reduce((s, v) => s + v.x, 0) / ancillaTargets.length;
+        ay = ancillaTargets.reduce((s, v) => s + v.y, 0) / ancillaTargets.length;
+        // Nudge slightly if overlapping an existing vertex
+        for (const v of vertices) {
+          if (Math.hypot(v.x - ax, v.y - ay) < 26) {
+            ax += 26;
+            ay -= 22;
+            break;
+          }
+        }
+      }
+      const anc = new Vertex(nextVertexId++, ax, ay, true);
+      vertices.add(anc);
+      const now = performance.now();
+      for (const t of ancillaTargets) {
+        anc.neighbors.add(t);
+        t.neighbors.add(anc);
+        animations.push({ type: 'create', x1: anc.x, y1: anc.y, x2: t.x, y2: t.y, start: now, duration: 450 });
+      }
+      animations.push({ type: 'pop', x1: ax, y1: ay, isAncilla: true, start: now, duration: 420 });
+
+      tokensLeft -= 1;
+      ancillasUsed += 1;
+      exitAncillaMode();
+      pushHistory();
+      updateUI();
+      ensureAnimLoop();
+      return true;
+    }
+
+    function enterAncillaMode() {
+      if (tokensLeft <= 0 || vertices.size === 0) return;
+      ancillaMode = true;
+      ancillaTargets = [];
+      canvas.classList.add('ancilla-cursor');
+      updateUI();
+      render();
+    }
+
+    function exitAncillaMode() {
+      ancillaMode = false;
+      ancillaTargets = [];
+      canvas.classList.remove('ancilla-cursor');
+      updateUI();
+      render();
+    }
+
+    // -------------------------------------------------------------------------
+    // Level Loading & Viewport
+    // -------------------------------------------------------------------------
+    function fitViewport() {
+      const w = canvas.clientWidth || 640;
+      const h = canvas.clientHeight || 480;
+      const topPad = 48;
+      const scale = Math.min((w - 36) / 800, (h - topPad - 24) / 800, 1.0);
+      rOps.setZoom(Math.max(MIN_ZOOM, scale));
+      rOps.offsetX = (w - 800 * rOps.zoom) / 2;
+      rOps.offsetY = topPad + (h - topPad - 800 * rOps.zoom) / 2;
+      syncSlider();
+    }
+
+    function loadLevel(idx) {
+      levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+      const lvl = LEVELS[levelIdx];
+      const data = lvl.build();
+
+      vertices = new Set();
+      nextVertexId = 1;
+      const list = data.positions.map(([x, y]) => new Vertex(nextVertexId++, x, y, false));
+      list.forEach((v) => vertices.add(v));
+      for (const [u, v] of data.edges) {
+        if (list[u] && list[v] && u !== v) {
+          list[u].neighbors.add(list[v]);
+          list[v].neighbors.add(list[u]);
+        }
+      }
+
+      // Slightly smaller radius on 60v C60 boss level for crispness
+      rOps.radius = list.length >= 30 ? 9.5 : (list.length >= 18 ? 11.5 : 14);
+
+      initialVertexCount = Math.max(1, list.length);
+      moves = 0;
+      ancillasUsed = 0;
+      tokensLeft = lvl.par;
+      bonusTokensUsed = 0;
+      history = [];
+      animations = [];
+      hoverVertex = null;
+      ancillaMode = false;
+      ancillaTargets = [];
+      canvas.classList.remove('ancilla-cursor');
+      hintBox.hidden = true;
+      btnHint.classList.remove('active');
+      hintText.textContent = lvl.hint;
+
+      pushHistory();
+      fitViewport();
+      updateUI();
+      render();
+    }
+
+    // -------------------------------------------------------------------------
+    // UI & Deadlock Detection
+    // -------------------------------------------------------------------------
+    function updateUI() {
+      const lvl = LEVELS[levelIdx];
+      levelTitleEl.textContent = `${lvl.name} — ${lvl.subtitle}`;
+      levelStatsEl.innerHTML =
+        `<span class="stat-pill">Moves: <strong>${moves}</strong></span>` +
+        `<span class="stat-pill stat-ancilla">Ancillas: <strong>${ancillasUsed} / Par ${lvl.par}</strong></span>` +
+        `<span class="stat-pill">Tokens Left: <strong>${tokensLeft}</strong></span>`;
+
+      const pct = vertices.size === 0
+        ? 100
+        : Math.max(0, Math.min(100, ((initialVertexCount - vertices.size) / initialVertexCount) * 100));
+      progressFill.style.width = pct.toFixed(1) + '%';
+
+      const m = edgeCount();
+      const dMin = vertices.size > 0 ? minDegree() : 0;
+      graphMetaEl.textContent = `|V|=${vertices.size}  |E|=${m}${vertices.size > 0 ? '  δ=' + dMin : ''}`;
+
+      // Ancilla button
+      btnAncilla.textContent = ancillaMode
+        ? `Cancel Ancilla (${ancillaTargets.length}/3)`
+        : `Drop Ancilla (${tokensLeft})`;
+      btnAncilla.classList.toggle('active', ancillaMode);
+      btnAncilla.disabled = !ancillaMode && (tokensLeft <= 0 || vertices.size === 0);
+
+      // Ancilla banner
+      if (ancillaMode) {
+        ancillaBanner.hidden = false;
+        ancillaPrompt.textContent = ancillaTargets.length === 0
+          ? 'Ancilla Mode: Click 1–3 vertices to attach to'
+          : `Selected ${ancillaTargets.length}/3 neighbors — click Spawn or empty canvas`;
+        btnSpawnAncilla.textContent = `Spawn (${ancillaTargets.length}/3)`;
+        btnSpawnAncilla.disabled = ancillaTargets.length === 0;
+      } else {
+        ancillaBanner.hidden = true;
+      }
+
+      // Victory vs Deadlock detection
+      if (vertices.size === 0) {
+        statusBanner.hidden = true;
+        victoryCard.hidden = false;
+        const stars = ancillasUsed <= lvl.par ? '★★★' : (ancillasUsed === lvl.par + 1 ? '★★☆' : '★☆☆');
+        victoryStars.textContent = stars;
+        victorySub.textContent = `Solved in ${moves} moves using ${ancillasUsed} ancilla${ancillasUsed === 1 ? '' : 's'} (Par ${lvl.par}).`;
+        document.getElementById('btnVictoryNext').style.display = levelIdx < LEVELS.length - 1 ? '' : 'none';
+      } else {
+        victoryCard.hidden = true;
+        if (ancillaMode) {
+          statusBanner.hidden = true;
+        } else {
+          checkDeadlockBanner(dMin);
+        }
+      }
+    }
+
+    function checkDeadlockBanner(dMin) {
+      const girth = dMin === 3 ? computeGirth() : 0;
+      statusActions.innerHTML = '';
+
+      if (dMin >= 4) {
+        statusBanner.hidden = false;
+        if (tokensLeft > 0) {
+          statusBanner.className = 'overlay-banner banner-nudge';
+          statusText.textContent = 'All vertices have degree ≥ 4 — use an Ancilla Token!';
+          const b = document.createElement('button');
+          b.className = 'banner-btn btn-purple';
+          b.textContent = 'Drop Ancilla';
+          b.onclick = enterAncillaMode;
+          statusActions.appendChild(b);
+        } else {
+          statusBanner.className = 'overlay-banner banner-deadlock';
+          statusText.textContent = 'Deadlock! All vertices have degree ≥ 4 and 0 Ancilla Tokens left.';
+          appendDeadlockButtons();
+        }
+      } else if (dMin === 3 && girth >= 5) {
+        statusBanner.hidden = false;
+        if (tokensLeft > 0) {
+          statusBanner.className = 'overlay-banner banner-nudge';
+          statusText.textContent = `Girth-${girth} barrier! No triangles exist — use an Ancilla Token to break it!`;
+          const b = document.createElement('button');
+          b.className = 'banner-btn btn-purple';
+          b.textContent = 'Drop Ancilla';
+          b.onclick = enterAncillaMode;
+          statusActions.appendChild(b);
+        } else {
+          statusBanner.className = 'overlay-banner banner-deadlock';
+          statusText.textContent = `Girth-${girth} barrier! Every deg-3 move increases degrees — 0 Ancillas left.`;
+          appendDeadlockButtons();
+        }
+      } else {
+        statusBanner.hidden = true;
+      }
+    }
+
+    function appendDeadlockButtons() {
+      const mk = (label, cls, fn) => {
+        const b = document.createElement('button');
+        b.className = 'banner-btn ' + cls;
+        b.textContent = label;
+        b.onclick = fn;
+        statusActions.appendChild(b);
+      };
+      mk('Undo', 'btn-secondary', doUndo);
+      mk('Reset', 'btn-secondary', () => loadLevel(levelIdx));
+      mk('+1 Bonus Token', 'btn-purple', () => {
+        tokensLeft += 1;
+        bonusTokensUsed += 1;
+        updateUI();
+        render();
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // Rendering & Animation Loop
+    // -------------------------------------------------------------------------
+    function ensureAnimLoop() {
+      if (animFrameId !== null) return;
+      function tick() {
+        const now = performance.now();
+        animations = animations.filter((a) => now - a.start < a.duration);
+        render();
+        if (animations.length > 0) {
+          animFrameId = requestAnimationFrame(tick);
+        } else {
+          animFrameId = null;
+        }
+      }
+      animFrameId = requestAnimationFrame(tick);
+    }
+
+    function syncSlider() {
+      const pct = Math.round(rOps.zoom * 100);
+      zoomSlider.value = String(Math.max(25, Math.min(400, pct)));
+    }
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width * dpr));
+      const h = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      render();
+    }
+
+    function render() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const ox = rOps.offsetX;
+      const oy = rOps.offsetY;
+      const z = rOps.zoom;
+      const r = rOps.radius * rOps.radiusZoom;
+      const now = performance.now();
+
+      // 1. Base edges
+      ctx.save();
+      ctx.strokeStyle = '#1f2937';
+      ctx.lineWidth = Math.max(1.8, Math.min(3.6, r * 0.24));
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (const v of vertices) {
+        const vx = z * v.x + ox;
+        const vy = z * v.y + oy;
+        for (const n of v.neighbors) {
+          if (v.id < n.id) {
+            ctx.moveTo(vx, vy);
+            ctx.lineTo(z * n.x + ox, z * n.y + oy);
+          }
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. Hover preview for mod2-YD
+      if (!ancillaMode && hoverVertex && vertices.has(hoverVertex) && hoverVertex.neighbors.size <= 3) {
+        const nbrs = Array.from(hoverVertex.neighbors);
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.setLineDash([7, 5]);
+        ctx.lineWidth = Math.max(2.6, r * 0.28);
+        for (let i = 0; i < nbrs.length; i++) {
+          for (let j = i + 1; j < nbrs.length; j++) {
+            const a = nbrs[i], b = nbrs[j];
+            const exists = a.neighbors.has(b);
+            ctx.strokeStyle = exists ? '#f43f5e' : '#06b6d4';
+            ctx.beginPath();
+            ctx.moveTo(z * a.x + ox, z * a.y + oy);
+            ctx.lineTo(z * b.x + ox, z * b.y + oy);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // 3. Ancilla target preview lines
+      if (ancillaMode && ancillaTargets.length > 0) {
+        const cx = ancillaTargets.reduce((s, v) => s + v.x, 0) / ancillaTargets.length;
+        const cy = ancillaTargets.reduce((s, v) => s + v.y, 0) / ancillaTargets.length;
+        ctx.save();
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 5]);
+        for (const t of ancillaTargets) {
+          ctx.beginPath();
+          ctx.moveTo(z * cx + ox, z * cy + oy);
+          ctx.lineTo(z * t.x + ox, z * t.y + oy);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(124, 58, 237, 0.25)';
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(z * cx + ox, z * cy + oy, r * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 4. Flash animations (created cyan/emerald, canceled rose/red, vertex pop)
+      for (const a of animations) {
+        const t = Math.min(1, (now - a.start) / a.duration);
+        const alpha = 1 - t;
+        ctx.save();
+        if (a.type === 'create') {
+          ctx.strokeStyle = `rgba(6, 182, 212, ${alpha})`;
+          ctx.shadowColor = '#06b6d4';
+          ctx.shadowBlur = 12;
+          ctx.lineWidth = 6 * (1 - 0.5 * t);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(z * a.x1 + ox, z * a.y1 + oy);
+          ctx.lineTo(z * a.x2 + ox, z * a.y2 + oy);
+          ctx.stroke();
+        } else if (a.type === 'cancel') {
+          ctx.strokeStyle = `rgba(244, 63, 94, ${alpha})`;
+          ctx.shadowColor = '#f43f5e';
+          ctx.shadowBlur = 12;
+          ctx.lineWidth = 6 * (1 - 0.4 * t);
+          ctx.setLineDash([8, 4]);
+          ctx.beginPath();
+          ctx.moveTo(z * a.x1 + ox, z * a.y1 + oy);
+          ctx.lineTo(z * a.x2 + ox, z * a.y2 + oy);
+          ctx.stroke();
+        } else if (a.type === 'pop') {
+          ctx.strokeStyle = a.isAncilla
+            ? `rgba(124, 58, 237, ${alpha})`
+            : `rgba(0, 184, 148, ${alpha})`;
+          ctx.lineWidth = 3 * alpha;
+          ctx.beginPath();
+          ctx.arc(z * a.x1 + ox, z * a.y1 + oy, r * (1 + 1.4 * t), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 5. Vertices
+      for (const v of vertices) {
+        const vx = z * v.x + ox;
+        const vy = z * v.y + oy;
+        const deg = v.neighbors.size;
+        const isTarget = ancillaTargets.includes(v);
+        const isHover = hoverVertex === v;
+
+        ctx.save();
+        if (v.isAncilla) {
+          ctx.shadowBlur = 14;
+          ctx.shadowColor = 'rgba(245, 158, 11, 0.85)';
+          ctx.fillStyle = '#7c3aed';
+        } else if (deg <= 3) {
+          ctx.shadowBlur = isHover ? 14 : 7;
+          ctx.shadowColor = 'rgba(0, 168, 132, 0.65)';
+          ctx.fillStyle = isHover ? '#00c49a' : '#00a884';
+        } else {
+          ctx.shadowBlur = 5;
+          ctx.shadowColor = 'rgba(225, 29, 72, 0.45)';
+          ctx.fillStyle = '#e11d48';
+        }
+
+        ctx.beginPath();
+        ctx.arc(vx, vy, r * (isHover ? 1.12 : 1.0), 0, Math.PI * 2);
+        ctx.fill();
+
+        if (v.isAncilla) {
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+        }
+        if (isTarget) {
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(vx, vy, r + 4, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Degree label inside vertex
+        if (r >= 7.5) {
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `700 ${Math.round(Math.max(9, r * 0.92))}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(deg), vx, vy + 0.5);
+        }
+        ctx.restore();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Pointer, Drag, Pan, Pinch, Wheel Interaction
+    // -------------------------------------------------------------------------
+    function findVertexAt(gpos) {
+      const maxSq = rOps.hitSqDist();
+      let best = null, bestSq = maxSq;
+      for (const v of vertices) {
+        const dx = v.x - gpos.x, dy = v.y - gpos.y;
+        const sq = dx * dx + dy * dy;
+        if (sq < bestSq) {
+          bestSq = sq;
+          best = v;
+        }
+      }
+      return best;
+    }
+
+    function canvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    const activePointers = new Map();
+    let primaryPointerId = null;
+    let clickedVertex = null;
+    let isDownOnVertex = false;
+    let isVertexMoving = false;
+    let isPanning = false;
+    let downX = 0, downY = 0, lastX = 0, lastY = 0;
+    let wasPinching = false, lastPinchDist = 0;
+
+    function pinchMetrics() {
+      const pts = Array.from(activePointers.values());
+      return {
+        dist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y),
+        cx: (pts[0].x + pts[1].x) / 2,
+        cy: (pts[0].y + pts[1].y) / 2,
+      };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      const pt = canvasCoords(e);
+      activePointers.set(e.pointerId, pt);
+
+      if (activePointers.size === 2) {
+        wasPinching = true;
+        primaryPointerId = null;
+        isDownOnVertex = false;
+        isVertexMoving = false;
+        clickedVertex = null;
+        lastPinchDist = pinchMetrics().dist;
+        return;
+      }
+
+      if (activePointers.size === 1 && !wasPinching) {
+        primaryPointerId = e.pointerId;
+        downX = lastX = pt.x;
+        downY = lastY = pt.y;
+        const gpos = rOps.screenToGraph(pt.x, pt.y);
+        clickedVertex = findVertexAt(gpos);
+        isDownOnVertex = clickedVertex !== null;
+        isVertexMoving = false;
+        isPanning = false;
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const pt = canvasCoords(e);
+      if (!activePointers.has(e.pointerId)) {
+        // Hover tracking
+        const hv = findVertexAt(rOps.screenToGraph(pt.x, pt.y));
+        if (hv !== hoverVertex) {
+          hoverVertex = hv;
+          render();
+        }
+        return;
+      }
+      activePointers.set(e.pointerId, pt);
+
+      if (activePointers.size >= 2) {
+        const m = pinchMetrics();
+        if (lastPinchDist > 1 && m.dist > 1) {
+          rOps.zoomAround(m.dist / lastPinchDist, m.cx, m.cy);
+          syncSlider();
+          render();
+        }
+        lastPinchDist = m.dist;
+        return;
+      }
+
+      if (wasPinching || e.pointerId !== primaryPointerId) return;
+
+      const movedSq = (pt.x - downX) ** 2 + (pt.y - downY) ** 2;
+      if (isDownOnVertex && clickedVertex) {
+        if (!isVertexMoving && movedSq > TOUCH_SLOP * TOUCH_SLOP) {
+          isVertexMoving = true;
+        }
+        if (isVertexMoving) {
+          const gpos = rOps.screenToGraph(pt.x, pt.y);
+          clickedVertex.x = gpos.x;
+          clickedVertex.y = gpos.y;
+          render();
+        }
+      } else {
+        if (movedSq > TOUCH_SLOP * TOUCH_SLOP) isPanning = true;
+        if (isPanning) {
+          rOps.panBy(pt.x - lastX, pt.y - lastY);
+          render();
+        }
+      }
+      lastX = pt.x;
+      lastY = pt.y;
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      if (hoverVertex) {
+        hoverVertex = null;
+        render();
+      }
+    });
+
+    function finishPointer(e, canceled) {
+      if (!activePointers.has(e.pointerId)) return;
+      const pt = canvasCoords(e);
+      activePointers.delete(e.pointerId);
+
+      if (activePointers.size < 2) lastPinchDist = 0;
+      if (wasPinching) {
+        if (activePointers.size === 0) wasPinching = false;
+        return;
+      }
+      if (e.pointerId !== primaryPointerId) return;
+      primaryPointerId = null;
+
+      if (!canceled) {
+        const gpos = rOps.screenToGraph(pt.x, pt.y);
+        if (isVertexMoving) {
+          pushHistory();
+        } else if (!isPanning) {
+          const target = findVertexAt(gpos);
+          if (ancillaMode) {
+            if (target) {
+              const i = ancillaTargets.indexOf(target);
+              if (i >= 0) {
+                ancillaTargets.splice(i, 1);
+              } else if (ancillaTargets.length < 3) {
+                ancillaTargets.push(target);
+              }
+              updateUI();
+              render();
+            } else if (ancillaTargets.length >= 1) {
+              spawnAncilla(gpos);
+            }
+          } else if (target) {
+            applyMod2YD(target);
+          }
+        }
+      }
+
+      isDownOnVertex = false;
+      isVertexMoving = false;
+      isPanning = false;
+      clickedVertex = null;
+    }
+
+    canvas.addEventListener('pointerup', (e) => finishPointer(e, false));
+    canvas.addEventListener('pointercancel', (e) => finishPointer(e, true));
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const pt = canvasCoords(e);
+      const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+      rOps.zoomAround(factor, pt.x, pt.y);
+      syncSlider();
+      render();
+    }, { passive: false });
+
+    // -------------------------------------------------------------------------
+    // Controls
+    // -------------------------------------------------------------------------
+    function doUndo() {
+      if (history.length > 1) {
+        history.pop();
+        restoreSnapshot(history[history.length - 1]);
+        exitAncillaMode();
+        updateUI();
+        render();
+      }
+    }
+
+    function doSpread() {
+      if (vertices.size === 0) return;
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      const pad = Math.min(Math.max(36, rOps.radius * rOps.radiusZoom * 2.5), Math.min(w, h) * 0.15);
+      const tl = rOps.screenToGraph(pad, pad);
+      const br = rOps.screenToGraph(w - pad, h - pad);
+      const cx = (tl.x + br.x) / 2, cy = (tl.y + br.y) / 2;
+      if (vertices.size === 1) {
+        const only = vertices.values().next().value;
+        only.x = cx; only.y = cy;
+      } else {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const v of vertices) {
+          if (v.x < minX) minX = v.x;
+          if (v.x > maxX) maxX = v.x;
+          if (v.y < minY) minY = v.y;
+          if (v.y > maxY) maxY = v.y;
+        }
+        const spanX = maxX - minX, spanY = maxY - minY;
+        const tw = br.x - tl.x, th = br.y - tl.y;
+        for (const v of vertices) {
+          v.x = spanX > 1e-3 ? tl.x + ((v.x - minX) / spanX) * tw : cx;
+          v.y = spanY > 1e-3 ? tl.y + ((v.y - minY) / spanY) * th : cy;
+        }
+      }
+      pushHistory();
+      render();
+    }
+
+    zoomSlider.addEventListener('input', () => {
+      const targetZoom = Number(zoomSlider.value) / 100;
+      rOps.zoomAround(targetZoom / rOps.zoom, canvas.clientWidth / 2, canvas.clientHeight / 2);
+      render();
+    });
+
+    function stepZoom(delta) {
+      const target = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, rOps.zoom + delta));
+      rOps.zoomAround(target / rOps.zoom, canvas.clientWidth / 2, canvas.clientHeight / 2);
+      syncSlider();
+      render();
+    }
+
+    document.getElementById('btnZoomOut').addEventListener('click', () => stepZoom(-0.25));
+    document.getElementById('btnZoomIn').addEventListener('click', () => stepZoom(0.25));
+    document.getElementById('btnPrev').addEventListener('click', () => loadLevel(levelIdx - 1));
+    document.getElementById('btnNext').addEventListener('click', () => loadLevel(levelIdx + 1));
+    document.getElementById('btnUndo').addEventListener('click', doUndo);
+    document.getElementById('btnSpread').addEventListener('click', doSpread);
+    document.getElementById('btnReset').addEventListener('click', () => loadLevel(levelIdx));
+
+    btnAncilla.addEventListener('click', () => {
+      if (ancillaMode) exitAncillaMode();
+      else enterAncillaMode();
+    });
+    btnSpawnAncilla.addEventListener('click', () => spawnAncilla(null));
+    btnCancelAncilla.addEventListener('click', exitAncillaMode);
+
+    btnHint.addEventListener('click', () => {
+      hintBox.hidden = !hintBox.hidden;
+      btnHint.classList.toggle('active', !hintBox.hidden);
+    });
+    document.getElementById('btnHintClose').addEventListener('click', () => {
+      hintBox.hidden = true;
+      btnHint.classList.remove('active');
+    });
+
+    document.getElementById('btnVictoryReset').addEventListener('click', () => loadLevel(levelIdx));
+    document.getElementById('btnVictoryNext').addEventListener('click', () => loadLevel(levelIdx + 1));
+
+    function closeSidebar() {
+      helpSidebar.classList.remove('open');
+      sidebarBackdrop.hidden = true;
+    }
+
+    document.getElementById('btnHelp').addEventListener('click', () => {
+      if (window.innerWidth < 900) {
+        helpSidebar.classList.add('open');
+        sidebarBackdrop.hidden = false;
+      } else {
+        helpSidebar.scrollTo({ top: 0, behavior: 'smooth' });
+        helpSidebar.classList.add('flash');
+        setTimeout(() => helpSidebar.classList.remove('flash'), 600);
+      }
+    });
+    btnSidebarClose.addEventListener('click', closeSidebar);
+    sidebarBackdrop.addEventListener('click', closeSidebar);
+
+    // Expose tiny test hook for automated verification
+    window.__QUANTUM_DEBUG__ = {
+      getLevelCount: () => LEVELS.length,
+      getLevelIdx: () => levelIdx,
+      loadLevel,
+      getState: () => ({
+        vCount: vertices.size,
+        eCount: edgeCount(),
+        moves,
+        ancillasUsed,
+        tokensLeft,
+        par: LEVELS[levelIdx].par,
+      }),
+      clickVertexIndex: (i) => {
+        const arr = Array.from(vertices);
+        return arr[i] ? applyMod2YD(arr[i]) : false;
+      },
+      spawnAncillaOnIndices: (indices) => {
+        const arr = Array.from(vertices);
+        ancillaTargets = indices.map((i) => arr[i]).filter(Boolean);
+        return spawnAncilla(null);
+      },
+    };
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 900) closeSidebar();
+      resizeCanvas();
+    });
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => resizeCanvas()).observe(canvas.parentElement);
+    }
+    resizeCanvas();
+    loadLevel(0);
+  })();
+  </script>
+</body>
+</html>
