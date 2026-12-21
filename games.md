@@ -328,4 +328,48 @@ permalink: /games/
     </aside>
   </section>
 
+  <!-- Dynamical Billiards -->
+  <section class="game-card">
+    <a class="game-thumb" href="/games/dynamical-billiards/" aria-label="Launch Dynamical Billiards">
+      <svg width="114" height="90" viewBox="0 0 134 102" aria-hidden="true">
+        <!-- Outer ellipse table -->
+        <ellipse cx="67" cy="51" rx="54" ry="37" fill="#ffffff" stroke="#1e293b" stroke-width="2.4"/>
+        <!-- Confocal ellipse caustic -->
+        <ellipse cx="67" cy="51" rx="34" ry="20" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="3 3"/>
+        <!-- Specular billiard trajectory -->
+        <polyline points="20,34 86,16 116,66 44,85 20,34" fill="none" stroke="#0f766e" stroke-width="2.1" stroke-linejoin="round"/>
+        <!-- Foci -->
+        <circle cx="42" cy="51" r="3" fill="#e11d48"/>
+        <circle cx="92" cy="51" r="3" fill="#e11d48"/>
+        <!-- Moving particle -->
+        <circle cx="86" cy="16" r="4.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+      </svg>
+    </a>
+
+    <div class="game-main">
+      <h3><a href="/games/dynamical-billiards/">Dynamical Billiards</a></h3>
+      <p>Interactive Hamiltonian billiards simulator &amp; puzzle lab. Explore integrable caustics (Circle, Ellipse, Rectangle), chaotic dispersion (Sinai, Bunimovich Stadium, Mushroom), polygonal open problems (Fagnano, obtuse triangles, Tokarsky 26-gon), magnetic cyclotron orbits, live Birkhoff Poincar&eacute; sections, and Lyapunov chaos bundles.</p>
+      <div class="game-pills">
+        <span class="game-pill">9 Table Classes</span>
+        <span class="game-pill">Live Poincar&eacute; Section</span>
+        <span class="game-pill">Chaos Bundle &amp; Magnetic</span>
+        <span class="game-pill">7 Math Challenges</span>
+      </div>
+      <a class="game-play-btn emerald" href="/games/dynamical-billiards/">Launch Billiards Lab &rarr;</a>
+    </div>
+
+    <aside class="game-links">
+      <div class="game-links-heading">Papers &amp; Formal Proofs</div>
+      <ul>
+        <li>
+          <span class="game-meta">Research &amp; Lean 4 formalization in progress</span>
+        </li>
+        <li>
+          <a href="https://en.wikipedia.org/wiki/Dynamical_billiards">Wikipedia: Dynamical billiards</a>
+          <span class="game-meta">&middot; Integrability, ergodicity &amp; chaos</span>
+        </li>
+      </ul>
+    </aside>
+  </section>
+
 </div>

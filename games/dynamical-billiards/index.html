@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dynamical Billiards — Simulator &amp; Puzzles</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="top-bar">
+      <a class="back-link" href="/games/" title="Back to Games">&larr; Games</a>
+      <div class="title-block">
+        <div class="game-title">Dynamical Billiards</div>
+        <div id="statusText" class="status-text">Drag anywhere inside the table to aim &amp; launch</div>
+      </div>
+      <button id="regimePill" class="meta-pill integrable" type="button" title="Click for mathematical theory">
+        Integrable
+      </button>
+    </header>
+
+    <div class="config-bar" role="toolbar" aria-label="Simulator settings">
+      <div class="seg-group" role="group" aria-label="Mode">
+        <button id="modeSandbox" class="seg-btn active" type="button">Sandbox</button>
+        <button id="modeChallenges" class="seg-btn" type="button">
+          Challenges <span id="challengeBadge" class="badge-count">0/7</span>
+        </button>
+      </div>
+
+      <div class="config-controls">
+        <label class="inline-select" for="tableSelect">
+          <span>Table</span>
+          <select id="tableSelect" aria-label="Billiard table">
+            <option value="circle">Circle (Integrable)</option>
+            <option value="ellipse" selected>Ellipse (Foci &amp; Caustics)</option>
+            <option value="rectangle">Rectangle / Square</option>
+            <option value="triangle">Triangle Explorer</option>
+            <option value="sinai">Sinai Billiard (Chaotic)</option>
+            <option value="stadium">Bunimovich Stadium</option>
+            <option value="mushroom">Mushroom (Mixed Phase)</option>
+            <option value="tokarsky">Tokarsky 26-gon Room</option>
+            <option value="custom">Custom Polygon</option>
+          </select>
+        </label>
+
+        <label id="paramWrap" class="inline-slider" for="paramSlider">
+          <span id="paramLabel">Eccentricity e</span>
+          <input id="paramSlider" type="range" min="0.1" max="0.9" step="0.02" value="0.72" />
+          <output id="paramVal">0.72</output>
+        </label>
+
+        <label id="paramWrap2" class="inline-slider" for="paramSlider2" hidden>
+          <span id="paramLabel2">Angle &beta; (&deg;)</span>
+          <input id="paramSlider2" type="range" min="20" max="115" step="1" value="55" />
+          <output id="paramVal2">55&deg;</output>
+        </label>
+
+        <label class="inline-slider" for="magneticSlider" title="Perpendicular magnetic field B (curves trajectories into cyclotron radius R = 1/|B|)">
+          <span>Field B</span>
+          <input id="magneticSlider" type="range" min="-4" max="4" step="0.1" value="0" />
+          <output id="magneticVal" class="clickable-out" title="Click to reset B = 0">0.0</output>
+        </label>
+
+        <button id="btnChaos" class="toggle-btn" type="button" title="Launch 36 particles with 10⁻⁴ rad spread to visualize Lyapunov chaos">
+          Chaos Bundle
+        </button>
+      </div>
+    </div>
+
+    <div class="main-split">
+      <!-- Left: Interactive Billiard Table Canvas -->
+      <div class="stage-wrap" id="stageWrap">
+        <div class="stage-hud-left">
+          <span id="hudBounces" class="hud-chip">Bounces: 0</span>
+          <span id="hudLength" class="hud-chip muted">L = 0.00</span>
+          <span id="hudPeriodic" class="hud-chip periodic" hidden>Period 3</span>
+        </div>
+
+        <div class="stage-hud-right">
+          <span id="hudExtra" class="hud-chip accent" hidden></span>
+        </div>
+
+        <canvas id="tableCanvas" aria-label="Dynamical Billiards Table"></canvas>
+
+        <div id="toast" class="toast" aria-live="polite"></div>
+      </div>
+
+      <!-- Right: Birkhoff Poincaré Section (Sandbox) OR Challenges Panel -->
+      <aside class="side-panel">
+        <!-- Sandbox Side View -->
+        <div id="sandboxSide" class="side-section">
+          <div class="panel-header">
+            <span class="panel-title">Birkhoff Poincar&eacute; Section</span>
+            <div class="panel-actions">
+              <label class="mini-check" title="Keep previous orbits plotted on the Poincaré section">
+                <input id="chkAccumulate" type="checkbox" checked />
+                <span>Accumulate</span>
+              </label>
+              <button id="btnClearPhase" class="mini-btn" type="button">Clear</button>
+            </div>
+          </div>
+
+          <div class="poincare-wrap">
+            <canvas id="poincareCanvas" aria-label="Birkhoff Poincaré Phase Space Plot"></canvas>
+          </div>
+          <div class="poincare-caption">
+            <span>Boundary arclength <em>s</em> / <em>L</em> &isin; [0, 1)</span>
+            <span>sin &theta; &isin; [&minus;1, 1]</span>
+          </div>
+
+          <div class="presets-box">
+            <div class="presets-title">Quick Experiments</div>
+            <div id="presetButtons" class="preset-grid"></div>
+          </div>
+
+          <div id="tableNote" class="table-note"></div>
+        </div>
+
+        <!-- Challenges Side View -->
+        <div id="challengesSide" class="side-section" hidden>
+          <div class="panel-header">
+            <span class="panel-title">Mathematical Puzzles</span>
+            <span id="challengeProgressSummary" class="panel-sub">0 / 7 Solved</span>
+          </div>
+
+          <div id="activeChallengeBox" class="active-challenge">
+            <div class="ac-head">
+              <span id="acTitle" class="ac-title"></span>
+              <span id="acBadge" class="ac-badge" hidden>Solved</span>
+            </div>
+            <p id="acDesc" class="ac-desc"></p>
+            <div class="progress-track">
+              <div id="acProgressBar" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div id="acStatus" class="ac-status"></div>
+            <div class="ac-actions">
+              <button id="btnHint" class="mini-btn" type="button">Show Hint</button>
+              <button id="btnNextChallenge" class="mini-btn primary" type="button" hidden>Next Puzzle &rarr;</button>
+            </div>
+            <div id="acHintBox" class="hint-box" hidden></div>
+          </div>
+
+          <div id="challengeList" class="challenge-list"></div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="bottom-group">
+        <button id="btnPlayPause" class="btn btn-primary" type="button">Pause</button>
+        <button id="btnStep" class="btn" type="button" title="Advance exactly 1 bounce">Step +1</button>
+        <button id="btnBurst" class="btn" type="button" title="Compute 50 bounces instantly">+50</button>
+        <button id="btnClear" class="btn" type="button">Clear</button>
+      </div>
+
+      <div class="bottom-group">
+        <label class="inline-slider compact" for="speedSlider">
+          <span>Speed</span>
+          <input id="speedSlider" type="range" min="0.2" max="4.0" step="0.1" value="1.3" />
+        </label>
+
+        <label class="inline-select compact" for="trailSelect">
+          <span>Trail</span>
+          <select id="trailSelect">
+            <option value="60">Short</option>
+            <option value="250" selected>Medium</option>
+            <option value="1000">Long</option>
+          </select>
+        </label>
+
+        <button id="btnNormals" class="btn toggle-sm" type="button" title="Show surface inward normals at bounce points">Normals</button>
+        <button id="btnCaustic" class="btn toggle-sm active" type="button" title="Show confocal caustic overlay on Circle/Ellipse">Caustic</button>
+        <button id="btnTheory" class="btn" type="button">Theory</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theory & Mathematics Modal -->
+  <div id="theoryModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Dynamical Billiards &amp; Chaos Theory</h2>
+        <button id="btnTheoryClose" class="modal-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="help-body">
+        <div id="modalTableSummary" class="theory-box"></div>
+
+        <h3>How to Explore</h3>
+        <ul>
+          <li><strong>Click &amp; Drag</strong> anywhere inside the table to aim and launch a billiard particle (a live preview shows the first bounces).</li>
+          <li><strong>Birkhoff Poincar&eacute; Section:</strong> Each bounce is plotted at <code>(s / L, sin &theta;)</code>, where <em>s</em> is boundary arclength and &theta; is the reflection angle from the inward normal. Smooth curves signify <em>integrability</em>; scattered clouds signify <em>chaos</em>.</li>
+          <li><strong>Chaos Bundle:</strong> Launches 36 particles separated by <code>&Delta;&theta; = 10&supmin;&sup4;</code> rad and estimates the finite-time Lyapunov exponent <code>&lambda;(t) = (1/t) ln(&delta;(t)/&delta;(0))</code>.</li>
+          <li><strong>Magnetic Field <em>B</em>:</strong> Curves straight rays into circular cyclotron arcs of radius <code>R = 1/|B|</code>, producing interior Larmor loops and chiral edge-skipping states.</li>
+        </ul>
+
+        <h3>Landmark Results Represented Here</h3>
+        <ul class="theory-list">
+          <li><strong>Integrable Tables (Circle, Ellipse, Rectangle):</strong> Possess conserved quantities (angular momentum, confocal caustics, or reflection-group slopes). The famous <em>Birkhoff Conjecture</em> posits that ellipses are the only smooth convex integrable billiards.</li>
+          <li><strong>Fagnano's Orbit &amp; Obtuse Triangles:</strong> Every acute triangle has a unique period-3 orthic orbit connecting its altitude feet. Whether <em>every</em> obtuse triangle has a periodic orbit remains open beyond ~112.3&deg; (Schwartz 2009, Hooper&ndash;Schwartz).</li>
+          <li><strong>Sinai Billiard &amp; Bunimovich Stadium:</strong> Sinai (1970) proved convex dispersing scatterers produce full ergodicity and K-mixing. Bunimovich (1974) shocked mathematicians by proving the Stadium achieves chaos using only flat and <em>focusing</em> walls via defocusing!</li>
+          <li><strong>Bunimovich Mushroom (2001):</strong> The cleanest example of <em>mixed phase space</em>: a single integrable island (orbits trapped in the semicircular cap) coexisting with a single chaotic sea (orbits entering the stem).</li>
+          <li><strong>Tokarsky's Illumination Room (1995):</strong> Built on a 45&deg;&ndash;45&deg;&ndash;90&deg; reflection lattice, demonstrating that polygonal mirrored rooms can have dark points unreachable by any ray from a light source!</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

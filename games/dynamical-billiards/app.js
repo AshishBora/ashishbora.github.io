@@ -1,0 +1,1537 @@
+/**
+ * Dynamical Billiards — Interactive Simulator, Renderer & Puzzle Controller
+ */
+
+import {
+  BilliardParticle,
+  ChaosBundle,
+  TWO_PI,
+  sampleFlight,
+  traceBounces,
+} from './engine.js';
+import {
+  DEFAULT_CUSTOM_VERTICES,
+  TABLE_CATALOG,
+  buildTable,
+  computeEllipseCaustic,
+  triangleFromAngles,
+} from './tables.js';
+import { CHALLENGES } from './challenges.js';
+
+const ORBIT_PALETTE = [
+  '#2563eb', // blue
+  '#e11d48', // rose
+  '#059669', // emerald
+  '#d97706', // amber
+  '#7c3aed', // violet
+  '#0891b2', // cyan
+];
+
+const STORAGE_KEY = 'dynamical_billiards_solved_v1';
+
+// DOM references
+const els = {
+  statusText: document.getElementById('statusText'),
+  regimePill: document.getElementById('regimePill'),
+  modeSandbox: document.getElementById('modeSandbox'),
+  modeChallenges: document.getElementById('modeChallenges'),
+  challengeBadge: document.getElementById('challengeBadge'),
+  tableSelect: document.getElementById('tableSelect'),
+  paramWrap: document.getElementById('paramWrap'),
+  paramLabel: document.getElementById('paramLabel'),
+  paramSlider: document.getElementById('paramSlider'),
+  paramVal: document.getElementById('paramVal'),
+  paramWrap2: document.getElementById('paramWrap2'),
+  paramLabel2: document.getElementById('paramLabel2'),
+  paramSlider2: document.getElementById('paramSlider2'),
+  paramVal2: document.getElementById('paramVal2'),
+  magneticSlider: document.getElementById('magneticSlider'),
+  magneticVal: document.getElementById('magneticVal'),
+  btnChaos: document.getElementById('btnChaos'),
+  stageWrap: document.getElementById('stageWrap'),
+  tableCanvas: document.getElementById('tableCanvas'),
+  poincareCanvas: document.getElementById('poincareCanvas'),
+  hudBounces: document.getElementById('hudBounces'),
+  hudLength: document.getElementById('hudLength'),
+  hudPeriodic: document.getElementById('hudPeriodic'),
+  hudExtra: document.getElementById('hudExtra'),
+  toast: document.getElementById('toast'),
+  sandboxSide: document.getElementById('sandboxSide'),
+  challengesSide: document.getElementById('challengesSide'),
+  chkAccumulate: document.getElementById('chkAccumulate'),
+  btnClearPhase: document.getElementById('btnClearPhase'),
+  presetButtons: document.getElementById('presetButtons'),
+  tableNote: document.getElementById('tableNote'),
+  challengeProgressSummary: document.getElementById('challengeProgressSummary'),
+  acTitle: document.getElementById('acTitle'),
+  acBadge: document.getElementById('acBadge'),
+  acDesc: document.getElementById('acDesc'),
+  acProgressBar: document.getElementById('acProgressBar'),
+  acStatus: document.getElementById('acStatus'),
+  btnHint: document.getElementById('btnHint'),
+  btnNextChallenge: document.getElementById('btnNextChallenge'),
+  acHintBox: document.getElementById('acHintBox'),
+  challengeList: document.getElementById('challengeList'),
+  btnPlayPause: document.getElementById('btnPlayPause'),
+  btnStep: document.getElementById('btnStep'),
+  btnBurst: document.getElementById('btnBurst'),
+  btnClear: document.getElementById('btnClear'),
+  speedSlider: document.getElementById('speedSlider'),
+  trailSelect: document.getElementById('trailSelect'),
+  btnNormals: document.getElementById('btnNormals'),
+  btnCaustic: document.getElementById('btnCaustic'),
+  btnTheory: document.getElementById('btnTheory'),
+  theoryModal: document.getElementById('theoryModal'),
+  btnTheoryClose: document.getElementById('btnTheoryClose'),
+  modalTableSummary: document.getElementById('modalTableSummary'),
+};
+
+// Application state
+const state = {
+  mode: 'sandbox', // 'sandbox' | 'challenges'
+  tableId: 'ellipse',
+  tableParams: {
+    radius: 1.0,
+    eccentricity: 0.72,
+    aspect: 1.5,
+    alpha: 60,
+    beta: 55,
+    scattererRadius: 0.42,
+    straightRatio: 1.6,
+    stemWidthRatio: 0.7,
+    vertices: DEFAULT_CUSTOM_VERTICES.map(p => ({ ...p })),
+    triangleVertices: null,
+  },
+  table: null,
+  magneticB: 0,
+  chaosMode: false,
+  playing: true,
+  speed: 1.3,
+  maxTrail: 250,
+  showNormals: false,
+  showCaustic: true,
+
+  // Active trajectories
+  particles: [], // in normal mode: 1 or multiple particles (e.g. sweep/both)
+  bundle: null,  // in chaosMode: ChaosBundle
+  bundleStats: null,
+  orbitColorIdx: 0,
+
+  // Accumulated Poincaré points: { sNorm, sinTheta, color }
+  poincarePoints: [],
+
+  // Pointer interaction state
+  aiming: null, // { x, y, currX, currY, angle, preview }
+  draggingVertexIdx: -1,
+  hoverVertexIdx: -1,
+  hoverMidpointIdx: -1,
+  lastAngle: 0.68,
+
+  // Challenges
+  activeChallengeIdx: 0,
+  solvedSet: loadSolvedChallenges(),
+  challengeSolvedThisRun: false,
+
+  // Viewport transform cache
+  view: { scale: 180, ox: 300, oy: 240, width: 600, height: 480 },
+};
+
+function loadSolvedChallenges() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return new Set(JSON.parse(raw));
+  } catch (_) {}
+  return new Set();
+}
+
+function saveSolvedChallenges() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.solvedSet]));
+  } catch (_) {}
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  els.toast.textContent = msg;
+  els.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2400);
+}
+
+/* ======================== TABLE & UI SYNC ======================== */
+
+function rebuildTable(keepLaunch = false) {
+  const id = state.tableId;
+  const p = { ...state.tableParams };
+  if (id === 'triangle' && state.tableParams.triangleVertices) {
+    p.vertices = state.tableParams.triangleVertices;
+  }
+  state.table = buildTable(id, p);
+
+  // Update regime badge & description
+  els.regimePill.textContent = state.table.regime;
+  els.regimePill.className = `meta-pill ${state.table.regimeClass || 'integrable'}`;
+  els.tableNote.textContent = state.table.description;
+  els.modalTableSummary.innerHTML = `<strong>${state.table.name}</strong> (${state.table.regime}): ${state.table.description}`;
+
+  syncParamControls();
+  renderPresets();
+
+  if (!keepLaunch) {
+    clearTrajectories(true);
+    if (state.mode === 'sandbox') {
+      const def = state.table.defaultLaunch;
+      if (def) launchAt(def.x, def.y, def.angle);
+    }
+  }
+  updateHUD();
+}
+
+function syncParamControls() {
+  const cat = TABLE_CATALOG.find(c => c.id === state.tableId);
+  if (state.tableId === 'triangle') {
+    els.paramWrap.hidden = false;
+    els.paramWrap2.hidden = false;
+    els.paramLabel.textContent = 'α (°)';
+    els.paramSlider.min = '20';
+    els.paramSlider.max = '125';
+    els.paramSlider.step = '1';
+    const a = state.table.params.alpha;
+    const b = state.table.params.beta;
+    els.paramSlider.value = String(a);
+    els.paramVal.textContent = `${a}°`;
+
+    els.paramLabel2.textContent = 'β (°)';
+    els.paramSlider2.min = '20';
+    els.paramSlider2.max = String(Math.max(25, 155 - a));
+    els.paramSlider2.step = '1';
+    els.paramSlider2.value = String(b);
+    els.paramVal2.textContent = `${b}°`;
+  } else if (cat && cat.paramKey) {
+    els.paramWrap.hidden = false;
+    els.paramWrap2.hidden = true;
+    els.paramLabel.textContent = cat.paramLabel;
+    els.paramSlider.min = String(cat.min);
+    els.paramSlider.max = String(cat.max);
+    els.paramSlider.step = String(cat.step);
+    const val = state.tableParams[cat.paramKey] ?? cat.defaultVal;
+    els.paramSlider.value = String(val);
+    els.paramVal.textContent = Number(val).toFixed(2);
+  } else {
+    els.paramWrap.hidden = true;
+    els.paramWrap2.hidden = true;
+  }
+}
+
+function clearTrajectories(clearPhase = false) {
+  state.particles = [];
+  state.bundle = null;
+  state.bundleStats = null;
+  state.challengeSolvedThisRun = false;
+  if (clearPhase || !els.chkAccumulate.checked) {
+    state.poincarePoints = [];
+  }
+  updateHUD();
+  drawPoincare();
+}
+
+function nextColor() {
+  const c = ORBIT_PALETTE[state.orbitColorIdx % ORBIT_PALETTE.length];
+  state.orbitColorIdx++;
+  return c;
+}
+
+function launchAt(x, y, angle, append = false) {
+  if (!state.table.containsPoint(x, y, 1e-4)) return;
+  state.lastAngle = angle;
+  state.challengeSolvedThisRun = false;
+
+  if (state.chaosMode) {
+    state.particles = [];
+    state.bundle = new ChaosBundle(state.table, x, y, angle, 36, 1e-4, state.magneticB);
+    state.bundleStats = state.bundle.measureDivergence();
+    if (!els.chkAccumulate.checked) state.poincarePoints = [];
+  } else {
+    state.bundle = null;
+    state.bundleStats = null;
+    if (!append) {
+      state.particles = [];
+      if (!els.chkAccumulate.checked) state.poincarePoints = [];
+    }
+    const p = new BilliardParticle(state.table, x, y, angle, state.magneticB, nextColor());
+    state.particles.push(p);
+  }
+
+  state.playing = true;
+  els.btnPlayPause.textContent = 'Pause';
+  updateHUD();
+}
+
+function recordBouncesToPoincare(particle, startIdx) {
+  const hist = particle.bounceHistory;
+  for (let i = startIdx; i < hist.length; i++) {
+    state.poincarePoints.push({
+      sNorm: hist[i].sNorm,
+      sinTheta: hist[i].sinTheta,
+      color: particle.color,
+    });
+  }
+  if (state.poincarePoints.length > 6000) {
+    state.poincarePoints.splice(0, state.poincarePoints.length - 6000);
+  }
+}
+
+/* ======================== QUICK EXPERIMENTS ======================== */
+
+function renderPresets() {
+  const id = state.tableId;
+  const presets = [];
+
+  if (id === 'circle') {
+    presets.push({
+      label: '5-Star Periodic',
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        const r = state.table.params.radius;
+        // Exact regular pentagram connecting (r, 0) -> (r cos(4pi/5), r sin(4pi/5))
+        const tx = r * Math.cos((4 * Math.PI) / 5);
+        const ty = r * Math.sin((4 * Math.PI) / 5);
+        launchAt(0.5 * (r + tx), 0.5 * ty, Math.atan2(ty, tx - r));
+      },
+    });
+    presets.push({
+      label: 'Whispering Caustic',
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        launchAt(0, 0.86 * state.table.params.radius, 0.05);
+      },
+    });
+  } else if (id === 'ellipse') {
+    presets.push({
+      label: 'Focus F₁ → F₂',
+      highlight: true,
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        const f1 = state.table.foci[0];
+        launchAt(f1.x, f1.y, 0.72);
+      },
+    });
+    presets.push({
+      label: 'Ellipse Caustic',
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        launchAt(0, 0.72 * state.table.params.b, 0.08);
+      },
+    });
+    presets.push({
+      label: 'Hyperbola Caustic',
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        launchAt(0, 0, 1.15);
+      },
+    });
+  } else if (id === 'rectangle') {
+    presets.push({
+      label: 'Period-4 Diamond',
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        const { width, height } = state.table.params;
+        launchAt(0, -height / 2 + 1e-4, Math.atan2(height, width));
+      },
+    });
+    presets.push({
+      label: 'Irrational Dense',
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        launchAt(0, 0, Math.atan(Math.SQRT2));
+      },
+    });
+  } else if (id === 'triangle') {
+    if (state.table.triangleInfo?.fagnano) {
+      presets.push({
+        label: 'Show Fagnano Orbit',
+        highlight: true,
+        action: () => {
+          state.chaosMode = false; syncChaosBtn();
+          const f = state.table.triangleInfo.fagnano.launch;
+          launchAt(f.x, f.y, f.angle);
+          showToast('Fagnano period-3 minimal perimeter orbit!');
+        },
+      });
+    }
+    const triPresets = [
+      { label: 'Acute (60°, 55°)', alpha: 60, beta: 55 },
+      { label: 'Right (90°, 37°)', alpha: 90, beta: 37 },
+      { label: 'Obtuse 100°', alpha: 42, beta: 38 },
+      { label: 'Obtuse 105°', alpha: 37.5, beta: 37.5 },
+      { label: 'Obtuse 112° (Frontier)', alpha: 35, beta: 33 },
+    ];
+    for (const tp of triPresets) {
+      presets.push({
+        label: tp.label,
+        action: () => {
+          state.tableParams.alpha = tp.alpha;
+          state.tableParams.beta = tp.beta;
+          state.tableParams.triangleVertices = null;
+          rebuildTable(false);
+        },
+      });
+    }
+  } else if (id === 'sinai') {
+    presets.push({
+      label: 'Chaos Bundle',
+      highlight: true,
+      action: () => {
+        state.chaosMode = true; syncChaosBtn();
+        launchAt(-0.72, -0.35, 0.48);
+      },
+    });
+    presets.push({
+      label: 'Corridor Period-2',
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        launchAt(-0.78, 0, Math.PI / 2);
+      },
+    });
+    presets.push({
+      label: 'Chaotic Sea (+200)',
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        launchAt(-0.72, -0.35, 0.53);
+        burstBounces(200);
+      },
+    });
+  } else if (id === 'stadium') {
+    presets.push({
+      label: 'Chaos Bundle',
+      highlight: true,
+      action: () => {
+        state.chaosMode = true; syncChaosBtn();
+        launchAt(-0.2, 0.15, 0.55);
+      },
+    });
+    presets.push({
+      label: 'Ergodic Fill (+200)',
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        launchAt(-0.2, 0.15, 0.61);
+        burstBounces(200);
+      },
+    });
+  } else if (id === 'mushroom') {
+    presets.push({
+      label: 'Trapped Cap Orbit',
+      highlight: true,
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        launchAt(0, 0.78, 0.06);
+      },
+    });
+    presets.push({
+      label: 'Chaotic Stem Orbit',
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        launchAt(0, 0.45, -1.25);
+      },
+    });
+    presets.push({
+      label: 'Mixed Phase Portrait',
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        els.chkAccumulate.checked = true;
+        clearTrajectories(true);
+        // Launch 2 trapped integrable orbits + 1 chaotic orbit & burst
+        launchAt(0, 0.85, 0.04, false);
+        burstBounces(120);
+        launchAt(0, 0.68, 0.06, true);
+        burstBounces(120);
+        launchAt(0.05, 0.35, -1.22, true);
+        burstBounces(250);
+        showToast('Integrable islands + chaotic sea in Birkhoff phase space!');
+      },
+    });
+  } else if (id === 'tokarsky') {
+    presets.push({
+      label: 'Launch from Light A',
+      highlight: true,
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        const A = state.table.markers.lightA;
+        launchAt(A.x, A.y, 0.42);
+      },
+    });
+    presets.push({
+      label: 'Fan of 9 Rays from A',
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        clearTrajectories(true);
+        const A = state.table.markers.lightA;
+        for (let i = 0; i < 9; i++) {
+          const ang = -1.2 + (i / 8) * 2.4;
+          launchAt(A.x, A.y, ang, i > 0);
+        }
+      },
+    });
+  } else if (id === 'custom') {
+    presets.push({
+      label: 'L-Shape',
+      action: () => {
+        state.tableParams.vertices = DEFAULT_CUSTOM_VERTICES.map(p => ({ ...p }));
+        rebuildTable(false);
+      },
+    });
+    presets.push({
+      label: 'Regular Pentagon',
+      action: () => {
+        const pts = [];
+        for (let i = 0; i < 5; i++) {
+          const a = -Math.PI / 2 + (i * TWO_PI) / 5;
+          pts.push({ x: 1.05 * Math.cos(a), y: 1.05 * Math.sin(a) });
+        }
+        state.tableParams.vertices = pts;
+        rebuildTable(false);
+      },
+    });
+    presets.push({
+      label: 'Star Polygon',
+      action: () => {
+        const pts = [];
+        for (let i = 0; i < 10; i++) {
+          const a = -Math.PI / 2 + (i * TWO_PI) / 10;
+          const r = i % 2 === 0 ? 1.12 : 0.56;
+          pts.push({ x: r * Math.cos(a), y: r * Math.sin(a) });
+        }
+        state.tableParams.vertices = pts;
+        rebuildTable(false);
+      },
+    });
+  }
+
+  els.presetButtons.innerHTML = '';
+  for (const pr of presets) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `preset-btn${pr.highlight ? ' highlight' : ''}`;
+    btn.textContent = pr.label;
+    btn.addEventListener('click', pr.action);
+    els.presetButtons.appendChild(btn);
+  }
+}
+
+function burstBounces(count = 50) {
+  if (state.chaosMode && state.bundle) {
+    for (let i = 0; i < count; i++) {
+      state.bundleStats = state.bundle.advanceTime(0.35, 60);
+    }
+  } else if (state.particles.length > 0) {
+    for (const p of state.particles) {
+      const prevLen = p.bounceHistory.length;
+      for (let i = 0; i < count; i++) {
+        const hit = p.stepBounce(state.maxTrail);
+        if (!hit || hit.type === 'loop') break;
+      }
+      recordBouncesToPoincare(p, prevLen);
+    }
+  }
+  updateHUD();
+  drawPoincare();
+  evaluateActiveChallenge();
+}
+
+/* ======================== CHALLENGES ======================== */
+
+function setMode(mode) {
+  state.mode = mode;
+  els.modeSandbox.classList.toggle('active', mode === 'sandbox');
+  els.modeChallenges.classList.toggle('active', mode === 'challenges');
+  els.sandboxSide.hidden = mode !== 'sandbox';
+  els.challengesSide.hidden = mode !== 'challenges';
+
+  if (mode === 'challenges') {
+    loadChallenge(state.activeChallengeIdx);
+  } else {
+    els.statusText.classList.remove('solved');
+    els.statusText.textContent = 'Drag anywhere inside the table to aim & launch';
+    rebuildTable(true);
+    drawPoincare();
+  }
+}
+
+function loadChallenge(idx) {
+  state.activeChallengeIdx = idx;
+  const ch = CHALLENGES[idx];
+  state.tableId = ch.tableId;
+  els.tableSelect.value = ch.tableId;
+  state.tableParams.triangleVertices = null;
+  Object.assign(state.tableParams, ch.tableParams);
+
+  state.magneticB = ch.magneticB ?? 0;
+  els.magneticSlider.value = String(state.magneticB);
+  els.magneticVal.textContent = state.magneticB.toFixed(1);
+
+  state.chaosMode = Boolean(ch.chaosMode);
+  syncChaosBtn();
+
+  rebuildTable(true);
+  clearTrajectories(true);
+
+  els.acHintBox.hidden = true;
+  els.btnHint.textContent = 'Show Hint';
+  renderChallengeUI();
+  evaluateActiveChallenge();
+}
+
+function renderChallengeUI() {
+  const solvedCount = state.solvedSet.size;
+  els.challengeBadge.textContent = `${solvedCount}/${CHALLENGES.length}`;
+  els.challengeProgressSummary.textContent = `${solvedCount} / ${CHALLENGES.length} Solved`;
+
+  const ch = CHALLENGES[state.activeChallengeIdx];
+  const isSolved = state.solvedSet.has(ch.id);
+  els.acTitle.textContent = `${ch.number}. ${ch.title}`;
+  els.acBadge.hidden = !isSolved;
+  els.acDesc.textContent = ch.description;
+  els.acHintBox.textContent = ch.hint;
+  els.btnNextChallenge.hidden = !isSolved || state.activeChallengeIdx >= CHALLENGES.length - 1;
+
+  els.challengeList.innerHTML = '';
+  CHALLENGES.forEach((item, i) => {
+    const solved = state.solvedSet.has(item.id);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `ch-item${i === state.activeChallengeIdx ? ' active' : ''}${solved ? ' solved' : ''}`;
+    btn.innerHTML = `
+      <div>
+        <div class="ch-item-title">${item.number}. ${item.title}</div>
+        <div class="ch-item-sub">${item.subtitle}</div>
+      </div>
+      <span class="ch-check">${solved ? '✓' : ''}</span>
+    `;
+    btn.addEventListener('click', () => loadChallenge(i));
+    els.challengeList.appendChild(btn);
+  });
+}
+
+function evaluateActiveChallenge() {
+  if (state.mode !== 'challenges') return;
+  const ch = CHALLENGES[state.activeChallengeIdx];
+  const primary = state.particles[0] || null;
+  const res = ch.evaluate({
+    table: state.table,
+    particle: primary,
+    bundle: state.bundle,
+    bundleStats: state.bundleStats,
+    magneticB: state.magneticB,
+  });
+
+  const pct = Math.round(Math.max(0, Math.min(1, res.progress)) * 100);
+  els.acProgressBar.style.width = `${pct}%`;
+  els.acProgressBar.classList.toggle('done', res.solved);
+  els.acStatus.textContent = res.statusText;
+  els.acStatus.classList.toggle('done', res.solved);
+  els.statusText.textContent = `Puzzle ${ch.number}: ${res.statusText}`;
+  els.statusText.classList.toggle('solved', res.solved);
+
+  if (res.solved && !state.challengeSolvedThisRun) {
+    state.challengeSolvedThisRun = true;
+    const newlySolved = !state.solvedSet.has(ch.id);
+    state.solvedSet.add(ch.id);
+    saveSolvedChallenges();
+    renderChallengeUI();
+    showToast(newlySolved ? `Puzzle Solved: ${ch.title}!` : `Verified: ${ch.title}!`);
+  }
+}
+
+/* ======================== HUD & CONTROLS ======================== */
+
+function syncChaosBtn() {
+  els.btnChaos.classList.toggle('active', state.chaosMode);
+}
+
+function updateHUD() {
+  if (state.chaosMode && state.bundle && state.bundleStats) {
+    const st = state.bundleStats;
+    els.hudBounces.textContent = `Avg Bounces: ${st.avgBounces.toFixed(1)}`;
+    els.hudLength.textContent = `t = ${st.time.toFixed(2)}`;
+    els.hudPeriodic.hidden = true;
+    els.hudExtra.hidden = false;
+    els.hudExtra.textContent = `Spread ${st.ratio.toFixed(1)}× · λ ≈ ${st.lyapunov.toFixed(2)}`;
+  } else {
+    const p = state.particles[0];
+    els.hudBounces.textContent = `Bounces: ${p ? p.bounces : 0}`;
+    els.hudLength.textContent = `L = ${p ? p.totalTime.toFixed(2) : '0.00'}`;
+    if (p && p.periodicOrbit) {
+      els.hudPeriodic.hidden = false;
+      els.hudPeriodic.textContent = `Period ${p.periodicOrbit.period} (L=${p.periodicOrbit.length.toFixed(2)})`;
+    } else if (p && p.isLoop) {
+      els.hudPeriodic.hidden = false;
+      els.hudPeriodic.textContent = `Larmor Loop (R=${(1 / Math.abs(state.magneticB)).toFixed(2)})`;
+    } else {
+      els.hudPeriodic.hidden = true;
+    }
+
+    if (Math.abs(state.magneticB) >= 0.05) {
+      els.hudExtra.hidden = false;
+      els.hudExtra.textContent = `B = ${state.magneticB.toFixed(1)} · R = ${(1 / Math.abs(state.magneticB)).toFixed(2)}`;
+    } else if (state.table && state.table.triangleInfo) {
+      const ti = state.table.triangleInfo;
+      els.hudExtra.hidden = false;
+      els.hudExtra.textContent = `${ti.kind} (${ti.angles.map(a => Math.round(a) + '°').join(', ')})`;
+    } else {
+      els.hudExtra.hidden = true;
+    }
+  }
+}
+
+/* ======================== COORDINATE MAPPING ======================== */
+
+function updateViewport() {
+  const rect = els.tableCanvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(100, Math.floor(rect.width));
+  const h = Math.max(100, Math.floor(rect.height));
+  if (els.tableCanvas.width !== Math.floor(w * dpr) || els.tableCanvas.height !== Math.floor(h * dpr)) {
+    els.tableCanvas.width = Math.floor(w * dpr);
+    els.tableCanvas.height = Math.floor(h * dpr);
+  }
+
+  const b = state.table.bounds;
+  const bw = b.maxX - b.minX;
+  const bh = b.maxY - b.minY;
+  const padPx = 32;
+  const scale = Math.min((w - padPx * 2) / bw, (h - padPx * 2) / bh);
+  const cx = 0.5 * (b.minX + b.maxX);
+  const cy = 0.5 * (b.minY + b.maxY);
+  state.view = {
+    scale,
+    ox: w / 2 - cx * scale,
+    oy: h / 2 + cy * scale,
+    width: w,
+    height: h,
+    dpr,
+  };
+}
+
+function worldToScreen(x, y) {
+  return {
+    x: state.view.ox + x * state.view.scale,
+    y: state.view.oy - y * state.view.scale,
+  };
+}
+
+function screenToWorld(sx, sy) {
+  return {
+    x: (sx - state.view.ox) / state.view.scale,
+    y: (state.view.oy - sy) / state.view.scale,
+  };
+}
+
+/* ======================== RENDERING: TABLE ======================== */
+
+function drawFlightSegment(ctx, seg) {
+  if (seg.arc) {
+    const { cx, cy, R, alpha0, dAlpha } = seg.arc;
+    const c = worldToScreen(cx, cy);
+    // Math CCW (dAlpha > 0) corresponds to Canvas anticlockwise = true when Y is flipped
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, R * state.view.scale, -alpha0, -(alpha0 + dAlpha), dAlpha > 0);
+    ctx.stroke();
+  } else {
+    const p1 = worldToScreen(seg.x1, seg.y1);
+    const p2 = worldToScreen(seg.x2, seg.y2);
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.stroke();
+  }
+}
+
+function drawTableBoundary(ctx, table) {
+  const scale = state.view.scale;
+
+  // 1. Subtle interior fill
+  ctx.save();
+  ctx.fillStyle = '#f8fafc';
+  if (table.id === 'circle') {
+    const el = table.elements[0];
+    const c = worldToScreen(el.cx, el.cy);
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, el.r * scale, 0, TWO_PI);
+    ctx.fill();
+  } else if (table.id === 'ellipse') {
+    const el = table.elements[0];
+    const c = worldToScreen(el.cx, el.cy);
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, el.a * scale, el.b * scale, 0, 0, TWO_PI);
+    ctx.fill();
+  } else if (table.id === 'stadium') {
+    const { R, a } = table.params;
+    const ha = a / 2;
+    const cl = worldToScreen(-ha, 0);
+    const cr = worldToScreen(ha, 0);
+    ctx.beginPath();
+    ctx.arc(cr.x, cr.y, R * scale, Math.PI / 2, -Math.PI / 2, true);
+    ctx.arc(cl.x, cl.y, R * scale, -Math.PI / 2, Math.PI / 2, true);
+    ctx.closePath();
+    ctx.fill();
+  } else if (table.id === 'mushroom') {
+    const { R, hw, h } = table.params;
+    const c = worldToScreen(0, 0);
+    const bl = worldToScreen(-hw, -h);
+    const br = worldToScreen(hw, -h);
+    const tl = worldToScreen(-hw, 0);
+    const tr = worldToScreen(hw, 0);
+    ctx.beginPath();
+    ctx.moveTo(tr.x, tr.y);
+    ctx.lineTo(c.x + R * scale, c.y);
+    ctx.arc(c.x, c.y, R * scale, 0, -Math.PI, true);
+    ctx.lineTo(tl.x, tl.y);
+    ctx.lineTo(bl.x, bl.y);
+    ctx.lineTo(br.x, br.y);
+    ctx.closePath();
+    ctx.fill();
+    // Subtle dashed separator between integrable cap and chaotic stem
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+    ctx.setLineDash([5, 5]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(tl.x, tl.y);
+    ctx.lineTo(tr.x, tr.y);
+    ctx.stroke();
+    ctx.restore();
+  } else if (table.vertices) {
+    ctx.beginPath();
+    table.vertices.forEach((v, i) => {
+      const p = worldToScreen(v.x, v.y);
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    });
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // 2. Scatterer fill (Sinai)
+  if (table.scatterer) {
+    const sc = worldToScreen(table.scatterer.cx, table.scatterer.cy);
+    ctx.save();
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.arc(sc.x, sc.y, table.scatterer.r * scale, 0, TWO_PI);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 3. Confocal caustic overlay (Circle / Ellipse)
+  if (state.showCaustic && state.particles.length > 0 && Math.abs(state.magneticB) < 1e-6) {
+    const p = state.particles[0];
+    ctx.save();
+    ctx.strokeStyle = 'rgba(79, 70, 229, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 4]);
+    if (table.id === 'circle') {
+      const distToOrigin = Math.abs(p.x * p.vy - p.y * p.vx);
+      if (distToOrigin > 0.02 && distToOrigin < table.params.radius - 0.01) {
+        const c = worldToScreen(0, 0);
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, distToOrigin * scale, 0, TWO_PI);
+        ctx.stroke();
+      }
+    } else if (table.id === 'ellipse') {
+      const caustic = computeEllipseCaustic(table, p.x, p.y, p.vx, p.vy);
+      const c = worldToScreen(0, 0);
+      if (caustic.type === 'ellipse') {
+        ctx.beginPath();
+        ctx.ellipse(c.x, c.y, caustic.ca * scale, caustic.cb * scale, 0, 0, TWO_PI);
+        ctx.stroke();
+      } else if (caustic.type === 'hyperbola') {
+        // Draw both branches of confocal hyperbola clipped inside ellipse
+        const { a, b } = table.params;
+        for (const sign of [-1, 1]) {
+          ctx.beginPath();
+          let started = false;
+          for (let t = -2.2; t <= 2.2; t += 0.04) {
+            const hx = sign * caustic.ca * Math.cosh(t);
+            const hy = caustic.cb * Math.sinh(t);
+            if ((hx * hx) / (a * a) + (hy * hy) / (b * b) <= 1.005) {
+              const sp = worldToScreen(hx, hy);
+              if (!started) { ctx.moveTo(sp.x, sp.y); started = true; }
+              else ctx.lineTo(sp.x, sp.y);
+            }
+          }
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  // 4. Crisp boundary walls
+  ctx.save();
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 2.6;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const el of table.elements) {
+    if (el.type === 'segment') {
+      const p1 = worldToScreen(el.x1, el.y1);
+      const p2 = worldToScreen(el.x2, el.y2);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+    } else if (el.type === 'arc') {
+      const c = worldToScreen(el.cx, el.cy);
+      ctx.beginPath();
+      if (el.full) {
+        ctx.arc(c.x, c.y, el.r * scale, 0, TWO_PI);
+      } else {
+        ctx.arc(c.x, c.y, el.r * scale, -el.startAngle, -(el.startAngle + el.sweep), true);
+      }
+      ctx.stroke();
+    } else if (el.type === 'ellipse') {
+      const c = worldToScreen(el.cx, el.cy);
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y, el.a * scale, el.b * scale, 0, 0, TWO_PI);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  // 5. Special mathematical markers
+  if (table.foci) {
+    table.foci.forEach((f, idx) => {
+      const sp = worldToScreen(f.x, f.y);
+      ctx.save();
+      ctx.fillStyle = '#fef3c7';
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, 5.5, 0, TWO_PI);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#92400e';
+      ctx.font = '700 11px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(idx === 0 ? 'F₁' : 'F₂', sp.x, sp.y - 10);
+      ctx.restore();
+    });
+  }
+
+  if (table.markers) {
+    const { lightA, darkB } = table.markers;
+    const pA = worldToScreen(lightA.x, lightA.y);
+    const pB = worldToScreen(darkB.x, darkB.y);
+    // Light A (warm glowing sun)
+    ctx.save();
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+    ctx.beginPath();
+    ctx.arc(pA.x, pA.y, 13, 0, TWO_PI);
+    ctx.fill();
+    ctx.fillStyle = '#f59e0b';
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(pA.x, pA.y, 6, 0, TWO_PI);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#92400e';
+    ctx.font = '700 11px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Light A', pA.x, pA.y - 15);
+
+    // Dark point B
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(pB.x, pB.y, 6, 0, TWO_PI);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#334155';
+    ctx.fillText('Dark B', pB.x, pB.y - 12);
+    ctx.restore();
+  }
+
+  // Draggable vertices (Triangle & Custom Polygon)
+  if (table.draggableVertices && table.vertices) {
+    table.vertices.forEach((v, idx) => {
+      const sp = worldToScreen(v.x, v.y);
+      const isHover = idx === state.hoverVertexIdx || idx === state.draggingVertexIdx;
+      ctx.save();
+      ctx.fillStyle = isHover ? '#2563eb' : '#ffffff';
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, isHover ? 7 : 5.5, 0, TWO_PI);
+      ctx.fill();
+      ctx.stroke();
+      if (table.triangleInfo) {
+        const ang = Math.round(table.triangleInfo.angles[idx]);
+        ctx.fillStyle = '#334155';
+        ctx.font = '700 11px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${ang}°`, sp.x, sp.y - 12);
+      }
+      ctx.restore();
+    });
+
+    // Edge midpoint '+' handles for Custom Polygon
+    if (table.editablePolygon) {
+      const n = table.vertices.length;
+      for (let i = 0; i < n; i++) {
+        const a = table.vertices[i];
+        const b = table.vertices[(i + 1) % n];
+        const m = worldToScreen(0.5 * (a.x + b.x), 0.5 * (a.y + b.y));
+        const isHover = i === state.hoverMidpointIdx;
+        ctx.save();
+        ctx.fillStyle = isHover ? '#dbeafe' : 'rgba(255,255,255,0.85)';
+        ctx.strokeStyle = isHover ? '#2563eb' : '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, isHover ? 7 : 5.5, 0, TWO_PI);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = isHover ? '#1d4ed8' : '#64748b';
+        ctx.font = '700 10px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('+', m.x, m.y + 0.5);
+        ctx.restore();
+      }
+    }
+  }
+}
+
+function drawParticle(ctx, p, isBundleMember = false) {
+  ctx.save();
+  const segs = p.segments;
+  const n = segs.length;
+
+  // 1. Trail segments with smooth fade
+  for (let i = 0; i < n; i++) {
+    const frac = (i + 1) / Math.max(1, n);
+    const alpha = isBundleMember ? 0.14 + 0.35 * frac : 0.14 + 0.72 * frac;
+    ctx.strokeStyle = p.color;
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = isBundleMember ? 1.15 : 1.75;
+    drawFlightSegment(ctx, segs[i]);
+  }
+
+  // 2. Active in-flight segment (from segStart to current x,y)
+  ctx.globalAlpha = isBundleMember ? 0.8 : 0.95;
+  ctx.strokeStyle = p.color;
+  ctx.lineWidth = isBundleMember ? 1.3 : 2.1;
+  if (p.isLoop && p.loopInfo) {
+    const c = worldToScreen(p.loopInfo.cx, p.loopInfo.cy);
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, p.loopInfo.R * state.view.scale, 0, TWO_PI);
+    ctx.stroke();
+  } else if (Math.abs(p.B) >= 1e-7 && p.segElapsed > 0) {
+    const omega = p.B;
+    const R = 1 / Math.abs(omega);
+    const cx = p.segX - p.segVy / omega;
+    const cy = p.segY + p.segVx / omega;
+    const alpha0 = Math.atan2(p.segY - cy, p.segX - cx);
+    drawFlightSegment(ctx, { arc: { cx, cy, R, alpha0, dAlpha: omega * p.segElapsed } });
+  } else {
+    drawFlightSegment(ctx, { x1: p.segX, y1: p.segY, x2: p.x, y2: p.y });
+  }
+
+  // 3. Optional inward normals at recent bounces
+  if (state.showNormals && !isBundleMember) {
+    ctx.globalAlpha = 0.65;
+    ctx.strokeStyle = '#059669';
+    ctx.lineWidth = 1.4;
+    const recent = p.bounceHistory.slice(-16);
+    for (const b of recent) {
+      const p1 = worldToScreen(b.x, b.y);
+      const p2 = worldToScreen(b.x + b.nx * 0.16, b.y + b.ny * 0.16);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+    }
+  }
+
+  // 4. Particle head
+  const head = worldToScreen(p.x, p.y);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = p.color;
+  ctx.beginPath();
+  ctx.arc(head.x, head.y, isBundleMember ? 3.2 : 5.2, 0, TWO_PI);
+  ctx.fill();
+  if (!isBundleMember) {
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawAimPreview(ctx) {
+  if (!state.aiming) return;
+  const { x, y, angle, preview } = state.aiming;
+  const p0 = worldToScreen(x, y);
+
+  ctx.save();
+  // Preview bounces
+  if (preview) {
+    ctx.strokeStyle = 'rgba(79, 70, 229, 0.55)';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 5]);
+    for (const seg of preview.segments) {
+      drawFlightSegment(ctx, seg);
+    }
+    if (preview.isLoop && preview.loopInfo) {
+      const c = worldToScreen(preview.loopInfo.cx, preview.loopInfo.cy);
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, preview.loopInfo.R * state.view.scale, 0, TWO_PI);
+      ctx.stroke();
+    }
+  }
+
+  // Aim vector arrow
+  ctx.setLineDash([]);
+  const tipLen = 36;
+  const tx = p0.x + Math.cos(angle) * tipLen;
+  const ty = p0.y - Math.sin(angle) * tipLen;
+  ctx.strokeStyle = '#4f46e5';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(p0.x, p0.y);
+  ctx.lineTo(tx, ty);
+  ctx.stroke();
+
+  // Start dot
+  ctx.fillStyle = '#4f46e5';
+  ctx.beginPath();
+  ctx.arc(p0.x, p0.y, 4.5, 0, TWO_PI);
+  ctx.fill();
+  ctx.restore();
+}
+
+function renderTable() {
+  updateViewport();
+  const ctx = els.tableCanvas.getContext('2d');
+  const { width, height, dpr } = state.view;
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, width, height);
+
+  // Subtle background dot grid
+  ctx.fillStyle = '#e2e8f0';
+  const step = 28;
+  for (let gx = step; gx < width; gx += step) {
+    for (let gy = step; gy < height; gy += step) {
+      ctx.fillRect(gx, gy, 1.2, 1.2);
+    }
+  }
+
+  drawTableBoundary(ctx, state.table);
+
+  if (state.chaosMode && state.bundle) {
+    for (const p of state.bundle.particles) {
+      drawParticle(ctx, p, true);
+    }
+  } else {
+    for (const p of state.particles) {
+      drawParticle(ctx, p, false);
+    }
+  }
+
+  drawAimPreview(ctx);
+  ctx.restore();
+}
+
+/* ======================== RENDERING: POINCARÉ SECTION ======================== */
+
+function drawPoincare() {
+  const canvas = els.poincareCanvas;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width < 10 || rect.height < 10) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.floor(rect.width);
+  const h = Math.floor(rect.height);
+  if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+  }
+
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 24, padR = 8, padT = 8, padB = 18;
+  const pw = w - padL - padR;
+  const ph = h - padT - padB;
+
+  // Grid & axes
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const x = padL + (i / 4) * pw;
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+    const y = padT + (i / 4) * ph;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+  }
+  // Center sin(theta)=0 line
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.beginPath();
+  ctx.moveTo(padL, padT + ph / 2);
+  ctx.lineTo(padL + pw, padT + ph / 2);
+  ctx.stroke();
+
+  // Axis labels
+  ctx.fillStyle = '#64748b';
+  ctx.font = '600 9.5px -apple-system, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('+1', padL - 4, padT + 2);
+  ctx.fillText('0', padL - 4, padT + ph / 2);
+  ctx.fillText('−1', padL - 4, padT + ph - 2);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillText('0', padL, padT + ph + 4);
+  ctx.fillText('0.5', padL + pw / 2, padT + ph + 4);
+  ctx.fillText('1', padL + pw - 2, padT + ph + 4);
+
+  // Plot Birkhoff points (sNorm, sinTheta)
+  for (const pt of state.poincarePoints) {
+    const px = padL + pt.sNorm * pw;
+    const py = padT + (1 - (pt.sinTheta + 1) * 0.5) * ph;
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(px - 1.3, py - 1.3, 2.6, 2.6);
+  }
+
+  ctx.restore();
+}
+
+/* ======================== POINTER INTERACTION ======================== */
+
+function getCanvasPoint(e) {
+  const rect = els.tableCanvas.getBoundingClientRect();
+  return { sx: e.clientX - rect.left, sy: e.clientY - rect.top };
+}
+
+function hitTestVertices(sx, sy) {
+  if (!state.table.draggableVertices || !state.table.vertices) return -1;
+  for (let i = 0; i < state.table.vertices.length; i++) {
+    const sp = worldToScreen(state.table.vertices[i].x, state.table.vertices[i].y);
+    if (Math.hypot(sx - sp.x, sy - sp.y) <= 13) return i;
+  }
+  return -1;
+}
+
+function hitTestMidpoints(sx, sy) {
+  if (!state.table.editablePolygon || !state.table.vertices) return -1;
+  const n = state.table.vertices.length;
+  for (let i = 0; i < n; i++) {
+    const a = state.table.vertices[i];
+    const b = state.table.vertices[(i + 1) % n];
+    const m = worldToScreen(0.5 * (a.x + b.x), 0.5 * (a.y + b.y));
+    if (Math.hypot(sx - m.x, sy - m.y) <= 11) return i;
+  }
+  return -1;
+}
+
+els.tableCanvas.addEventListener('pointerdown', (e) => {
+  const { sx, sy } = getCanvasPoint(e);
+
+  // 1. Check draggable vertex
+  const vIdx = hitTestVertices(sx, sy);
+  if (vIdx >= 0) {
+    state.draggingVertexIdx = vIdx;
+    els.tableCanvas.setPointerCapture(e.pointerId);
+    els.tableCanvas.style.cursor = 'grabbing';
+    return;
+  }
+
+  // 2. Check custom polygon midpoint '+' handle
+  const mIdx = hitTestMidpoints(sx, sy);
+  if (mIdx >= 0 && state.tableId === 'custom') {
+    const verts = state.table.vertices.map(p => ({ ...p }));
+    const a = verts[mIdx];
+    const b = verts[(mIdx + 1) % verts.length];
+    verts.splice(mIdx + 1, 0, { x: 0.5 * (a.x + b.x), y: 0.5 * (a.y + b.y) });
+    state.tableParams.vertices = verts;
+    rebuildTable(true);
+    state.draggingVertexIdx = mIdx + 1;
+    els.tableCanvas.setPointerCapture(e.pointerId);
+    return;
+  }
+
+  // 3. Aim & launch inside table
+  const w = screenToWorld(sx, sy);
+  if (!state.table.containsPoint(w.x, w.y, 1e-4)) {
+    showToast('Click inside the billiard table to launch!');
+    return;
+  }
+
+  const preview = traceBounces(state.table, w.x, w.y, state.lastAngle, 3, state.magneticB);
+  state.aiming = { x: w.x, y: w.y, sx, sy, angle: state.lastAngle, preview };
+  els.tableCanvas.setPointerCapture(e.pointerId);
+});
+
+els.tableCanvas.addEventListener('pointermove', (e) => {
+  const { sx, sy } = getCanvasPoint(e);
+
+  if (state.draggingVertexIdx >= 0) {
+    const w = screenToWorld(sx, sy);
+    const clampedX = Math.max(-1.45, Math.min(1.45, w.x));
+    const clampedY = Math.max(-1.25, Math.min(1.25, w.y));
+    const verts = state.table.vertices.map(p => ({ ...p }));
+    verts[state.draggingVertexIdx] = { x: clampedX, y: clampedY };
+    if (state.tableId === 'triangle') {
+      state.tableParams.triangleVertices = verts;
+    } else if (state.tableId === 'custom') {
+      state.tableParams.vertices = verts;
+    }
+    rebuildTable(true);
+    clearTrajectories(true);
+    return;
+  }
+
+  if (state.aiming) {
+    const dx = sx - state.aiming.sx;
+    const dy = -(sy - state.aiming.sy); // flip Y to math coords
+    if (Math.hypot(dx, dy) > 4) {
+      state.aiming.angle = Math.atan2(dy, dx);
+      state.aiming.preview = traceBounces(
+        state.table,
+        state.aiming.x,
+        state.aiming.y,
+        state.aiming.angle,
+        3,
+        state.magneticB
+      );
+    }
+    return;
+  }
+
+  // Hover feedback
+  state.hoverVertexIdx = hitTestVertices(sx, sy);
+  state.hoverMidpointIdx = state.hoverVertexIdx < 0 ? hitTestMidpoints(sx, sy) : -1;
+  if (state.hoverVertexIdx >= 0) els.tableCanvas.style.cursor = 'grab';
+  else if (state.hoverMidpointIdx >= 0) els.tableCanvas.style.cursor = 'pointer';
+  else els.tableCanvas.style.cursor = 'crosshair';
+});
+
+els.tableCanvas.addEventListener('pointerup', (e) => {
+  if (state.draggingVertexIdx >= 0) {
+    state.draggingVertexIdx = -1;
+    els.tableCanvas.style.cursor = 'crosshair';
+    return;
+  }
+  if (state.aiming) {
+    const { x, y, angle } = state.aiming;
+    state.aiming = null;
+    launchAt(x, y, angle);
+  }
+});
+
+els.tableCanvas.addEventListener('dblclick', (e) => {
+  if (state.tableId !== 'custom') return;
+  const { sx, sy } = getCanvasPoint(e);
+  const vIdx = hitTestVertices(sx, sy);
+  if (vIdx >= 0 && state.table.vertices.length > 3) {
+    const verts = state.table.vertices.map(p => ({ ...p }));
+    verts.splice(vIdx, 1);
+    state.tableParams.vertices = verts;
+    rebuildTable(true);
+    clearTrajectories(true);
+    showToast('Removed vertex');
+  }
+});
+
+/* ======================== EVENT BINDINGS ======================== */
+
+els.modeSandbox.addEventListener('click', () => setMode('sandbox'));
+els.modeChallenges.addEventListener('click', () => setMode('challenges'));
+
+els.tableSelect.addEventListener('change', () => {
+  if (state.mode === 'challenges') setMode('sandbox');
+  state.tableId = els.tableSelect.value;
+  state.tableParams.triangleVertices = null;
+  rebuildTable(false);
+});
+
+els.paramSlider.addEventListener('input', () => {
+  const val = parseFloat(els.paramSlider.value);
+  if (state.tableId === 'triangle') {
+    state.tableParams.alpha = val;
+    state.tableParams.beta = Math.min(state.tableParams.beta, 155 - val);
+    state.tableParams.triangleVertices = null;
+  } else {
+    const cat = TABLE_CATALOG.find(c => c.id === state.tableId);
+    if (cat && cat.paramKey) state.tableParams[cat.paramKey] = val;
+  }
+  rebuildTable(false);
+});
+
+els.paramSlider2.addEventListener('input', () => {
+  if (state.tableId === 'triangle') {
+    state.tableParams.beta = parseFloat(els.paramSlider2.value);
+    state.tableParams.triangleVertices = null;
+    rebuildTable(false);
+  }
+});
+
+els.magneticSlider.addEventListener('input', () => {
+  state.magneticB = parseFloat(els.magneticSlider.value);
+  els.magneticVal.textContent = state.magneticB.toFixed(1);
+  // Relaunch current particle with new B if present
+  if (state.particles.length > 0) {
+    const p = state.particles[0];
+    launchAt(p.x, p.y, Math.atan2(p.vy, p.vx));
+  } else if (state.bundle) {
+    const ref = state.bundle.particles[Math.floor(state.bundle.particles.length / 2)];
+    launchAt(ref.x, ref.y, Math.atan2(ref.vy, ref.vx));
+  }
+  updateHUD();
+});
+
+els.magneticVal.addEventListener('click', () => {
+  state.magneticB = 0;
+  els.magneticSlider.value = '0';
+  els.magneticVal.textContent = '0.0';
+  if (state.particles.length > 0) {
+    const p = state.particles[0];
+    launchAt(p.x, p.y, Math.atan2(p.vy, p.vx));
+  }
+  updateHUD();
+});
+
+els.btnChaos.addEventListener('click', () => {
+  state.chaosMode = !state.chaosMode;
+  syncChaosBtn();
+  const def = state.table.defaultLaunch;
+  if (def) launchAt(def.x, def.y, def.angle);
+});
+
+els.btnPlayPause.addEventListener('click', () => {
+  state.playing = !state.playing;
+  els.btnPlayPause.textContent = state.playing ? 'Pause' : 'Play';
+});
+
+els.btnStep.addEventListener('click', () => {
+  state.playing = false;
+  els.btnPlayPause.textContent = 'Play';
+  burstBounces(1);
+});
+
+els.btnBurst.addEventListener('click', () => {
+  burstBounces(50);
+});
+
+els.btnClear.addEventListener('click', () => {
+  clearTrajectories(false);
+});
+
+els.btnClearPhase.addEventListener('click', () => {
+  state.poincarePoints = [];
+  drawPoincare();
+});
+
+els.speedSlider.addEventListener('input', () => {
+  state.speed = parseFloat(els.speedSlider.value);
+});
+
+els.trailSelect.addEventListener('change', () => {
+  state.maxTrail = parseInt(els.trailSelect.value, 10);
+});
+
+els.btnNormals.addEventListener('click', () => {
+  state.showNormals = !state.showNormals;
+  els.btnNormals.classList.toggle('active', state.showNormals);
+});
+
+els.btnCaustic.addEventListener('click', () => {
+  state.showCaustic = !state.showCaustic;
+  els.btnCaustic.classList.toggle('active', state.showCaustic);
+});
+
+els.btnHint.addEventListener('click', () => {
+  const show = els.acHintBox.hidden;
+  els.acHintBox.hidden = !show;
+  els.btnHint.textContent = show ? 'Hide Hint' : 'Show Hint';
+});
+
+els.btnNextChallenge.addEventListener('click', () => {
+  if (state.activeChallengeIdx < CHALLENGES.length - 1) {
+    loadChallenge(state.activeChallengeIdx + 1);
+  }
+});
+
+// Theory modal
+function openTheory() { els.theoryModal.hidden = false; }
+function closeTheory() { els.theoryModal.hidden = true; }
+els.btnTheory.addEventListener('click', openTheory);
+els.regimePill.addEventListener('click', openTheory);
+els.btnTheoryClose.addEventListener('click', closeTheory);
+els.theoryModal.addEventListener('click', (e) => {
+  if (e.target === els.theoryModal) closeTheory();
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    els.btnPlayPause.click();
+  } else if (e.key === '.') {
+    els.btnStep.click();
+  } else if (e.key === 'c' || e.key === 'C') {
+    els.btnClear.click();
+  } else if (e.key === 'Escape') {
+    closeTheory();
+  }
+});
+
+window.addEventListener('resize', () => {
+  renderTable();
+  drawPoincare();
+});
+
+/* ======================== ANIMATION LOOP ======================== */
+
+let lastTs = 0;
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dtReal = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+
+  if (state.playing && !state.aiming) {
+    const dtSim = dtReal * state.speed * 1.45;
+    let phaseDirty = false;
+
+    if (state.chaosMode && state.bundle) {
+      state.bundleStats = state.bundle.advanceTime(dtSim, 50);
+    } else if (state.particles.length > 0) {
+      for (const p of state.particles) {
+        const prevLen = p.bounceHistory.length;
+        p.advanceTime(dtSim, state.maxTrail);
+        if (p.bounceHistory.length > prevLen) {
+          recordBouncesToPoincare(p, prevLen);
+          phaseDirty = true;
+        }
+      }
+    }
+
+    if (phaseDirty) drawPoincare();
+    updateHUD();
+    evaluateActiveChallenge();
+  }
+
+  renderTable();
+  requestAnimationFrame(loop);
+}
+
+/* ======================== BOOT ======================== */
+
+renderChallengeUI();
+rebuildTable(false);
+drawPoincare();
+requestAnimationFrame(loop);
