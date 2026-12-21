@@ -260,7 +260,7 @@ permalink: /games/
       <ul>
         <li>
           <a href="https://github.com/AshishBora/sprouts-lean">Lean 4 Formalization</a>
-          <span class="game-meta">&middot; 7 modules, 0 sorrys</span>
+          <span class="game-meta">&middot; 10 modules, 0 sorrys</span>
         </li>
         <li>
           <a href="/assets/sprouts/extremal-ksprouts-brussels.pdf">P1: Extremal (k,d)-Sprouts &amp; Surface Brussels</a>
@@ -271,8 +271,12 @@ permalink: /games/
           <span class="game-meta">&middot; 14 pp.</span>
         </li>
         <li>
-          <a href="https://en.wikipedia.org/wiki/Sprouts_(game)">Wikipedia: Sprouts (game)</a>
-          <span class="game-meta">&middot; Rules &amp; history</span>
+          <a href="/assets/sprouts/chains-fk-period3.pdf">P3: Length-3/2 Chains &amp; F<sub>k</sub> Period-3 to F<sub>30</sub></a>
+          <span class="game-meta">&middot; 16 pp.</span>
+        </li>
+        <li>
+          <a href="/assets/sprouts/surface-sprouts-pspace.pdf">P4: PSPACE-Completeness of Surface (k,1)-Sprouts</a>
+          <span class="game-meta">&middot; 12 pp.</span>
         </li>
       </ul>
     </aside>
