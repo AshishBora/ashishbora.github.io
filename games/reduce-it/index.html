@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ReduceIt — Classic</title>
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <div class="page-shell">
@@ -78,6 +78,7 @@
 
       <div class="canvas-wrap">
         <canvas id="graphCanvas"></canvas>
+        <div id="hintBanner" class="hint-banner" hidden></div>
         <div id="victoryBanner" class="victory-banner"></div>
       </div>
 
@@ -97,6 +98,7 @@
         <button id="btnClear" class="btn" type="button">Clear</button>
         <button id="btnSpread" class="btn" type="button">Spread</button>
         <button id="btnUndo" class="btn" type="button">Undo</button>
+        <button id="btnHint" class="btn btn-hint" type="button">Hint</button>
       </div>
     </main>
   </div>
@@ -118,6 +120,6 @@
 
   <script src="puzzles.js"></script>
   <script src="game.js"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

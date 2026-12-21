@@ -295,6 +295,31 @@ html, body {
   cursor: grabbing;
 }
 
+.hint-banner {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 251, 235, 0.95);
+  border: 1.5px solid #f59e0b;
+  color: #78350f;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.10);
+  pointer-events: none;
+  z-index: 12;
+}
+
+.hint-banner[hidden] {
+  display: none;
+}
+
 .victory-banner {
   position: absolute;
   top: 16px;
@@ -347,8 +372,18 @@ html, body {
 
 .bottom-bar {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 6px;
+}
+
+.btn-hint {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.btn-hint.active {
+  background: #f59e0b;
+  color: #ffffff;
 }
 
 .btn {
@@ -468,5 +503,11 @@ html, body {
 
   .sidebar-close {
     display: inline-block;
+  }
+}
+
+@media (max-width: 520px) {
+  .bottom-bar {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
