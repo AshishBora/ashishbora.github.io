@@ -53,12 +53,12 @@
     const nx = -dy / d;
     const ny = dx / d;
 
-    const bends = [0, 0.22, -0.22, 0.48, -0.48, 0.85, -0.85, 1.35, -1.35];
+    const bends = [0.42, -0.42, 0.72, -0.72, 0.24, -0.24, 1.05, -1.05, 1.45, -1.45, 0];
     const results = [];
-    const steps = Math.max(18, Math.min(48, Math.round(d / 8)));
+    const steps = Math.max(22, Math.min(56, Math.round(d / 7)));
 
     for (const b of bends) {
-      const offset = b * Math.max(d, 70);
+      const offset = b * Math.max(d, 115);
       const ctrl = { x: mx + nx * offset, y: my + ny * offset };
       const pts = sampleQuadBezier(u, ctrl, v, steps);
       const res = E.validateStroke(state, uId, vId, pts, true);
@@ -74,12 +74,12 @@
     const u = state.spots[uId];
     const results = [];
     const angles = 12;
-    const radii = [56, 38, 82, 26];
+    const radii = [115, 92, 145, 72, 54, 38];
 
     for (const r of radii) {
       for (let k = 0; k < angles; k++) {
         const ang = (2 * Math.PI * k) / angles + 0.17;
-        const spread = 0.62;
+        const spread = 0.74;
         const c1 = {
           x: u.x + r * Math.cos(ang - spread),
           y: u.y + r * Math.sin(ang - spread),
@@ -88,7 +88,7 @@
           x: u.x + r * Math.cos(ang + spread),
           y: u.y + r * Math.sin(ang + spread),
         };
-        const pts = sampleCubicBezier(u, c1, c2, u, 28);
+        const pts = sampleCubicBezier(u, c1, c2, u, 32);
         const res = E.validateStroke(state, uId, uId, pts, true);
         if (res.valid) {
           results.push(res.pts);
@@ -102,10 +102,10 @@
       if (s === uId || state.spots[s].degree >= 3) continue;
       const target = state.spots[s];
       const d = E.dist(u, target);
-      if (d > 220) continue;
+      if (d > 240) continue;
       const ang = Math.atan2(target.y - u.y, target.x - u.x);
-      const r = d * 1.65 + 36;
-      const spread = 0.72;
+      const r = d * 1.85 + 56;
+      const spread = 0.78;
       const c1 = {
         x: u.x + r * Math.cos(ang - spread),
         y: u.y + r * Math.sin(ang - spread),
@@ -180,7 +180,7 @@
         if (p.y > maxY) maxY = p.y;
       }
     }
-    const pad = 110;
+    const pad = 155;
     minX = Math.min(minX - pad, 20);
     minY = Math.min(minY - pad, 20);
     maxX = Math.max(maxX + pad, E.WORLD_W - 20);
@@ -400,7 +400,7 @@
         if (k >= 4 && (blocked[cy * W + nx] || blocked[ny * W + cx])) continue;
 
         const clr = Math.max(1, clearance[nIdx]);
-        const penalty = clr < 6 ? (6 - clr) * 0.9 : 0;
+        const penalty = clr < 12 ? (12 - clr) * 2.0 : 0;
         const ng = curG + neighbors[k][2] + penalty;
         if (ng < gScore[nIdx]) {
           gScore[nIdx] = ng;
@@ -622,6 +622,34 @@
 
   // ---------- Main AI Move Selection ----------
 
+  function curveSpaciousnessScore(state, pts, uId, vId) {
+    const len = E.polylineLength(pts);
+    // Sample interior points to reward clearance from existing spots and edges
+    let minClear = Infinity;
+    const startIdx = Math.max(1, Math.floor(pts.length * 0.2));
+    const endIdx = Math.min(pts.length - 2, Math.ceil(pts.length * 0.8));
+    for (let i = startIdx; i <= endIdx; i += 2) {
+      const p = pts[i];
+      for (let s = 0; s < state.spots.length; s++) {
+        const d = E.dist(p, state.spots[s]);
+        if (d < minClear) minClear = d;
+      }
+      for (let e = 0; e < state.edges.length; e++) {
+        const epts = state.edges[e].pts;
+        for (let j = 0; j < epts.length - 1; j++) {
+          const d = E.pointToSegDist(p, epts[j], epts[j + 1]);
+          if (d < minClear) minClear = d;
+        }
+      }
+    }
+    if (!isFinite(minClear)) minClear = 80;
+    const clearScore = Math.min(minClear, 90) * 0.025;
+    // Favor generous, readable arc lengths (sweet spot ~160-380px)
+    const idealLen = uId === vId ? 240 : 260;
+    const lenScore = Math.min(len, idealLen) * 0.004 - Math.max(0, len - 480) * 0.0015;
+    return clearScore + lenScore;
+  }
+
   /**
    * Computes the best move for the current player in `state`.
    * Returns { u, v, pts } or null if no legal move exists.
@@ -687,9 +715,8 @@
         const oppVal = evaluateAbstractState(regs, state.misere, budget);
         score = -oppVal * 10;
 
-        // Tie-breaker: prefer cleaner, shorter, well-spaced curves
-        const len = E.polylineLength(cand.pts);
-        score -= Math.min(len, 600) * 0.001;
+        // Tie-breaker: prefer spacious, well-separated, readable arcs
+        score += curveSpaciousnessScore(state, cand.pts, cand.u, cand.v);
         // Slight randomness among tied moves
         score += Math.random() * 0.05;
       }
