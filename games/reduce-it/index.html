@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ReduceIt — Classic</title>
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <div class="page-shell">
@@ -44,6 +44,11 @@
           <li><strong>Drag canvas / Scroll / Pinch:</strong> Pan and zoom freely.</li>
           <li><strong>Spread / Undo / Clear:</strong> Re-fit nodes, step back, or clear selection.</li>
         </ul>
+
+        <h3>Medial Graph M(G)</h3>
+        <p class="sidebar-lead" style="margin-bottom:0;">
+          Toggle <strong>Medial Graph</strong> to overlay the live colored strand loops passing straight through every edge midpoint — watch how Y-&Delta; slides a strand across a crossing (Reidemeister III) and leaves shrink loops!
+        </p>
       </div>
     </aside>
 
@@ -62,6 +67,13 @@
 
       <div class="progress-track" aria-hidden="true">
         <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div class="medial-bar">
+        <button id="btnMedial" class="medial-toggle" type="button" aria-pressed="false">
+          <span class="medial-icon" aria-hidden="true">&#x221E;</span> Medial Graph
+        </button>
+        <span id="medialBadge" class="medial-badge" hidden></span>
       </div>
 
       <div class="canvas-wrap">
@@ -106,6 +118,6 @@
 
   <script src="puzzles.js"></script>
   <script src="game.js"></script>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
