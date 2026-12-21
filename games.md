@@ -202,7 +202,7 @@ permalink: /games/
         </li>
         <li>
           <a href="https://github.com/AshishBora/reduce-it-lean">Lean 4 Formalization</a>
-          <span class="game-meta">&middot; 38 modules, 0 sorrys</span>
+          <span class="game-meta">&middot; 41 modules, 0 sorrys</span>
         </li>
         <li>
           <a href="/assets/reduce-it/electroid-planarity-threshold.pdf">P1: Planarity &amp; Genus Thresholds</a>
@@ -213,7 +213,7 @@ permalink: /games/
           <span class="game-meta">&middot; 13 pp.</span>
         </li>
         <li>
-          <a href="/assets/reduce-it/surface-apex-ydelta.pdf">P3: Complete Toroidal Y&ndash;&Delta; Classification</a>
+          <a href="/assets/reduce-it/surface-apex-ydelta.pdf">P3: Toroidal Annular Slice Y&ndash;&Delta; &amp; 1-Apex</a>
           <span class="game-meta">&middot; 22 pp.</span>
         </li>
         <li>
