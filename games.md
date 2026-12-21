@@ -323,7 +323,7 @@ permalink: /games/
       <ul>
         <li>
           <a href="https://github.com/AshishBora/pursuit-evasion-lean">Lean 4 Formalization</a>
-          <span class="game-meta">&middot; 9 modules, 0 sorrys</span>
+          <span class="game-meta">&middot; 18 modules, 85 theorems, 0 sorrys</span>
         </li>
         <li>
           <a href="/assets/pursuit-evasion/digraph-capture-time.pdf">P1: Extremal Directed &amp; Oriented Capture Time</a>
@@ -331,6 +331,14 @@ permalink: /games/
         </li>
         <li>
           <a href="/assets/pursuit-evasion/damage-number-spectrum.pdf">P2: Damage&ndash;Capture Spectrum &amp; Cox&ndash;Sanaei 6.1</a>
+          <span class="game-meta">&middot; 15 pp.</span>
+        </li>
+        <li>
+          <a href="/assets/pursuit-evasion/sharp-damage-bounds.pdf">P3: Sharp Cop-Win Damage Bounds &amp; Double-Fan Refutation</a>
+          <span class="game-meta">&middot; 16 pp.</span>
+        </li>
+        <li>
+          <a href="/assets/pursuit-evasion/surrounding-planar-6v7.pdf">P4: Surrounding Cops &amp; Robbers: 24-Vertex s(G)=6 &amp; 6-vs-7 Barrier</a>
           <span class="game-meta">&middot; 15 pp.</span>
         </li>
       </ul>
