@@ -264,7 +264,7 @@ permalink: /games/
         </li>
         <li>
           <a href="/assets/sprouts/extremal-ksprouts-brussels.pdf">P1: Extremal (k,d)-Sprouts &amp; Surface Brussels</a>
-          <span class="game-meta">&middot; 16 pp.</span>
+          <span class="game-meta">&middot; 16 pp. &middot; <a href="https://hexagonmath.org/2612.06820v1">Hexagon</a></span>
         </li>
         <li>
           <a href="/assets/sprouts/surface-sprouts-limit-genus.pdf">P2: Surface Sprouts Limit Genus &amp; Counterexamples</a>
@@ -384,7 +384,7 @@ permalink: /games/
         </li>
         <li>
           <a href="/assets/billiards/toric-refraction-billiards.pdf">P1: Toric Refraction Billiards &amp; Conjecture Disproofs</a>
-          <span class="game-meta">&middot; 13 pp.</span>
+          <span class="game-meta">&middot; 13 pp. &middot; <a href="https://hexagonmath.org/2612.06817v1">Hexagon</a></span>
         </li>
         <li>
           <a href="/assets/billiards/grid-polygon-billiards.pdf">P2: All-Genera Grid-Polygon Billiards</a>
