@@ -260,7 +260,7 @@ permalink: /games/
       <ul>
         <li>
           <a href="https://github.com/AshishBora/sprouts-lean">Lean 4 Formalization</a>
-          <span class="game-meta">&middot; 10 modules, 0 sorrys</span>
+          <span class="game-meta">&middot; 15 modules, 108 theorems, 0 sorrys</span>
         </li>
         <li>
           <a href="/assets/sprouts/extremal-ksprouts-brussels.pdf">P1: Extremal (k,d)-Sprouts &amp; Surface Brussels</a>
@@ -277,6 +277,10 @@ permalink: /games/
         <li>
           <a href="/assets/sprouts/surface-sprouts-pspace.pdf">P4: PSPACE-Completeness of Surface (k,1)-Sprouts</a>
           <span class="game-meta">&middot; 12 pp.</span>
+        </li>
+        <li>
+          <a href="/assets/sprouts/verified-sprouts-solver.pdf">P5: Machine-Verified Planar Sprouts Certificate Checker</a>
+          <span class="game-meta">&middot; 15 pp.</span>
         </li>
       </ul>
     </aside>
