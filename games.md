@@ -210,15 +210,15 @@ permalink: /games/
         </li>
         <li>
           <a href="/assets/reduce-it/mod2-ydelta-ancilla.pdf">P2: Pauli-Y &amp; Ancilla Unlocking</a>
-          <span class="game-meta">&middot; 13 pp.</span>
+          <span class="game-meta">&middot; 13 pp. &middot; <a href="https://hexagonmath.org/2612.04601v1">Hexagon</a></span>
         </li>
         <li>
           <a href="/assets/reduce-it/surface-apex-ydelta.pdf">P3: Toroidal Annular Slice Y&ndash;&Delta; &amp; 1-Apex</a>
-          <span class="game-meta">&middot; 22 pp.</span>
+          <span class="game-meta">&middot; 22 pp. &middot; <a href="https://hexagonmath.org/2612.04628v3">Hexagon</a></span>
         </li>
         <li>
           <a href="/assets/reduce-it/feynman-delta-yy.pdf">P4: 6D &phi;&sup3; Feynman &Delta;&ndash;YY</a>
-          <span class="game-meta">&middot; 26 pp.</span>
+          <span class="game-meta">&middot; 26 pp. &middot; <a href="https://hexagonmath.org/2612.04631v1">Hexagon</a></span>
         </li>
         <li>
           <a href="/assets/reduce-it/ydelta-complexity-treewidth.pdf">P5: Optimal Y&ndash;&Delta; &amp; Treewidth</a>
