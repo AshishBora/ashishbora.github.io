@@ -268,15 +268,15 @@ permalink: /games/
         </li>
         <li>
           <a href="/assets/sprouts/surface-sprouts-limit-genus.pdf">P2: Surface Sprouts Limit Genus &amp; Counterexamples</a>
-          <span class="game-meta">&middot; 14 pp.</span>
+          <span class="game-meta">&middot; 14 pp. &middot; <a href="https://hexagonmath.org/2612.06821v2">Hexagon</a></span>
         </li>
         <li>
           <a href="/assets/sprouts/chains-fk-period3.pdf">P3: Length-3/2 Chains &amp; F<sub>k</sub> Period-3 to F<sub>30</sub></a>
-          <span class="game-meta">&middot; 16 pp.</span>
+          <span class="game-meta">&middot; 16 pp. &middot; <a href="https://hexagonmath.org/2612.06822v2">Hexagon</a></span>
         </li>
         <li>
           <a href="/assets/sprouts/surface-sprouts-pspace.pdf">P4: PSPACE-Completeness of Surface (k,1)-Sprouts</a>
-          <span class="game-meta">&middot; 12 pp.</span>
+          <span class="game-meta">&middot; 12 pp. &middot; <a href="https://hexagonmath.org/2612.06815v2">Hexagon</a></span>
         </li>
         <li>
           <a href="/assets/sprouts/verified-sprouts-solver.pdf">P5: Machine-Verified Planar Sprouts Certificate Checker</a>
@@ -331,7 +331,7 @@ permalink: /games/
         </li>
         <li>
           <a href="/assets/pursuit-evasion/digraph-capture-time.pdf">P1: Extremal Directed &amp; Oriented Capture Time</a>
-          <span class="game-meta">&middot; 15 pp.</span>
+          <span class="game-meta">&middot; 15 pp. &middot; <a href="https://hexagonmath.org/2612.06930v2">Hexagon</a></span>
         </li>
         <li>
           <a href="/assets/pursuit-evasion/damage-number-spectrum.pdf">P2: Damage&ndash;Capture Spectrum &amp; Cox&ndash;Sanaei 6.1</a>
@@ -339,11 +339,11 @@ permalink: /games/
         </li>
         <li>
           <a href="/assets/pursuit-evasion/sharp-damage-bounds.pdf">P3: Sharp Cop-Win Damage Bounds &amp; Double-Fan Refutation</a>
-          <span class="game-meta">&middot; 16 pp.</span>
+          <span class="game-meta">&middot; 16 pp. &middot; <a href="https://hexagonmath.org/2612.06933v2">Hexagon</a></span>
         </li>
         <li>
           <a href="/assets/pursuit-evasion/surrounding-planar-6v7.pdf">P4: Surrounding Cops &amp; Robbers: 24-Vertex s(G)=6 &amp; 6-vs-7 Barrier</a>
-          <span class="game-meta">&middot; 15 pp.</span>
+          <span class="game-meta">&middot; 15 pp. &middot; <a href="https://hexagonmath.org/2612.06934v2">Hexagon</a></span>
         </li>
       </ul>
     </aside>
