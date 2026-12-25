@@ -206,7 +206,7 @@ permalink: /games/
         </li>
         <li>
           <a href="/assets/reduce-it/electroid-planarity-threshold.pdf">P1: Planarity &amp; Genus Thresholds</a>
-          <span class="game-meta">&middot; 35 pp. &middot; <a href="https://hexagonmath.org/2612.04231">Hexagon</a></span>
+          <span class="game-meta">&middot; 35 pp. &middot; <a href="https://hexagonmath.org/2612.04231v2">Hexagon</a></span>
         </li>
         <li>
           <a href="/assets/reduce-it/mod2-ydelta-ancilla.pdf">P2: Pauli-Y &amp; Ancilla Unlocking</a>
@@ -222,7 +222,7 @@ permalink: /games/
         </li>
         <li>
           <a href="/assets/reduce-it/ydelta-complexity-treewidth.pdf">P5: Optimal Y&ndash;&Delta; &amp; Treewidth</a>
-          <span class="game-meta">&middot; 25 pp.</span>
+          <span class="game-meta">&middot; 25 pp. &middot; <a href="https://hexagonmath.org/2612.04636v1">Hexagon</a></span>
         </li>
       </ul>
     </aside>
@@ -280,7 +280,7 @@ permalink: /games/
         </li>
         <li>
           <a href="/assets/sprouts/verified-sprouts-solver.pdf">P5: Machine-Verified Planar Sprouts Certificate Checker</a>
-          <span class="game-meta">&middot; 15 pp.</span>
+          <span class="game-meta">&middot; 15 pp. &middot; <a href="https://hexagonmath.org/2612.06935v1">Hexagon</a></span>
         </li>
       </ul>
     </aside>
@@ -335,7 +335,7 @@ permalink: /games/
         </li>
         <li>
           <a href="/assets/pursuit-evasion/damage-number-spectrum.pdf">P2: Damage&ndash;Capture Spectrum &amp; Cox&ndash;Sanaei 6.1</a>
-          <span class="game-meta">&middot; 15 pp.</span>
+          <span class="game-meta">&middot; 15 pp. &middot; <a href="https://hexagonmath.org/2612.06931v1">Hexagon</a></span>
         </li>
         <li>
           <a href="/assets/pursuit-evasion/sharp-damage-bounds.pdf">P3: Sharp Cop-Win Damage Bounds &amp; Double-Fan Refutation</a>
@@ -392,7 +392,7 @@ permalink: /games/
         </li>
         <li>
           <a href="/assets/billiards/grid-polygon-billiards.pdf">P2: All-Genera Grid-Polygon Billiards</a>
-          <span class="game-meta">&middot; 13 pp.</span>
+          <span class="game-meta">&middot; 13 pp. &middot; <a href="https://hexagonmath.org/2612.06819v1">Hexagon</a></span>
         </li>
         <li>
           <a href="https://en.wikipedia.org/wiki/Dynamical_billiards">Wikipedia: Dynamical billiards</a>
