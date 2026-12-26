@@ -384,7 +384,7 @@ permalink: /games/
       <ul>
         <li>
           <a href="https://github.com/AshishBora/billiards-lean">Lean 4 Formalization</a>
-          <span class="game-meta">&middot; 9 modules, 49 theorems, 0 sorrys</span>
+          <span class="game-meta">&middot; 17 modules, 81 theorems, 0 sorrys</span>
         </li>
         <li>
           <a href="/assets/billiards/toric-refraction-billiards.pdf">P1: Toric Refraction Billiards &amp; Conjecture Disproofs</a>
@@ -393,6 +393,10 @@ permalink: /games/
         <li>
           <a href="/assets/billiards/grid-polygon-billiards.pdf">P2: All-Genera Grid-Polygon Billiards</a>
           <span class="game-meta">&middot; 13 pp. &middot; <a href="https://hexagonmath.org/2612.06819v1">Hexagon</a></span>
+        </li>
+        <li>
+          <a href="/assets/billiards/rational-no-slip-billiards.pdf">P3: Rational No-Slip Billiards &amp; ADE Velocity Groups</a>
+          <span class="game-meta">&middot; 14 pp. &middot; Submitted to Hexagon</span>
         </li>
         <li>
           <a href="https://en.wikipedia.org/wiki/Dynamical_billiards">Wikipedia: Dynamical billiards</a>
