@@ -7,6 +7,7 @@ permalink: /projects/
 ### Games & Puzzles
 
 - **[Interactive Math Games & Formal Proofs]({{ "/games/" | relative_url }})** — Browser-playable combinatorial and dynamical games (*ReduceIt*, *Sprouts*, *Pursuit–Evasion*, *Dynamical Billiards*) paired with Lean 4 formalizations and research notes.
+- **[Logic Puzzle Solvers](https://github.com/AshishBora/game-solvers)** — OR-Tools CP-SAT constraint solvers, benchmarks, and live Playwright solve recordings for 30+ logic puzzles (*Nonograms*, *Heyawake*, *Hitori*, *Masyu*, *Akari*, *Killer Sudoku*, *Star Battle*, *Tapa*, and more) ([YouTube playlist](https://www.youtube.com/playlist?list=PLY0weSq4o7dM)).
 - **[Unblock Me Solver](https://github.com/AshishBora/unblock-me-solver)** — Solver for the *Unblock Me* sliding-block puzzle game.
 
 ### Tools & Algorithms
