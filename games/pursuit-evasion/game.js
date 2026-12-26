@@ -17,6 +17,9 @@ import {
   chooseInitialRobber,
   chooseCopsMove,
   chooseRobberMove,
+  foxStepBelief,
+  getFoxRobberMoves,
+  chooseFoxProbe,
 } from './solver.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -47,9 +50,13 @@ const state = {
   copsBeforeTurn: [], // snapshot of cop positions at start of cops' turn (needed for Helicopter Cops!)
   pendingHeliCops: null, // destination cops while robber dashes in helicopter mode
 
-  // Fog of War
+  // Fog of War & Fox in a Hole
   fogBelief: null, // Set of possible robber vertices
   fogSpotted: false,
+  foxBelief: null, // Set of possible fox vertices
+  foxPendingProbes: [], // vertices selected so far on a multi-probe day (k > 1)
+  foxAutoPlay: false,
+  foxAutoTimer: null,
 
   // Solver & Theory cache
   solverResult: null,
@@ -88,6 +95,8 @@ const els = {
   layerPieces: document.getElementById('layerPieces'),
   hudTurn: document.getElementById('hudTurn'),
   hudSub: document.getElementById('hudSub'),
+  hudOpt: document.getElementById('hudOpt'),
+  btnAutoFox: document.getElementById('btnAutoFox'),
   btnHistory: document.getElementById('btnHistory'),
   historyDrawer: document.getElementById('historyDrawer'),
   btnHistoryClose: document.getElementById('btnHistoryClose'),
@@ -142,6 +151,19 @@ function svgToNorm(clientX, clientY) {
   return { x, y };
 }
 
+function vertexName(v) {
+  if (state.variant === 'fox' && state.graph && state.graph.nodes[v]) {
+    return `Hole ${state.graph.nodes[v].label}`;
+  }
+  return `v${v}`;
+}
+
+function stopFoxAuto() {
+  state.foxAutoPlay = false;
+  clearTimeout(state.foxAutoTimer);
+  state.foxAutoTimer = null;
+}
+
 // ---------- Solver & Theory Update ----------
 
 function recomputeSolver() {
@@ -157,7 +179,16 @@ function recomputeSolver() {
   state.solverResult = solveGame(g, state.k, solveVariant);
 
   // Determine graph cop number (use known copNumber for curated classic, else compute if small)
-  if (state.variant === 'classic' && g.copNumber != null) {
+  if (state.variant === 'fox') {
+    if (g.nodes.length <= 10) {
+      const cn = computeCopNumber(g, 'fox', 3);
+      state.exactCopNumber = cn.exact ? cn.copNumber : null;
+    } else if (state.solverResult && state.solverResult.solved && state.solverResult.copWin && state.k === 1) {
+      state.exactCopNumber = 1;
+    } else {
+      state.exactCopNumber = null;
+    }
+  } else if (state.variant === 'classic' && g.copNumber != null) {
     state.exactCopNumber = g.copNumber;
   } else if (state.variant === 'helicopter' && g.treewidth != null) {
     state.exactCopNumber = g.treewidth + 1;
@@ -174,6 +205,25 @@ function updateTheoryPill() {
   const sr = state.solverResult;
   const pill = els.theoryPill;
   pill.classList.remove('cop-win', 'robber-win');
+
+  if (state.variant === 'fox') {
+    if (sr && sr.solved) {
+      const bInfo = state.foxBelief ? sr.lookupBelief(state.foxBelief) : null;
+      if (bInfo && bInfo.catchable) {
+        pill.textContent = `Fox · Opt: ${bInfo.moves} ${bInfo.moves === 1 ? 'probe' : 'probes'}`;
+        pill.classList.add('cop-win');
+      } else if (sr.copWin) {
+        pill.textContent = `Fox · Opt: ${sr.optimalCaptureMoves} probes`;
+        pill.classList.add('cop-win');
+      } else {
+        pill.textContent = `Fox · Uncatchable (k=${state.k})`;
+        pill.classList.add('robber-win');
+      }
+    } else {
+      pill.textContent = `Fox · Heuristic AI (${g.nodes.length}V)`;
+    }
+    return;
+  }
 
   const paramLabel =
     state.variant === 'helicopter' ? 'h(G)' : state.variant === 'fastInf' ? 'c∞(G)' : 'c(G)';
@@ -260,13 +310,18 @@ function loadGraph(id, autoDefaultK = true) {
     state.graph = getGraphById(id);
   }
 
-  if (autoDefaultK && state.graph.copNumber != null) {
-    let defaultK = state.graph.copNumber;
-    if (state.variant === 'helicopter' && state.graph.treewidth != null) {
-      defaultK = Math.min(4, state.graph.treewidth + 1);
+  if (autoDefaultK) {
+    if (state.variant === 'fox') {
+      state.k = 1;
+      els.kSelect.value = '1';
+    } else if (state.graph.copNumber != null) {
+      let defaultK = state.graph.copNumber;
+      if (state.variant === 'helicopter' && state.graph.treewidth != null) {
+        defaultK = Math.min(4, state.graph.treewidth + 1);
+      }
+      state.k = Math.max(1, Math.min(4, defaultK));
+      els.kSelect.value = String(state.k);
     }
-    state.k = Math.max(1, Math.min(4, defaultK));
-    els.kSelect.value = String(state.k);
   }
 
   recomputeSolver();
@@ -275,7 +330,7 @@ function loadGraph(id, autoDefaultK = true) {
 
 function resetGame() {
   clearTimeout(state.aiTimer);
-  state.phase = 'place-cops';
+  stopFoxAuto();
   state.cops = [];
   state.robber = null;
   state.turn = 0;
@@ -285,12 +340,22 @@ function resetGame() {
   state.pendingHeliCops = null;
   state.fogBelief = null;
   state.fogSpotted = false;
+  state.foxPendingProbes = [];
   state.hint = null;
   state.history = [];
   state.log = [];
   state.winner = null;
   state.winReason = '';
   els.gameOverBanner.hidden = true;
+
+  if (state.variant === 'fox') {
+    const n = state.graph ? state.graph.nodes.length : 0;
+    state.foxBelief = new Set(Array.from({ length: n }, (_, i) => i));
+    state.phase = state.role === 'cops' ? 'fox-probe' : 'place-robber';
+  } else {
+    state.foxBelief = null;
+    state.phase = 'place-cops';
+  }
 
   renderAll();
   if (!state.editing) {
@@ -310,6 +375,8 @@ function pushUndoSnapshot() {
     pendingHeliCops: state.pendingHeliCops ? state.pendingHeliCops.slice() : null,
     fogBelief: state.fogBelief ? new Set(state.fogBelief) : null,
     fogSpotted: state.fogSpotted,
+    foxBelief: state.foxBelief ? new Set(state.foxBelief) : null,
+    foxPendingProbes: state.foxPendingProbes.slice(),
     log: state.log.slice(),
     winner: state.winner,
     winReason: state.winReason,
@@ -319,6 +386,7 @@ function pushUndoSnapshot() {
 function undoMove() {
   if (state.history.length === 0) return;
   clearTimeout(state.aiTimer);
+  stopFoxAuto();
 
   // In 1P mode, undo back to the human's turn
   let snap = state.history.pop();
@@ -336,6 +404,8 @@ function undoMove() {
   state.pendingHeliCops = snap.pendingHeliCops;
   state.fogBelief = snap.fogBelief;
   state.fogSpotted = snap.fogSpotted;
+  state.foxBelief = snap.foxBelief;
+  state.foxPendingProbes = snap.foxPendingProbes || [];
   state.log = snap.log;
   state.winner = snap.winner;
   state.winReason = snap.winReason;
@@ -347,7 +417,7 @@ function undoMove() {
 function isHumanTurnForPhase(phase) {
   if (state.role === '2p') return true;
   if (state.role === 'cops') {
-    return phase === 'place-cops' || phase === 'cops-turn';
+    return phase === 'place-cops' || phase === 'cops-turn' || phase === 'fox-probe';
   }
   if (state.role === 'robber') {
     return phase === 'place-robber' || phase === 'robber-turn' || phase === 'heli-robber-dash';
@@ -366,11 +436,16 @@ function addLog(text, side) {
 }
 
 function endGame(winner, reason) {
+  stopFoxAuto();
   state.phase = 'gameover';
   state.winner = winner;
   state.winReason = reason;
   state.hint = null;
-  els.gameOverTitle.textContent = winner === 'cops' ? 'Cops Win!' : 'Robber Escapes!';
+  if (state.variant === 'fox') {
+    els.gameOverTitle.textContent = winner === 'cops' ? 'Fox Caught!' : 'Fox Escapes!';
+  } else {
+    els.gameOverTitle.textContent = winner === 'cops' ? 'Cops Win!' : 'Robber Escapes!';
+  }
   els.gameOverSub.textContent = reason;
   els.gameOverBanner.hidden = false;
   renderAll();
@@ -392,7 +467,14 @@ function getLegalVerticesForHuman() {
   if (state.phase === 'place-robber') {
     const s = new Set();
     for (let i = 0; i < n; i++) {
-      if (!state.cops.includes(i)) s.add(i);
+      if (state.variant === 'fox' || !state.cops.includes(i)) s.add(i);
+    }
+    return s;
+  }
+  if (state.phase === 'fox-probe') {
+    const s = new Set();
+    for (let i = 0; i < n; i++) {
+      if (!state.foxPendingProbes.includes(i)) s.add(i);
     }
     return s;
   }
@@ -406,6 +488,9 @@ function getLegalVerticesForHuman() {
     return new Set([cur, ...state.graph.adj[cur]]);
   }
   if (state.phase === 'robber-turn') {
+    if (state.variant === 'fox') {
+      return new Set(getFoxRobberMoves(state.graph, state.robber));
+    }
     const reach = getRobberReachable(state.graph, state.robber, state.cops, getCurrentRobberSpeed());
     return new Set(reach);
   }
@@ -458,6 +543,17 @@ function handleVertexClick(v) {
 
   if (state.phase === 'place-robber') {
     state.robber = v;
+    if (state.variant === 'fox') {
+      addLog(
+        state.role === 'robber' ? `Fox placed at ${vertexName(v)}` : `Fox placed at ${vertexName(v)}`,
+        'robber'
+      );
+      state.phase = 'fox-probe';
+      state.foxPendingProbes = [];
+      renderAll();
+      scheduleAIIfNeeded();
+      return;
+    }
     addLog(`Robber placed at v${v}`, 'robber');
     if (state.variant === 'fog') {
       const fog = initFogBelief(state.graph, state.cops, state.robber);
@@ -466,6 +562,17 @@ function handleVertexClick(v) {
       if (fog.spotted) showToast('Robber spotted adjacent to a cop!');
     }
     beginCopsTurn();
+    return;
+  }
+
+  if (state.phase === 'fox-probe') {
+    state.foxPendingProbes.push(v);
+    const needed = Math.min(state.k, state.graph.nodes.length);
+    if (state.foxPendingProbes.length < needed) {
+      renderAll();
+      return;
+    }
+    resolveFoxProbe(state.foxPendingProbes.slice());
     return;
   }
 
@@ -496,6 +603,18 @@ function handleVertexClick(v) {
   if (state.phase === 'robber-turn') {
     const prev = state.robber;
     state.robber = v;
+    if (state.variant === 'fox') {
+      addLog(`Day ${state.turn}: Fox ${vertexName(prev)} → ${vertexName(v)}`, 'robber');
+      if (state.turn >= MAX_SURVIVAL_TURNS) {
+        endGame('robber', `Fox evaded capture for ${MAX_SURVIVAL_TURNS} days!`);
+        return;
+      }
+      state.phase = 'fox-probe';
+      state.foxPendingProbes = [];
+      renderAll();
+      scheduleAIIfNeeded();
+      return;
+    }
     addLog(`T${state.turn}: Robber ${prev === v ? 'stays at' : `v${prev} →`} v${v}`, 'robber');
 
     if (state.variant === 'fog') {
@@ -587,8 +706,109 @@ function finishCopsTurn() {
   scheduleAIIfNeeded();
 }
 
+function resolveFoxProbe(probes) {
+  state.turn++;
+  state.cops = probes.slice();
+  state.foxPendingProbes = [];
+  const label = probes.map(vertexName).join(', ');
+
+  // 1P Hunter mode: adversarial fox survives as long as B \ P is nonempty!
+  if (state.role === 'cops') {
+    const res = foxStepBelief(state.graph, state.foxBelief, probes);
+    state.foxBelief = res.belief;
+    if (res.caught) {
+      addLog(`Day ${state.turn}: Probe ${label} → Caught! (B = ∅)`, 'cops');
+      const opt = state.solverResult?.solved && state.solverResult.copWin
+        ? state.solverResult.optimalCaptureMoves
+        : null;
+      const optNote = opt != null
+        ? state.turn === opt
+          ? ` Optimal! (Best possible = ${opt})`
+          : ` (Optimal = ${opt})`
+        : '';
+      endGame(
+        'cops',
+        `Guaranteed capture of the adversarial fox in ${state.turn} ${state.turn === 1 ? 'probe' : 'probes'}!${optNote}`
+      );
+      return;
+    }
+    addLog(`Day ${state.turn}: Probe ${label} → Miss (${res.belief.size} possible)`, 'cops');
+    renderAll();
+    if (state.foxAutoPlay) {
+      scheduleFoxAutoStep();
+    }
+    return;
+  }
+
+  // 1P Fox or 2P mode: concrete fox at state.robber
+  if (probes.includes(state.robber)) {
+    state.foxBelief = new Set();
+    addLog(`Day ${state.turn}: Hunter probed ${label} → Caught!`, 'cops');
+    endGame(
+      'cops',
+      `Hunter caught the fox at ${vertexName(state.robber)} in ${state.turn} ${state.turn === 1 ? 'probe' : 'probes'}!`
+    );
+    return;
+  }
+
+  const res = foxStepBelief(state.graph, state.foxBelief, probes);
+  state.foxBelief = res.belief;
+  addLog(`Day ${state.turn}: Hunter probed ${label} → Miss (${res.belief.size} possible)`, 'cops');
+  state.phase = 'robber-turn';
+  renderAll();
+  scheduleAIIfNeeded();
+}
+
+function stepFoxAIOnce() {
+  if (state.editing || state.phase !== 'fox-probe' || !state.foxBelief) return;
+  state.hint = null;
+  const probes = chooseFoxProbe(state.graph, state.foxBelief, state.k, state.solverResult);
+  if (probes.length === 0) return;
+  pushUndoSnapshot();
+  resolveFoxProbe(probes);
+}
+
+function scheduleFoxAutoStep() {
+  clearTimeout(state.foxAutoTimer);
+  if (!state.foxAutoPlay || state.phase !== 'fox-probe') return;
+  if (state.turn >= 60) {
+    stopFoxAuto();
+    showToast('Auto-play stopped after 60 probes.', false, 2400);
+    renderAll();
+    return;
+  }
+  state.foxAutoTimer = setTimeout(() => {
+    if (!state.foxAutoPlay || state.phase !== 'fox-probe') return;
+    stepFoxAIOnce();
+  }, 540);
+}
+
+function toggleFoxAuto() {
+  if (state.variant !== 'fox' || state.role !== 'cops' || state.phase !== 'fox-probe') return;
+  if (state.foxAutoPlay) {
+    stopFoxAuto();
+    renderAll();
+    return;
+  }
+  if (state.solverResult && state.solverResult.solved && !state.solverResult.copWin) {
+    showToast(`Uncatchable with k=${state.k} hunter — try increasing Cops k!`, true, 2800);
+    return;
+  }
+  state.foxAutoPlay = true;
+  renderAll();
+  stepFoxAIOnce();
+}
+
 function handleStayAction() {
   if (!isHumanTurn()) return;
+  if (state.variant === 'fox') {
+    if (state.phase === 'fox-probe') {
+      stepFoxAIOnce();
+    } else if (state.phase === 'robber-turn') {
+      showToast('In Fox in a Hole, the fox MUST move to an adjacent vertex!', true);
+    }
+    return;
+  }
   if (state.phase === 'cops-turn') {
     handleVertexClick(state.cops[state.selectedCopIdx]);
   } else if (state.phase === 'robber-turn') {
@@ -615,6 +835,12 @@ function scheduleAIIfNeeded() {
 
 function runAITurn() {
   if (state.editing || state.phase === 'gameover' || isHumanTurn()) return;
+
+  if (state.phase === 'fox-probe') {
+    const probes = chooseFoxProbe(state.graph, state.foxBelief, state.k, state.solverResult);
+    resolveFoxProbe(probes);
+    return;
+  }
 
   if (state.phase === 'place-cops') {
     const init = chooseInitialCops(state.graph, state.k, state.variant, state.solverResult);
@@ -718,6 +944,52 @@ function computeHint() {
   if (!isHumanTurn()) return;
   const g = state.graph;
   const sr = state.solverResult;
+
+  if (state.phase === 'fox-probe') {
+    const bInfo = sr && sr.solved && sr.lookupBelief ? sr.lookupBelief(state.foxBelief) : null;
+    if (bInfo && bInfo.catchable && bInfo.bestProbes.length > 0) {
+      const targets = state.k === 1
+        ? bInfo.bestProbes.map((p) => p[0])
+        : bInfo.bestProbe;
+      state.hint = { type: 'vertex', targets };
+      const label = state.k === 1
+        ? targets.map(vertexName).join(' or ')
+        : targets.map(vertexName).join(' + ');
+      showToast(
+        `Optimal probe: ${label} (${bInfo.moves} ${bInfo.moves === 1 ? 'probe' : 'probes'} left)`,
+        false,
+        3600
+      );
+      renderHints();
+      return;
+    }
+    const heur = chooseFoxProbe(g, state.foxBelief, state.k, null);
+    state.hint = { type: 'vertex', targets: heur };
+    const label = heur.map(vertexName).join(' + ');
+    const prefix = bInfo && !bInfo.catchable
+      ? `Uncatchable with k=${state.k}! Heuristic: `
+      : 'Heuristic probe: ';
+    showToast(`${prefix}${label}`, false, 3400);
+    renderHints();
+    return;
+  }
+
+  if (state.phase === 'robber-turn' && state.variant === 'fox') {
+    const moves = getFoxRobberMoves(g, state.robber);
+    let bestR = moves[0];
+    let bestScore = -Infinity;
+    for (const v of moves) {
+      const sc = g.adj[v].length * 10 - (state.cops.includes(v) ? 5 : 0);
+      if (sc > bestScore) {
+        bestScore = sc;
+        bestR = v;
+      }
+    }
+    state.hint = { type: 'arrows', arrows: [{ from: state.robber, to: bestR }] };
+    showToast(`Hint: Move Fox → ${vertexName(bestR)}`, false, 3000);
+    renderHints();
+    return;
+  }
 
   if (state.phase === 'place-cops') {
     const init = chooseInitialCops(g, state.k, state.variant, sr);
@@ -931,10 +1203,13 @@ function renderEdges() {
 
 function renderFog() {
   els.layerFog.innerHTML = '';
-  if (state.editing || state.variant !== 'fog' || !state.fogBelief) return;
+  if (state.editing) return;
+  const activeBelief =
+    state.variant === 'fog' ? state.fogBelief : state.variant === 'fox' ? state.foxBelief : null;
+  if (!activeBelief) return;
   const g = state.graph;
 
-  for (const v of state.fogBelief) {
+  for (const v of activeBelief) {
     const p = nodeToSvg(g.nodes[v]);
     const halo = createSvgEl('circle', {
       cx: p.x,
@@ -951,7 +1226,10 @@ function renderNodes() {
   const g = state.graph;
   if (!g) return;
   const legal = getLegalVerticesForHuman();
-  const isCopPhase = state.phase === 'place-cops' || state.phase === 'cops-turn';
+  const isCopPhase =
+    state.phase === 'place-cops' || state.phase === 'cops-turn' || state.phase === 'fox-probe';
+  const activeBelief =
+    state.variant === 'fog' ? state.fogBelief : state.variant === 'fox' ? state.foxBelief : null;
 
   for (const nd of g.nodes) {
     const p = nodeToSvg(nd);
@@ -965,18 +1243,19 @@ function renderNodes() {
     let cls = 'node-circle';
     if (state.editing && state.editSelectedNode === nd.id) {
       cls += ' editor-selected';
+    } else if (!state.editing && state.phase === 'fox-probe') {
+      if (state.foxPendingProbes.includes(nd.id)) {
+        cls += ' legal-cop';
+      } else if (activeBelief && !activeBelief.has(nd.id)) {
+        cls += ' cleared';
+      }
     } else if (!state.editing && isLegal) {
       cls += isCopPhase ? ' legal-cop' : ' legal-robber';
-    } else if (
-      !state.editing &&
-      state.variant === 'fog' &&
-      state.fogBelief &&
-      !state.fogBelief.has(nd.id)
-    ) {
+    } else if (!state.editing && activeBelief && !activeBelief.has(nd.id)) {
       cls += ' cleared';
     }
 
-    if (!state.editing && isLegal && state.phase !== 'place-cops') {
+    if (!state.editing && isLegal && state.phase !== 'place-cops' && state.phase !== 'fox-probe') {
       const pulse = createSvgEl('circle', {
         cx: p.x,
         cy: p.y,
@@ -1061,11 +1340,14 @@ function renderPieces() {
       grp = createSvgEl('g', { id: pieceId, class: 'piece-group' });
       const bg = createSvgEl('circle', { r: 15, class: 'piece-cop-bg' });
       const label = createSvgEl('text', { class: 'piece-text' });
-      label.textContent = `C${i + 1}`;
       grp.appendChild(bg);
       grp.appendChild(label);
       els.layerPieces.appendChild(grp);
     }
+
+    const labelEl = grp.querySelector('text');
+    labelEl.textContent =
+      state.variant === 'fox' ? (state.k === 1 ? 'H' : `H${i + 1}`) : `C${i + 1}`;
 
     grp.style.transform = `translate(${p.x + dx}px, ${p.y + dy}px)`;
     const bg = grp.querySelector('circle');
@@ -1093,12 +1375,14 @@ function renderPieces() {
     };
   }
 
-  // Render Robber (hide in Fog of War if human is Cops and robber is not spotted/captured)
+  // Render Robber (hide in Fog of War if human is Cops and robber is not spotted/captured;
+  // in Fox mode 1P Hunter, fox is adversarial so state.robber is null)
   const hideRobber =
-    state.variant === 'fog' &&
-    state.role === 'cops' &&
-    !state.fogSpotted &&
-    state.phase !== 'gameover';
+    (state.variant === 'fog' &&
+      state.role === 'cops' &&
+      !state.fogSpotted &&
+      state.phase !== 'gameover') ||
+    (state.variant === 'fox' && state.role === 'cops');
 
   if (state.robber !== null && !hideRobber) {
     const p = nodeToSvg(g.nodes[state.robber]);
@@ -1109,15 +1393,18 @@ function renderPieces() {
       grp = createSvgEl('g', { id: pieceId, class: 'piece-group' });
       const bg = createSvgEl('circle', { r: 15, class: 'piece-robber-bg' });
       const label = createSvgEl('text', { class: 'piece-text' });
-      label.textContent = 'R';
       grp.appendChild(bg);
       grp.appendChild(label);
       els.layerPieces.appendChild(grp);
     }
+    const rLabelEl = grp.querySelector('text');
+    rLabelEl.textContent = state.variant === 'fox' ? 'F' : 'R';
     const offset = state.cops.includes(state.robber) ? 10 : 0;
     grp.style.transform = `translate(${p.x + offset}px, ${p.y - offset}px)`;
     const bg = grp.querySelector('circle');
-    const isGhost = state.variant === 'fog' && !state.fogSpotted && state.role !== 'cops';
+    const isGhost =
+      (state.variant === 'fog' && !state.fogSpotted && state.role !== 'cops') ||
+      (state.variant === 'fox' && state.role === '2p' && state.phase !== 'gameover');
     bg.setAttribute('class', `piece-robber-bg${isGhost ? ' ghost' : ''}`);
     grp.onclick = (evt) => {
       evt.stopPropagation();
@@ -1177,6 +1464,12 @@ function renderHints() {
 function updateStatusAndHud() {
   const st = els.statusText;
   st.classList.remove('robber', 'done', 'edit');
+  const isFox = state.variant === 'fox';
+
+  els.roleCops.textContent = isFox ? 'Hunter' : 'Cops';
+  els.roleRobber.textContent = isFox ? 'Fox' : 'Robber';
+  els.btnStay.textContent = isFox ? 'AI Step' : 'Stay';
+  els.btnHint.textContent = isFox ? 'Hint' : 'Hint';
 
   if (state.editing) {
     st.textContent =
@@ -1187,14 +1480,33 @@ function updateStatusAndHud() {
           : 'Editor: Click empty space to add node, or click a node to connect';
     st.classList.add('edit');
   } else if (state.phase === 'gameover') {
-    st.textContent = state.winner === 'cops' ? 'Cops win!' : 'Robber escapes!';
+    if (isFox) {
+      st.textContent = state.winner === 'cops' ? 'Fox caught!' : 'Fox escapes!';
+    } else {
+      st.textContent = state.winner === 'cops' ? 'Cops win!' : 'Robber escapes!';
+    }
     st.classList.add('done');
+  } else if (state.phase === 'fox-probe') {
+    if (isHumanTurn()) {
+      const rem = Math.min(state.k, state.graph.nodes.length) - state.foxPendingProbes.length;
+      const advTag = state.role === 'cops' ? ' (Adversarial Fox)' : '';
+      st.textContent =
+        state.k === 1
+          ? `Day ${state.turn + 1}: Click any hole to probe${advTag}`
+          : `Day ${state.turn + 1}: Probe ${rem} more ${rem === 1 ? 'hole' : 'holes'}${advTag}`;
+    } else {
+      st.textContent = 'AI Hunter probing...';
+    }
   } else if (state.phase === 'place-cops') {
     st.textContent = isHumanTurn()
       ? `Place Cop ${state.cops.length + 1} of ${state.k}`
       : 'AI placing Cops...';
   } else if (state.phase === 'place-robber') {
-    st.textContent = isHumanTurn() ? 'Place the Robber' : 'AI placing Robber...';
+    st.textContent = isHumanTurn()
+      ? isFox
+        ? 'Place the Fox in a starting hole'
+        : 'Place the Robber'
+      : 'AI placing Robber...';
     st.classList.add('robber');
   } else if (state.phase === 'cops-turn') {
     const remaining = state.copMoved.filter((m) => !m).length;
@@ -1202,7 +1514,11 @@ function updateStatusAndHud() {
       ? `Cops' turn — Move C${state.selectedCopIdx + 1} (${remaining} left)`
       : 'AI Cops moving...';
   } else if (state.phase === 'robber-turn') {
-    st.textContent = isHumanTurn() ? "Robber's turn — Evade!" : 'AI Robber moving...';
+    st.textContent = isHumanTurn()
+      ? isFox
+        ? "Fox's turn — Must move to an adjacent hole!"
+        : "Robber's turn — Evade!"
+      : 'AI Robber moving...';
     st.classList.add('robber');
   } else if (state.phase === 'heli-robber-dash') {
     st.textContent = isHumanTurn()
@@ -1211,17 +1527,41 @@ function updateStatusAndHud() {
     st.classList.add('robber');
   }
 
-  els.hudTurn.textContent = `Turn ${state.turn}`;
-  els.hudSub.textContent = state.graph ? state.graph.name : '';
+  if (isFox) {
+    const bSize = state.foxBelief ? state.foxBelief.size : 0;
+    els.hudTurn.textContent = `Probes: ${state.turn}`;
+    els.hudSub.textContent = `Possible holes: ${bSize}`;
+    const sr = state.solverResult;
+    if (sr && sr.solved && state.foxBelief) {
+      const bInfo = sr.lookupBelief(state.foxBelief);
+      els.hudOpt.hidden = false;
+      els.hudOpt.classList.toggle('uncatchable', !bInfo.catchable);
+      els.hudOpt.textContent = bInfo.catchable
+        ? `Optimal left: ${bInfo.moves}`
+        : `Uncatchable (k=${state.k})`;
+    } else {
+      els.hudOpt.hidden = true;
+    }
+  } else {
+    els.hudTurn.textContent = `Turn ${state.turn}`;
+    els.hudSub.textContent = state.graph ? state.graph.name : '';
+    els.hudOpt.hidden = true;
+  }
+
+  els.btnAutoFox.hidden =
+    !isFox || state.editing || state.role !== 'cops' || state.phase === 'gameover';
+  els.btnAutoFox.textContent = state.foxAutoPlay ? 'Stop' : 'Auto';
+  els.btnAutoFox.classList.toggle('active', state.foxAutoPlay);
   els.btnHistory.textContent = `Log (${state.log.length})`;
 
   const canHumanAct = isHumanTurn();
   els.btnHint.disabled = !canHumanAct;
-  els.btnStay.disabled =
-    !canHumanAct ||
-    (state.phase !== 'cops-turn' &&
-      state.phase !== 'robber-turn' &&
-      state.phase !== 'heli-robber-dash');
+  els.btnStay.disabled = isFox
+    ? !canHumanAct || state.phase !== 'fox-probe'
+    : !canHumanAct ||
+      (state.phase !== 'cops-turn' &&
+        state.phase !== 'robber-turn' &&
+        state.phase !== 'heli-robber-dash');
   els.btnUndo.disabled = state.editing || state.history.length === 0;
 }
 
@@ -1239,11 +1579,20 @@ function renderHistory() {
 function openTheoryModal() {
   const g = state.graph;
   const sr = state.solverResult;
-  const solveLabel = sr && sr.solved
-    ? sr.copWin
-      ? `<strong>Exact Solver:</strong> ${state.k} ${state.k === 1 ? 'cop wins' : 'cops win'} in at most <strong>${sr.optimalCaptureMoves}</strong> moves (${sr.stateCount.toLocaleString()} states solved).`
-      : `<strong>Exact Solver:</strong> ${state.k} ${state.k === 1 ? 'cop cannot' : 'cops cannot'} catch an optimal robber (${sr.stateCount.toLocaleString()} states solved).`
-    : `<strong>AI Mode:</strong> Strong minimax heuristic (state space exceeds exact browser budget).`;
+  let solveLabel;
+  if (state.variant === 'fox') {
+    solveLabel = sr && sr.solved
+      ? sr.copWin
+        ? `<strong>Exact Belief-State BFS:</strong> ${state.k} ${state.k === 1 ? 'hunter catches' : 'hunters catch'} an adversarial fox in at least <strong>${sr.optimalCaptureMoves}</strong> ${sr.optimalCaptureMoves === 1 ? 'probe' : 'probes'} (${sr.stateCount.toLocaleString()} reachable belief states).`
+        : `<strong>Exact Belief-State BFS:</strong> <strong>Uncatchable</strong> by ${state.k} ${state.k === 1 ? 'hunter' : 'hunters'}! (${sr.stateCount.toLocaleString()} reachable belief states analyzed).`
+      : `<strong>AI Mode:</strong> Belief-shrinking heuristic (graph exceeds n &le; 16 exact belief-state budget).`;
+  } else {
+    solveLabel = sr && sr.solved
+      ? sr.copWin
+        ? `<strong>Exact Solver:</strong> ${state.k} ${state.k === 1 ? 'cop wins' : 'cops win'} in at most <strong>${sr.optimalCaptureMoves}</strong> moves (${sr.stateCount.toLocaleString()} states solved).`
+        : `<strong>Exact Solver:</strong> ${state.k} ${state.k === 1 ? 'cop cannot' : 'cops cannot'} catch an optimal robber (${sr.stateCount.toLocaleString()} states solved).`
+      : `<strong>AI Mode:</strong> Strong minimax heuristic (state space exceeds exact browser budget).`;
+  }
 
   els.modalGraphSummary.innerHTML = `
     <div><strong>${g.name}</strong> &middot; ${g.nodes.length} vertices, ${g.edges.length} edges${g.copNumber != null ? ` &middot; Classic c(G) = ${g.copNumber}` : ''}${g.treewidth != null ? ` &middot; tw(G) = ${g.treewidth}` : ''}</div>
@@ -1282,13 +1631,18 @@ els.kSelect.addEventListener('change', (e) => {
 
 els.variantSelect.addEventListener('change', (e) => {
   state.variant = e.target.value;
-  if (state.variant === 'helicopter' && state.graph?.treewidth != null) {
+  if (state.variant === 'fox') {
+    state.k = 1;
+    els.kSelect.value = '1';
+  } else if (state.variant === 'helicopter' && state.graph?.treewidth != null) {
     state.k = Math.min(4, state.graph.treewidth + 1);
     els.kSelect.value = String(state.k);
   }
   recomputeSolver();
   resetGame();
 });
+
+els.btnAutoFox.addEventListener('click', toggleFoxAuto);
 
 els.boardSvg.addEventListener('click', handleEditorBoardClick);
 

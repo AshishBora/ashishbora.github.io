@@ -170,6 +170,9 @@ export function solveGame(graph, k, variant = 'classic') {
   if (variant === 'helicopter') {
     return solveHelicopterGame(graph, k);
   }
+  if (variant === 'fox') {
+    return solveFoxGame(graph, k);
+  }
 
   const robberSpeed =
     variant === 'fast2' ? 2 : variant === 'fastInf' ? Infinity : 1;
@@ -1021,7 +1024,6 @@ function chooseHeuristicCopsMove(graph, cops, robber, robberSpeed) {
   }
   return current;
 }
-
 function chooseHelicopterHeuristicCopsMove(graph, cops, robber) {
   const n = graph.nodes.length;
   const k = cops.length;
@@ -1077,4 +1079,340 @@ function chooseFogCopsMove(graph, cops, fogBelief) {
     }
   }
   return current;
+}
+
+// ---------- Fox in a Hole (Hunter & Rabbit) Belief-State Engine & Exact BFS Solver ----------
+
+/**
+ * Forced-move legal moves for the Fox from vertex `r`.
+ * On any vertex with degree >= 1, the Fox MUST move to an adjacent vertex (no staying put).
+ * On an isolated vertex (degree 0), it cannot move and stays at `r`.
+ */
+export function getFoxRobberMoves(graph, r) {
+  const nbrs = graph.adj[r];
+  return nbrs.length > 0 ? nbrs.slice() : [r];
+}
+
+/**
+ * Advance the Fox-in-a-Hole belief set after probing `probes` (array of vertex IDs).
+ * 1. Remove probed vertices: B_rem = B \ probes.
+ * 2. If B_rem is empty, the Fox is guaranteed caught!
+ * 3. Otherwise, each surviving possible vertex expands to its strict open neighborhood N(u)
+ *    (or {u} if u is isolated with degree 0).
+ */
+export function foxStepBelief(graph, beliefSet, probes) {
+  const probeSet = new Set(probes);
+  const remaining = [];
+  for (const v of beliefSet) {
+    if (!probeSet.has(v)) remaining.push(v);
+  }
+  if (remaining.length === 0) {
+    return { belief: new Set(), caught: true };
+  }
+  const next = new Set();
+  for (let i = 0; i < remaining.length; i++) {
+    const u = remaining[i];
+    const nbrs = graph.adj[u];
+    if (nbrs.length === 0) {
+      next.add(u);
+    } else {
+      for (let j = 0; j < nbrs.length; j++) {
+        next.add(nbrs[j]);
+      }
+    }
+  }
+  return { belief: next, caught: false };
+}
+
+function popcount32(x) {
+  x = x - ((x >>> 1) & 0x55555555);
+  x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
+  return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24;
+}
+
+function maskToArray(mask, n) {
+  const out = [];
+  for (let v = 0; v < n; v++) {
+    if ((mask >>> v) & 1) out.push(v);
+  }
+  return out;
+}
+
+function beliefSetToMask(beliefSet) {
+  let m = 0;
+  for (const v of beliefSet) m |= 1 << v;
+  return m;
+}
+
+function enumerateKSubsetsMasks(n, k) {
+  const masks = [];
+  function dfs(start, left, cur) {
+    if (left === 0) {
+      masks.push(cur);
+      return;
+    }
+    for (let v = start; v <= n - left; v++) {
+      dfs(v + 1, left - 1, cur | (1 << v));
+    }
+  }
+  dfs(0, k, 0);
+  return masks;
+}
+
+const MAX_FOX_N = 16;
+const MAX_FOX_STATES = 100000;
+const MAX_FOX_WORK = 2200000;
+
+/**
+ * Exact belief-state BFS solver for Fox in a Hole (Hunter & Rabbit).
+ * Explores all belief bitmasks reachable from B_0 = (1 << n) - 1, then runs
+ * reverse BFS from 0 to compute exact minimum remaining probes `dist[B]` for
+ * every reachable belief state B, and detects uncatchable graphs immediately.
+ */
+export function solveFoxGame(graph, k = 1, maxStates = MAX_FOX_STATES) {
+  const n = graph.nodes.length;
+  if (n === 0 || k <= 0) {
+    return { solved: false, copWin: false, reason: 'invalid', variant: 'fox', k, n };
+  }
+
+  if (k >= n) {
+    const allVerts = Array.from({ length: n }, (_, i) => i);
+    return {
+      solved: true,
+      copWin: true,
+      optimalCaptureMoves: 1,
+      bestInitialCops: allVerts.slice(0, k),
+      variant: 'fox',
+      k,
+      n,
+      stateCount: 2,
+      lookupBelief(beliefSet) {
+        const arr = Array.from(beliefSet);
+        if (arr.length === 0) return { catchable: true, moves: 0, bestProbe: [], bestProbes: [] };
+        return {
+          catchable: true,
+          moves: 1,
+          bestProbe: arr.slice(0, k),
+          bestProbes: [arr.slice(0, k)],
+        };
+      },
+    };
+  }
+
+  if (n > MAX_FOX_N || (1 << n) > maxStates) {
+    return {
+      solved: false,
+      copWin: null,
+      optimalCaptureMoves: null,
+      bestInitialCops: null,
+      variant: 'fox',
+      k,
+      n,
+      stateCount: 1 << Math.min(n, 30),
+    };
+  }
+
+  const numMasks = 1 << n;
+  const fullMask = numMasks - 1;
+
+  // Forced-move mask per vertex: open neighborhood N(v), or {v} if isolated
+  const moveMask = new Int32Array(n);
+  for (let v = 0; v < n; v++) {
+    const nbrs = graph.adj[v];
+    if (nbrs.length === 0) {
+      moveMask[v] = 1 << v;
+    } else {
+      let m = 0;
+      for (let i = 0; i < nbrs.length; i++) m |= 1 << nbrs[i];
+      moveMask[v] = m;
+    }
+  }
+
+  function stepMask(B, probeMask) {
+    const rem = B & ~probeMask;
+    if (rem === 0) return 0;
+    let next = 0;
+    let x = rem;
+    while (x !== 0) {
+      const lsb = x & -x;
+      const v = 31 - Math.clz32(lsb);
+      next |= moveMask[v];
+      x ^= lsb;
+    }
+    return next;
+  }
+
+  // Precompute all k-probe bitmasks
+  const probeMasks = enumerateKSubsetsMasks(n, k);
+  const numProbes = probeMasks.length;
+
+  // Forward BFS from fullMask to discover all reachable belief states and build reverse graph
+  const visited = new Uint8Array(numMasks);
+  const queue = new Int32Array(numMasks);
+  const revHead = new Int32Array(numMasks).fill(-1);
+  const edgeFrom = [];
+  const edgeNext = [];
+
+  visited[fullMask] = 1;
+  visited[0] = 1; // 0 is the winning target state
+  queue[0] = fullMask;
+  let qHead = 0;
+  let qTail = 1;
+  let work = 0;
+
+  while (qHead < qTail) {
+    const B = queue[qHead++];
+
+    // Fast path: if |B| <= k, probing B clears immediately to 0
+    if (popcount32(B) <= k) {
+      edgeFrom.push(B);
+      edgeNext.push(revHead[0]);
+      revHead[0] = edgeFrom.length - 1;
+      continue;
+    }
+
+    for (let i = 0; i < numProbes; i++) {
+      const pm = probeMasks[i];
+      // Pruning: for k=1, skip probing a vertex not in B (monotone dominated by any vertex in B)
+      if (k === 1 && (B & pm) === 0) continue;
+      // For k > 1, skip probe masks completely disjoint from B
+      if (k > 1 && (B & pm) === 0) continue;
+
+      work++;
+      if (work > MAX_FOX_WORK) {
+        return {
+          solved: false,
+          copWin: null,
+          optimalCaptureMoves: null,
+          bestInitialCops: null,
+          variant: 'fox',
+          k,
+          n,
+          stateCount: qTail,
+        };
+      }
+
+      const nextB = stepMask(B, pm);
+      edgeFrom.push(B);
+      edgeNext.push(revHead[nextB]);
+      revHead[nextB] = edgeFrom.length - 1;
+
+      if (!visited[nextB]) {
+        visited[nextB] = 1;
+        queue[qTail++] = nextB;
+      }
+    }
+  }
+
+  // Reverse BFS from winning state 0 over the discovered reachable state graph
+  const dist = new Int16Array(numMasks).fill(-1);
+  dist[0] = 0;
+  let rHead = 0;
+  let rTail = 0;
+  queue[rTail++] = 0;
+
+  while (rHead < rTail) {
+    const cur = queue[rHead++];
+    const nextD = dist[cur] + 1;
+    for (let e = revHead[cur]; e !== -1; e = edgeNext[e]) {
+      const prev = edgeFrom[e];
+      if (dist[prev] === -1) {
+        dist[prev] = nextD;
+        queue[rTail++] = prev;
+      }
+    }
+  }
+
+  const startDist = dist[fullMask];
+  const catchable = startDist !== -1;
+
+  function lookupMask(B) {
+    if (B === 0) {
+      return { catchable: true, moves: 0, bestProbe: [], bestProbes: [] };
+    }
+    const d = dist[B];
+    if (d === -1) {
+      return { catchable: false, moves: -1, bestProbe: null, bestProbes: [] };
+    }
+    if (popcount32(B) <= k) {
+      const p = maskToArray(B, n);
+      return { catchable: true, moves: 1, bestProbe: p, bestProbes: [p] };
+    }
+    const bestProbes = [];
+    for (let i = 0; i < numProbes; i++) {
+      const pm = probeMasks[i];
+      if ((B & pm) === 0) continue;
+      const nextB = stepMask(B, pm);
+      if (dist[nextB] === d - 1) {
+        bestProbes.push(maskToArray(pm, n));
+      }
+    }
+    return {
+      catchable: true,
+      moves: d,
+      bestProbe: bestProbes[0] || null,
+      bestProbes,
+    };
+  }
+
+  const initInfo = lookupMask(fullMask);
+
+  return {
+    solved: true,
+    copWin: catchable,
+    optimalCaptureMoves: catchable ? startDist : -1,
+    bestInitialCops: initInfo.bestProbe ? initInfo.bestProbe.slice() : null,
+    variant: 'fox',
+    k,
+    n,
+    stateCount: qTail + 1,
+    dist,
+    lookupMask,
+    lookupBelief(beliefSet) {
+      return lookupMask(beliefSetToMask(beliefSet));
+    },
+  };
+}
+
+/**
+ * Choose the best probe(s) for the Hunter in Fox-in-a-Hole mode.
+ * Uses the exact BFS solver when available and catchable, otherwise a strong
+ * greedy heuristic that minimizes |N(B \ P)|.
+ */
+export function chooseFoxProbe(graph, beliefSet, k = 1, solverResult = null) {
+  if (!beliefSet || beliefSet.size === 0) return [];
+  if (beliefSet.size <= k) {
+    return Array.from(beliefSet);
+  }
+
+  if (solverResult && solverResult.solved && solverResult.lookupBelief) {
+    const info = solverResult.lookupBelief(beliefSet);
+    if (info && info.catchable && info.bestProbe && info.bestProbe.length > 0) {
+      return info.bestProbe.slice();
+    }
+  }
+
+  // Greedy heuristic: pick k vertices from beliefSet sequentially to minimize |N(B \ P)|
+  const chosen = [];
+  const candidates = Array.from(beliefSet);
+  for (let step = 0; step < k && step < candidates.length; step++) {
+    let bestV = candidates[0];
+    let bestScore = Infinity;
+    for (let i = 0; i < candidates.length; i++) {
+      const v = candidates[i];
+      if (chosen.includes(v)) continue;
+      const trial = [...chosen, v];
+      const res = foxStepBelief(graph, beliefSet, trial);
+      if (res.caught) return trial;
+      let degSum = 0;
+      for (const u of res.belief) degSum += graph.adj[u].length;
+      const score = res.belief.size * 1000 + degSum * 5 - graph.adj[v].length;
+      if (score < bestScore) {
+        bestScore = score;
+        bestV = v;
+      }
+    }
+    chosen.push(bestV);
+  }
+  return chosen;
 }

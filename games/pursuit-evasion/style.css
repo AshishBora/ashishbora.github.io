@@ -235,6 +235,24 @@ html, body {
   font-weight: 500;
 }
 
+.hud-chip.opt {
+  color: #1e40af;
+  background: rgba(219, 234, 254, 0.92);
+  border-color: #93c5fd;
+}
+
+.hud-chip.opt.uncatchable {
+  color: #9f1239;
+  background: rgba(255, 228, 230, 0.92);
+  border-color: #fda4af;
+}
+
+.hud-btn.active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
 .hud-btn {
   font-size: 11.5px;
   font-weight: 600;

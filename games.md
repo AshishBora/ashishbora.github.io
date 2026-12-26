@@ -313,7 +313,7 @@ permalink: /games/
 
     <div class="game-main">
       <h3><a href="/games/pursuit-evasion/">Pursuit&ndash;Evasion (Cops &amp; Robbers)</a></h3>
-      <p>Classic graph-theoretic pursuit&ndash;evasion game with an exact retrograde minimax solver. Play as Cops, Robber, or 2P across curated graphs (Trees, Grids, Cube Q&#x2083;, Petersen, Dodecahedron, Torus) and variants including Fast Robber, Helicopter Cops, and Fog of War.</p>
+      <p>Classic graph-theoretic pursuit&ndash;evasion game with an exact retrograde minimax solver. Play as Cops, Robber, or 2P across curated graphs (Trees, Grids, Cube Q&#x2083;, Petersen, Dodecahedron, Torus) and variants including Fast Robber, Helicopter Cops, Fog of War, and Fox in a Hole (Hunter &amp; Rabbit).</p>
       <div class="game-pills">
         <span class="game-pill">Exact Minimax AI</span>
         <span class="game-pill">Classic &middot; Fast &middot; Helicopter &middot; Fog</span>

@@ -40,6 +40,15 @@
               <option value="dodecahedron">Dodecahedron &mdash; c = 3</option>
               <option value="torus4x4">Torus 4&times;4 &mdash; c = 3</option>
             </optgroup>
+            <optgroup label="Fox in a Hole Presets">
+              <option value="p5">Path P&#x2085; (5-Hole Fox)</option>
+              <option value="p7">Path P&#x2087; (7-Hole Fox)</option>
+              <option value="caterpillar">Caterpillar Tree (9)</option>
+              <option value="spider333">Spider S&#x2083;,&#x2083;,&#x2083; (10) &mdash; Uncatchable</option>
+              <option value="spider222">Spider S&#x2082;,&#x2082;,&#x2082; (7)</option>
+              <option value="c4">Cycle C&#x2084; &mdash; c = 2</option>
+              <option value="c5">Cycle C&#x2085; &mdash; c = 2</option>
+            </optgroup>
             <optgroup label="Generators &amp; Custom">
               <option value="random-planar">Random Planar</option>
               <option value="random-er">Random Erd&#x151;s&ndash;R&eacute;nyi</option>
@@ -66,6 +75,7 @@
             <option value="fastInf">Infinite Speed (s = &infin;)</option>
             <option value="helicopter">Helicopter Cops</option>
             <option value="fog">Fog of War</option>
+            <option value="fox">Fox in a Hole (Hunter &amp; Rabbit)</option>
           </select>
         </label>
       </div>
@@ -76,9 +86,11 @@
       <div class="stage-hud-left">
         <span id="hudTurn" class="hud-chip">Turn 0</span>
         <span id="hudSub" class="hud-chip muted">Cycle C&#x2086;</span>
+        <span id="hudOpt" class="hud-chip opt" hidden></span>
       </div>
 
       <div class="stage-hud-right">
+        <button id="btnAutoFox" class="hud-btn" type="button" hidden title="Auto-play AI Hunter probes">Auto</button>
         <button id="btnHistory" class="hud-btn" type="button" title="Toggle move history">Log (0)</button>
       </div>
 
@@ -159,6 +171,7 @@
           <li><strong>Fast Robber (<em>s</em> = 2 or &infin;):</strong> The Robber can traverse up to <em>s</em> edges along a cop-free path per turn. Infinite speed links pursuit&ndash;evasion to brambles and <em>treewidth</em>.</li>
           <li><strong>Helicopter Cops (Seymour&ndash;Thomas):</strong> Cops can fly to any vertex! While helicopters are airborne, the Robber can dash at infinite speed through any path not blocked by stationary cops. The minimum helicopter cops needed is exactly <strong>treewidth(<em>G</em>) + 1</strong>.</li>
           <li><strong>Fog of War (Invisible Robber):</strong> The Robber is hidden unless adjacent to a Cop. Green vertices are <em>cleared</em>; amber halos mark the exact <em>possible robber region</em>. Zero-visibility graph searching characterizes <strong>pathwidth</strong>.</li>
+          <li><strong>Fox in a Hole (Hunter &amp; Rabbit):</strong> Zero-visibility pursuit with an <em>active</em> (forced-move) Fox and a <em>teleporting</em> Hunter! Each day the Hunter probes any <em>k</em> vertices; if missed, the Fox <em>must</em> move to an adjacent vertex (no staying put). The belief set updates via <em>B</em>&prime; = <em>N</em>(<em>B</em> \ <em>P</em>), shown as amber halos. In 1P Hunter mode, the Fox is <em>adversarial</em>: you win only when <em>B</em> becomes empty (guaranteeing capture!). On paths <em>P</em><sub><em>n</em></sub> (<em>n</em> &ge; 3), 1 hunter needs exactly 2<em>n</em> &minus; 4 probes (e.g., 2, 3, 4, 2, 3, 4 on <em>P</em><sub>5</sub> in 6 probes). By the Britnell&ndash;Wildon theorem, 1 hunter wins on a connected graph iff it is a tree whose non-leaf vertices form a <em>caterpillar</em> (equivalently, a tree with no <em>S</em><sub>3,3,3</sub> spider and no cycles).</li>
         </ul>
 
         <p class="help-tip">

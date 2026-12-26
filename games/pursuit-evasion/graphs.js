@@ -77,6 +77,126 @@ export function computeAllPairsDistances(n, adj) {
 
 // ---------- Parametric Graph Builders (exported for gallery & tests) ----------
 
+export function buildPathGraph(n = 5) {
+  const nodes = [];
+  const edges = [];
+  const padX = n <= 5 ? 0.14 : 0.08;
+  const spanX = 1 - 2 * padX;
+  for (let i = 0; i < n; i++) {
+    nodes.push({
+      x: n > 1 ? padX + (i / (n - 1)) * spanX : 0.5,
+      y: 0.5,
+      label: String(i + 1), // 1-indexed hole labels for classic Fox-in-a-Hole puzzle
+    });
+    if (i + 1 < n) edges.push([i, i + 1]);
+  }
+  const optFox = n <= 1 ? 1 : n === 2 ? 2 : 2 * n - 4;
+  return normalizeGraph({
+    id: `p${n}`,
+    name: `Path P${n} (${n}-Hole Fox)`,
+    subtitle: `Tree · c = 1 · Fox opt = ${optFox}`,
+    copNumber: 1,
+    treewidth: 1,
+    description:
+      n === 5
+        ? 'The classic 5-hole Fox in a Hole puzzle! With 1 hunter, the minimum guaranteed probe sequence takes 2n − 4 = 6 probes (e.g. 2, 3, 4, 2, 3, 4 or 2, 3, 4, 4, 3, 2).'
+        : `Path on ${n} vertices. In Fox in a Hole, 1 hunter catches the fox in exactly 2n − 4 = ${optFox} probes (for n ≥ 3).`,
+    nodes,
+    edges,
+  });
+}
+
+export function buildCaterpillarGraph() {
+  // 9-vertex caterpillar: spine 0-1-2-3-4 with leaves attached to internal spine vertices
+  const nodes = [
+    { x: 0.12, y: 0.50, label: '1' },
+    { x: 0.31, y: 0.50, label: '2' },
+    { x: 0.50, y: 0.50, label: '3' },
+    { x: 0.69, y: 0.50, label: '4' },
+    { x: 0.88, y: 0.50, label: '5' },
+    { x: 0.31, y: 0.22, label: '6' },
+    { x: 0.50, y: 0.22, label: '7' },
+    { x: 0.50, y: 0.78, label: '8' },
+    { x: 0.69, y: 0.78, label: '9' },
+  ];
+  const edges = [
+    [0, 1], [1, 2], [2, 3], [3, 4],
+    [1, 5], [2, 6], [2, 7], [3, 8],
+  ];
+  return normalizeGraph({
+    id: 'caterpillar',
+    name: 'Caterpillar Tree (9)',
+    subtitle: 'Caterpillar · 1-Hunter Win',
+    copNumber: 1,
+    treewidth: 1,
+    description:
+      'Every vertex lies within distance 1 of the central spine (2–3–4). By the Hunter & Rabbit theorem, caterpillars are precisely the trees where 1 hunter can guarantee capture!',
+    nodes,
+    edges,
+  });
+}
+
+export function buildSpiderS222() {
+  // 7-vertex 3-legged spider S_{2,2,2} (subdivided K_{1,3}): 1 hunter wins in 10 probes!
+  const nodes = [
+    { x: 0.50, y: 0.50, label: '0' }, // center
+    { x: 0.50, y: 0.30, label: '1' }, // top mid
+    { x: 0.50, y: 0.12, label: '2' }, // top leaf
+    { x: 0.32, y: 0.62, label: '3' }, // bottom-left mid
+    { x: 0.16, y: 0.78, label: '4' }, // bottom-left leaf
+    { x: 0.68, y: 0.62, label: '5' }, // bottom-right mid
+    { x: 0.84, y: 0.78, label: '6' }, // bottom-right leaf
+  ];
+  const edges = [
+    [0, 1], [1, 2],
+    [0, 3], [3, 4],
+    [0, 5], [5, 6],
+  ];
+  return normalizeGraph({
+    id: 'spider222',
+    name: 'Spider S₂,₂,₂ (7)',
+    subtitle: 'Catchable in 10 probes (k = 1)',
+    copNumber: 1,
+    treewidth: 1,
+    description:
+      'The 7-vertex spider S₂,₂,₂ (leg lengths 2, 2, 2). Removing its leaves leaves K₁,₃ (a caterpillar), so 1 hunter still catches the fox in 10 probes!',
+    nodes,
+    edges,
+  });
+}
+
+export function buildSpiderS333() {
+  // 10-vertex 3-legged spider S_{3,3,3}: Britnell-Wildon minimal uncatchable tree for 1 hunter!
+  const nodes = [
+    { x: 0.50, y: 0.52, label: '0' }, // center
+    { x: 0.50, y: 0.37, label: '1' }, // top leg
+    { x: 0.50, y: 0.22, label: '2' },
+    { x: 0.50, y: 0.08, label: '3' },
+    { x: 0.36, y: 0.61, label: '4' }, // bottom-left leg
+    { x: 0.23, y: 0.72, label: '5' },
+    { x: 0.11, y: 0.84, label: '6' },
+    { x: 0.64, y: 0.61, label: '7' }, // bottom-right leg
+    { x: 0.77, y: 0.72, label: '8' },
+    { x: 0.89, y: 0.84, label: '9' },
+  ];
+  const edges = [
+    [0, 1], [1, 2], [2, 3],
+    [0, 4], [4, 5], [5, 6],
+    [0, 7], [7, 8], [8, 9],
+  ];
+  return normalizeGraph({
+    id: 'spider333',
+    name: 'Spider S₃,₃,₃ (10)',
+    subtitle: 'Minimal uncatchable tree (k = 1)',
+    copNumber: 1,
+    treewidth: 1,
+    description:
+      'The 10-vertex 3-legged spider S₃,₃,₃ is the Britnell–Wildon minimal uncatchable tree: 1 hunter can NEVER guarantee catching the fox, whereas 2 hunters catch it in 6 probes!',
+    nodes,
+    edges,
+  });
+}
+
 export function buildCompleteGraph(n) {
   const nodes = [];
   for (let i = 0; i < n; i++) {
@@ -508,6 +628,13 @@ export const CURATED_GRAPHS = [
   { id: 'petersen', label: 'Petersen — c = 3', build: buildPetersenGraph },
   { id: 'dodecahedron', label: 'Dodecahedron — c = 3', build: buildDodecahedron },
   { id: 'torus4x4', label: 'Torus 4×4 — c = 3', build: () => buildTorusGraph(4, 4) },
+  { id: 'p5', label: 'Path P₅ (5-Hole Fox)', build: () => buildPathGraph(5) },
+  { id: 'p7', label: 'Path P₇ (7-Hole Fox)', build: () => buildPathGraph(7) },
+  { id: 'caterpillar', label: 'Caterpillar Tree (9)', build: buildCaterpillarGraph },
+  { id: 'spider333', label: 'Spider S₃,₃,₃ (10) — Uncatchable', build: buildSpiderS333 },
+  { id: 'spider222', label: 'Spider S₂,₂,₂ (7)', build: buildSpiderS222 },
+  { id: 'c4', label: 'Cycle C₄ — c = 2', build: () => buildCycleGraph(4) },
+  { id: 'c5', label: 'Cycle C₅ — c = 2', build: () => buildCycleGraph(5) },
 ];
 
 export function getGraphById(id) {
