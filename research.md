@@ -307,6 +307,8 @@ permalink: /research/
       <div class="pub-links">
         <a class="pub-link" href="https://openreview.net/forum?id=Hy7fDog0b">Paper</a>
         <a class="pub-link" href="https://github.com/AshishBora/ambient-gan">Code</a>
+        <a class="pub-link" href="https://github.com/AshishBora/ambient-gan/tree/master/lean">Lean 4</a>
+        <a class="pub-link" href="/assets/ambientgan/identifiability_note.pdf">Identifiability Note (PDF)</a>
       </div>
     </div>
   </article>
