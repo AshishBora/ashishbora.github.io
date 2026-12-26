@@ -418,6 +418,7 @@ permalink: /research/
       <p class="pub-summary">Proposes a distributed random-walk Monte Carlo algorithm to estimate effective edge conductances in large graphs with finite-sample concentration guarantees.</p>
       <div class="pub-links">
         <a class="pub-link" href="/assets/edge_conductance/paper.pdf">Paper</a>
+        <a class="pub-link" href="https://github.com/AshishBora/edge-conductance-mcmc">Code</a>
         <a class="pub-link" href="{% post_url research/2015-12-05-edge-conductance-mcmc %}">Blogpost</a>
         <a class="pub-link" href="/assets/edge_conductance/presentation.pdf">Slides</a>
         <a class="pub-link" href="/assets/edge_conductance/poster.pdf">Poster</a>
