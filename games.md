@@ -327,7 +327,7 @@ permalink: /games/
       <ul>
         <li>
           <a href="https://github.com/AshishBora/pursuit-evasion-lean">Lean 4 Formalization</a>
-          <span class="game-meta">&middot; 18 modules, 85 theorems, 0 sorrys</span>
+          <span class="game-meta">&middot; 22 modules, 111 theorems, 0 sorrys</span>
         </li>
         <li>
           <a href="/assets/pursuit-evasion/digraph-capture-time.pdf">P1: Extremal Directed &amp; Oriented Capture Time</a>
@@ -344,6 +344,10 @@ permalink: /games/
         <li>
           <a href="/assets/pursuit-evasion/surrounding-planar-6v7.pdf">P4: Surrounding Cops &amp; Robbers: 24-Vertex s(G)=6 &amp; 6-vs-7 Barrier</a>
           <span class="game-meta">&middot; 15 pp. &middot; <a href="https://hexagonmath.org/2612.06934v2">Hexagon</a></span>
+        </li>
+        <li>
+          <a href="/assets/pursuit-evasion/hunter-rabbit-capture-time.pdf">P5: Multi-Hunter Capture Time in Hunter &amp; Rabbit</a>
+          <span class="game-meta">&middot; 16 pp. &middot; Submitted to Hexagon</span>
         </li>
       </ul>
     </aside>
