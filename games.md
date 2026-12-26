@@ -437,13 +437,13 @@ permalink: /games/
     </a>
 
     <div class="game-main">
-      <h3><a href="/games/steiner-tree/">Steiner Tree Simulator</a></h3>
-      <p>Interactive Euclidean (<em>L</em><sub>2</sub>) and Rectilinear (<em>L</em><sub>1</sub>) Steiner minimum tree lab. Add, remove, and drag terminals in real time to watch exact 120&deg; Fermat&ndash;Torricelli junctions and Hanan-grid networks dynamically recompute alongside live MST comparison and Steiner ratio readouts.</p>
+      <h3><a href="/games/steiner-tree/">Steiner Tree Simulator (2D &amp; 3D Lab)</a></h3>
+      <p>Interactive 2D &amp; rotatable 3D Euclidean (<em>L</em><sub>2</sub>) and Rectilinear (<em>L</em><sub>1</sub>) Steiner minimum tree lab. Add, remove, and drag terminals in real time to explore exact 120&deg; Fermat&ndash;Torricelli junctions, Hanan-grid networks, the 3/5 regular octahedron, and the Boerdijk&ndash;Coxeter 3-sausage alongside live MST comparison.</p>
       <div class="game-pills">
+        <span class="game-pill">2D &amp; 3D Lab</span>
         <span class="game-pill">Euclidean L2</span>
         <span class="game-pill">Rectilinear L1</span>
         <span class="game-pill">Exact + Heuristic</span>
-        <span class="game-pill">8 Classic Presets</span>
       </div>
       <a class="game-play-btn" href="/games/steiner-tree/">Launch Steiner Lab &rarr;</a>
     </div>
