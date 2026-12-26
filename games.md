@@ -406,4 +406,53 @@ permalink: /games/
     </aside>
   </section>
 
+  <!-- Steiner Tree Simulator -->
+  <section class="game-card">
+    <a class="game-thumb" href="/games/steiner-tree/" aria-label="Launch Steiner Tree Simulator">
+      <svg width="114" height="90" viewBox="0 0 134 102" aria-hidden="true">
+        <rect x="6" y="6" width="122" height="90" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+        <!-- MST dashed overlay -->
+        <line x1="26" y1="24" x2="108" y2="24" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <line x1="26" y1="24" x2="26" y2="78" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <line x1="26" y1="78" x2="108" y2="78" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <!-- Euclidean Steiner Tree (2 Fermat-Torricelli 120-deg junctions) -->
+        <line x1="26" y1="24" x2="46" y2="51" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="26" y1="78" x2="46" y2="51" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="46" y1="51" x2="88" y2="51" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="108" y1="24" x2="88" y2="51" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="108" y1="78" x2="88" y2="51" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- Steiner points -->
+        <circle cx="46" cy="51" r="4.8" fill="#f59e0b" stroke="#ffffff" stroke-width="1.6"/>
+        <circle cx="88" cy="51" r="4.8" fill="#f59e0b" stroke="#ffffff" stroke-width="1.6"/>
+        <!-- Terminals -->
+        <circle cx="26" cy="24" r="5.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.8"/>
+        <circle cx="108" cy="24" r="5.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.8"/>
+        <circle cx="26" cy="78" r="5.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.8"/>
+        <circle cx="108" cy="78" r="5.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.8"/>
+      </svg>
+    </a>
+
+    <div class="game-main">
+      <h3><a href="/games/steiner-tree/">Steiner Tree Simulator</a></h3>
+      <p>Interactive Euclidean (<em>L</em><sub>2</sub>) and Rectilinear (<em>L</em><sub>1</sub>) Steiner minimum tree lab. Add, remove, and drag terminals in real time to watch exact 120&deg; Fermat&ndash;Torricelli junctions and Hanan-grid networks dynamically recompute alongside live MST comparison and Steiner ratio readouts.</p>
+      <div class="game-pills">
+        <span class="game-pill">Euclidean L2</span>
+        <span class="game-pill">Rectilinear L1</span>
+        <span class="game-pill">Exact + Heuristic</span>
+        <span class="game-pill">8 Classic Presets</span>
+      </div>
+      <a class="game-play-btn" href="/games/steiner-tree/">Launch Steiner Lab &rarr;</a>
+    </div>
+
+    <aside class="game-links">
+      <div class="game-links-heading">References</div>
+      <ul>
+        <li>
+          <a href="https://en.wikipedia.org/wiki/Steiner_tree_problem">Wikipedia: Steiner tree problem</a>
+          <span class="game-meta">&middot; Euclidean, Rectilinear &amp; Gilbert&ndash;Pollak</span>
+        </li>
+      </ul>
+    </aside>
+  </section>
+
 </div>

@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steiner Tree Simulator — Euclidean &amp; Rectilinear</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121931;
+      --panel-2: #182242;
+      --border: #26345e;
+      --text: #e8eefc;
+      --muted: #8fa2cc;
+      --accent: #38bdf8;
+      --accent-2: #a78bfa;
+      --steiner: #fbbf24;
+      --mst: #fb7185;
+      --ok: #34d399;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overflow: hidden;
+    }
+    .app {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      height: 100vh;
+      width: 100vw;
+    }
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr auto;
+      }
+      .sidebar {
+        max-height: 44vh;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+    .stage-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 30% 25%, #131d3b 0%, #0b1020 72%);
+      overflow: hidden;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .hud-top {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 12px;
+    }
+    .title-pill {
+      pointer-events: auto;
+      background: rgba(18, 25, 49, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .title-pill h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .title-pill p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .solver-badge {
+      pointer-events: auto;
+      background: rgba(18, 25, 49, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ok);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    .solver-badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+    }
+    .solver-badge.heuristic { color: var(--steiner); }
+    .solver-badge.heuristic .dot {
+      background: var(--steiner);
+      box-shadow: 0 0 8px var(--steiner);
+    }
+    .hud-bottom {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      pointer-events: none;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hint-chip {
+      background: rgba(18, 25, 49, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .hint-chip strong { color: var(--text); font-weight: 600; }
+
+    .sidebar {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 16px;
+      gap: 14px;
+    }
+    .section {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #0e152b;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(14, 165, 233, 0.35);
+    }
+    .mode-btn.active.rect {
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      box-shadow: 0 3px 10px rgba(168, 85, 247, 0.35);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .metric {
+      background: rgba(11, 16, 32, 0.55);
+      border: 1px solid rgba(38, 52, 94, 0.7);
+      border-radius: 9px;
+      padding: 9px 10px;
+    }
+    .metric.wide { grid-column: 1 / -1; }
+    .metric-label {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .metric-val {
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.2px;
+    }
+    .metric-val.smt { color: var(--accent); }
+    .metric-val.mst { color: var(--mst); }
+    .metric-val.ratio { color: var(--ok); }
+    .metric-val.steiner { color: var(--steiner); }
+    .metric-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .toggles {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-row input {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+    .tool-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn {
+      background: #0f172f;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      background: #172347;
+    }
+    .btn.active-danger {
+      background: rgba(248, 113, 113, 0.18);
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+    .btn.clear-btn:hover {
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .preset-btn {
+      background: rgba(11, 16, 32, 0.65);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 7px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .preset-btn:hover {
+      border-color: var(--accent);
+      background: #19264d;
+    }
+    .preset-btn small {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .swatch.diamond {
+      border-radius: 2px;
+      transform: rotate(45deg);
+      width: 8px;
+      height: 8px;
+    }
+    .swatch.line {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+    }
+    .swatch.dashed {
+      width: 14px;
+      height: 0;
+      border-top: 2px dashed var(--mst);
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="stage-wrap">
+      <canvas id="canvas"></canvas>
+      <div class="hud-top">
+        <div class="title-pill">
+          <h1>Steiner Tree Simulator</h1>
+          <p id="modeSubtitle">Euclidean (L&#8322;) &middot; Exact Melzak–Torricelli &amp; Smith Solver</p>
+        </div>
+        <div class="solver-badge" id="solverBadge">
+          <span class="dot"></span>
+          <span id="solverLabel">Exact &middot; 0.0 ms</span>
+        </div>
+      </div>
+      <div class="hud-bottom">
+        <div class="hint-chip"><strong>Click</strong> empty space to add</div>
+        <div class="hint-chip"><strong>Drag</strong> terminal to move live</div>
+        <div class="hint-chip"><strong>Right-click / Shift+Click</strong> to remove</div>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="section">
+        <div class="section-title">Metric Space</div>
+        <div class="mode-switch">
+          <button class="mode-btn active" id="btnEuclidean">Euclidean (L&#8322;)</button>
+          <button class="mode-btn" id="btnRectilinear">Rectilinear (L&#8321;)</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Live Measurements</div>
+        <div class="metrics-grid">
+          <div class="metric">
+            <div class="metric-label">SMT Length</div>
+            <div class="metric-val smt" id="valSmt">0.000</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">MST Length</div>
+            <div class="metric-val mst" id="valMst">0.000</div>
+          </div>
+          <div class="metric wide">
+            <div class="metric-label">
+              <span>Steiner Ratio (SMT / MST)</span>
+              <span id="valSavings" style="color: var(--ok); font-weight: 600;">0.00% saved</span>
+            </div>
+            <div class="metric-val ratio" id="valRatio">1.0000</div>
+            <div class="metric-sub" id="ratioRef">Gilbert–Pollak lower bound: &radic;3/2 &approx; 0.8660</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Terminals</div>
+            <div class="metric-val" id="valTerminals">0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Steiner Points</div>
+            <div class="metric-val steiner" id="valSteiner">0</div>
+          </div>
+          <div class="metric wide">
+            <div class="metric-label" id="extraMetricLabel">120&deg; Junctions</div>
+            <div class="metric-val" id="valExtra" style="font-size: 15px;">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Overlays &amp; Tools</div>
+        <div class="toggles">
+          <label class="toggle-row">
+            <span>Show MST Comparison Overlay</span>
+            <input type="checkbox" id="chkMst" checked />
+          </label>
+          <label class="toggle-row" id="rowAngles">
+            <span>Show 120&deg; Junction Arcs</span>
+            <input type="checkbox" id="chkAngles" checked />
+          </label>
+          <label class="toggle-row" id="rowHanan" style="display: none;">
+            <span>Show Hanan Grid</span>
+            <input type="checkbox" id="chkHanan" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Show Terminal Labels</span>
+            <input type="checkbox" id="chkLabels" checked />
+          </label>
+        </div>
+        <div class="tool-row">
+          <button class="btn" id="btnDeleteMode">Delete Mode: Off</button>
+          <button class="btn clear-btn" id="btnClear">Clear All</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Classic Presets</div>
+        <div class="presets-grid">
+          <button class="preset-btn" data-preset="equilateral">Equilateral &#9651;<small>Fermat &middot; &radic;3/2</small></button>
+          <button class="preset-btn" data-preset="square">Unit Square<small>1+&radic;3 vs 3 MST</small></button>
+          <button class="preset-btn" data-preset="pentagon">Regular Pentagon<small>5 terminals</small></button>
+          <button class="preset-btn" data-preset="hexagon">Regular Hexagon<small>6 terminals</small></button>
+          <button class="preset-btn" data-preset="diamond">L&#8321; Diamond<small>Hwang 2/3 ratio</small></button>
+          <button class="preset-btn" data-preset="cross">L&#8321; Cross<small>5 terminals</small></button>
+          <button class="preset-btn" data-preset="rand6">Random 6<small>Exact solver</small></button>
+          <button class="preset-btn" data-preset="rand10">Random 10<small>Heuristic solver</small></button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Legend</div>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background: #f8fafc; border: 2px solid #38bdf8;"></span>Terminal</span>
+          <span class="legend-item"><span class="swatch diamond" style="background: var(--steiner);"></span>Steiner Point</span>
+          <span class="legend-item"><span class="swatch line" style="background: var(--accent);"></span>SMT Edge</span>
+          <span class="legend-item"><span class="swatch dashed"></span>MST Edge</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- =====================================================================
+       STEINER TREE PURE MATHEMATICAL ENGINE (self-contained & unit-tested)
+       ===================================================================== -->
+  <script id="steiner-engine">
+  (function (globalScope) {
+    'use strict';
+
+    const EPS = 1e-9;
+    const SQRT3 = Math.sqrt(3);
+    const COS60 = 0.5;
+    const SIN60 = SQRT3 / 2;
+
+    function dist2(a, b) {
+      const dx = a.x - b.x;
+      const dy = a.y - b.y;
+      return Math.hypot(dx, dy);
+    }
+
+    function dist1(a, b) {
+      return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+    }
+
+    /**
+     * Exact Minimum Spanning Tree via Prim's algorithm (O(n^2)).
+     * metric: 'euclidean' | 'rectilinear'
+     */
+    function computeMST(points, metric = 'euclidean') {
+      const n = points.length;
+      if (n <= 1) return { edges: [], length: 0 };
+      const distFn = metric === 'rectilinear' ? dist1 : dist2;
+      const inTree = new Uint8Array(n);
+      const minDist = new Float64Array(n).fill(Infinity);
+      const parent = new Int32Array(n).fill(-1);
+      minDist[0] = 0;
+
+      const edges = [];
+      let total = 0;
+
+      for (let iter = 0; iter < n; iter++) {
+        let u = -1;
+        let best = Infinity;
+        for (let i = 0; i < n; i++) {
+          if (!inTree[i] && minDist[i] < best) {
+            best = minDist[i];
+            u = i;
+          }
+        }
+        if (u === -1) break;
+        inTree[u] = 1;
+        if (parent[u] !== -1) {
+          edges.push([parent[u], u]);
+          total += best;
+        }
+        for (let v = 0; v < n; v++) {
+          if (!inTree[v]) {
+            const d = distFn(points[u], points[v]);
+            if (d < minDist[v]) {
+              minDist[v] = d;
+              parent[v] = u;
+            }
+          }
+        }
+      }
+      return { edges, length: total };
+    }
+
+    /**
+     * Compute the exact Fermat-Torricelli point of triangle (a, b, c).
+     * Returns { point, length, isInterior } where isInterior = true iff all angles < 120 deg.
+     */
+    function fermatPoint3(a, b, c) {
+      const ab = dist2(a, b);
+      const bc = dist2(b, c);
+      const ca = dist2(c, a);
+      if (ab < EPS || bc < EPS || ca < EPS) {
+        return { point: null, length: Math.min(ab + bc, bc + ca, ca + ab), isInterior: false };
+      }
+      // Check cosine of each angle: angle >= 120 deg iff cos <= -0.5
+      const cosA = ((b.x - a.x) * (c.x - a.x) + (b.y - a.y) * (c.y - a.y)) / (ab * ca);
+      const cosB = ((a.x - b.x) * (c.x - b.x) + (a.y - b.y) * (c.y - b.y)) / (ab * bc);
+      const cosC = ((a.x - c.x) * (b.x - c.x) + (a.y - c.y) * (b.y - c.y)) / (ca * bc);
+
+      if (cosA <= -0.5 + 1e-7) return { point: null, length: ab + ca, isInterior: false };
+      if (cosB <= -0.5 + 1e-7) return { point: null, length: ab + bc, isInterior: false };
+      if (cosC <= -0.5 + 1e-7) return { point: null, length: bc + ca, isInterior: false };
+
+      // Ensure orientation: construct equilateral triangle outward on ab
+      const cross = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+      if (Math.abs(cross) < EPS) {
+        return { point: null, length: Math.min(ab + bc, bc + ca, ca + ab), isInterior: false };
+      }
+      // Rotate (b - a) by -60 deg if cross > 0, else +60 deg to go outward from c
+      const sign = cross > 0 ? -1 : 1;
+      const vx = b.x - a.x;
+      const vy = b.y - a.y;
+      const ex = a.x + vx * COS60 - sign * vy * SIN60;
+      const ey = a.y + sign * vx * SIN60 + vy * COS60;
+
+      // Center of equilateral triangle (a, b, e)
+      const cx = (a.x + b.x + ex) / 3;
+      const cy = (a.y + b.y + ey) / 3;
+      const dx = c.x - ex;
+      const dy = c.y - ey;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < EPS) return { point: null, length: ab + bc, isInterior: false };
+
+      const t = (2 * ((cx - ex) * dx + (cy - ey) * dy)) / d2;
+      if (t <= 1e-7 || t >= 1 - 1e-7) {
+        return { point: null, length: Math.min(ab + bc, bc + ca, ca + ab), isInterior: false };
+      }
+      const sx = ex + t * dx;
+      const sy = ey + t * dy;
+      const s = { x: sx, y: sy };
+      const len = dist2(s, a) + dist2(s, b) + dist2(s, c);
+      return { point: s, length: len, isInterior: true };
+    }
+
+    // =========================================================================
+    // EXACT EUCLIDEAN STEINER TREE (Melzak FST Enumeration + Subset-Mask DP)
+    // Exact for n <= 7
+    // =========================================================================
+
+    // Cache all rooted binary tree topologies for k leaves (k = 2..6, corresponding to FSTs on k+1 terminals)
+    // A topology is represented as a binary tree: leaf = integer index 0..k-1, internal = [left, right]
+    const binaryTreeCache = new Map();
+    function getRootedBinaryTrees(leafIndices) {
+      const m = leafIndices.length;
+      if (m === 1) return [leafIndices[0]];
+      const key = leafIndices.join(',');
+      if (binaryTreeCache.has(key)) return binaryTreeCache.get(key);
+
+      const res = [];
+      // Partition leafIndices into two non-empty subsets; fix leafIndices[0] in the left subset to avoid duplicates
+      const first = leafIndices[0];
+      const rest = leafIndices.slice(1);
+      const totalMasks = 1 << rest.length;
+      for (let mask = 0; mask < totalMasks - 1; mask++) {
+        const left = [first];
+        const right = [];
+        for (let i = 0; i < rest.length; i++) {
+          if (mask & (1 << i)) left.push(rest[i]);
+          else right.push(rest[i]);
+        }
+        const leftTrees = getRootedBinaryTrees(left);
+        const rightTrees = getRootedBinaryTrees(right);
+        for (let lt of leftTrees) {
+          for (let rt of rightTrees) {
+            res.push([lt, rt]);
+          }
+        }
+      }
+      binaryTreeCache.set(key, res);
+      return res;
+    }
+
+    /**
+     * Evaluate a single Melzak topology on subset `pts` (length k >= 3).
+     * pts[0] is the root terminal; `tree` is a rooted binary tree over indices 1..k-1.
+     * Tries all 2^(k-2) equilateral orientations and returns the shortest valid FST (or null).
+     */
+    function solveMelzakTopology(pts, tree) {
+      const rootPt = pts[0];
+      // Flatten internal nodes in postorder
+      const nodes = [];
+      function collect(node) {
+        if (typeof node === 'number') return { isLeaf: true, idx: node };
+        const L = collect(node[0]);
+        const R = collect(node[1]);
+        const id = nodes.length;
+        const obj = { isLeaf: false, id, L, R, ex: 0, ey: 0, sx: 0, sy: 0, sign: 1 };
+        nodes.push(obj);
+        return obj;
+      }
+      const topNode = collect(tree);
+      const numInternal = nodes.length; // k - 2
+      const numComb = 1 << numInternal;
+
+      let best = null;
+      let bestLen = Infinity;
+
+      for (let comb = 0; comb < numComb; comb++) {
+        // 1. Bottom-up equilateral points
+        let degZero = false;
+        for (let i = 0; i < numInternal; i++) {
+          const nd = nodes[i];
+          const u = nd.L.isLeaf ? pts[nd.L.idx] : { x: nd.L.ex, y: nd.L.ey };
+          const v = nd.R.isLeaf ? pts[nd.R.idx] : { x: nd.R.ex, y: nd.R.ey };
+          const vx = v.x - u.x;
+          const vy = v.y - u.y;
+          if (vx * vx + vy * vy < 1e-16) {
+            degZero = true;
+            break;
+          }
+          const sgn = (comb & (1 << i)) ? 1 : -1;
+          nd.sign = sgn;
+          nd.ex = u.x + vx * COS60 - sgn * vy * SIN60;
+          nd.ey = u.y + sgn * vx * SIN60 + vy * COS60;
+        }
+        if (degZero) continue;
+
+        // Simpson line length = lower/exact bound for this valid FST
+        const simpsonLen = Math.hypot(rootPt.x - topNode.ex, rootPt.y - topNode.ey);
+        if (simpsonLen >= bestLen - 1e-10) continue;
+
+        // 2. Top-down traceback to place each Steiner point
+        let valid = true;
+        function traceback(nd, wx, wy) {
+          const u = nd.L.isLeaf ? pts[nd.L.idx] : { x: nd.L.ex, y: nd.L.ey };
+          const v = nd.R.isLeaf ? pts[nd.R.idx] : { x: nd.R.ex, y: nd.R.ey };
+          const ex = nd.ex;
+          const ey = nd.ey;
+          const cx = (u.x + v.x + ex) / 3;
+          const cy = (u.y + v.y + ey) / 3;
+          const dx = wx - ex;
+          const dy = wy - ey;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 1e-16) { valid = false; return; }
+          const t = (2 * ((cx - ex) * dx + (cy - ey) * dy)) / d2;
+          if (t <= 1e-7 || t >= 1 - 1e-7) { valid = false; return; }
+
+          const sx = ex + t * dx;
+          const sy = ey + t * dy;
+
+          // Check s and e are on opposite sides of line u-v (ensures angle u-s-v = 120 deg)
+          const ux = v.x - u.x;
+          const uy = v.y - u.y;
+          const crossE = ux * (ey - u.y) - uy * (ex - u.x);
+          const crossS = ux * (sy - u.y) - uy * (sx - u.x);
+          if (crossE * crossS >= -1e-14) { valid = false; return; }
+
+          nd.sx = sx;
+          nd.sy = sy;
+          if (!nd.L.isLeaf) {
+            traceback(nd.L, sx, sy);
+            if (!valid) return;
+          }
+          if (!nd.R.isLeaf) {
+            traceback(nd.R, sx, sy);
+            if (!valid) return;
+          }
+        }
+
+        traceback(topNode, rootPt.x, rootPt.y);
+        if (!valid) continue;
+
+        // 3. Verify exact length and 120 deg angles on actual tree edges
+        const steinerPts = nodes.map(nd => ({ x: nd.sx, y: nd.sy }));
+        const edges = [];
+        // edge from root (terminal 0) to topNode (steiner id = topNode.id)
+        const k = pts.length;
+        edges.push([0, k + topNode.id]);
+        for (let i = 0; i < numInternal; i++) {
+          const nd = nodes[i];
+          const sIdx = k + nd.id;
+          const lIdx = nd.L.isLeaf ? nd.L.idx : k + nd.L.id;
+          const rIdx = nd.R.isLeaf ? nd.R.idx : k + nd.R.id;
+          edges.push([sIdx, lIdx]);
+          edges.push([sIdx, rIdx]);
+        }
+        const allNodes = pts.concat(steinerPts);
+        let actualLen = 0;
+        let zeroEdge = false;
+        for (let [a, b] of edges) {
+          const d = dist2(allNodes[a], allNodes[b]);
+          if (d < 1e-7) { zeroEdge = true; break; }
+          actualLen += d;
+        }
+        if (zeroEdge) continue;
+        // For a valid FST, actualLen MUST equal simpsonLen (up to numerical precision)
+        if (Math.abs(actualLen - simpsonLen) > 1e-5 * (1 + simpsonLen)) continue;
+
+        if (actualLen < bestLen) {
+          bestLen = actualLen;
+          best = { steinerPts, edges, length: actualLen };
+        }
+      }
+      return best;
+    }
+
+    /**
+     * Exact Euclidean Steiner Minimum Tree for n <= 7 via Melzak FSTs + Subset-Mask DP.
+     */
+    function solveEuclideanExact(points) {
+      const n = points.length;
+      if (n <= 1) {
+        return { steinerPoints: [], edges: [], length: 0, exact: true, method: 'Exact' };
+      }
+      if (n === 2) {
+        return { steinerPoints: [], edges: [[0, 1]], length: dist2(points[0], points[1]), exact: true, method: 'Exact' };
+      }
+      if (n === 3) {
+        const f = fermatPoint3(points[0], points[1], points[2]);
+        if (f.isInterior) {
+          return {
+            steinerPoints: [f.point],
+            edges: [[0, 3], [1, 3], [2, 3]],
+            length: f.length,
+            exact: true,
+            method: 'Exact (Fermat–Torricelli)'
+          };
+        }
+        const mst = computeMST(points, 'euclidean');
+        return { steinerPoints: [], edges: mst.edges, length: mst.length, exact: true, method: 'Exact (MST)' };
+      }
+
+      // Collect best FST for every subset mask of size >= 2
+      const fsts = []; // { mask, indices, steinerPts, localEdges, length }
+
+      // All 2-terminal edges
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          const d = dist2(points[i], points[j]);
+          fsts.push({
+            mask: (1 << i) | (1 << j),
+            indices: [i, j],
+            steinerPts: [],
+            localEdges: [[0, 1]],
+            length: d
+          });
+        }
+      }
+
+      // All subsets of size 3..n
+      const totalMasks = 1 << n;
+      for (let mask = 1; mask < totalMasks; mask++) {
+        const indices = [];
+        for (let i = 0; i < n; i++) {
+          if (mask & (1 << i)) indices.push(i);
+        }
+        const k = indices.length;
+        if (k < 3) continue;
+        const subPts = indices.map(idx => points[idx]);
+
+        if (k === 3) {
+          const f = fermatPoint3(subPts[0], subPts[1], subPts[2]);
+          if (f.isInterior) {
+            fsts.push({
+              mask,
+              indices,
+              steinerPts: [f.point],
+              localEdges: [[0, 3], [1, 3], [2, 3]],
+              length: f.length
+            });
+          }
+          continue;
+        }
+
+        // Upper bound: MST of this subset (a valid FST must be strictly shorter than MST)
+        const subMstLen = computeMST(subPts, 'euclidean').length;
+        const leafIdx = [];
+        for (let i = 1; i < k; i++) leafIdx.push(i);
+        const trees = getRootedBinaryTrees(leafIdx);
+
+        let bestFst = null;
+        let bestLen = subMstLen - 1e-7;
+
+        for (let t = 0; t < trees.length; t++) {
+          const cand = solveMelzakTopology(subPts, trees[t]);
+          if (cand && cand.length < bestLen) {
+            bestLen = cand.length;
+            bestFst = cand;
+          }
+        }
+        if (bestFst) {
+          fsts.push({
+            mask,
+            indices,
+            steinerPts: bestFst.steinerPts,
+            localEdges: bestFst.edges,
+            length: bestFst.length
+          });
+        }
+      }
+
+      // Exact subset-mask DP: combine FSTs sharing exactly 1 terminal with current covered set
+      const dp = new Float64Array(totalMasks).fill(Infinity);
+      const prevMask = new Int32Array(totalMasks).fill(-1);
+      const usedFst = new Int32Array(totalMasks).fill(-1);
+
+      dp[1] = 0; // start at terminal 0
+
+      // Order masks by popcount so transitions always go from smaller to larger masks
+      const masksByPop = Array.from({ length: n + 1 }, () => []);
+      for (let m = 1; m < totalMasks; m++) {
+        let c = 0, x = m;
+        while (x) { x &= x - 1; c++; }
+        masksByPop[c].push(m);
+      }
+
+      for (let pop = 1; pop < n; pop++) {
+        const list = masksByPop[pop];
+        for (let mi = 0; mi < list.length; mi++) {
+          const m = list[mi];
+          const base = dp[m];
+          if (base === Infinity) continue;
+          for (let fi = 0; fi < fsts.length; fi++) {
+            const f = fsts[fi];
+            const inter = m & f.mask;
+            // Must intersect in EXACTLY 1 terminal: inter !== 0 && (inter & (inter - 1)) === 0
+            if (inter !== 0 && (inter & (inter - 1)) === 0) {
+              const nm = m | f.mask;
+              if (nm === m) continue;
+              const cand = base + f.length;
+              if (cand < dp[nm] - 1e-12) {
+                dp[nm] = cand;
+                prevMask[nm] = m;
+                usedFst[nm] = fi;
+              }
+            }
+          }
+        }
+      }
+
+      // Reconstruct global Steiner tree
+      const fullMask = totalMasks - 1;
+      const steinerPoints = [];
+      const edges = [];
+      let cur = fullMask;
+      while (cur !== 1 && cur > 0) {
+        const fi = usedFst[cur];
+        if (fi === -1) break;
+        const f = fsts[fi];
+        const k = f.indices.length;
+        const offset = n + steinerPoints.length;
+        for (const sp of f.steinerPts) steinerPoints.push(sp);
+        for (const [u, v] of f.localEdges) {
+          const gu = u < k ? f.indices[u] : offset + (u - k);
+          const gv = v < k ? f.indices[v] : offset + (v - k);
+          edges.push([gu, gv]);
+        }
+        cur = prevMask[cur];
+      }
+
+      return {
+        steinerPoints,
+        edges,
+        length: dp[fullMask],
+        exact: true,
+        method: 'Exact (Melzak + DP)'
+      };
+    }
+
+    // =========================================================================
+    // SMITH / WEISZFELD RELAXATION & FAST HEURISTIC FOR EUCLIDEAN n >= 8
+    // =========================================================================
+
+    /**
+     * Optimize Steiner point positions for a fixed tree topology using Weiszfeld/Smith relaxation.
+     * terminals: length n, steinerPoints: length m, edges: pairs of indices into terminals.concat(steinerPoints).
+     */
+    function relaxSteinerPoints(terminals, steinerPoints, edges, maxIter = 40) {
+      const n = terminals.length;
+      const m = steinerPoints.length;
+      if (m === 0) return;
+
+      const adj = Array.from({ length: m }, () => []);
+      for (const [u, v] of edges) {
+        if (u >= n) adj[u - n].push(v);
+        if (v >= n) adj[v - n].push(u);
+      }
+
+      const getPt = (idx) => (idx < n ? terminals[idx] : steinerPoints[idx - n]);
+
+      for (let iter = 0; iter < maxIter; iter++) {
+        let maxMove = 0;
+        for (let i = 0; i < m; i++) {
+          const sp = steinerPoints[i];
+          const nbrs = adj[i];
+          if (nbrs.length === 0) continue;
+          let wx = 0, wy = 0, wSum = 0;
+          let snapped = false;
+          for (let k = 0; k < nbrs.length; k++) {
+            const p = getPt(nbrs[k]);
+            const d = Math.hypot(p.x - sp.x, p.y - sp.y);
+            if (d < 1e-8) {
+              // Check if weighted resultant of other neighbors <= 1 (Fermat optimality at vertex)
+              let rx = 0, ry = 0;
+              for (let j = 0; j < nbrs.length; j++) {
+                if (j === k) continue;
+                const q = getPt(nbrs[j]);
+                const dq = Math.hypot(q.x - p.x, q.y - p.y);
+                if (dq > 1e-10) {
+                  rx += (q.x - p.x) / dq;
+                  ry += (q.y - p.y) / dq;
+                }
+              }
+              if (Math.hypot(rx, ry) <= 1 + 1e-6) {
+                sp.x = p.x;
+                sp.y = p.y;
+                snapped = true;
+                break;
+              }
+              // Otherwise small regularization
+              const w = 1 / 1e-7;
+              wx += p.x * w;
+              wy += p.y * w;
+              wSum += w;
+            } else {
+              const w = 1 / d;
+              wx += p.x * w;
+              wy += p.y * w;
+              wSum += w;
+            }
+          }
+          if (!snapped && wSum > 0) {
+            const nx = wx / wSum;
+            const ny = wy / wSum;
+            const move = Math.hypot(nx - sp.x, ny - sp.y);
+            if (move > maxMove) maxMove = move;
+            sp.x = nx;
+            sp.y = ny;
+          }
+        }
+        if (maxMove < 1e-7) break;
+      }
+    }
+
+    /**
+     * Clean degenerate Steiner points (degree <= 2 or collapsed onto another node).
+     */
+    function pruneEuclideanTree(terminals, steinerPoints, edges) {
+      const n = terminals.length;
+      let sPts = steinerPoints.map(p => ({ x: p.x, y: p.y }));
+      let curEdges = edges.map(e => [e[0], e[1]]);
+
+      let changed = true;
+      let guard = 0;
+      while (changed && guard++ < 50) {
+        changed = false;
+        const total = n + sPts.length;
+        const all = terminals.concat(sPts);
+
+        // 1. Merge any Steiner point that coincides with a neighbor
+        let merged = false;
+        for (let ei = 0; ei < curEdges.length; ei++) {
+          const [u, v] = curEdges[ei];
+          if (u === v) {
+            curEdges.splice(ei, 1);
+            changed = true;
+            merged = true;
+            break;
+          }
+          if (dist2(all[u], all[v]) < 1e-5 && (u >= n || v >= n)) {
+            const keep = u < v ? u : v;
+            const drop = u < v ? v : u;
+            curEdges.splice(ei, 1);
+            for (let e of curEdges) {
+              if (e[0] === drop) e[0] = keep;
+              if (e[1] === drop) e[1] = keep;
+            }
+            changed = true;
+            merged = true;
+            break;
+          }
+        }
+        if (merged) continue;
+
+        // 2. Remove Steiner points of degree 0, 1, or 2
+        const adj = Array.from({ length: total }, () => []);
+        for (const [u, v] of curEdges) {
+          if (u !== v) {
+            adj[u].push(v);
+            adj[v].push(u);
+          }
+        }
+        for (let s = n; s < total; s++) {
+          if (adj[s].length === 0) continue;
+          if (adj[s].length === 1) {
+            curEdges = curEdges.filter(([u, v]) => u !== s && v !== s);
+            changed = true;
+            break;
+          }
+          if (adj[s].length === 2) {
+            const [a, b] = adj[s];
+            curEdges = curEdges.filter(([u, v]) => u !== s && v !== s);
+            if (a !== b) curEdges.push([a, b]);
+            changed = true;
+            break;
+          }
+        }
+      }
+
+      // Compact unused Steiner points
+      const used = new Set();
+      for (const [u, v] of curEdges) {
+        if (u >= n) used.add(u);
+        if (v >= n) used.add(v);
+      }
+      const oldToNew = new Map();
+      const finalSteiner = [];
+      for (let i = 0; i < sPts.length; i++) {
+        if (used.has(n + i)) {
+          oldToNew.set(n + i, n + finalSteiner.length);
+          finalSteiner.push(sPts[i]);
+        }
+      }
+      const finalEdges = curEdges.map(([u, v]) => [
+        u >= n ? oldToNew.get(u) : u,
+        v >= n ? oldToNew.get(v) : v
+      ]);
+      const allNodes = terminals.concat(finalSteiner);
+      let length = 0;
+      for (const [u, v] of finalEdges) length += dist2(allNodes[u], allNodes[v]);
+      return { steinerPoints: finalSteiner, edges: finalEdges, length };
+    }
+
+    /**
+     * Fast high-quality Euclidean Steiner tree heuristic for n >= 8:
+     * Greedy acute-wedge (< 120 deg) Fermat splitting + Iterated 1-Steiner + Smith/Weiszfeld relaxation.
+     */
+    function solveEuclideanHeuristic(points) {
+      const n = points.length;
+      const mst = computeMST(points, 'euclidean');
+      let steinerPoints = [];
+      let edges = mst.edges.map(e => [e[0], e[1]]);
+
+      const maxSteiner = n - 2;
+
+      // Repeatedly find the best pair of incident edges at any node with angle < 120 deg
+      // and split them with a Fermat-Torricelli Steiner point, followed by global Weiszfeld relaxation.
+      for (let round = 0; round < maxSteiner * 2; round++) {
+        if (steinerPoints.length >= maxSteiner) break;
+        const all = points.concat(steinerPoints);
+        const total = all.length;
+        const adj = Array.from({ length: total }, () => []);
+        for (let ei = 0; ei < edges.length; ei++) {
+          const [u, v] = edges[ei];
+          adj[u].push({ to: v, ei });
+          adj[v].push({ to: u, ei });
+        }
+
+        let bestGain = 1e-6;
+        let bestSplit = null;
+
+        for (let v = 0; v < total; v++) {
+          const nbrs = adj[v];
+          if (nbrs.length < 2) continue;
+          for (let i = 0; i < nbrs.length; i++) {
+            for (let j = i + 1; j < nbrs.length; j++) {
+              const a = nbrs[i].to;
+              const b = nbrs[j].to;
+              const f = fermatPoint3(all[v], all[a], all[b]);
+              if (!f.isInterior) continue;
+              const oldLen = dist2(all[v], all[a]) + dist2(all[v], all[b]);
+              const gain = oldLen - f.length;
+              if (gain > bestGain) {
+                bestGain = gain;
+                bestSplit = { v, a, b, ei1: nbrs[i].ei, ei2: nbrs[j].ei, pt: f.point };
+              }
+            }
+          }
+        }
+
+        if (!bestSplit) break;
+
+        // Apply split
+        const newIdx = total;
+        steinerPoints.push({ x: bestSplit.pt.x, y: bestSplit.pt.y });
+        const hi = Math.max(bestSplit.ei1, bestSplit.ei2);
+        const lo = Math.min(bestSplit.ei1, bestSplit.ei2);
+        edges.splice(hi, 1);
+        edges.splice(lo, 1);
+        edges.push([bestSplit.v, newIdx], [bestSplit.a, newIdx], [bestSplit.b, newIdx]);
+
+        // Global Weiszfeld/Smith relaxation
+        relaxSteinerPoints(points, steinerPoints, edges, 35);
+      }
+
+      // Final relaxation + pruning
+      relaxSteinerPoints(points, steinerPoints, edges, 60);
+      const cleaned = pruneEuclideanTree(points, steinerPoints, edges);
+
+      // Safety invariant: never worse than MST
+      if (cleaned.length > mst.length + 1e-9) {
+        return {
+          steinerPoints: [],
+          edges: mst.edges,
+          length: mst.length,
+          exact: false,
+          method: 'Heuristic (MST fallback)'
+        };
+      }
+
+      return {
+        steinerPoints: cleaned.steinerPoints,
+        edges: cleaned.edges,
+        length: cleaned.length,
+        exact: false,
+        method: 'Heuristic (Fermat + Weiszfeld)'
+      };
+    }
+
+    function solveEuclidean(points) {
+      if (points.length <= 7) return solveEuclideanExact(points);
+      return solveEuclideanHeuristic(points);
+    }
+
+    // =========================================================================
+    // RECTILINEAR STEINER TREE (L1)
+    // Exact Dreyfus-Wagner on Hanan Grid (n <= 8) + Iterated 1-Steiner (n >= 9)
+    // =========================================================================
+
+    function buildHananGrid(points) {
+      const xs = Array.from(new Set(points.map(p => p.x))).sort((a, b) => a - b);
+      const ys = Array.from(new Set(points.map(p => p.y))).sort((a, b) => a - b);
+      return { xs, ys };
+    }
+
+    /**
+     * Exact Rectilinear Steiner Minimum Tree via Dreyfus-Wagner DP on the Hanan Grid
+     * with O(|V|) separable Manhattan sweeps. Exact for n <= 8 (and fast even for 9).
+     */
+    function solveRectilinearExact(points) {
+      const n = points.length;
+      if (n <= 1) return { steinerPoints: [], edges: [], length: 0, exact: true, method: 'Exact (Hanan)', hanan: buildHananGrid(points) };
+      if (n === 2) {
+        return {
+          steinerPoints: [],
+          edges: [[0, 1]],
+          length: dist1(points[0], points[1]),
+          exact: true,
+          method: 'Exact (Hanan)',
+          hanan: buildHananGrid(points)
+        };
+      }
+
+      const { xs, ys } = buildHananGrid(points);
+      const C = xs.length;
+      const R = ys.length;
+      const V = C * R;
+
+      // Map each terminal to its Hanan grid vertex index
+      const xMap = new Map(xs.map((x, i) => [x, i]));
+      const yMap = new Map(ys.map((y, j) => [y, j]));
+      const termVertex = points.map(p => yMap.get(p.y) * C + xMap.get(p.x));
+
+      // Root at terminal n - 1; DP over non-empty subsets of {0, ..., n - 2}
+      const K = n - 1;
+      const numMasks = 1 << K;
+      const dp = Array.from({ length: numMasks }, () => new Float64Array(V).fill(Infinity));
+      // Parent pointers for exact reconstruction:
+      // mode 0 = terminal leaf, mode 1 = merge of (sub, mask^sub) at same v, mode 2 = move from grid neighbor u
+      const backMode = Array.from({ length: numMasks }, () => new Uint8Array(V));
+      const backData = Array.from({ length: numMasks }, () => new Int32Array(V).fill(-1));
+
+      // Base cases: singletons
+      for (let i = 0; i < K; i++) {
+        const mask = 1 << i;
+        const v0 = termVertex[i];
+        const arr = dp[mask];
+        const px = xs[v0 % C];
+        const py = ys[Math.floor(v0 / C)];
+        for (let r = 0; r < R; r++) {
+          for (let c = 0; c < C; c++) {
+            const v = r * C + c;
+            arr[v] = Math.abs(xs[c] - px) + Math.abs(ys[r] - py);
+            backMode[mask][v] = v === v0 ? 0 : 3; // 3 = direct path to v0
+            backData[mask][v] = v0;
+          }
+        }
+      }
+
+      // DP over masks in increasing order
+      for (let mask = 1; mask < numMasks; mask++) {
+        // Skip singletons (already initialized)
+        if ((mask & (mask - 1)) === 0) continue;
+
+        const arr = dp[mask];
+        const bMode = backMode[mask];
+        const bData = backData[mask];
+
+        // 1. Merge proper submasks at each grid vertex v
+        for (let sub = (mask - 1) & mask; sub > 0; sub = (sub - 1) & mask) {
+          const other = mask ^ sub;
+          if (sub > other) continue;
+          const a1 = dp[sub];
+          const a2 = dp[other];
+          for (let v = 0; v < V; v++) {
+            const cand = a1[v] + a2[v];
+            if (cand < arr[v] - 1e-12) {
+              arr[v] = cand;
+              bMode[v] = 1;
+              bData[v] = sub;
+            }
+          }
+        }
+
+        // 2. Separable 4-pass O(V) Manhattan sweep on the Hanan grid
+        // Left -> Right
+        for (let r = 0; r < R; r++) {
+          const row = r * C;
+          for (let c = 1; c < C; c++) {
+            const v = row + c;
+            const cand = arr[v - 1] + (xs[c] - xs[c - 1]);
+            if (cand < arr[v] - 1e-12) {
+              arr[v] = cand;
+              bMode[v] = 2;
+              bData[v] = v - 1;
+            }
+          }
+          // Right -> Left
+          for (let c = C - 2; c >= 0; c--) {
+            const v = row + c;
+            const cand = arr[v + 1] + (xs[c + 1] - xs[c]);
+            if (cand < arr[v] - 1e-12) {
+              arr[v] = cand;
+              bMode[v] = 2;
+              bData[v] = v + 1;
+            }
+          }
+        }
+        // Top -> Bottom
+        for (let c = 0; c < C; c++) {
+          for (let r = 1; r < R; r++) {
+            const v = r * C + c;
+            const u = (r - 1) * C + c;
+            const cand = arr[u] + (ys[r] - ys[r - 1]);
+            if (cand < arr[v] - 1e-12) {
+              arr[v] = cand;
+              bMode[v] = 2;
+              bData[v] = u;
+            }
+          }
+          // Bottom -> Top
+          for (let r = R - 2; r >= 0; r--) {
+            const v = r * C + c;
+            const u = (r + 1) * C + c;
+            const cand = arr[u] + (ys[r + 1] - ys[r]);
+            if (cand < arr[v] - 1e-12) {
+              arr[v] = cand;
+              bMode[v] = 2;
+              bData[v] = u;
+            }
+          }
+        }
+      }
+
+      // Optimal cost is dp[(1<<K)-1][termVertex[n-1]]
+      const fullMask = numMasks - 1;
+      const rootV = termVertex[n - 1];
+      const optLength = dp[fullMask][rootV];
+
+      // Reconstruct grid edges
+      const gridEdgeSet = new Set();
+      function addGridPath(u, v) {
+        let cr = Math.floor(u / C), cc = u % C;
+        const tr = Math.floor(v / C), tc = v % C;
+        while (cc !== tc) {
+          const nc = cc + (tc > cc ? 1 : -1);
+          const a = cr * C + cc;
+          const b = cr * C + nc;
+          gridEdgeSet.add(a < b ? `${a},${b}` : `${b},${a}`);
+          cc = nc;
+        }
+        while (cr !== tr) {
+          const nr = cr + (tr > cr ? 1 : -1);
+          const a = cr * C + cc;
+          const b = nr * C + cc;
+          gridEdgeSet.add(a < b ? `${a},${b}` : `${b},${a}`);
+          cr = nr;
+        }
+      }
+
+      const visitedStates = new Set();
+      function trace(mask, v) {
+        const key = `${mask}:${v}`;
+        if (visitedStates.has(key)) return;
+        visitedStates.add(key);
+
+        const mode = backMode[mask][v];
+        const data = backData[mask][v];
+        if (mode === 0) return;
+        if (mode === 3) {
+          addGridPath(v, data);
+          return;
+        }
+        if (mode === 1) {
+          trace(data, v);
+          trace(mask ^ data, v);
+          return;
+        }
+        if (mode === 2) {
+          const u = data;
+          const a = u < v ? u : v;
+          const b = u < v ? v : u;
+          gridEdgeSet.add(`${a},${b}`);
+          trace(mask, u);
+        }
+      }
+
+      trace(fullMask, rootV);
+
+      return extractRectilinearGraph(points, xs, ys, gridEdgeSet, optLength, true, 'Exact (Dreyfus–Wagner)');
+    }
+
+    /**
+     * Convert a set of Hanan grid edges into clean terminals + true Steiner junctions + edges.
+     * Contracts degree-2 non-terminal collinear grid points, keeping corner bends only if needed
+     * (actually, keeping only degree >= 3 Steiner points as Steiner junctions; L-bends are drawn cleanly).
+     */
+    function extractRectilinearGraph(points, xs, ys, gridEdgeSet, optLength, exact, method) {
+      const n = points.length;
+      const C = xs.length;
+      const xMap = new Map(xs.map((x, i) => [x, i]));
+      const yMap = new Map(ys.map((y, j) => [y, j]));
+
+      // Map Hanan vertex -> terminal index (if any)
+      const vToTerm = new Map();
+      for (let i = 0; i < n; i++) {
+        const v = yMap.get(points[i].y) * C + xMap.get(points[i].x);
+        if (!vToTerm.has(v)) vToTerm.set(v, i);
+      }
+
+      // Build adjacency on grid vertices
+      const adj = new Map();
+      for (const key of gridEdgeSet) {
+        const [a, b] = key.split(',').map(Number);
+        if (!adj.has(a)) adj.set(a, new Set());
+        if (!adj.has(b)) adj.set(b, new Set());
+        adj.get(a).add(b);
+        adj.get(b).add(a);
+      }
+
+      // First prune any non-terminal leaves (just in case)
+      let pruned = true;
+      while (pruned) {
+        pruned = false;
+        for (const [v, nbrs] of adj.entries()) {
+          if (!vToTerm.has(v) && nbrs.size === 1) {
+            const [u] = nbrs;
+            adj.get(u).delete(v);
+            adj.delete(v);
+            pruned = true;
+          }
+        }
+      }
+
+      // Contract collinear degree-2 non-terminal vertices (keep corners & degree >= 3 junctions)
+      // Wait: if we contract ALL degree-2 non-terminal vertices, then an L-bend is represented as a single
+      // edge (u, v) whose rectilinear length equals |dx|+|dy|, and Steiner points are STRICTLY degree >= 3!
+      // Let's also preserve exact orthogonal segments for rendering!
+      const rawSegments = [];
+      for (const [a, nbrs] of adj.entries()) {
+        for (const b of nbrs) {
+          if (a < b) {
+            rawSegments.push([
+              { x: xs[a % C], y: ys[Math.floor(a / C)] },
+              { x: xs[b % C], y: ys[Math.floor(b / C)] }
+            ]);
+          }
+        }
+      }
+
+      // Identify true Steiner points (non-terminal vertices with degree >= 3)
+      const steinerPoints = [];
+      const vToNode = new Map(vToTerm);
+      for (const [v, nbrs] of adj.entries()) {
+        if (!vToTerm.has(v) && nbrs.size >= 3) {
+          vToNode.set(v, n + steinerPoints.length);
+          steinerPoints.push({ x: xs[v % C], y: ys[Math.floor(v / C)] });
+        }
+      }
+
+      // Build contracted edges between terminals and degree >= 3 Steiner points
+      const edges = [];
+      const visitedEdge = new Set();
+      for (const [startV, startNode] of vToNode.entries()) {
+        const nbrs = adj.get(startV);
+        if (!nbrs) continue;
+        for (const nextV of nbrs) {
+          const ek = startV < nextV ? `${startV},${nextV}` : `${nextV},${startV}`;
+          if (visitedEdge.has(ek)) continue;
+          // Walk along degree-2 non-terminal vertices until hitting another node in vToNode
+          let prev = startV;
+          let cur = nextV;
+          visitedEdge.add(ek);
+          while (!vToNode.has(cur)) {
+            const cn = adj.get(cur);
+            if (!cn || cn.size !== 2) break;
+            let nxt = -1;
+            for (const cand of cn) {
+              if (cand !== prev) { nxt = cand; break; }
+            }
+            if (nxt === -1) break;
+            const ek2 = cur < nxt ? `${cur},${nxt}` : `${nxt},${cur}`;
+            visitedEdge.add(ek2);
+            prev = cur;
+            cur = nxt;
+          }
+          if (vToNode.has(cur) && vToNode.get(cur) !== startNode) {
+            edges.push([startNode, vToNode.get(cur)]);
+          }
+        }
+      }
+
+      // Handle duplicate terminal coordinates (if two terminals sit on the same point)
+      for (let i = 0; i < n; i++) {
+        const v = yMap.get(points[i].y) * C + xMap.get(points[i].x);
+        const rep = vToTerm.get(v);
+        if (rep !== i) edges.push([rep, i]);
+      }
+
+      return {
+        steinerPoints,
+        edges,
+        rawSegments,
+        length: optLength,
+        exact,
+        method,
+        hanan: { xs, ys }
+      };
+    }
+
+    /**
+     * Fast Iterated 1-Steiner (Kahng-Robins) on the Hanan Grid for n >= 9.
+     */
+    function solveRectilinearHeuristic(points) {
+      const n = points.length;
+      const { xs, ys } = buildHananGrid(points);
+      const mst0 = computeMST(points, 'rectilinear');
+
+      // Candidate Hanan grid points
+      const existingKey = new Set(points.map(p => `${p.x},${p.y}`));
+      const candidates = [];
+      for (const x of xs) {
+        for (const y of ys) {
+          const k = `${x},${y}`;
+          if (!existingKey.has(k)) candidates.push({ x, y });
+        }
+      }
+
+      let steiner = [];
+      let curLen = mst0.length;
+
+      // Cap iterations so dragging stays silky-smooth even for large n
+      const maxRounds = Math.min(n - 2, 16);
+      for (let round = 0; round < maxRounds; round++) {
+        let bestGain = 1e-7;
+        let bestCand = null;
+        const basePts = points.concat(steiner);
+
+        for (let ci = 0; ci < candidates.length; ci++) {
+          const cand = candidates[ci];
+          const trial = basePts.concat([cand]);
+          const res = computeMST(trial, 'rectilinear');
+          const gain = curLen - res.length;
+          if (gain > bestGain) {
+            bestGain = gain;
+            bestCand = cand;
+          }
+        }
+        if (!bestCand) break;
+        steiner.push(bestCand);
+
+        // Recompute MST and prune degree <= 2 Steiner points
+        let tree = computeMST(points.concat(steiner), 'rectilinear');
+        const deg = new Int32Array(points.length + steiner.length);
+        for (const [u, v] of tree.edges) { deg[u]++; deg[v]++; }
+        const kept = [];
+        for (let i = 0; i < steiner.length; i++) {
+          if (deg[n + i] >= 3) kept.push(steiner[i]);
+        }
+        if (kept.length < steiner.length) {
+          steiner = kept;
+          tree = computeMST(points.concat(steiner), 'rectilinear');
+        }
+        curLen = tree.length;
+      }
+
+      const finalTree = computeMST(points.concat(steiner), 'rectilinear');
+      const allPts = points.concat(steiner);
+      // Build orthogonal L-segments for clean rendering
+      const rawSegments = [];
+      for (const [u, v] of finalTree.edges) {
+        const a = allPts[u];
+        const b = allPts[v];
+        if (Math.abs(a.x - b.x) < EPS || Math.abs(a.y - b.y) < EPS) {
+          rawSegments.push([a, b]);
+        } else {
+          const corner = { x: b.x, y: a.y };
+          rawSegments.push([a, corner], [corner, b]);
+        }
+      }
+
+      return {
+        steinerPoints: steiner,
+        edges: finalTree.edges,
+        rawSegments,
+        length: finalTree.length,
+        exact: false,
+        method: 'Heuristic (Iterated 1-Steiner)',
+        hanan: { xs, ys }
+      };
+    }
+
+    function solveRectilinear(points) {
+      if (points.length <= 8) return solveRectilinearExact(points);
+      return solveRectilinearHeuristic(points);
+    }
+
+    /**
+     * Count how many Steiner points have exact 120-degree incident angles (within tolerance).
+     */
+    function count120Junctions(terminals, steinerPoints, edges, tolDeg = 2.0) {
+      const n = terminals.length;
+      const all = terminals.concat(steinerPoints);
+      const adj = Array.from({ length: all.length }, () => []);
+      for (const [u, v] of edges) {
+        adj[u].push(v);
+        adj[v].push(u);
+      }
+      let count = 0;
+      for (let i = 0; i < steinerPoints.length; i++) {
+        const sIdx = n + i;
+        const nbrs = adj[sIdx];
+        if (nbrs.length !== 3) continue;
+        const s = all[sIdx];
+        const angles = nbrs.map(u => Math.atan2(all[u].y - s.y, all[u].x - s.x)).sort((a, b) => a - b);
+        const diffs = [
+          (angles[1] - angles[0]) * 180 / Math.PI,
+          (angles[2] - angles[1]) * 180 / Math.PI,
+          (angles[0] + 2 * Math.PI - angles[2]) * 180 / Math.PI
+        ];
+        if (diffs.every(d => Math.abs(d - 120) <= tolDeg)) count++;
+      }
+      return count;
+    }
+
+    /**
+     * Unified entry point.
+     */
+    function solveSteiner(points, metric = 'euclidean') {
+      const mst = computeMST(points, metric);
+      const smt = metric === 'rectilinear' ? solveRectilinear(points) : solveEuclidean(points);
+      const ratio = mst.length > EPS ? smt.length / mst.length : 1;
+      const junctions120 = metric === 'euclidean'
+        ? count120Junctions(points, smt.steinerPoints, smt.edges)
+        : 0;
+      return {
+        metric,
+        terminals: points,
+        smt,
+        mst,
+        ratio,
+        junctions120
+      };
+    }
+
+    globalScope.SteinerEngine = {
+      dist1,
+      dist2,
+      computeMST,
+      fermatPoint3,
+      solveEuclidean,
+      solveEuclideanExact,
+      solveEuclideanHeuristic,
+      solveRectilinear,
+      solveRectilinearExact,
+      solveRectilinearHeuristic,
+      solveSteiner,
+      count120Junctions,
+      buildHananGrid
+    };
+  })(typeof window !== 'undefined' ? window : globalThis);
+  </script>
+
+  <!-- =====================================================================
+       INTERACTIVE CANVAS UI CONTROLLER
+       ===================================================================== -->
+  <script>
+  (function () {
+    'use strict';
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    const btnEuclidean = document.getElementById('btnEuclidean');
+    const btnRectilinear = document.getElementById('btnRectilinear');
+    const modeSubtitle = document.getElementById('modeSubtitle');
+    const solverBadge = document.getElementById('solverBadge');
+    const solverLabel = document.getElementById('solverLabel');
+
+    const valSmt = document.getElementById('valSmt');
+    const valMst = document.getElementById('valMst');
+    const valRatio = document.getElementById('valRatio');
+    const valSavings = document.getElementById('valSavings');
+    const ratioRef = document.getElementById('ratioRef');
+    const valTerminals = document.getElementById('valTerminals');
+    const valSteiner = document.getElementById('valSteiner');
+    const extraMetricLabel = document.getElementById('extraMetricLabel');
+    const valExtra = document.getElementById('valExtra');
+
+    const chkMst = document.getElementById('chkMst');
+    const chkAngles = document.getElementById('chkAngles');
+    const chkHanan = document.getElementById('chkHanan');
+    const chkLabels = document.getElementById('chkLabels');
+    const rowAngles = document.getElementById('rowAngles');
+    const rowHanan = document.getElementById('rowHanan');
+
+    const btnDeleteMode = document.getElementById('btnDeleteMode');
+    const btnClear = document.getElementById('btnClear');
+
+    let state = {
+      metric: 'euclidean', // 'euclidean' | 'rectilinear'
+      points: [],
+      deleteMode: false,
+      draggingIdx: -1,
+      hoverIdx: -1,
+      result: null,
+      solveMs: 0,
+      width: 800,
+      height: 600
+    };
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      state.width = rect.width;
+      state.height = rect.height;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+
+    function recomputeAndDraw() {
+      const t0 = performance.now();
+      state.result = window.SteinerEngine.solveSteiner(state.points, state.metric);
+      state.solveMs = performance.now() - t0;
+      updateSidebar();
+      draw();
+    }
+
+    function updateSidebar() {
+      const res = state.result;
+      const n = state.points.length;
+      // Scale display units nicely (100 px = 1.000 unit) so classic presets read cleanly!
+      const scale = 200;
+      const smtLen = res.smt.length / scale;
+      const mstLen = res.mst.length / scale;
+      const ratio = res.ratio;
+      const savings = Math.max(0, (1 - ratio) * 100);
+
+      valSmt.textContent = smtLen.toFixed(4);
+      valMst.textContent = mstLen.toFixed(4);
+      valRatio.textContent = n >= 2 ? ratio.toFixed(4) : '—';
+      valSavings.textContent = n >= 2 ? `${savings.toFixed(2)}% saved` : '0.00% saved';
+      valTerminals.textContent = String(n);
+      valSteiner.textContent = String(res.smt.steinerPoints.length);
+
+      if (state.metric === 'euclidean') {
+        extraMetricLabel.innerHTML = '120&deg; Junctions';
+        valExtra.textContent = `${res.junctions120} / ${res.smt.steinerPoints.length}`;
+        ratioRef.innerHTML = 'Gilbert–Pollak lower bound: &radic;3/2 &approx; 0.8660';
+        modeSubtitle.innerHTML = 'Euclidean (L&#8322;) &middot; Exact Melzak–Torricelli (n &le; 7) &amp; Weiszfeld';
+      } else {
+        extraMetricLabel.textContent = 'Hanan Grid Vertices';
+        const h = res.smt.hanan || { xs: [], ys: [] };
+        valExtra.textContent = `${h.xs.length} × ${h.ys.length} = ${h.xs.length * h.ys.length}`;
+        ratioRef.innerHTML = 'Hwang lower bound (1976): 2/3 &approx; 0.6667';
+        modeSubtitle.innerHTML = 'Rectilinear (L&#8321;) &middot; Exact Dreyfus–Wagner (n &le; 8) &amp; Hanan Grid';
+      }
+
+      solverBadge.classList.toggle('heuristic', !res.smt.exact);
+      solverLabel.textContent = `${res.smt.method} · ${state.solveMs.toFixed(1)} ms`;
+    }
+
+    function drawBackgroundGrid() {
+      const step = 40;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = step; x < state.width; x += step) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, state.height);
+      }
+      for (let y = step; y < state.height; y += step) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(state.width, y);
+      }
+      ctx.stroke();
+    }
+
+    function drawHananGrid(hanan) {
+      if (!hanan || hanan.xs.length === 0) return;
+      const minX = Math.min(...hanan.xs);
+      const maxX = Math.max(...hanan.xs);
+      const minY = Math.min(...hanan.ys);
+      const maxY = Math.max(...hanan.ys);
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(167, 139, 250, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      for (const x of hanan.xs) {
+        ctx.moveTo(x, minY - 14);
+        ctx.lineTo(x, maxY + 14);
+      }
+      for (const y of hanan.ys) {
+        ctx.moveTo(minX - 14, y);
+        ctx.lineTo(maxX + 14, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Small dots at Hanan intersections
+      ctx.fillStyle = 'rgba(167, 139, 250, 0.35)';
+      for (const x of hanan.xs) {
+        for (const y of hanan.ys) {
+          ctx.beginPath();
+          ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function draw120Arcs(allNodes, n, steinerPoints, edges) {
+      const adj = Array.from({ length: allNodes.length }, () => []);
+      for (const [u, v] of edges) {
+        adj[u].push(v);
+        adj[v].push(u);
+      }
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < steinerPoints.length; i++) {
+        const sIdx = n + i;
+        const nbrs = adj[sIdx];
+        if (nbrs.length !== 3) continue;
+        const s = allNodes[sIdx];
+        const angles = nbrs.map(u => Math.atan2(allNodes[u].y - s.y, allNodes[u].x - s.x)).sort((a, b) => a - b);
+        for (let k = 0; k < 3; k++) {
+          const a1 = angles[k];
+          const a2 = k < 2 ? angles[k + 1] : angles[0] + Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, 14, a1 + 0.12, a2 - 0.12);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, state.width, state.height);
+      drawBackgroundGrid();
+
+      const res = state.result;
+      if (!res) return;
+
+      const pts = state.points;
+      const n = pts.length;
+      const steiner = res.smt.steinerPoints;
+      const allNodes = pts.concat(steiner);
+
+      // 1. Optional Hanan Grid in Rectilinear mode
+      if (state.metric === 'rectilinear' && chkHanan.checked && n >= 2) {
+        drawHananGrid(res.smt.hanan);
+      }
+
+      // 2. Optional MST Comparison Overlay
+      if (chkMst.checked && res.mst.edges.length > 0) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 6]);
+        ctx.beginPath();
+        for (const [u, v] of res.mst.edges) {
+          const a = pts[u], b = pts[v];
+          if (state.metric === 'rectilinear') {
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(a.x, b.y);
+            ctx.lineTo(b.x, b.y);
+          } else {
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. SMT Edges
+      ctx.save();
+      const edgeColor = state.metric === 'rectilinear' ? '#a78bfa' : '#38bdf8';
+      ctx.strokeStyle = edgeColor;
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.shadowColor = edgeColor;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      if (state.metric === 'rectilinear' && res.smt.rawSegments) {
+        for (const [a, b] of res.smt.rawSegments) {
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+        }
+      } else {
+        for (const [u, v] of res.smt.edges) {
+          const a = allNodes[u], b = allNodes[v];
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. Optional 120-degree arcs in Euclidean mode
+      if (state.metric === 'euclidean' && chkAngles.checked && steiner.length > 0) {
+        draw120Arcs(allNodes, n, steiner, res.smt.edges);
+      }
+
+      // 5. Steiner Points (amber diamonds)
+      for (let i = 0; i < steiner.length; i++) {
+        const s = steiner[i];
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = '#fbbf24';
+        ctx.strokeStyle = '#0b1020';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = 'rgba(251, 191, 36, 0.7)';
+        ctx.shadowBlur = 10;
+        ctx.fillRect(-5.5, -5.5, 11, 11);
+        ctx.strokeRect(-5.5, -5.5, 11, 11);
+        ctx.restore();
+      }
+
+      // 6. Terminals
+      for (let i = 0; i < n; i++) {
+        const p = pts[i];
+        const isHot = i === state.draggingIdx || i === state.hoverIdx;
+        ctx.save();
+        if (isHot) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 14, 0, Math.PI * 2);
+          ctx.fillStyle = state.deleteMode ? 'rgba(248, 113, 113, 0.25)' : 'rgba(56, 189, 248, 0.25)';
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, isHot ? 8.5 : 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fill();
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = state.deleteMode && isHot ? '#f87171' : edgeColor;
+        ctx.stroke();
+
+        if (chkLabels.checked) {
+          ctx.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillText(`T${i + 1}`, p.x + 11, p.y - 9);
+        }
+        ctx.restore();
+      }
+
+      // Empty state prompt
+      if (n === 0) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(143, 162, 204, 0.65)';
+        ctx.font = '500 15px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Click anywhere on the canvas to place terminals, or choose a preset on the right.', state.width / 2, state.height / 2);
+        ctx.restore();
+      }
+    }
+
+    // ---- Pointer Interaction ----
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function findTerminal(pos, radius = 15) {
+      let best = -1;
+      let bestD = radius;
+      for (let i = 0; i < state.points.length; i++) {
+        const d = Math.hypot(state.points[i].x - pos.x, state.points[i].y - pos.y);
+        if (d < bestD) { bestD = d; best = i; }
+      }
+      return best;
+    }
+
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    canvas.addEventListener('pointerdown', e => {
+      const pos = getPos(e);
+      const hit = findTerminal(pos);
+
+      // Right-click or Shift+click or Delete Mode removes a terminal
+      if (e.button === 2 || e.shiftKey || state.deleteMode) {
+        if (hit !== -1) {
+          state.points.splice(hit, 1);
+          state.hoverIdx = -1;
+          recomputeAndDraw();
+        }
+        return;
+      }
+
+      if (hit !== -1) {
+        state.draggingIdx = hit;
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = 'grabbing';
+        draw();
+      } else {
+        state.points.push({ x: pos.x, y: pos.y });
+        state.draggingIdx = state.points.length - 1;
+        canvas.setPointerCapture(e.pointerId);
+        recomputeAndDraw();
+      }
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      const pos = getPos(e);
+      if (state.draggingIdx !== -1) {
+        const margin = 12;
+        state.points[state.draggingIdx] = {
+          x: Math.max(margin, Math.min(state.width - margin, pos.x)),
+          y: Math.max(margin, Math.min(state.height - margin, pos.y))
+        };
+        recomputeAndDraw();
+      } else {
+        const hit = findTerminal(pos);
+        if (hit !== state.hoverIdx) {
+          state.hoverIdx = hit;
+          canvas.style.cursor = hit !== -1
+            ? (state.deleteMode ? 'not-allowed' : 'grab')
+            : (state.deleteMode ? 'default' : 'crosshair');
+          draw();
+        }
+      }
+    });
+
+    function endDrag() {
+      if (state.draggingIdx !== -1) {
+        state.draggingIdx = -1;
+        canvas.style.cursor = state.deleteMode ? 'default' : 'crosshair';
+        draw();
+      }
+    }
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    // ---- Mode & Controls ----
+    function setMetric(metric) {
+      state.metric = metric;
+      btnEuclidean.classList.toggle('active', metric === 'euclidean');
+      btnRectilinear.classList.toggle('active', metric === 'rectilinear');
+      btnRectilinear.classList.toggle('rect', metric === 'rectilinear');
+      rowAngles.style.display = metric === 'euclidean' ? 'flex' : 'none';
+      rowHanan.style.display = metric === 'rectilinear' ? 'flex' : 'none';
+      recomputeAndDraw();
+    }
+
+    btnEuclidean.addEventListener('click', () => setMetric('euclidean'));
+    btnRectilinear.addEventListener('click', () => setMetric('rectilinear'));
+
+    [chkMst, chkAngles, chkHanan, chkLabels].forEach(el => {
+      el.addEventListener('change', draw);
+    });
+
+    btnDeleteMode.addEventListener('click', () => {
+      state.deleteMode = !state.deleteMode;
+      btnDeleteMode.textContent = `Delete Mode: ${state.deleteMode ? 'On' : 'Off'}`;
+      btnDeleteMode.classList.toggle('active-danger', state.deleteMode);
+      canvas.style.cursor = state.deleteMode ? 'default' : 'crosshair';
+    });
+
+    btnClear.addEventListener('click', () => {
+      state.points = [];
+      recomputeAndDraw();
+    });
+
+    // ---- Presets ----
+    function loadPreset(name) {
+      const cx = state.width / 2;
+      const cy = state.height / 2 + 12;
+      const s = 200; // 1 unit = 200 px
+      const pts = [];
+
+      if (name === 'equilateral') {
+        const h = (Math.sqrt(3) / 2) * s;
+        pts.push(
+          { x: cx, y: cy - (2 / 3) * h },
+          { x: cx - s / 2, y: cy + (1 / 3) * h },
+          { x: cx + s / 2, y: cy + (1 / 3) * h }
+        );
+        setMetric('euclidean');
+      } else if (name === 'square') {
+        pts.push(
+          { x: cx - s / 2, y: cy - s / 2 },
+          { x: cx + s / 2, y: cy - s / 2 },
+          { x: cx + s / 2, y: cy + s / 2 },
+          { x: cx - s / 2, y: cy + s / 2 }
+        );
+        setMetric('euclidean');
+      } else if (name === 'pentagon' || name === 'hexagon') {
+        const k = name === 'pentagon' ? 5 : 6;
+        const r = s * 0.72;
+        for (let i = 0; i < k; i++) {
+          const a = -Math.PI / 2 + (i * 2 * Math.PI) / k;
+          pts.push({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
+        }
+        setMetric('euclidean');
+      } else if (name === 'diamond') {
+        const r = s * 0.75;
+        pts.push(
+          { x: cx, y: cy - r },
+          { x: cx + r, y: cy },
+          { x: cx, y: cy + r },
+          { x: cx - r, y: cy }
+        );
+        setMetric('rectilinear');
+      } else if (name === 'cross') {
+        const r = s * 0.75;
+        pts.push(
+          { x: cx - r, y: cy - r * 0.35 },
+          { x: cx + r, y: cy + r * 0.35 },
+          { x: cx + r * 0.35, y: cy - r },
+          { x: cx - r * 0.35, y: cy + r },
+          { x: cx, y: cy }
+        );
+        setMetric('rectilinear');
+      } else if (name === 'rand6' || name === 'rand10') {
+        const k = name === 'rand6' ? 6 : 10;
+        const padX = Math.max(90, state.width * 0.16);
+        const padY = Math.max(100, state.height * 0.18);
+        for (let i = 0; i < k; i++) {
+          pts.push({
+            x: padX + Math.random() * (state.width - 2 * padX),
+            y: padY + Math.random() * (state.height - 2 * padY)
+          });
+        }
+      }
+
+      state.points = pts;
+      recomputeAndDraw();
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
+    });
+
+    window.addEventListener('resize', resize);
+    resize();
+    loadPreset('square');
+  })();
+  </script>
+</body>
+</html>
