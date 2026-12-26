@@ -5,7 +5,7 @@ date: 2017-05-08 01:50:04 -0500
 categories: projects
 ---
 
-[Report][report] · [Follow-up Preprint (PDF)][preprint] · [Lean 4 Formalization][lean]
+[Report][report] · [Follow-up Preprint (PDF)][preprint] · [Hexagon (2612.08346v1)][hexagon] · [Lean 4 Formalization][lean]
 
 #### Summary
 ---
@@ -18,4 +18,5 @@ On the other hand, highly efficient approximation algorithms are known for 2-dec
 
 [report]: {{ "/assets/projects/cc/report.pdf" | absolute_url }}
 [preprint]: {{ "/assets/projects/cc/streaming_barriers_k3.pdf" | absolute_url }}
+[hexagon]: https://hexagonmath.org/2612.08346v1
 [lean]: https://github.com/AshishBora/monotonic-subsequences-lean
