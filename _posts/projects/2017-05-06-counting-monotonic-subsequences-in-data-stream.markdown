@@ -5,7 +5,7 @@ date: 2017-05-08 01:50:04 -0500
 categories: projects
 ---
 
-[Report][report]
+[Report][report] · [Follow-up Preprint (PDF)][preprint] · [Lean 4 Formalization][lean]
 
 #### Summary
 ---
@@ -17,3 +17,5 @@ We prove Ω(n) deterministic lower bounds for any streaming algorithm that exact
 On the other hand, highly efficient approximation algorithms are known for 2-dec-count. We present our attempts at obtaining similar improvements for k-dec-count with k ≥ 3.
 
 [report]: {{ "/assets/projects/cc/report.pdf" | absolute_url }}
+[preprint]: {{ "/assets/projects/cc/streaming_barriers_k3.pdf" | absolute_url }}
+[lean]: https://github.com/AshishBora/monotonic-subsequences-lean
