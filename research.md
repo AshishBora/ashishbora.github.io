@@ -409,6 +409,46 @@ permalink: /research/
       </div>
     </article>
 
+    <!-- IOVS / ARVO 2019: RVO -->
+    <article class="pub-card">
+      <div class="pub-thumb">
+        <svg viewBox="0 0 176 116" aria-hidden="true">
+          <defs>
+            <radialGradient id="rvo-grad" cx="42%" cy="46%" r="55%">
+              <stop offset="0%" stop-color="#fde68a"/>
+              <stop offset="40%" stop-color="#f59e0b"/>
+              <stop offset="86%" stop-color="#b45309"/>
+              <stop offset="100%" stop-color="#78350f"/>
+            </radialGradient>
+          </defs>
+          <rect width="176" height="116" fill="#f8fafc"/>
+          <circle cx="54" cy="58" r="34" fill="url(#rvo-grad)" stroke="#92400e" stroke-width="1.4"/>
+          <circle cx="42" cy="56" r="6.5" fill="#fef3c7" opacity="0.9"/>
+          <!-- Normal vessel -->
+          <path d="M42 56 C54 62, 68 70, 79 75" fill="none" stroke="#991b1b" stroke-width="1.4" opacity="0.75"/>
+          <!-- Occluded tortuous upper branch -->
+          <path d="M42 56 C52 46, 58 42, 65 44 C71 46, 75 38, 82 40" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="65" cy="44" r="4" fill="#ef4444" opacity="0.45" stroke="#fef08a" stroke-width="1"/>
+          <!-- ROC curve on right -->
+          <path d="M104 86 L158 86 M104 86 L104 28" stroke="#94a3b8" stroke-width="1.2"/>
+          <path d="M104 86 L158 28" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="3 2"/>
+          <path d="M104 86 Q107 32 158 28" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>
+          <text x="131" y="101" font-size="9" font-weight="600" fill="#b91c1c" text-anchor="middle">AUC 0.90</text>
+        </svg>
+      </div>
+      <div class="pub-body">
+        <div class="pub-header">
+          <h3 class="pub-title">Deep Learning for Identifying Retinal Vein Occlusion Features in Fundus Images</h3>
+          <span class="pub-venue">IOVS / ARVO 2019</span>
+        </div>
+        <p class="pub-authors">Ashish Bora, Jonathan Krause, Anita Misra, Carter Dunn, Ali Zaidi, Oscar Kuruvilla, Joshua Carlson, Siva Balasubramanian, Christopher Semturs, Lily Peng, Dale R. Webster</p>
+        <p class="pub-summary">Trains a deep learning system on 878,917 fundus photographs (0.22% prevalence) to detect rare retinal vein occlusion features, achieving 0.90 AUC against board-certified retina specialists.</p>
+        <div class="pub-links">
+          <a class="pub-link" href="https://iovs.arvojournals.org/article.aspx?articleid=2746629">Abstract</a>
+        </div>
+      </div>
+    </article>
+
   </div>
 </section>
 

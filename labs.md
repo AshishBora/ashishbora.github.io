@@ -361,7 +361,7 @@ permalink: /labs/
         <li><a href="/assets/pursuit-evasion/damage-number-spectrum.pdf">P2: Damage&ndash;Capture Spectrum</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.06931v1">Hexagon</a></span></li>
         <li><a href="/assets/pursuit-evasion/sharp-damage-bounds.pdf">P3: Sharp Cop-Win Damage Bounds</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.06933v2">Hexagon</a></span></li>
         <li><a href="/assets/pursuit-evasion/surrounding-planar-6v7.pdf">P4: Surrounding Cops &amp; Robbers</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.06934v2">Hexagon</a></span></li>
-        <li><a href="/assets/pursuit-evasion/hunter-rabbit-capture-time.pdf">P5: Multi-Hunter Capture Time</a> <span class="game-meta">&middot; Submitted</span></li>
+        <li><a href="/assets/pursuit-evasion/hunter-rabbit-capture-time.pdf">P5: Multi-Hunter Capture Time</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.08726v1">Hexagon</a></span></li>
       </ul>
     </aside>
   </article>
@@ -394,7 +394,7 @@ permalink: /labs/
         <li><a href="https://github.com/AshishBora/billiards-lean">Lean 4 Formalization</a> <span class="game-meta">&middot; 17 modules, 81 theorems</span></li>
         <li><a href="/assets/billiards/toric-refraction-billiards.pdf">P1: Toric Refraction Billiards</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.06817v1">Hexagon</a></span></li>
         <li><a href="/assets/billiards/grid-polygon-billiards.pdf">P2: All-Genera Grid-Polygon Billiards</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.06819v1">Hexagon</a></span></li>
-        <li><a href="/assets/billiards/rational-no-slip-billiards.pdf">P3: Rational No-Slip Billiards &amp; ADE Groups</a> <span class="game-meta">&middot; Submitted</span></li>
+        <li><a href="/assets/billiards/rational-no-slip-billiards.pdf">P3: Rational No-Slip Billiards &amp; ADE Groups</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.08348v2">Hexagon</a></span></li>
       </ul>
     </aside>
   </article>
@@ -433,9 +433,46 @@ permalink: /labs/
     <aside class="game-links">
       <div class="game-links-heading">Papers &amp; Formal Proofs</div>
       <ul>
-        <li><a href="https://github.com/AshishBora/steiner-tree-lean">Lean 4 Formalization</a> <span class="game-meta">&middot; 6 modules, 19 theorems</span></li>
-        <li><a href="/assets/steiner-tree/steiner-3d-euclidean.pdf">P1: Algebraic Bounds on 3D Euclidean Steiner Ratio</a> <span class="game-meta">&middot; Submitted</span></li>
+        <li><a href="https://github.com/AshishBora/steiner-tree-lean">Lean 4 Formalization</a> <span class="game-meta">&middot; 7 modules, 27 theorems</span></li>
+        <li><a href="/assets/steiner-tree/steiner-3d-euclidean.pdf">P1: Algebraic Bounds on 3D Euclidean Steiner Ratio</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.08715v1">Hexagon</a></span></li>
         <li><a href="/assets/steiner-tree/steiner-3d-rectilinear.pdf">P2: Higher-Dimensional Hanan Grids &amp; Rectilinear Ratios</a> <span class="game-meta">&middot; Submitted</span></li>
+        <li><a href="/assets/steiner-tree/necessary-steiner-points-grid.pdf">P3: Necessary Steiner Points on Bounded Integer Grids</a> <span class="game-meta">&middot; Submitted</span></li>
+      </ul>
+    </aside>
+  </article>
+
+  <!-- Lights Out Lab -->
+  <article class="game-card">
+    <a class="game-thumb" href="/games/lights-out/" aria-label="Launch Lights Out Lab">
+      <svg width="118" height="92" viewBox="0 0 134 102" aria-hidden="true">
+        <rect x="6" y="6" width="122" height="90" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.4"/>
+        <rect x="27" y="15" width="22" height="20" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+        <rect x="56" y="15" width="22" height="20" rx="4" fill="#facc15" stroke="#fde047" stroke-width="1.4"/>
+        <rect x="85" y="15" width="22" height="20" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+        <rect x="27" y="41" width="22" height="20" rx="4" fill="#facc15" stroke="#fde047" stroke-width="1.4"/>
+        <rect x="56" y="41" width="22" height="20" rx="4" fill="#38bdf8" stroke="#7dd3fc" stroke-width="1.6"/>
+        <rect x="85" y="41" width="22" height="20" rx="4" fill="#facc15" stroke="#fde047" stroke-width="1.4"/>
+        <rect x="27" y="67" width="22" height="20" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+        <rect x="56" y="67" width="22" height="20" rx="4" fill="#facc15" stroke="#fde047" stroke-width="1.4"/>
+        <rect x="85" y="67" width="22" height="20" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+      </svg>
+    </a>
+    <div class="game-main">
+      <h3><a href="/games/lights-out/">Lights Out Lab</a></h3>
+      <p>Multi-variant Lights Out simulator with exact <strong>F</strong><sub>2</sub>, <strong>Z</strong><sub>3</sub>, and <strong>Z</strong><sub>4</sub> (Smith Normal Form) solvers, interactive Quiet Patterns (ker <em>A</em>) basis visualizer, Lit-Only &sigma;<sup>+</sup>-game BFS solver, Torus &amp; Hex topologies, and custom wall carving.</p>
+      <div class="game-pills">
+        <span class="game-pill">F&#x2082; / Z&#x2083; / Z&#x2084; Solver</span>
+        <span class="game-pill">Quiet Patterns</span>
+        <span class="game-pill">Hex &amp; Torus</span>
+      </div>
+      <a class="game-play-btn" href="/games/lights-out/">Launch Lights Out Lab &rarr;</a>
+    </div>
+    <aside class="game-links">
+      <div class="game-links-heading">References &amp; Formal Proofs</div>
+      <ul>
+        <li><a href="https://github.com/AshishBora/lights-out-lean">Lean 4 Formalization</a> <span class="game-meta">&middot; In progress</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Lights_Out_(game)">Wikipedia: Lights Out</a> <span class="game-meta">&middot; Linear algebra &amp; Sutner&rsquo;s theorem</span></li>
+        <li><a href="https://www.jaapsch.net/puzzles/lightsol.htm">Jaap&rsquo;s Puzzle Page</a> <span class="game-meta">&middot; Variations &amp; mathematics</span></li>
       </ul>
     </aside>
   </article>
