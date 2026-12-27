@@ -436,7 +436,7 @@ permalink: /labs/
         <li><a href="https://github.com/AshishBora/steiner-tree-lean">Lean 4 Formalization</a> <span class="game-meta">&middot; 7 modules, 27 theorems</span></li>
         <li><a href="/assets/steiner-tree/steiner-3d-euclidean.pdf">P1: Algebraic Bounds on 3D Euclidean Steiner Ratio</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.08715v1">Hexagon</a></span></li>
         <li><a href="/assets/steiner-tree/steiner-3d-rectilinear.pdf">P2: Higher-Dimensional Hanan Grids &amp; Rectilinear Ratios</a> <span class="game-meta">&middot; Submitted</span></li>
-        <li><a href="/assets/steiner-tree/necessary-steiner-points-grid.pdf">P3: Necessary Steiner Points on Bounded Integer Grids</a> <span class="game-meta">&middot; Submitted</span></li>
+        <li><a href="/assets/steiner-tree/necessary-steiner-points-grid.pdf">P3: Necessary Steiner Points on Bounded Integer Grids</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.08840v1">Hexagon</a></span></li>
       </ul>
     </aside>
   </article>
