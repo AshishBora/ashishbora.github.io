@@ -23,7 +23,7 @@ github_username:  AshishBora
 header_pages:
   - about.md
   - research.md
-  - games.md
+  - labs.md
   - projects.md
 
 # Build settings
