@@ -465,7 +465,6 @@ permalink: /labs/
         <h3 class="pub-title">Counting Monotonic Subsequences in a Data Stream</h3>
         <span class="pub-venue">Hexagon 2026</span>
       </div>
-      <p class="pub-authors">Ashish Bora, Animesh Sinha, Himanshu Priyadarshi</p>
       <p class="pub-summary">Studies streaming space complexity and communication lower bounds for counting <em>k</em>-length monotonic subsequences, establishing &Omega;(<em>n</em>) exact lower bounds and barriers for <em>k</em> &ge; 3 approximation, paired with a Lean 4 formalization.</p>
       <div class="pub-links">
         <a class="pub-link" href="/assets/projects/cc/streaming_barriers_k3.pdf">Preprint (PDF)</a>
