@@ -347,7 +347,7 @@ permalink: /games/
         </li>
         <li>
           <a href="/assets/pursuit-evasion/hunter-rabbit-capture-time.pdf">P5: Multi-Hunter Capture Time in Hunter &amp; Rabbit</a>
-          <span class="game-meta">&middot; 16 pp. &middot; Submitted to Hexagon</span>
+          <span class="game-meta">&middot; 16 pp. &middot; <a href="https://hexagonmath.org/2612.08726v1">Hexagon</a></span>
         </li>
       </ul>
     </aside>
@@ -400,7 +400,7 @@ permalink: /games/
         </li>
         <li>
           <a href="/assets/billiards/rational-no-slip-billiards.pdf">P3: Rational No-Slip Billiards &amp; ADE Velocity Groups</a>
-          <span class="game-meta">&middot; 14 pp. &middot; Submitted to Hexagon</span>
+          <span class="game-meta">&middot; 15 pp. &middot; <a href="https://hexagonmath.org/2612.08348v2">Hexagon</a></span>
         </li>
         <li>
           <a href="https://en.wikipedia.org/wiki/Dynamical_billiards">Wikipedia: Dynamical billiards</a>
@@ -457,7 +457,7 @@ permalink: /games/
         </li>
         <li>
           <a href="/assets/steiner-tree/steiner-3d-euclidean.pdf">P1: Algebraic Bounds on the 3D Euclidean Steiner Ratio</a>
-          <span class="game-meta">&middot; Submitted to Hexagon</span>
+          <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.08715v1">Hexagon</a></span>
         </li>
         <li>
           <a href="/assets/steiner-tree/steiner-3d-rectilinear.pdf">P2: Higher-Dimensional Hanan Grids &amp; Exact Rectilinear Ratios</a>
