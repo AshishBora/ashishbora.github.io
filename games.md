@@ -453,7 +453,7 @@ permalink: /games/
       <ul>
         <li>
           <a href="https://github.com/AshishBora/steiner-tree-lean">Lean 4 Formalization</a>
-          <span class="game-meta">&middot; 6 modules, 19 theorems, 0 sorrys</span>
+          <span class="game-meta">&middot; 7 modules, 27 theorems, 0 sorrys</span>
         </li>
         <li>
           <a href="/assets/steiner-tree/steiner-3d-euclidean.pdf">P1: Algebraic Bounds on the 3D Euclidean Steiner Ratio</a>
@@ -461,6 +461,10 @@ permalink: /games/
         </li>
         <li>
           <a href="/assets/steiner-tree/steiner-3d-rectilinear.pdf">P2: Higher-Dimensional Hanan Grids &amp; Exact Rectilinear Ratios</a>
+          <span class="game-meta">&middot; Submitted to Hexagon</span>
+        </li>
+        <li>
+          <a href="/assets/steiner-tree/necessary-steiner-points-grid.pdf">P3: Necessary Steiner Points on Bounded Integer Grids</a>
           <span class="game-meta">&middot; Submitted to Hexagon</span>
         </li>
         <li>
