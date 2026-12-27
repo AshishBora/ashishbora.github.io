@@ -475,4 +475,53 @@ permalink: /games/
     </aside>
   </section>
 
+  <!-- Lights Out Lab -->
+  <section class="game-card">
+    <a class="game-thumb" href="/games/lights-out/" aria-label="Launch Lights Out Lab">
+      <svg width="114" height="90" viewBox="0 0 134 102" aria-hidden="true">
+        <rect x="6" y="6" width="122" height="90" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.4"/>
+        <!-- 3x3 glowing Lights Out tiles (plus-cross lit) -->
+        <rect x="27" y="15" width="22" height="20" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+        <rect x="56" y="15" width="22" height="20" rx="4" fill="#facc15" stroke="#fde047" stroke-width="1.4"/>
+        <rect x="85" y="15" width="22" height="20" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+        <rect x="27" y="41" width="22" height="20" rx="4" fill="#facc15" stroke="#fde047" stroke-width="1.4"/>
+        <rect x="56" y="41" width="22" height="20" rx="4" fill="#38bdf8" stroke="#7dd3fc" stroke-width="1.6"/>
+        <rect x="85" y="41" width="22" height="20" rx="4" fill="#facc15" stroke="#fde047" stroke-width="1.4"/>
+        <rect x="27" y="67" width="22" height="20" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+        <rect x="56" y="67" width="22" height="20" rx="4" fill="#facc15" stroke="#fde047" stroke-width="1.4"/>
+        <rect x="85" y="67" width="22" height="20" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+      </svg>
+    </a>
+
+    <div class="game-main">
+      <h3><a href="/games/lights-out/">Lights Out Lab</a></h3>
+      <p>Multi-variant Lights Out simulator with exact <strong>F</strong><sub>2</sub>, <strong>Z</strong><sub>3</sub>, and <strong>Z</strong><sub>4</sub> (Smith Normal Form) solvers, interactive Quiet Patterns (ker <em>A</em>) basis visualizer, Lit-Only &sigma;<sup>+</sup>-game BFS solver, Moore/Diagonal/Row-Col rules, Torus &amp; Hex topologies, and custom wall carving.</p>
+      <div class="game-pills">
+        <span class="game-pill">F&#x2082; / Z&#x2083; / Z&#x2084; Solver</span>
+        <span class="game-pill">Quiet Patterns</span>
+        <span class="game-pill">Lit-Only &sigma;&#x207A;</span>
+        <span class="game-pill">Hex &amp; Torus</span>
+      </div>
+      <a class="game-play-btn" href="/games/lights-out/">Launch Lights Out Lab &rarr;</a>
+    </div>
+
+    <aside class="game-links">
+      <div class="game-links-heading">References &amp; Formal Proofs</div>
+      <ul>
+        <li>
+          <a href="https://github.com/AshishBora/lights-out-lean">Lean 4 Formalization</a>
+          <span class="game-meta">&middot; In progress</span>
+        </li>
+        <li>
+          <a href="https://en.wikipedia.org/wiki/Lights_Out_(game)">Wikipedia: Lights Out</a>
+          <span class="game-meta">&middot; Linear algebra &amp; Sutner&rsquo;s theorem</span>
+        </li>
+        <li>
+          <a href="https://www.jaapsch.net/puzzles/lightsol.htm">Jaap&rsquo;s Puzzle Page</a>
+          <span class="game-meta">&middot; Lights Out variations &amp; mathematics</span>
+        </li>
+      </ul>
+    </aside>
+  </section>
+
 </div>
