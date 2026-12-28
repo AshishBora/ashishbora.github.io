@@ -10,6 +10,7 @@
   const TOUCH_SLOP = 8; // CSS px
   const KEY_CURRENT_PUZZLE = 'reduceit_current_puzzle';
   const KEY_PUZZLE_PREFIX = 'reduceit_state_';
+  const KEY_THEME = 'reduceit_theme';
 
   const canvas = document.getElementById('graphCanvas');
   const ctx = canvas.getContext('2d');
@@ -29,6 +30,7 @@
   const btnLevelClose = document.getElementById('btnLevelClose');
   const btnMedial = document.getElementById('btnMedial');
   const medialBadge = document.getElementById('medialBadge');
+  const btnTheme = document.getElementById('btnTheme');
   const btnHint = document.getElementById('btnHint');
   const hintBanner = document.getElementById('hintBanner');
 
@@ -57,7 +59,25 @@
   let lastSolvedStars = 0;
 
   function isDarkMode() {
+    const explicit = document.documentElement.getAttribute('data-theme');
+    if (explicit === 'dark') return true;
+    if (explicit === 'light') return false;
     return !!(darkMedia && darkMedia.matches);
+  }
+
+  function syncThemeButton() {
+    if (!btnTheme) return;
+    const dark = isDarkMode();
+    btnTheme.textContent = dark ? '\u2600\uFE0F Light' : '\uD83C\uDF19 Dark';
+    btnTheme.setAttribute('aria-pressed', String(dark));
+  }
+
+  function toggleTheme() {
+    const next = isDarkMode() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    storageSet(KEY_THEME, next);
+    syncThemeButton();
+    render();
   }
 
   function updateTimeDisplay() {
@@ -438,23 +458,18 @@
     } else {
       titleEl.innerHTML = 'Puzzle ' + puzzleNum + ' &#x25BE;';
     }
-    statsEl.textContent = 'moves = ' + puzzle.moves +
-      (par ? ', par = ' + par : '') +
-      ', best = ' + puzzle.bestMovesString();
+    statsEl.textContent = 'moves = ' + puzzle.moves + ', best = ' + puzzle.bestMovesString();
     updateTimeDisplay();
     if (puzzle.vertices.size === 0) {
       const earned = lastSolvedStars || computeStars(puzzle.moves, par);
-      const underParBadge = (par && puzzle.moves < par)
-        ? '<span class="victory-badge victory-badge-par">Under Par!</span>' : '';
       const timeBadge = lastSolvedNewBestTime
         ? '<span class="victory-badge">New Best Time!</span>' : '';
       victoryEl.innerHTML =
         '<div class="victory-stars">' + formatStars(earned) + '</div>' +
         '<div>Puzzle Solved!</div>' +
-        '<div class="victory-sub">Moves: ' + puzzle.moves +
-        (par ? ' (Par: ' + par + ')' : '') +
+        '<div class="victory-sub">Moves: ' + puzzle.moves + ' (Best: ' + puzzle.bestMovesString() + ')' +
         ' &middot; Time: ' + formatTime(puzzle.elapsedMs) + ' (Best: ' + puzzle.bestTimeString() + ')' +
-        underParBadge + timeBadge + '</div>';
+        timeBadge + '</div>';
     } else {
       victoryEl.textContent = '';
     }
@@ -1077,6 +1092,11 @@
     });
   }
 
+  if (btnTheme) {
+    btnTheme.addEventListener('click', toggleTheme);
+    syncThemeButton();
+  }
+
   if (btnHint) {
     btnHint.addEventListener('click', triggerHint);
   }
@@ -1194,7 +1214,10 @@
     startTimer();
   });
   if (darkMedia && typeof darkMedia.addEventListener === 'function') {
-    darkMedia.addEventListener('change', () => render());
+    darkMedia.addEventListener('change', () => {
+      syncThemeButton();
+      render();
+    });
   }
 
   // Init

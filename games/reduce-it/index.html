@@ -5,7 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="color-scheme" content="light dark" />
   <title>ReduceIt — Classic</title>
-  <script>if (location.hostname === 'appassets.androidplatform.net') document.documentElement.classList.add('android-app');</script>
+  <script>
+    if (location.hostname === 'appassets.androidplatform.net') {
+      document.documentElement.classList.add('android-app');
+    } else {
+      try {
+        var t = localStorage.getItem('reduceit_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (_) {}
+    }
+  </script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -64,7 +73,7 @@
         <button id="btnPrev" class="btn btn-nav" type="button">Prev</button>
         <div class="title-block">
           <button id="puzzleTitle" class="puzzle-title puzzle-title-btn" type="button" title="Select level">Puzzle 1 &#x25BE;</button>
-          <div id="puzzleStats" class="puzzle-stats">moves = 0, par = 3, best = __</div>
+          <div id="puzzleStats" class="puzzle-stats">moves = 0, best = __</div>
           <div id="puzzleTime" class="puzzle-time">time = 0:00, best = --:--</div>
         </div>
         <button id="btnNext" class="btn btn-nav" type="button">Next</button>
@@ -75,10 +84,15 @@
       </div>
 
       <div class="medial-bar">
-        <button id="btnMedial" class="medial-toggle" type="button" aria-pressed="false">
-          <span class="medial-icon" aria-hidden="true">&#x221E;</span> Medial Graph
+        <div class="medial-left">
+          <button id="btnMedial" class="medial-toggle" type="button" aria-pressed="false">
+            <span class="medial-icon" aria-hidden="true">&#x221E;</span> Medial Graph
+          </button>
+          <span id="medialBadge" class="medial-badge" hidden></span>
+        </div>
+        <button id="btnTheme" class="theme-toggle web-only" type="button" aria-label="Toggle dark mode" title="Toggle light/dark mode">
+          &#x1F319; Dark
         </button>
-        <span id="medialBadge" class="medial-badge" hidden></span>
       </div>
 
       <div class="canvas-wrap">
