@@ -435,7 +435,7 @@ permalink: /labs/
       <ul>
         <li><a href="https://github.com/AshishBora/steiner-tree-lean">Lean 4 Formalization</a> <span class="game-meta">&middot; 7 modules, 27 theorems</span></li>
         <li><a href="/assets/steiner-tree/steiner-3d-euclidean.pdf">P1: Algebraic Bounds on 3D Euclidean Steiner Ratio</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.08715v1">Hexagon</a></span></li>
-        <li><a href="/assets/steiner-tree/steiner-3d-rectilinear.pdf">P2: Higher-Dimensional Hanan Grids &amp; Rectilinear Ratios</a> <span class="game-meta">&middot; Submitted</span></li>
+        <li><a href="/assets/steiner-tree/steiner-3d-rectilinear.pdf">P2: Higher-Dimensional Hanan Grids &amp; Rectilinear Ratios</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.08716v2">Hexagon</a></span></li>
         <li><a href="/assets/steiner-tree/necessary-steiner-points-grid.pdf">P3: Necessary Steiner Points on Bounded Integer Grids</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.08840v1">Hexagon</a></span></li>
       </ul>
     </aside>
@@ -471,7 +471,7 @@ permalink: /labs/
       <div class="game-links-heading">Papers &amp; Formal Proofs</div>
       <ul>
         <li><a href="https://github.com/AshishBora/lights-out-lean">Lean 4 Formalization</a> <span class="game-meta">&middot; 6 modules, 10 headline theorems, 0 sorrys</span></li>
-        <li><a href="/assets/lights-out/modular-sutner-obstructions.pdf">P1: Modular Sutner Obstructions &amp; Minimal Counterexamples</a> <span class="game-meta">&middot; 7 pp. &middot; Submitted</span></li>
+        <li><a href="/assets/lights-out/modular-sutner-obstructions.pdf">P1: Modular Sutner Obstructions &amp; Minimal Counterexamples</a> <span class="game-meta">&middot; 7 pp. &middot; <a href="https://hexagonmath.org/2612.08886v2">Hexagon</a></span></li>
         <li><a href="https://en.wikipedia.org/wiki/Lights_Out_(game)">Wikipedia: Lights Out</a> <span class="game-meta">&middot; Linear algebra &amp; Sutner&rsquo;s theorem</span></li>
         <li><a href="https://www.jaapsch.net/puzzles/lightsol.htm">Jaap&rsquo;s Puzzle Page</a> <span class="game-meta">&middot; Variations &amp; mathematics</span></li>
       </ul>
