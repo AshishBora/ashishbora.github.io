@@ -16,17 +16,78 @@
     }
   }
 
+  // Independently verified achievable Par move counts (n + 2*k_Delta) for Puzzles 1..100
+  // (exact 0-1 BFS on small pure/low-Delta levels; verified deg-4-drop + multi-start solver on all 100)
+  const PAR_MOVES = [
+    3, 4, 5, 6, 7, 10, 9, 10, 15, 22,
+    23, 16, 21, 40, 33, 44, 41, 38, 53, 42,
+    53, 58, 81, 72, 75, 92, 99, 138, 77, 108,
+    127, 218, 167, 118, 157, 142, 143, 186, 179, 170,
+    161, 260, 227, 192, 193, 230, 281, 214, 221, 336,
+    265, 274, 361, 296, 301, 332, 371, 322, 425, 434,
+    353, 396, 419, 460, 495, 464, 479, 504, 471, 550,
+    503, 556, 619, 514, 569, 586, 617, 836, 709, 548,
+    615, 738, 757, 526, 567, 1122, 729, 628, 829, 854,
+    1139, 790, 903, 892, 1001, 1174, 1053, 1322, 957, 1104
+  ];
+
+  function getParMoves(puzzleNum) {
+    if (puzzleNum >= 1 && puzzleNum <= PAR_MOVES.length) {
+      return PAR_MOVES[puzzleNum - 1];
+    }
+    return null;
+  }
+
+  function computeStars(moves, par) {
+    if (typeof moves !== 'number' || !Number.isFinite(moves) || moves < 0 || moves >= INF) {
+      return 0;
+    }
+    if (typeof par !== 'number' || !Number.isFinite(par) || par <= 0) {
+      return 1;
+    }
+    if (moves <= par) return 3;
+    const twoStarMax = Math.max(par + 4, Math.ceil(par * 1.25));
+    if (moves <= twoStarMax) return 2;
+    return 1;
+  }
+
+  function formatStars(stars) {
+    const s = Math.max(0, Math.min(3, Math.floor(stars || 0)));
+    return '\u2605'.repeat(s) + '\u2606'.repeat(3 - s);
+  }
+
+  function formatTime(ms) {
+    if (typeof ms !== 'number' || !Number.isFinite(ms) || ms < 0 || ms >= INF) {
+      return '--:--';
+    }
+    const totalSec = Math.floor(ms / 1000);
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return mins + ':' + (secs < 10 ? '0' + secs : String(secs));
+  }
+
   class Puzzle {
     constructor() {
       this.vertices = new Set();
       this.moves = 0;
       this.bestMoves = INF;
+      this.elapsedMs = 0;
+      this.bestTimeMs = INF;
+      this.bestStars = 0;
     }
 
-    initFromData(data) {
+    initFromData(data, parMoves) {
       this.vertices = new Set();
       this.moves = typeof data.moves === 'number' ? data.moves : 0;
       this.bestMoves = typeof data.bestMoves === 'number' ? data.bestMoves : INF;
+      this.elapsedMs = typeof data.elapsedMs === 'number' && Number.isFinite(data.elapsedMs) && data.elapsedMs >= 0
+        ? data.elapsedMs : 0;
+      this.bestTimeMs = typeof data.bestTimeMs === 'number' && Number.isFinite(data.bestTimeMs) && data.bestTimeMs >= 0
+        ? data.bestTimeMs : INF;
+      const savedStars = typeof data.bestStars === 'number' && Number.isFinite(data.bestStars)
+        ? Math.max(0, Math.min(3, Math.floor(data.bestStars))) : 0;
+      const inferredStars = (this.bestMoves < INF && parMoves) ? computeStars(this.bestMoves, parMoves) : 0;
+      this.bestStars = Math.max(savedStars, inferredStars);
 
       const list = [];
       for (let i = 0; i < data.n; i++) {
@@ -59,6 +120,9 @@
         n: list.length,
         moves: this.moves,
         bestMoves: this.bestMoves,
+        elapsedMs: Math.round(this.elapsedMs),
+        bestTimeMs: this.bestTimeMs,
+        bestStars: this.bestStars,
         positions,
         neighbors,
       };
@@ -159,11 +223,32 @@
     bestMovesString() {
       return this.bestMoves === INF ? '__' : String(this.bestMoves);
     }
+
+    updateBestTime() {
+      const current = Math.max(0, Math.round(this.elapsedMs));
+      const improved = current < this.bestTimeMs;
+      if (improved) {
+        this.bestTimeMs = current;
+      }
+      return improved;
+    }
+
+    bestTimeString() {
+      return formatTime(this.bestTimeMs);
+    }
+
+    updateBestStars(parMoves) {
+      const earned = computeStars(this.moves, parMoves);
+      if (earned > this.bestStars) {
+        this.bestStars = earned;
+      }
+      return earned;
+    }
   }
 
   class RenderOptions {
     constructor() {
-      this.radius = 12;
+      this.radius = 12; // CSS px (matches ~25 physical px on 2x-3x phones)
       this.offsetX = 24;
       this.offsetY = 24;
       this.zoom = 1.0;
@@ -208,7 +293,7 @@
     }
   }
 
-  const api = { INF, MIN_ZOOM, MAX_ZOOM, Vertex, Puzzle, RenderOptions };
+  const api = { INF, MIN_ZOOM, MAX_ZOOM, PAR_MOVES, getParMoves, computeStars, formatStars, formatTime, Vertex, Puzzle, RenderOptions };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {

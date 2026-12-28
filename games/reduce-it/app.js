@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const { Puzzle, RenderOptions, MIN_ZOOM, MAX_ZOOM } = window.ReduceItEngine;
+  const { Puzzle, RenderOptions, MIN_ZOOM, MAX_ZOOM, getParMoves, computeStars, formatStars, formatTime } = window.ReduceItEngine;
   const PUZZLES = window.REDUCE_IT_PUZZLES || [];
   const MIN_PUZZLE = 1;
   const MAX_PUZZLE = PUZZLES.length;
@@ -15,6 +15,7 @@
   const ctx = canvas.getContext('2d');
   const titleEl = document.getElementById('puzzleTitle');
   const statsEl = document.getElementById('puzzleStats');
+  const timeEl = document.getElementById('puzzleTime');
   const victoryEl = document.getElementById('victoryBanner');
   const progressFill = document.getElementById('progressFill');
   const zoomSlider = document.getElementById('zoomSlider');
@@ -22,6 +23,10 @@
   const sidebarBackdrop = document.getElementById('sidebarBackdrop');
   const btnSidebarClose = document.getElementById('btnSidebarClose');
   const restartModal = document.getElementById('restartModal');
+  const levelModal = document.getElementById('levelModal');
+  const levelGrid = document.getElementById('levelGrid');
+  const levelSummary = document.getElementById('levelSummary');
+  const btnLevelClose = document.getElementById('btnLevelClose');
   const btnMedial = document.getElementById('btnMedial');
   const medialBadge = document.getElementById('medialBadge');
   const btnHint = document.getElementById('btnHint');
@@ -41,6 +46,72 @@
   let showMedial = false;
   let hintState = null; // { kind, vertices: Vertex[], label: string }
   let hintRafId = null;
+
+  // Theme & timer tracking
+  const darkMedia = typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-color-scheme: dark)')
+    : null;
+  let timerIntervalId = null;
+  let timerLastTick = null;
+  let lastSolvedNewBestTime = false;
+  let lastSolvedStars = 0;
+
+  function isDarkMode() {
+    return !!(darkMedia && darkMedia.matches);
+  }
+
+  function updateTimeDisplay() {
+    if (!timeEl) return;
+    timeEl.textContent = 'time = ' + formatTime(puzzle.elapsedMs) + ', best = ' + puzzle.bestTimeString();
+  }
+
+  function syncTimerTick() {
+    if (timerLastTick === null) return;
+    const now = performance.now();
+    const delta = now - timerLastTick;
+    timerLastTick = now;
+    if (delta > 0 && delta < 60000 && puzzle.vertices.size > 0) {
+      puzzle.elapsedMs += delta;
+    }
+    updateTimeDisplay();
+  }
+
+  function pauseTimer() {
+    syncTimerTick();
+    timerLastTick = null;
+    if (timerIntervalId !== null) {
+      clearInterval(timerIntervalId);
+      timerIntervalId = null;
+    }
+  }
+
+  function shouldTimerRun() {
+    if (puzzle.vertices.size === 0) return false;
+    if (typeof document !== 'undefined' && document.hidden) return false;
+    if (restartModal && !restartModal.hidden) return false;
+    if (levelModal && !levelModal.hidden) return false;
+    if (helpSidebar && helpSidebar.classList.contains('open')) return false;
+    return true;
+  }
+
+  function startTimer() {
+    if (!shouldTimerRun()) {
+      pauseTimer();
+      return;
+    }
+    if (timerLastTick === null) {
+      timerLastTick = performance.now();
+    }
+    if (timerIntervalId === null) {
+      timerIntervalId = setInterval(() => {
+        if (!shouldTimerRun()) {
+          pauseTimer();
+          return;
+        }
+        syncTimerTick();
+      }, 250);
+    }
+  }
 
   // Pointer & pinch tracking
   const activePointers = new Map(); // pointerId -> {x, y}
@@ -79,6 +150,7 @@
   }
 
   function savePuzzle() {
+    syncTimerTick();
     storageSet(KEY_PUZZLE_PREFIX + puzzleNum, JSON.stringify(puzzle.toData()));
     storageSet(KEY_CURRENT_PUZZLE, String(puzzleNum));
   }
@@ -96,6 +168,9 @@
       n: raw.n,
       moves: 0,
       bestMoves: window.ReduceItEngine.INF,
+      elapsedMs: 0,
+      bestTimeMs: window.ReduceItEngine.INF,
+      bestStars: 0,
       positions: raw.positions.map((p) => [p[0], p[1]]),
       neighbors: raw.neighbors.map((arr) => arr.slice()),
     };
@@ -266,10 +341,14 @@
   }
 
   function startPuzzle(forget) {
+    pauseTimer();
     clearHint(true);
+    lastSolvedNewBestTime = false;
+    lastSolvedStars = 0;
+    const par = getParMoves(puzzleNum);
     const initData = getInitialPuzzleData(puzzleNum);
     const initPuzzle = new Puzzle();
-    initPuzzle.initFromData(initData);
+    initPuzzle.initFromData(initData, par);
     initialEdges = Math.max(1, initPuzzle.edgeCount());
 
     let dataToLoad = initData;
@@ -285,19 +364,100 @@
     }
 
     puzzle = new Puzzle();
-    puzzle.initFromData(dataToLoad);
+    puzzle.initFromData(dataToLoad, par);
+    if (puzzle.vertices.size === 0) {
+      lastSolvedStars = computeStars(puzzle.moves, par);
+    }
     history = [];
     addHistoryState();
     clearSelection();
     fitInitialViewport();
     updateUI();
     render();
+    startTimer();
+  }
+
+  function getSavedLevelStars(num) {
+    if (num === puzzleNum) return puzzle.bestStars;
+    const par = getParMoves(num);
+    const saved = storageGet(KEY_PUZZLE_PREFIX + num);
+    if (!saved) return 0;
+    try {
+      const d = JSON.parse(saved);
+      const s = typeof d.bestStars === 'number' ? Math.max(0, Math.min(3, Math.floor(d.bestStars))) : 0;
+      const inf = (typeof d.bestMoves === 'number' && d.bestMoves < window.ReduceItEngine.INF && par)
+        ? computeStars(d.bestMoves, par) : 0;
+      return Math.max(s, inf);
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function openLevelModal() {
+    if (!levelModal || !levelGrid) return;
+    pauseTimer();
+    savePuzzle();
+    levelGrid.innerHTML = '';
+    let totalStars = 0;
+    for (let i = MIN_PUZZLE; i <= MAX_PUZZLE; i++) {
+      const st = getSavedLevelStars(i);
+      totalStars += st;
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'level-cell' + (i === puzzleNum ? ' current' : '');
+      cell.innerHTML =
+        '<span class="level-cell-num">' + i + '</span>' +
+        '<span class="level-cell-stars' + (st === 0 ? ' unsolved' : '') + '">' +
+        (st > 0 ? formatStars(st) : '\u2606\u2606\u2606') + '</span>';
+      cell.addEventListener('click', () => {
+        levelModal.hidden = true;
+        if (i !== puzzleNum) {
+          puzzleNum = i;
+          startPuzzle(false);
+        } else {
+          startTimer();
+        }
+      });
+      levelGrid.appendChild(cell);
+    }
+    if (levelSummary) {
+      levelSummary.textContent = totalStars + ' / ' + (MAX_PUZZLE * 3) + ' \u2605';
+    }
+    levelModal.hidden = false;
+  }
+
+  function closeLevelModal() {
+    if (levelModal) levelModal.hidden = true;
+    startTimer();
   }
 
   function updateUI() {
-    titleEl.textContent = 'Puzzle ' + puzzleNum;
-    statsEl.textContent = 'moves = ' + puzzle.moves + ', best = ' + puzzle.bestMovesString();
-    victoryEl.textContent = puzzle.vertices.size === 0 ? 'Puzzle Solved!' : '';
+    const par = getParMoves(puzzleNum);
+    if (puzzle.bestStars > 0) {
+      titleEl.innerHTML = 'Puzzle ' + puzzleNum + ' <span class="title-stars">' + formatStars(puzzle.bestStars) + '</span> &#x25BE;';
+    } else {
+      titleEl.innerHTML = 'Puzzle ' + puzzleNum + ' &#x25BE;';
+    }
+    statsEl.textContent = 'moves = ' + puzzle.moves +
+      (par ? ', par = ' + par : '') +
+      ', best = ' + puzzle.bestMovesString();
+    updateTimeDisplay();
+    if (puzzle.vertices.size === 0) {
+      const earned = lastSolvedStars || computeStars(puzzle.moves, par);
+      const underParBadge = (par && puzzle.moves < par)
+        ? '<span class="victory-badge victory-badge-par">Under Par!</span>' : '';
+      const timeBadge = lastSolvedNewBestTime
+        ? '<span class="victory-badge">New Best Time!</span>' : '';
+      victoryEl.innerHTML =
+        '<div class="victory-stars">' + formatStars(earned) + '</div>' +
+        '<div>Puzzle Solved!</div>' +
+        '<div class="victory-sub">Moves: ' + puzzle.moves +
+        (par ? ' (Par: ' + par + ')' : '') +
+        ' &middot; Time: ' + formatTime(puzzle.elapsedMs) + ' (Best: ' + puzzle.bestTimeString() + ')' +
+        underParBadge + timeBadge + '</div>';
+    } else {
+      victoryEl.textContent = '';
+    }
 
     const curEdges = puzzle.edgeCount();
     const completed = puzzle.vertices.size === 0
@@ -520,9 +680,14 @@
     const oy = rOps.offsetY;
     const z = rOps.zoom;
 
-    // Draw base edges (softened when Medial Graph overlay is active)
+    // Draw base edges (high-contrast light edges in Dark Mode, charcoal in Light Mode)
+    const dark = isDarkMode();
     ctx.save();
-    ctx.strokeStyle = showMedial ? 'rgba(15, 23, 42, 0.28)' : '#101010';
+    if (dark) {
+      ctx.strokeStyle = showMedial ? 'rgba(226, 232, 240, 0.35)' : '#e2e8f0';
+    } else {
+      ctx.strokeStyle = showMedial ? 'rgba(15, 23, 42, 0.28)' : '#101010';
+    }
     ctx.lineWidth = showMedial ? 3.2 : 4.5;
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -762,7 +927,11 @@
         clearHint(true);
         addHistoryState();
         if (puzzle.vertices.size === 0) {
+          syncTimerTick();
+          pauseTimer();
           puzzle.updateBestMoves();
+          lastSolvedStars = puzzle.updateBestStars(getParMoves(puzzleNum));
+          lastSolvedNewBestTime = puzzle.updateBestTime();
         }
         updateUI();
       }
@@ -853,24 +1022,35 @@
 
   document.getElementById('btnUndo').addEventListener('click', () => {
     clearHint(true);
+    syncTimerTick();
     const bestMoves = puzzle.bestMoves;
+    const bestTimeMs = puzzle.bestTimeMs;
+    const bestStars = puzzle.bestStars;
+    const elapsedMs = puzzle.elapsedMs;
     if (history.length > 1) {
       history.pop();
     }
     const last = history[history.length - 1];
     puzzle = new Puzzle();
-    puzzle.initFromData(last);
+    puzzle.initFromData(last, getParMoves(puzzleNum));
     puzzle.bestMoves = bestMoves;
+    puzzle.bestTimeMs = bestTimeMs;
+    puzzle.bestStars = bestStars;
+    puzzle.elapsedMs = elapsedMs;
+    lastSolvedNewBestTime = false;
+    lastSolvedStars = 0;
     clearSelection();
     updateUI();
     savePuzzle();
     render();
+    startTimer();
   });
 
   // Help sidebar (desktop highlight / mobile drawer)
   function closeSidebar() {
     if (helpSidebar) helpSidebar.classList.remove('open');
     if (sidebarBackdrop) sidebarBackdrop.hidden = true;
+    startTimer();
   }
 
   document.getElementById('btnHelp').addEventListener('click', () => {
@@ -878,6 +1058,7 @@
     if (window.innerWidth < 900) {
       helpSidebar.classList.add('open');
       if (sidebarBackdrop) sidebarBackdrop.hidden = false;
+      pauseTimer();
     } else {
       helpSidebar.scrollTo({ top: 0, behavior: 'smooth' });
       helpSidebar.classList.add('flash');
@@ -929,6 +1110,14 @@
     triggerHint,
     getHintState: () => hintState ? { kind: hintState.kind, count: hintState.vertices.length, label: hintState.label } : null,
     isHintAnimating: () => hintRafId !== null,
+    isDarkMode,
+    getTimerState: () => ({
+      elapsedMs: Math.round(puzzle.elapsedMs),
+      bestTimeMs: puzzle.bestTimeMs,
+      running: timerIntervalId !== null,
+      formatted: formatTime(puzzle.elapsedMs),
+      bestFormatted: puzzle.bestTimeString(),
+    }),
     executeHintedMove: () => {
       if (!hintState || hintState.vertices.length === 0) return false;
       if (hintState.kind === 'dy') {
@@ -953,19 +1142,60 @@
     },
   };
 
-  document.getElementById('btnRestart').addEventListener('click', () => { restartModal.hidden = false; });
-  const closeRestart = () => { restartModal.hidden = true; };
+  document.getElementById('btnRestart').addEventListener('click', () => {
+    pauseTimer();
+    restartModal.hidden = false;
+  });
+  const closeRestart = () => {
+    restartModal.hidden = true;
+    startTimer();
+  };
   document.getElementById('btnRestartNo').addEventListener('click', closeRestart);
   document.getElementById('btnRestartCancelX').addEventListener('click', closeRestart);
   restartModal.addEventListener('click', (e) => { if (e.target === restartModal) closeRestart(); });
   document.getElementById('btnRestartYes').addEventListener('click', () => {
-    closeRestart();
+    restartModal.hidden = true;
     const bestMoves = puzzle.bestMoves;
+    const bestTimeMs = puzzle.bestTimeMs;
+    const bestStars = puzzle.bestStars;
     startPuzzle(true);
     puzzle.bestMoves = bestMoves;
+    puzzle.bestTimeMs = bestTimeMs;
+    puzzle.bestStars = bestStars;
     updateUI();
     savePuzzle();
   });
+
+  if (titleEl) titleEl.addEventListener('click', openLevelModal);
+  if (btnLevelClose) btnLevelClose.addEventListener('click', closeLevelModal);
+  if (levelModal) levelModal.addEventListener('click', (e) => { if (e.target === levelModal) closeLevelModal(); });
+
+  // Pause/resume hooks for browser tab visibility & Android WebView lifecycle
+  window.__REDUCEIT_ON_PAUSE__ = () => {
+    pauseTimer();
+    savePuzzle();
+  };
+  window.__REDUCEIT_ON_RESUME__ = () => {
+    startTimer();
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      pauseTimer();
+      savePuzzle();
+    } else {
+      startTimer();
+    }
+  });
+  window.addEventListener('blur', () => {
+    pauseTimer();
+    savePuzzle();
+  });
+  window.addEventListener('focus', () => {
+    startTimer();
+  });
+  if (darkMedia && typeof darkMedia.addEventListener === 'function') {
+    darkMedia.addEventListener('change', () => render());
+  }
 
   // Init
   const savedNum = parseInt(storageGet(KEY_CURRENT_PUZZLE) || '1', 10);

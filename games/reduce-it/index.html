@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="color-scheme" content="light dark" />
   <title>ReduceIt — Classic</title>
-  <link rel="stylesheet" href="style.css?v=4" />
+  <script>if (location.hostname === 'appassets.androidplatform.net') document.documentElement.classList.add('android-app');</script>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="page-shell">
@@ -45,10 +47,12 @@
           <li><strong>Spread / Undo / Clear:</strong> Re-fit nodes, step back, or clear selection.</li>
         </ul>
 
-        <h3>Medial Graph M(G)</h3>
-        <p class="sidebar-lead" style="margin-bottom:0;">
-          Toggle <strong>Medial Graph</strong> to overlay the live colored strand loops passing straight through every edge midpoint — watch how Y-&Delta; slides a strand across a crossing (Reidemeister III) and leaves shrink loops!
-        </p>
+        <div class="web-only">
+          <h3>Medial Graph M(G)</h3>
+          <p class="sidebar-lead" style="margin-bottom:0;">
+            Toggle <strong>Medial Graph</strong> to overlay the live colored strand loops passing straight through every edge midpoint — watch how Y-&Delta; slides a strand across a crossing (Reidemeister III) and leaves shrink loops!
+          </p>
+        </div>
       </div>
     </aside>
 
@@ -59,8 +63,9 @@
       <div class="top-bar">
         <button id="btnPrev" class="btn btn-nav" type="button">Prev</button>
         <div class="title-block">
-          <div id="puzzleTitle" class="puzzle-title">Puzzle 1</div>
-          <div id="puzzleStats" class="puzzle-stats">moves = 0, best = __</div>
+          <button id="puzzleTitle" class="puzzle-title puzzle-title-btn" type="button" title="Select level">Puzzle 1 &#x25BE;</button>
+          <div id="puzzleStats" class="puzzle-stats">moves = 0, par = 3, best = __</div>
+          <div id="puzzleTime" class="puzzle-time">time = 0:00, best = --:--</div>
         </div>
         <button id="btnNext" class="btn btn-nav" type="button">Next</button>
       </div>
@@ -103,6 +108,20 @@
     </main>
   </div>
 
+  <!-- Level selector modal -->
+  <div id="levelModal" class="modal-backdrop" hidden>
+    <div class="modal-card level-modal-card">
+      <div class="modal-header">
+        <div>
+          <h2>Select Level</h2>
+          <div id="levelSummary" class="level-summary">0 / 300 &#x2605;</div>
+        </div>
+        <button id="btnLevelClose" class="modal-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div id="levelGrid" class="level-grid"></div>
+    </div>
+  </div>
+
   <!-- Restart confirmation modal -->
   <div id="restartModal" class="modal-backdrop" hidden>
     <div class="modal-card">
@@ -120,6 +139,6 @@
 
   <script src="puzzles.js"></script>
   <script src="game.js"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js"></script>
 </body>
 </html>
