@@ -489,10 +489,14 @@ permalink: /labs/
     <div class="game-papers">
       <ul class="game-papers-list">
         <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/billiards/smooth-quartic-ovals.pdf" | relative_url }}">Can a completely smooth, strictly convex oval sustain a macroscopic chaotic engine alongside stable islands?</a></div>
+          <p class="game-paper-summary">On the real-analytic quartic oval <em>x</em><sup>2</sup> + <em>y</em><sup>2</sup> + <em>&gamma;x</em><sup>2</sup><em>y</em><sup>2</sup> = 1, we proved exact strict convexity iff <em>&gamma;</em> &isin; (&minus;1, 3), simultaneous hyperbolicity of both axis orbits, an <em>&alpha;</em><sup>&minus;1</sup> Birkhoff-twist blow-up on smoothed stadia, and a zero-square-root certification of four polar caps on <em>E</em><sub>2</sub>(1) forming a complete <em>K</em><sub>4</sub> Wojtkowski defocusing engine (2.60% Liouville measure) coexisting with Lazutkin caustics and stable diagonal islands. <span class="game-paper-inline-links"><a href="{{ "/assets/billiards/smooth-quartic-ovals.pdf" | relative_url }}">PDF</a></span></p>
+        </li>
+        <li class="game-paper-item">
           <div class="game-paper-title"><a href="{{ "/assets/billiards/generalized-stadia-stability.pdf" | relative_url }}">When you reshape a stadium's circular caps into ellipses or smooth curves, when do stable islands shatter full chaos?</a></div>
           <p class="game-paper-summary">Classic circular-cap stadia are always chaotic, but reshaping the caps creates hidden pockets of stability. We proved exact rational stability boundaries for an infinite nested family of apex-to-apex orbits, strict positivity of the Birkhoff twist (proving non-ergodicity via Moser's theorem), a generalized Donnay threshold <em>a</em><sub>crit</sub>(<em>p</em>) = 2/&radic;<em>p</em>, and that any <em>C</em><sup>2</sup>-smooth cap collapses the ergodic window completely. <span class="game-paper-inline-links"><a href="{{ "/assets/billiards/generalized-stadia-stability.pdf" | relative_url }}">PDF</a></span></p>
         </li>
-        <li class="game-paper-item">
+        <li class="game-paper-item extra-paper">
           <div class="game-paper-title"><a href="{{ "/assets/billiards/rational-no-slip-billiards.pdf" | relative_url }}">When does a rough, spinning billiard ball lock into a finite symmetry group instead of wandering forever?</a></div>
           <p class="game-paper-summary">When friction couples spin and bounce (no-slip billiards), rational two-wall corners collapse strictly to periods 2 or 3, and parallel strips close over &#x211A; iff mass ratio &gamma; &isin; {1/3, 1, 3}. Across all regular <em>N</em>-gons and all real &gamma; &gt; 0, the velocity group is finite in exactly 7 cases&mdash;including two physical icosahedral (<em>A</em><sub>5</sub>) tables. <span class="game-paper-inline-links"><a href="{{ "/assets/billiards/rational-no-slip-billiards.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.08348v2">Hexagon</a></span></p>
         </li>
@@ -505,7 +509,7 @@ permalink: /labs/
           <p class="game-paper-summary">Grid polygons with holes define higher-genus translation surfaces for 45&deg; billiard beams. We proved exact all-genera loop-count and parity theorems settling open conjectures on grid-polygon billiards. <span class="game-paper-inline-links"><a href="{{ "/assets/billiards/grid-polygon-billiards.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06819v1">Hexagon</a></span></p>
         </li>
       </ul>
-      <button type="button" class="papers-more-btn" data-more-label="Show 2 more papers" data-less-label="Show fewer">Show 2 more papers</button>
+      <button type="button" class="papers-more-btn" data-more-label="Show 3 more papers" data-less-label="Show fewer">Show 3 more papers</button>
     </div>
   </article>
 
