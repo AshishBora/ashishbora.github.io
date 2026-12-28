@@ -489,10 +489,14 @@ permalink: /labs/
     <div class="game-papers">
       <ul class="game-papers-list">
         <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/billiards/generalized-stadia-stability.pdf" | relative_url }}">When you reshape a stadium's circular caps into ellipses or smooth curves, when do stable islands shatter full chaos?</a></div>
+          <p class="game-paper-summary">Classic circular-cap stadia are always chaotic, but reshaping the caps creates hidden pockets of stability. We proved exact rational stability boundaries for an infinite nested family of apex-to-apex orbits, strict positivity of the Birkhoff twist (proving non-ergodicity via Moser's theorem), a generalized Donnay threshold <em>a</em><sub>crit</sub>(<em>p</em>) = 2/&radic;<em>p</em>, and that any <em>C</em><sup>2</sup>-smooth cap collapses the ergodic window completely. <span class="game-paper-inline-links"><a href="{{ "/assets/billiards/generalized-stadia-stability.pdf" | relative_url }}">PDF</a></span></p>
+        </li>
+        <li class="game-paper-item">
           <div class="game-paper-title"><a href="{{ "/assets/billiards/rational-no-slip-billiards.pdf" | relative_url }}">When does a rough, spinning billiard ball lock into a finite symmetry group instead of wandering forever?</a></div>
           <p class="game-paper-summary">When friction couples spin and bounce (no-slip billiards), rational two-wall corners collapse strictly to periods 2 or 3, and parallel strips close over &#x211A; iff mass ratio &gamma; &isin; {1/3, 1, 3}. Across all regular <em>N</em>-gons and all real &gamma; &gt; 0, the velocity group is finite in exactly 7 cases&mdash;including two physical icosahedral (<em>A</em><sub>5</sub>) tables. <span class="game-paper-inline-links"><a href="{{ "/assets/billiards/rational-no-slip-billiards.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.08348v2">Hexagon</a></span></p>
         </li>
-        <li class="game-paper-item">
+        <li class="game-paper-item extra-paper">
           <div class="game-paper-title"><a href="{{ "/assets/billiards/toric-refraction-billiards.pdf" | relative_url }}">Can a single hub vertex force combinatorial refraction billiards to wind around a torus?</a></div>
           <p class="game-paper-summary">Two 2025 conjectures by Defant &amp; Liu predicted when refractive toric promotion stays contractible vs. winds non-trivially. We disproved both conjectures using an infinite family for <em>m</em> &ge; 5 and a minimal 7-vertex spider tree with a 132-step non-contractible orbit. <span class="game-paper-inline-links"><a href="{{ "/assets/billiards/toric-refraction-billiards.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06817v1">Hexagon</a></span></p>
         </li>
@@ -501,7 +505,7 @@ permalink: /labs/
           <p class="game-paper-summary">Grid polygons with holes define higher-genus translation surfaces for 45&deg; billiard beams. We proved exact all-genera loop-count and parity theorems settling open conjectures on grid-polygon billiards. <span class="game-paper-inline-links"><a href="{{ "/assets/billiards/grid-polygon-billiards.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06819v1">Hexagon</a></span></p>
         </li>
       </ul>
-      <button type="button" class="papers-more-btn" data-more-label="Show 1 more paper" data-less-label="Show fewer">Show 1 more paper</button>
+      <button type="button" class="papers-more-btn" data-more-label="Show 2 more papers" data-less-label="Show fewer">Show 2 more papers</button>
     </div>
   </article>
 
