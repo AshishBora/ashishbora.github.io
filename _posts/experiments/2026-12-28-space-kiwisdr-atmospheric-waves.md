@@ -5,15 +5,15 @@ date: 2026-12-28 09:00:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instrument: [KiwiSDR Global Network](http://rx.kiwisdr.com/) (Tier A) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instrument: [KiwiSDR Global Network](http://rx.kiwisdr.com/) (Tier A) · [Working Preprint (PDF)]({{ "/assets/experiments/space-es-mstid/paper.pdf" | relative_url }}) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
-Earth's upper atmosphere constantly ripples with invisible acoustic-gravity waves (MSTIDs) and drifting metallic-ion patches (Sporadic-$E$) that distort GPS and radio communications. Can a zero-cost continental grid of volunteer GPS-locked shortwave receivers act as a giant 2D phased-array camera to track the speed, direction, and vertical coupling of these waves?
+Earth's upper atmosphere constantly ripples with invisible acoustic-gravity waves (MSTIDs) and drifting metallic-ion patches (Sporadic-$E$) that distort GPS and radio communications. Can a zero-cost regional grid of volunteer GPS-locked shortwave receivers act as a giant 2D phased-array camera to track the speed, direction, and dispersion of these waves?
 
 ### What Experiment Was Run
-We simultaneously recorded **6-minute GPS-nanosecond-aligned raw radio streams** (195 MB) across a continental US network of public **KiwiSDR** receivers listening to two atomic-clock broadcast frequencies at once—5 MHz (bouncing off the lower E/F1 layer at ~120–170 km) and 10 MHz (bouncing off the higher F2 layer at ~220–260 km)—and applied 2D radio-array beamforming ($f$–$\mathbf{k}$ and MUSIC).
+Building on a dual-frequency (5 & 10 MHz) continental pilot that resolved altitude-separated wave trains and vertical coupling, we executed a **live 16-station dense regional capture** across the US Northeast, Mid-Atlantic, and Midwest listening to atomic-clock WWV 10 MHz (**1.0 GB total raw IQ**, **13 full 20-minute hardware-GPS-locked nodes** with 19.9 min exact common GNSS overlap and 13 mHz co-located receiver agreement) and applied 2D Bartlett $f$–$\mathbf{k}$ and MUSIC beamforming with 1,000-shuffle permutation tests.
 
-![2D f-k and MUSIC slowness-azimuth beamforming from live GPS-locked KiwiSDR array]({{ "/assets/experiments/space-es-mstid/fig.png" | relative_url }})
+![Dense 13-node KiwiSDR array sidelobe suppression and gravity-wave dispersion]({{ "/assets/experiments/space-es-mstid/fig.png" | relative_url }})
 
 ### Headline Discovery
-Both beamforming algorithms detected statistically significant ($p < 0.05$) **altitude-separated wave trains** moving in completely different directions and speeds—a fast **422 m/s southwestward wave** in the lower layer (5 MHz) versus a slower **105 m/s east-southeastward wave** in the upper layer (10 MHz)—with strong vertical coherence (`0.53–0.63`) and a consistent `+19` to `+46 s` upward time lag between layers. We also diagnosed spatial aliasing from wide station spacing, giving the exact blueprint for a dense 12–16 station regional capture.
+Tightening the station spacing from `540 km` to `65.5 km` cut spatial aliasing sidelobes by **44%** (`PSLR` improved from `0.04` to `2.59 dB`), producing a razor-sharp single-hotspot 2D sky camera. Both beamforming methods agreed **100% across all 6 wave-period bands** (`1.5–25 min`) and resolved **three statistically significant ($p = 0.005\text{–}0.027$) atmospheric gravity-wave modes** following textbook positive Hines dispersion (**`+17.4 m/s` per minute of wave period**): accelerating from **`102.2 m/s`** at ~2.25 min, to **`162.6 m/s` WSW** at the ~4 min Brunt–Väisälä cutoff ($p = 0.005$), up to a classic **`246.6 m/s` W/WSW F2-layer MSTID** at ~10 min (`coh = 0.668`, $p = 0.027$) — directly tracking the westward-sweeping winter afternoon sunset terminator.

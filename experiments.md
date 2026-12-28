@@ -255,17 +255,19 @@ permalink: /experiments/
   <!-- 5. Quantum XY4 Correlation Paradox -->
   <div class="exp-card" data-domain="quantum">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-quantum-xy4-correlation-paradox %}">
-      <img src="{{ "/assets/experiments/quantum-xy4-paradox/fig.png" | relative_url }}" alt="100-qubit spatial error correlation paradox on IBM Heron r2" />
+      <img src="{{ "/assets/experiments/quantum-xy4-paradox/fig.png" | relative_url }}" alt="100-qubit Bipartite Staggered-Sublattice XY4 proof-of-fix on IBM Heron r2" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
         <span class="exp-badge">Quantum Hardware</span>
         <span class="exp-badge inst">IBM Heron r2 (100-qubit array)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-quantum-xy4-correlation-paradox %}">Do standard quantum error-suppression pulses accidentally create correlated errors across neighboring qubits?</a></h3>
-      <p class="exp-desc">Testing 100 connected qubits on two IBM quantum chips (nearly 280,000 runs), we uncovered a surprising paradox: synchronized shielding pulses cut each individual qubit's error rate by more than half, yet amplified simultaneous errors on neighboring pairs by 2.45×. Because synchronized flips leave pairwise crosstalk untouched, staggering the pulses across alternating qubits offers a simple fix for future error-corrected chips.</p>
+      <p class="exp-desc">Across nearly 400,000 real runs on 100 connected qubits on two IBM quantum chips, we found that standard synchronized shielding pulses cut individual errors by more than half yet amplified correlated pair errors by 2.45×. We then proved a zero-overhead fix live on both chips: simply staggering the pulses across alternating qubits collapsed pair correlations by 4.5×–5.2× and cut total error an extra 17%–23% with zero extra gates.</p>
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-quantum-xy4-correlation-paradox %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/quantum-xy4-paradox/paper.pdf" | relative_url }}">Preprint (PDF)</a>
       </div>
     </div>
   </div>
@@ -279,11 +281,13 @@ permalink: /experiments/
       <div class="exp-badges">
         <span class="exp-badge">Plasma &amp; Fusion</span>
         <span class="exp-badge inst">GOLEM Tokamak (1,541 discharges)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-plasma-disruption-transfer %}">Can AI still predict fusion reactor collapses weeks later after the reactor walls have changed?</a></h3>
       <p class="exp-desc">Across 1,541 real GOLEM tokamak shots spanning 25 campaigns over four months, standard machine-learning models lost significant accuracy and safety coverage as reactor walls drifted. Switching to scale-free physics features restored accuracy on unseen future campaigns, and pairing them with an online self-calibrating safety margin kept warning coverage steady above 91% even through major wall shifts.</p>
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-plasma-disruption-transfer %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/plasma-disrupt-transfer/paper.pdf" | relative_url }}">Preprint (PDF)</a>
       </div>
     </div>
   </div>
@@ -291,17 +295,19 @@ permalink: /experiments/
   <!-- 7. Space KiwiSDR MSTID -->
   <div class="exp-card" data-domain="space">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-space-kiwisdr-atmospheric-waves %}">
-      <img src="{{ "/assets/experiments/space-es-mstid/fig.png" | relative_url }}" alt="2D f-k and MUSIC beamforming from live KiwiSDR array" />
+      <img src="{{ "/assets/experiments/space-es-mstid/fig.png" | relative_url }}" alt="Dense 13-node KiwiSDR array sidelobe suppression and gravity-wave dispersion" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
         <span class="exp-badge">Space &amp; Ionosphere</span>
         <span class="exp-badge inst">KiwiSDR Global Network</span>
+        <span class="exp-badge preprint">Working Preprint</span>
       </div>
-      <h3><a href="{% post_url experiments/2026-12-28-space-kiwisdr-atmospheric-waves %}">Can a continent-wide network of public shortwave radios act as a camera for invisible atmospheric waves?</a></h3>
-      <p class="exp-desc">By synchronizing GPS-locked public KiwiSDR shortwave receivers across the United States on two atomic-clock broadcast frequencies at once, we tracked invisible ripples moving through two different layers of Earth's upper atmosphere simultaneously. Our array detected fast 422 m/s waves moving southwest in the lower layer and slower 105 m/s waves moving east-southeast higher up, with clear vertical coupling between them.</p>
+      <h3><a href="{% post_url experiments/2026-12-28-space-kiwisdr-atmospheric-waves %}">Can a network of public shortwave radios act as a camera for invisible atmospheric waves?</a></h3>
+      <p class="exp-desc">Synchronizing a dense regional grid of 13 GPS-locked public KiwiSDR shortwave receivers listening to atomic-clock broadcasts cut spatial aliasing by 44% and turned volunteer radios into a sharp 2D sky camera. Our array resolved three statistically significant gravity-wave modes accelerating from 102 m/s to 247 m/s with wave period, directly tracking the westward-sweeping winter sunset terminator.</p>
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-space-kiwisdr-atmospheric-waves %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/space-es-mstid/paper.pdf" | relative_url }}">Preprint (PDF)</a>
       </div>
     </div>
   </div>

@@ -5,7 +5,7 @@ date: 2026-12-28 08:50:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instrument: [GOLEM Tokamak (CTU Prague)](http://golem.fjfi.cvut.cz/) (Tier A/B) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instrument: [GOLEM Tokamak (CTU Prague)](http://golem.fjfi.cvut.cz/) (Tier A/B) · [Working Preprint (PDF)]({{ "/assets/experiments/plasma-disrupt-transfer/paper.pdf" | relative_url }}) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 Machine-learning models that predict sudden plasma collapses ("disruptions") in fusion reactors work well the week they are trained, but routinely fail weeks later when the reactor walls age or change condition—a major safety hurdle for future reactors like ITER and SPARC. How can we make disruption predictors stay reliable across unseen reactor campaigns?
