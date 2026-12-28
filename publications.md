@@ -153,7 +153,7 @@ permalink: /publications/
 </style>
 
 <p class="research-intro">
-  Full publication list and citations on <a href="https://scholar.google.com/citations?user=1z50O0MAAAAJ">Google Scholar</a>. For interactive math simulators, preprints, and Lean 4 formalizations, see <a href="{{ "/labs/" | relative_url }}">Labs</a>.
+  Peer-reviewed papers and book chapters on generative modeling, inverse problems, and medical AI. Full publication list and citations on <a href="https://scholar.google.com/citations?user=1z50O0MAAAAJ">Google Scholar</a>.
 </p>
 
 <div class="research-filters" role="tablist" aria-label="Filter publications by topic">

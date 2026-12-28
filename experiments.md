@@ -6,13 +6,9 @@ permalink: /experiments/
 
 <style>
 .exp-intro {
-  margin-bottom: 14px;
-  padding: 12px 16px;
-  border-left: 3px solid #2563eb;
-  background: #f8fafc;
-  border-radius: 0 8px 8px 0;
-  font-size: 14px;
-  color: #334155;
+  margin-bottom: 18px;
+  font-size: 14.5px;
+  color: #475569;
   line-height: 1.55;
 }
 .exp-filters {
@@ -162,9 +158,9 @@ permalink: /experiments/
 }
 </style>
 
-<div class="exp-intro">
-  AI-assisted empirical experiments designed and run remotely on <strong>free, real physical scientific instruments</strong>—including superconducting quantum processors, global radio antenna networks, a fusion tokamak, and space/ground telescopes. These are unpublished working preprints and experimental notes backed by archived raw instrument data. See also our curated catalog <a href="https://github.com/AshishBora/awesome-remote-instruments"><strong>awesome-remote-instruments</strong></a>, peer-reviewed papers under <a href="{{ "/publications/" | relative_url }}">Publications</a>, and interactive math labs under <a href="{{ "/labs/" | relative_url }}">Labs</a>.
-</div>
+<p class="exp-intro">
+  AI-assisted empirical experiments designed and run remotely on <strong>free, real physical scientific instruments</strong>—including superconducting quantum processors, global radio antenna networks, a fusion tokamak, and space/ground telescopes. These are unpublished working preprints and experimental notes backed by archived raw instrument data (see also the instrument catalog <a href="https://github.com/AshishBora/awesome-remote-instruments"><strong>awesome-remote-instruments</strong></a>).
+</p>
 
 <div class="exp-filters" id="expFilters">
   <button class="exp-filter-btn active" data-filter="all">All (7)</button>

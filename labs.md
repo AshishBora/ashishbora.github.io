@@ -9,19 +9,20 @@ permalink: /labs/
   margin-bottom: 18px;
   font-size: 14.5px;
   color: #475569;
+  line-height: 1.55;
 }
 .labs-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
-/* 3-column interactive math & simulator card */
+/* 3-column interactive math & simulator card: compact left, generous right for paper summaries */
 .game-card {
   display: grid;
-  grid-template-columns: 140px 1fr 290px;
+  grid-template-columns: 108px 256px 1fr;
   gap: 18px;
-  align-items: start;
+  align-items: stretch;
   padding: 18px;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
@@ -29,24 +30,33 @@ permalink: /labs/
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
 }
 .game-thumb {
+  align-self: start;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 140px;
-  height: 112px;
+  width: 108px;
+  height: 88px;
   border-radius: 8px;
   border: 1px solid #e2e8f0;
   background: #f8fafc;
   text-decoration: none;
   overflow: hidden;
 }
+.game-thumb svg {
+  width: 92px;
+  height: 74px;
+  display: block;
+}
 .game-thumb:hover {
   border-color: #cbd5e1;
   background: #f1f5f9;
 }
+.game-main {
+  min-width: 0;
+}
 .game-main h3 {
   margin: 0 0 6px;
-  font-size: 18px;
+  font-size: 17.5px;
   font-weight: 600;
   line-height: 1.25;
 }
@@ -58,37 +68,24 @@ permalink: /labs/
   color: #2563eb;
 }
 .game-main p {
-  margin: 0 0 10px;
-  font-size: 13.5px;
+  margin: 0 0 12px;
+  font-size: 13.2px;
   line-height: 1.5;
   color: #475569;
-}
-.game-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-bottom: 12px;
-}
-.game-pill {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #f1f5f9;
-  color: #334155;
 }
 .game-play-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 7px;
+  margin-bottom: 10px;
 }
 .game-play-btn {
   display: inline-block;
   text-decoration: none !important;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
-  padding: 6px 13px;
-  border-radius: 7px;
+  padding: 5px 11px;
+  border-radius: 6px;
   background: #0f172a;
   color: #ffffff !important;
 }
@@ -99,44 +96,112 @@ permalink: /labs/
 .game-play-btn.emerald:hover { background: #047857; }
 .game-play-btn.teal { background: #0f766e; }
 .game-play-btn.teal:hover { background: #115e59; }
-.game-links {
-  border-left: 1px solid #e2e8f0;
-  padding-left: 16px;
-  font-size: 12.5px;
-  line-height: 1.45;
-}
-.game-links-heading {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: #64748b;
-  margin: 0 0 8px;
-}
-.game-links ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+
+.game-resources {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 12px;
+  line-height: 1.4;
 }
-.game-links li { margin: 0; }
-.game-links a {
+.game-resources a {
   color: #2563eb;
   text-decoration: none;
   font-weight: 500;
 }
-.game-links a:hover { text-decoration: underline; }
+.game-resources a:hover {
+  text-decoration: underline;
+}
 .game-meta {
   color: #64748b;
   font-size: 11.5px;
 }
 
+/* Right column: clean paper questions & summaries */
+.game-papers {
+  border-left: 1px solid #e2e8f0;
+  padding-left: 18px;
+  min-width: 0;
+}
+.game-papers-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.game-paper-item {
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.game-paper-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+.game-paper-item.extra-paper {
+  display: none;
+}
+.game-papers.expanded .game-paper-item.extra-paper {
+  display: block;
+}
+.game-paper-title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.game-paper-title a {
+  color: #0f172a;
+  text-decoration: none;
+}
+.game-paper-title a:hover {
+  color: #2563eb;
+  text-decoration: underline;
+}
+.game-paper-summary {
+  margin: 0;
+  font-size: 12.8px;
+  line-height: 1.5;
+  color: #475569;
+}
+.game-paper-inline-links {
+  margin-left: 4px;
+  font-size: 11.8px;
+  color: #64748b;
+  white-space: nowrap;
+}
+.game-paper-inline-links a {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 500;
+}
+.game-paper-inline-links a:hover {
+  text-decoration: underline;
+}
+.papers-more-btn {
+  margin-top: 10px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #2563eb;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.papers-more-btn:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
 /* Standard 2-column card for non-simulator math research */
 .pub-card {
   display: grid;
-  grid-template-columns: 140px 1fr;
+  grid-template-columns: 108px 1fr;
   gap: 18px;
   align-items: start;
   padding: 18px;
@@ -146,8 +211,8 @@ permalink: /labs/
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
 }
 .pub-thumb {
-  width: 140px;
-  height: 112px;
+  width: 108px;
+  height: 88px;
   border-radius: 8px;
   border: 1px solid #e2e8f0;
   background: #f8fafc;
@@ -168,33 +233,26 @@ permalink: /labs/
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 4px;
+  margin-bottom: 5px;
 }
 .pub-title {
   margin: 0;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.35;
   color: #0f172a;
 }
-.pub-venue {
-  font-size: 12px;
-  font-weight: 600;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: #f1f5f9;
-  color: #334155;
-  white-space: nowrap;
+.pub-title a {
+  color: #0f172a;
+  text-decoration: none;
 }
-.pub-authors {
-  margin: 0 0 8px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: #64748b;
+.pub-title a:hover {
+  color: #2563eb;
+  text-decoration: underline;
 }
 .pub-summary {
   margin: 0 0 10px;
-  font-size: 13.5px;
+  font-size: 13.2px;
   line-height: 1.5;
   color: #475569;
 }
@@ -205,7 +263,7 @@ permalink: /labs/
 }
 .pub-link {
   display: inline-block;
-  font-size: 12.5px;
+  font-size: 12.2px;
   font-weight: 500;
   padding: 2px 9px;
   border-radius: 6px;
@@ -219,33 +277,33 @@ permalink: /labs/
   background: #f1f5f9;
 }
 
-@media (max-width: 780px) {
+@media (max-width: 820px) {
   .game-card, .pub-card {
     grid-template-columns: 1fr;
   }
   .game-thumb, .pub-thumb {
     width: 100%;
-    height: 120px;
+    height: 112px;
   }
-  .game-links {
+  .game-papers {
     border-left: none;
     border-top: 1px solid #e2e8f0;
     padding-left: 0;
-    padding-top: 12px;
+    padding-top: 14px;
   }
 }
 </style>
 
 <p class="labs-intro">
-  Interactive mathematical games, simulators, preprints, and machine-checked Lean 4 formalizations. For peer-reviewed ML and healthcare publications, see <a href="{{ "/publications/" | relative_url }}">Publications</a>; for remote physical-instrument experiments, see <a href="{{ "/experiments/" | relative_url }}">Experiments</a>.
+  Interactive mathematical games, simulators, preprints, and machine-checked Lean 4 formalizations.
 </p>
 
 <div class="labs-list">
 
   <!-- ReduceIt -->
   <article class="game-card">
-    <a class="game-thumb" href="/games/reduce-it/" aria-label="Play ReduceIt">
-      <svg width="118" height="92" viewBox="0 0 134 102" aria-hidden="true">
+    <a class="game-thumb" href="{{ "/games/reduce-it/" | relative_url }}" aria-label="Play ReduceIt">
+      <svg viewBox="0 0 134 102" aria-hidden="true">
         <polygon points="36,22 98,22 67,78" fill="none" stroke="#334155" stroke-width="2.6"/>
         <line x1="67" y1="44" x2="36" y2="22" stroke="#00b894" stroke-width="2.4" stroke-dasharray="4 3"/>
         <line x1="67" y1="44" x2="98" y2="22" stroke="#00b894" stroke-width="2.4" stroke-dasharray="4 3"/>
@@ -257,37 +315,49 @@ permalink: /labs/
       </svg>
     </a>
     <div class="game-main">
-      <h3><a href="/games/reduce-it/">ReduceIt</a></h3>
-      <p>Planar graph reduction puzzle inspired by electrical resistor networks. Reduce each undirected graph to zero vertices using Dead-end, Series, Wye&ndash;Delta, and Delta&ndash;Wye transformations.</p>
-      <div class="game-pills">
-        <span class="game-pill">100 Planar Puzzles</span>
-        <span class="game-pill">Quantum &amp; 2P Variants</span>
-        <span class="game-pill">Lean 4</span>
-      </div>
+      <h3><a href="{{ "/games/reduce-it/" | relative_url }}">ReduceIt</a></h3>
+      <p>Planar graph reduction puzzle inspired by electrical resistor networks. Reduce each undirected graph to zero vertices using Dead-end, Series, Wye&ndash;Delta, and Delta&ndash;Wye moves.</p>
       <div class="game-play-row">
-        <a class="game-play-btn" href="/games/reduce-it/">Play ReduceIt &rarr;</a>
-        <a class="game-play-btn indigo" href="/games/reduce-it/quantum.html">Quantum &rarr;</a>
-        <a class="game-play-btn emerald" href="/games/reduce-it/nim.html">Two-Player &rarr;</a>
+        <a class="game-play-btn" href="{{ "/games/reduce-it/" | relative_url }}">Play ReduceIt &rarr;</a>
+        <a class="game-play-btn indigo" href="{{ "/games/reduce-it/quantum.html" | relative_url }}">Quantum &rarr;</a>
+        <a class="game-play-btn emerald" href="{{ "/games/reduce-it/nim.html" | relative_url }}">Two-Player &rarr;</a>
+      </div>
+      <div class="game-resources">
+        <div><a href="{{ "/games/reduce-it/tutorial.html" | relative_url }}">Visual Math Textbook</a> <span class="game-meta">&middot; 7 chapters</span></div>
+        <div><a href="https://github.com/AshishBora/reduce-it-lean">Lean 4 Formalization</a></div>
       </div>
     </div>
-    <aside class="game-links">
-      <div class="game-links-heading">Papers &amp; Formal Proofs</div>
-      <ul>
-        <li><a href="/games/reduce-it/tutorial.html">Visual Math Textbook</a> <span class="game-meta">&middot; 7 chapters</span></li>
-        <li><a href="https://github.com/AshishBora/reduce-it-lean">Lean 4 Formalization</a> <span class="game-meta">&middot; 41 modules, 0 sorrys</span></li>
-        <li><a href="/assets/reduce-it/electroid-planarity-threshold.pdf">P1: Planarity &amp; Genus Thresholds</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.04231v2">Hexagon</a></span></li>
-        <li><a href="/assets/reduce-it/mod2-ydelta-ancilla.pdf">P2: Pauli-Y &amp; Ancilla Unlocking</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.04601v1">Hexagon</a></span></li>
-        <li><a href="/assets/reduce-it/surface-apex-ydelta.pdf">P3: Toroidal Annular Slice Y&ndash;&Delta; &amp; 1-Apex</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.04628v3">Hexagon</a></span></li>
-        <li><a href="/assets/reduce-it/feynman-delta-yy.pdf">P4: 6D &phi;&sup3; Feynman &Delta;&ndash;YY</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.04631v1">Hexagon</a></span></li>
-        <li><a href="/assets/reduce-it/ydelta-complexity-treewidth.pdf">P5: Optimal Y&ndash;&Delta; &amp; Treewidth</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.04636v1">Hexagon</a></span></li>
+    <div class="game-papers">
+      <ul class="game-papers-list">
+        <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/reduce-it/electroid-planarity-threshold.pdf" | relative_url }}">At what exact size do tangled networks become impossible to untangle with triangle&ndash;star moves?</a></div>
+          <p class="game-paper-summary">Every planar network&mdash;and even every 5-vertex non-planar network&mdash;reduces to a single point under electrical series, parallel, and Y&ndash;&Delta; moves. We proved that 6 vertices is the exact threshold: the 6-vertex bipartite graph <em>K</em><sub>3,3</sub> and its higher-genus cousins form permanent obstructions. <span class="game-paper-inline-links"><a href="{{ "/assets/reduce-it/electroid-planarity-threshold.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.04231v2">Hexagon</a></span></p>
+        </li>
+        <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/reduce-it/mod2-ydelta-ancilla.pdf" | relative_url }}">Can a single temporary helper wire unlock a frozen quantum-parity graph?</a></div>
+          <p class="game-paper-summary">Under mod-2 (Pauli-Y) quantum-circuit rules, many simple graphs freeze with no legal moves remaining. We proved exact algebraic parity invariants separating permanently frozen graphs from those that a single temporary ancilla vertex immediately unlocks. <span class="game-paper-inline-links"><a href="{{ "/assets/reduce-it/mod2-ydelta-ancilla.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.04601v1">Hexagon</a></span></p>
+        </li>
+        <li class="game-paper-item extra-paper">
+          <div class="game-paper-title"><a href="{{ "/assets/reduce-it/surface-apex-ydelta.pdf" | relative_url }}">What happens when you try to reduce networks embedded on a torus instead of the plane?</a></div>
+          <p class="game-paper-summary">Embedding a network on a torus lets edges wrap around the handle, defeating standard planar reductions. We characterized exact toroidal annular-slice obstructions and proved how adding a single apex vertex controls reducibility. <span class="game-paper-inline-links"><a href="{{ "/assets/reduce-it/surface-apex-ydelta.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.04628v3">Hexagon</a></span></p>
+        </li>
+        <li class="game-paper-item extra-paper">
+          <div class="game-paper-title"><a href="{{ "/assets/reduce-it/feynman-delta-yy.pdf" | relative_url }}">Do triangle&ndash;star moves also simplify particle-physics Feynman diagrams in 6 dimensions?</a></div>
+          <p class="game-paper-summary">In 6D &phi;&sup3; quantum field theory, Feynman diagrams transform under a cubic analogue of Y&ndash;&Delta; moves called &Delta;&ndash;YY swaps. We formalized exact algebraic identities and reduction obstructions governing when these diagrams simplify. <span class="game-paper-inline-links"><a href="{{ "/assets/reduce-it/feynman-delta-yy.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.04631v1">Hexagon</a></span></p>
+        </li>
+        <li class="game-paper-item extra-paper">
+          <div class="game-paper-title"><a href="{{ "/assets/reduce-it/ydelta-complexity-treewidth.pdf" | relative_url }}">How many moves does it take to reduce a planar network&mdash;and does treewidth control the cost?</a></div>
+          <p class="game-paper-summary">While every planar network is reducible, bounding the shortest reduction sequence is subtle. We established sharp links between Y&ndash;&Delta; reduction length and treewidth, including a degree-4 local move guaranteed to decrease edge count strictly. <span class="game-paper-inline-links"><a href="{{ "/assets/reduce-it/ydelta-complexity-treewidth.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.04636v1">Hexagon</a></span></p>
+        </li>
       </ul>
-    </aside>
+      <button type="button" class="papers-more-btn" data-more-label="Show 3 more papers" data-less-label="Show fewer">Show 3 more papers</button>
+    </div>
   </article>
 
   <!-- Sprouts -->
   <article class="game-card">
-    <a class="game-thumb" href="/games/sprouts/" aria-label="Play Sprouts">
-      <svg width="118" height="92" viewBox="0 0 134 102" aria-hidden="true">
+    <a class="game-thumb" href="{{ "/games/sprouts/" | relative_url }}" aria-label="Play Sprouts">
+      <svg viewBox="0 0 134 102" aria-hidden="true">
         <path d="M 30 56 C 14 14, 72 8, 68 46" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
         <path d="M 68 46 C 65 76, 118 82, 104 42" fill="none" stroke="#e11d48" stroke-width="3" stroke-linecap="round"/>
         <path d="M 30 56 C 42 94, 92 94, 104 42" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
@@ -299,32 +369,46 @@ permalink: /labs/
       </svg>
     </a>
     <div class="game-main">
-      <h3><a href="/games/sprouts/">Sprouts</a></h3>
+      <h3><a href="{{ "/games/sprouts/" | relative_url }}">Sprouts</a></h3>
       <p>Conway &amp; Paterson's topological paper-and-pencil game. Draw non-crossing curves between live spots and add a new spot along each curve (at most 3 lines per spot).</p>
-      <div class="game-pills">
-        <span class="game-pill">1P vs AI &amp; 2P</span>
-        <span class="game-pill">Normal &amp; Mis&egrave;re</span>
-        <span class="game-pill">Lean 4</span>
+      <div class="game-play-row">
+        <a class="game-play-btn teal" href="{{ "/games/sprouts/" | relative_url }}">Play Sprouts &rarr;</a>
       </div>
-      <a class="game-play-btn teal" href="/games/sprouts/">Play Sprouts &rarr;</a>
+      <div class="game-resources">
+        <div><a href="https://github.com/AshishBora/sprouts-lean">Lean 4 Formalization</a></div>
+      </div>
     </div>
-    <aside class="game-links">
-      <div class="game-links-heading">Papers &amp; Formal Proofs</div>
-      <ul>
-        <li><a href="https://github.com/AshishBora/sprouts-lean">Lean 4 Formalization</a> <span class="game-meta">&middot; 15 modules, 108 theorems</span></li>
-        <li><a href="/assets/sprouts/extremal-ksprouts-brussels.pdf">P1: Extremal (k,d)-Sprouts &amp; Surface Brussels</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.06820v1">Hexagon</a></span></li>
-        <li><a href="/assets/sprouts/surface-sprouts-limit-genus.pdf">P2: Surface Sprouts Limit Genus</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.06821v2">Hexagon</a></span></li>
-        <li><a href="/assets/sprouts/chains-fk-period3.pdf">P3: Length-3/2 Chains &amp; F<sub>k</sub> Period-3</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.06822v2">Hexagon</a></span></li>
-        <li><a href="/assets/sprouts/surface-sprouts-pspace.pdf">P4: PSPACE-Completeness of Surface Sprouts</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.06815v2">Hexagon</a></span></li>
-        <li><a href="/assets/sprouts/verified-sprouts-solver.pdf">P5: Machine-Verified Sprouts Checker</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.06935v1">Hexagon</a></span></li>
+    <div class="game-papers">
+      <ul class="game-papers-list">
+        <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/sprouts/verified-sprouts-solver.pdf" | relative_url }}">Can a proof assistant verify who wins planar Sprouts without trusting any external search program?</a></div>
+          <p class="game-paper-summary">Historically, Sprouts outcomes depended on large unverified C++ search trees. We built a zero-trust certificate checker inside Lean 4's kernel that verifies exact Normal (<em>n</em> &le; 7) and Mis&egrave;re (<em>n</em> &le; 5) Sprouts winners directly from first principles. <span class="game-paper-inline-links"><a href="{{ "/assets/sprouts/verified-sprouts-solver.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06935v1">Hexagon</a></span></p>
+        </li>
+        <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/sprouts/extremal-ksprouts-brussels.pdf" | relative_url }}">How long can a game of Sprouts last if you change the spot degree or play on curved surfaces?</a></div>
+          <p class="game-paper-summary">Standard 3-line planar Sprouts always terminates between 2<em>n</em> and 3<em>n</em>&minus;1 moves. We proved exact minimum and maximum move-length formulas for generalized (<em>k</em>,<em>d</em>)-Sprouts and Surface Brussels Sprouts across arbitrary surfaces. <span class="game-paper-inline-links"><a href="{{ "/assets/sprouts/extremal-ksprouts-brussels.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06820v1">Hexagon</a></span></p>
+        </li>
+        <li class="game-paper-item extra-paper">
+          <div class="game-paper-title"><a href="{{ "/assets/sprouts/surface-sprouts-limit-genus.pdf" | relative_url }}">If you add enough handles to the playing surface, do Sprouts outcomes stabilize?</a></div>
+          <p class="game-paper-summary">It was natural to expect that giving players arbitrarily high genus would make Sprouts outcomes settle into a simple asymptotic regime. We disproved naive limit-genus conjectures with explicit orientable surface counterexamples. <span class="game-paper-inline-links"><a href="{{ "/assets/sprouts/surface-sprouts-limit-genus.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06821v2">Hexagon</a></span></p>
+        </li>
+        <li class="game-paper-item extra-paper">
+          <div class="game-paper-title"><a href="{{ "/assets/sprouts/chains-fk-period3.pdf" | relative_url }}">Do long chains of Sprouts spots repeat in a hidden period-3 winning rhythm?</a></div>
+          <p class="game-paper-summary">In combinatorial game theory, periodic Sprague&ndash;Grundy ("nimber") sequences solve arbitrarily large positions at once. We proved exact period-3 nimber behavior for length-3/2 chain families through <em>F</em><sub>30</sub>. <span class="game-paper-inline-links"><a href="{{ "/assets/sprouts/chains-fk-period3.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06822v2">Hexagon</a></span></p>
+        </li>
+        <li class="game-paper-item extra-paper">
+          <div class="game-paper-title"><a href="{{ "/assets/sprouts/surface-sprouts-pspace.pdf" | relative_url }}">How hard is it computationally to decide who wins Surface Sprouts?</a></div>
+          <p class="game-paper-summary">We proved that determining the winner of Surface (<em>k</em>,1)-Sprouts is PSPACE-complete, placing it in the same complexity class as generalized chess and Go. <span class="game-paper-inline-links"><a href="{{ "/assets/sprouts/surface-sprouts-pspace.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06815v2">Hexagon</a></span></p>
+        </li>
       </ul>
-    </aside>
+      <button type="button" class="papers-more-btn" data-more-label="Show 3 more papers" data-less-label="Show fewer">Show 3 more papers</button>
+    </div>
   </article>
 
   <!-- Pursuit-Evasion -->
   <article class="game-card">
-    <a class="game-thumb" href="/games/pursuit-evasion/" aria-label="Play Pursuit-Evasion">
-      <svg width="118" height="92" viewBox="0 0 134 102" aria-hidden="true">
+    <a class="game-thumb" href="{{ "/games/pursuit-evasion/" | relative_url }}" aria-label="Play Pursuit-Evasion">
+      <svg viewBox="0 0 134 102" aria-hidden="true">
         <line x1="67" y1="16" x2="104" y2="42" stroke="#94a3b8" stroke-width="2.2"/>
         <line x1="104" y1="42" x2="90" y2="84" stroke="#94a3b8" stroke-width="2.2"/>
         <line x1="90" y1="84" x2="44" y2="84" stroke="#94a3b8" stroke-width="2.2"/>
@@ -344,32 +428,46 @@ permalink: /labs/
       </svg>
     </a>
     <div class="game-main">
-      <h3><a href="/games/pursuit-evasion/">Pursuit&ndash;Evasion (Cops &amp; Robbers)</a></h3>
+      <h3><a href="{{ "/games/pursuit-evasion/" | relative_url }}">Pursuit&ndash;Evasion (Cops &amp; Robbers)</a></h3>
       <p>Graph-theoretic pursuit&ndash;evasion simulator with exact retrograde minimax AI across curated graphs and variants including Fast Robber, Helicopter Cops, Fog of War, and Hunter &amp; Rabbit.</p>
-      <div class="game-pills">
-        <span class="game-pill">Exact Minimax AI</span>
-        <span class="game-pill">Custom Graph Editor</span>
-        <span class="game-pill">Lean 4</span>
+      <div class="game-play-row">
+        <a class="game-play-btn indigo" href="{{ "/games/pursuit-evasion/" | relative_url }}">Play Pursuit&ndash;Evasion &rarr;</a>
       </div>
-      <a class="game-play-btn indigo" href="/games/pursuit-evasion/">Play Pursuit&ndash;Evasion &rarr;</a>
+      <div class="game-resources">
+        <div><a href="https://github.com/AshishBora/pursuit-evasion-lean">Lean 4 Formalization</a></div>
+      </div>
     </div>
-    <aside class="game-links">
-      <div class="game-links-heading">Papers &amp; Formal Proofs</div>
-      <ul>
-        <li><a href="https://github.com/AshishBora/pursuit-evasion-lean">Lean 4 Formalization</a> <span class="game-meta">&middot; 22 modules, 111 theorems</span></li>
-        <li><a href="/assets/pursuit-evasion/digraph-capture-time.pdf">P1: Extremal Directed Capture Time</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.06930v2">Hexagon</a></span></li>
-        <li><a href="/assets/pursuit-evasion/damage-number-spectrum.pdf">P2: Damage&ndash;Capture Spectrum</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.06931v1">Hexagon</a></span></li>
-        <li><a href="/assets/pursuit-evasion/sharp-damage-bounds.pdf">P3: Sharp Cop-Win Damage Bounds</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.06933v2">Hexagon</a></span></li>
-        <li><a href="/assets/pursuit-evasion/surrounding-planar-6v7.pdf">P4: Surrounding Cops &amp; Robbers</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.06934v2">Hexagon</a></span></li>
-        <li><a href="/assets/pursuit-evasion/hunter-rabbit-capture-time.pdf">P5: Multi-Hunter Capture Time</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.08726v1">Hexagon</a></span></li>
+    <div class="game-papers">
+      <ul class="game-papers-list">
+        <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/pursuit-evasion/hunter-rabbit-capture-time.pdf" | relative_url }}">In "Fox in a Hole," how fast can multiple hunters catch an invisible fox that must move every night?</a></div>
+          <p class="game-paper-summary">With one hunter on an <em>n</em>-hole path, capture takes 2<em>n</em>&minus;4 rounds and leaf vertices can always be pruned. We proved exact multi-hunter capture-time formulas for paths, cycles (exposing a mod-4 parity gap at <em>k</em>=2), and caterpillars&mdash;and showed that leaf-pruning fails for every <em>k</em> &ge; 2. <span class="game-paper-inline-links"><a href="{{ "/assets/pursuit-evasion/hunter-rabbit-capture-time.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.08726v1">Hexagon</a></span></p>
+        </li>
+        <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/pursuit-evasion/surrounding-planar-6v7.pdf" | relative_url }}">How many cops does it take to completely surround a robber on a planar map&mdash;6 or 7?</a></div>
+          <p class="game-paper-summary">In Surrounding Cops &amp; Robbers, cops must occupy every neighbor of the robber simultaneously. We constructed an explicit 24-vertex planar graph requiring 6 cops and analyzed the sharp 6-vs-7 planar threshold. <span class="game-paper-inline-links"><a href="{{ "/assets/pursuit-evasion/surrounding-planar-6v7.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06934v2">Hexagon</a></span></p>
+        </li>
+        <li class="game-paper-item extra-paper">
+          <div class="game-paper-title"><a href="{{ "/assets/pursuit-evasion/digraph-capture-time.pdf" | relative_url }}">How long can a robber stall on a map made entirely of one-way streets?</a></div>
+          <p class="game-paper-summary">Replacing two-way roads with directed edges sharply alters worst-case chase lengths. We proved extremal capture-time bounds for both directed and oriented cop-win graphs. <span class="game-paper-inline-links"><a href="{{ "/assets/pursuit-evasion/digraph-capture-time.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06930v2">Hexagon</a></span></p>
+        </li>
+        <li class="game-paper-item extra-paper">
+          <div class="game-paper-title"><a href="{{ "/assets/pursuit-evasion/damage-number-spectrum.pdf" | relative_url }}">Even when the cop is guaranteed to win, how much of the graph can the robber vandalize first?</a></div>
+          <p class="game-paper-summary">Measuring the distinct vertices a robber visits ("damage number") before capture creates a subtle trade-off with capture time. We mapped the exact damage&ndash;capture spectrum and resolved Cox &amp; Sanaei's open Problem 6.1. <span class="game-paper-inline-links"><a href="{{ "/assets/pursuit-evasion/damage-number-spectrum.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06931v1">Hexagon</a></span></p>
+        </li>
+        <li class="game-paper-item extra-paper">
+          <div class="game-paper-title"><a href="{{ "/assets/pursuit-evasion/sharp-damage-bounds.pdf" | relative_url }}">Do "double-fan" graphs really maximize robber damage on single-cop maps?</a></div>
+          <p class="game-paper-summary">Double-fan graphs were conjectured to achieve the worst-case damage number on cop-win graphs. We refuted the double-fan conjecture and proved tighter upper and lower damage bounds. <span class="game-paper-inline-links"><a href="{{ "/assets/pursuit-evasion/sharp-damage-bounds.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06933v2">Hexagon</a></span></p>
+        </li>
       </ul>
-    </aside>
+      <button type="button" class="papers-more-btn" data-more-label="Show 3 more papers" data-less-label="Show fewer">Show 3 more papers</button>
+    </div>
   </article>
 
   <!-- Dynamical Billiards -->
   <article class="game-card">
-    <a class="game-thumb" href="/games/dynamical-billiards/" aria-label="Launch Dynamical Billiards">
-      <svg width="118" height="92" viewBox="0 0 134 102" aria-hidden="true">
+    <a class="game-thumb" href="{{ "/games/dynamical-billiards/" | relative_url }}" aria-label="Launch Dynamical Billiards">
+      <svg viewBox="0 0 134 102" aria-hidden="true">
         <ellipse cx="67" cy="51" rx="54" ry="37" fill="#ffffff" stroke="#1e293b" stroke-width="2.4"/>
         <ellipse cx="67" cy="51" rx="34" ry="20" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="3 3"/>
         <polyline points="20,34 86,16 116,66 44,85 20,34" fill="none" stroke="#0f766e" stroke-width="2.1" stroke-linejoin="round"/>
@@ -379,30 +477,38 @@ permalink: /labs/
       </svg>
     </a>
     <div class="game-main">
-      <h3><a href="/games/dynamical-billiards/">Dynamical Billiards</a></h3>
+      <h3><a href="{{ "/games/dynamical-billiards/" | relative_url }}">Dynamical Billiards</a></h3>
       <p>Interactive Hamiltonian billiards simulator &amp; puzzle lab. Explore integrable caustics, chaotic dispersion (Sinai, Stadium, Mushroom), polygonal open problems, magnetic orbits, and live Poincar&eacute; sections.</p>
-      <div class="game-pills">
-        <span class="game-pill">9 Table Classes</span>
-        <span class="game-pill">Live Poincar&eacute; Section</span>
-        <span class="game-pill">Lean 4</span>
+      <div class="game-play-row">
+        <a class="game-play-btn emerald" href="{{ "/games/dynamical-billiards/" | relative_url }}">Launch Billiards Lab &rarr;</a>
       </div>
-      <a class="game-play-btn emerald" href="/games/dynamical-billiards/">Launch Billiards Lab &rarr;</a>
+      <div class="game-resources">
+        <div><a href="https://github.com/AshishBora/billiards-lean">Lean 4 Formalization</a></div>
+      </div>
     </div>
-    <aside class="game-links">
-      <div class="game-links-heading">Papers &amp; Formal Proofs</div>
-      <ul>
-        <li><a href="https://github.com/AshishBora/billiards-lean">Lean 4 Formalization</a> <span class="game-meta">&middot; 17 modules, 81 theorems</span></li>
-        <li><a href="/assets/billiards/toric-refraction-billiards.pdf">P1: Toric Refraction Billiards</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.06817v1">Hexagon</a></span></li>
-        <li><a href="/assets/billiards/grid-polygon-billiards.pdf">P2: All-Genera Grid-Polygon Billiards</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.06819v1">Hexagon</a></span></li>
-        <li><a href="/assets/billiards/rational-no-slip-billiards.pdf">P3: Rational No-Slip Billiards &amp; ADE Groups</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.08348v2">Hexagon</a></span></li>
+    <div class="game-papers">
+      <ul class="game-papers-list">
+        <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/billiards/rational-no-slip-billiards.pdf" | relative_url }}">When does a rough, spinning billiard ball lock into a finite symmetry group instead of wandering forever?</a></div>
+          <p class="game-paper-summary">When friction couples spin and bounce (no-slip billiards), rational two-wall corners collapse strictly to periods 2 or 3, and parallel strips close over &#x211A; iff mass ratio &gamma; &isin; {1/3, 1, 3}. Across all regular <em>N</em>-gons and all real &gamma; &gt; 0, the velocity group is finite in exactly 7 cases&mdash;including two physical icosahedral (<em>A</em><sub>5</sub>) tables. <span class="game-paper-inline-links"><a href="{{ "/assets/billiards/rational-no-slip-billiards.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.08348v2">Hexagon</a></span></p>
+        </li>
+        <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/billiards/toric-refraction-billiards.pdf" | relative_url }}">Can a single hub vertex force combinatorial refraction billiards to wind around a torus?</a></div>
+          <p class="game-paper-summary">Two 2025 conjectures by Defant &amp; Liu predicted when refractive toric promotion stays contractible vs. winds non-trivially. We disproved both conjectures using an infinite family for <em>m</em> &ge; 5 and a minimal 7-vertex spider tree with a 132-step non-contractible orbit. <span class="game-paper-inline-links"><a href="{{ "/assets/billiards/toric-refraction-billiards.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06817v1">Hexagon</a></span></p>
+        </li>
+        <li class="game-paper-item extra-paper">
+          <div class="game-paper-title"><a href="{{ "/assets/billiards/grid-polygon-billiards.pdf" | relative_url }}">How many closed 45&deg; billiard loops can live inside a grid polygon with arbitrarily many holes?</a></div>
+          <p class="game-paper-summary">Grid polygons with holes define higher-genus translation surfaces for 45&deg; billiard beams. We proved exact all-genera loop-count and parity theorems settling open conjectures on grid-polygon billiards. <span class="game-paper-inline-links"><a href="{{ "/assets/billiards/grid-polygon-billiards.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06819v1">Hexagon</a></span></p>
+        </li>
       </ul>
-    </aside>
+      <button type="button" class="papers-more-btn" data-more-label="Show 1 more paper" data-less-label="Show fewer">Show 1 more paper</button>
+    </div>
   </article>
 
   <!-- Steiner Tree Simulator -->
   <article class="game-card">
-    <a class="game-thumb" href="/games/steiner-tree/" aria-label="Launch Steiner Tree Simulator">
-      <svg width="118" height="92" viewBox="0 0 134 102" aria-hidden="true">
+    <a class="game-thumb" href="{{ "/games/steiner-tree/" | relative_url }}" aria-label="Launch Steiner Tree Simulator">
+      <svg viewBox="0 0 134 102" aria-hidden="true">
         <rect x="6" y="6" width="122" height="90" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
         <line x1="26" y1="24" x2="108" y2="24" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3"/>
         <line x1="26" y1="24" x2="26" y2="78" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3"/>
@@ -421,30 +527,38 @@ permalink: /labs/
       </svg>
     </a>
     <div class="game-main">
-      <h3><a href="/games/steiner-tree/">Steiner Tree Simulator</a></h3>
-      <p>Interactive Euclidean (<em>L</em><sub>2</sub>) and Rectilinear (<em>L</em><sub>1</sub>) Steiner minimum tree lab with live 120&deg; Fermat&ndash;Torricelli junctions, Hanan-grid networks, and MST ratio readouts.</p>
-      <div class="game-pills">
-        <span class="game-pill">Euclidean L2 &amp; Rectilinear L1</span>
-        <span class="game-pill">8 Presets</span>
-        <span class="game-pill">Lean 4</span>
+      <h3><a href="{{ "/games/steiner-tree/" | relative_url }}">Steiner Tree Simulator</a></h3>
+      <p>Interactive 2D and rotatable 3D Euclidean (<em>L</em><sub>2</sub>) and Rectilinear (<em>L</em><sub>1</sub>) Steiner minimum tree lab with live 120&deg; Fermat&ndash;Torricelli junctions, Hanan-grid networks, and MST ratio readouts.</p>
+      <div class="game-play-row">
+        <a class="game-play-btn" href="{{ "/games/steiner-tree/" | relative_url }}">Launch Steiner Lab &rarr;</a>
       </div>
-      <a class="game-play-btn" href="/games/steiner-tree/">Launch Steiner Lab &rarr;</a>
+      <div class="game-resources">
+        <div><a href="https://github.com/AshishBora/steiner-tree-lean">Lean 4 Formalization</a></div>
+      </div>
     </div>
-    <aside class="game-links">
-      <div class="game-links-heading">Papers &amp; Formal Proofs</div>
-      <ul>
-        <li><a href="https://github.com/AshishBora/steiner-tree-lean">Lean 4 Formalization</a> <span class="game-meta">&middot; 7 modules, 27 theorems</span></li>
-        <li><a href="/assets/steiner-tree/steiner-3d-euclidean.pdf">P1: Algebraic Bounds on 3D Euclidean Steiner Ratio</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.08715v1">Hexagon</a></span></li>
-        <li><a href="/assets/steiner-tree/steiner-3d-rectilinear.pdf">P2: Higher-Dimensional Hanan Grids &amp; Rectilinear Ratios</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.08716v2">Hexagon</a></span></li>
-        <li><a href="/assets/steiner-tree/necessary-steiner-points-grid.pdf">P3: Necessary Steiner Points on Bounded Integer Grids</a> <span class="game-meta">&middot; <a href="https://hexagonmath.org/2612.08840v1">Hexagon</a></span></li>
+    <div class="game-papers">
+      <ul class="game-papers-list">
+        <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/steiner-tree/steiner-3d-euclidean.pdf" | relative_url }}">How much shorter can a 3D network get by adding junctions&mdash;and is the tetrahedral "sausage" unbeatable?</a></div>
+          <p class="game-paper-summary">The 3D Euclidean Steiner ratio remains open in [0.670, 0.784]. Using a trigonometry-free integer helix recurrence, we proved the exact Boerdijk&ndash;Coxeter 3-sausage upper bound (3&radic;3+&radic;7)/10 &approx; 0.78419, verified it is the unique minimizer across 1.5M 3D helices, and tightened the 4-point lower bound. <span class="game-paper-inline-links"><a href="{{ "/assets/steiner-tree/steiner-3d-euclidean.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.08715v1">Hexagon</a></span></p>
+        </li>
+        <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/steiner-tree/steiner-3d-rectilinear.pdf" | relative_url }}">In 3D and higher-dimensional Manhattan routing, when does the exact Steiner ratio lock to <em>n</em>/(2<em>n</em>&minus;2)?</a></div>
+          <p class="game-paper-summary">Under <em>L</em><sub>1</sub> distance, Graham &amp; Hwang's 50-year-old conjecture predicts ratio <em>d</em>/(2<em>d</em>&minus;1) in <em>d</em> dimensions (3/5 in 3D). We formalized the <em>d</em>-dimensional Hanan Grid core and proved the exact fixed-terminal ratio <em>n</em>/(2<em>n</em>&minus;2) for all 2 &le; <em>n</em> &le; 2<em>d</em>. <span class="game-paper-inline-links"><a href="{{ "/assets/steiner-tree/steiner-3d-rectilinear.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.08716v2">Hexagon</a></span></p>
+        </li>
+        <li class="game-paper-item extra-paper">
+          <div class="game-paper-title"><a href="{{ "/assets/steiner-tree/necessary-steiner-points-grid.pdf" | relative_url }}">How many junction points can you be forced to use on an <em>M</em> &times; <em>M</em> integer grid?</a></div>
+          <p class="game-paper-summary">Every optimal Manhattan tree on <em>n</em> terminals uses at most <em>n</em>&minus;2 Steiner points, but how many can be strictly unavoidable on a bounded grid? We proved universal <em>d</em>-dimensional parity-deficit bounds, exact values <em>S</em>(2,2)=0 and <em>S</em>(3,2)=2, and a star-comb construction forcing at least <em>M</em>&sup2;/6 &minus; <em>O</em>(<em>M</em>) unavoidable Steiner points. <span class="game-paper-inline-links"><a href="{{ "/assets/steiner-tree/necessary-steiner-points-grid.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.08840v1">Hexagon</a></span></p>
+        </li>
       </ul>
-    </aside>
+      <button type="button" class="papers-more-btn" data-more-label="Show 1 more paper" data-less-label="Show fewer">Show 1 more paper</button>
+    </div>
   </article>
 
   <!-- Lights Out Lab -->
   <article class="game-card">
-    <a class="game-thumb" href="/games/lights-out/" aria-label="Launch Lights Out Lab">
-      <svg width="118" height="92" viewBox="0 0 134 102" aria-hidden="true">
+    <a class="game-thumb" href="{{ "/games/lights-out/" | relative_url }}" aria-label="Launch Lights Out Lab">
+      <svg viewBox="0 0 134 102" aria-hidden="true">
         <rect x="6" y="6" width="122" height="90" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.4"/>
         <rect x="27" y="15" width="22" height="20" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
         <rect x="56" y="15" width="22" height="20" rx="4" fill="#facc15" stroke="#fde047" stroke-width="1.4"/>
@@ -458,24 +572,23 @@ permalink: /labs/
       </svg>
     </a>
     <div class="game-main">
-      <h3><a href="/games/lights-out/">Lights Out Lab</a></h3>
+      <h3><a href="{{ "/games/lights-out/" | relative_url }}">Lights Out Lab</a></h3>
       <p>Multi-variant Lights Out simulator with exact <strong>F</strong><sub>2</sub>, <strong>Z</strong><sub>3</sub>, and <strong>Z</strong><sub>4</sub> (Smith Normal Form) solvers, interactive Quiet Patterns (ker <em>A</em>) basis visualizer, Lit-Only &sigma;<sup>+</sup>-game BFS solver, Torus &amp; Hex topologies, and custom wall carving.</p>
-      <div class="game-pills">
-        <span class="game-pill">F&#x2082; / Z&#x2083; / Z&#x2084; Solver</span>
-        <span class="game-pill">Quiet Patterns</span>
-        <span class="game-pill">Hex &amp; Torus</span>
+      <div class="game-play-row">
+        <a class="game-play-btn" href="{{ "/games/lights-out/" | relative_url }}">Launch Lights Out Lab &rarr;</a>
       </div>
-      <a class="game-play-btn" href="/games/lights-out/">Launch Lights Out Lab &rarr;</a>
+      <div class="game-resources">
+        <div><a href="https://github.com/AshishBora/lights-out-lean">Lean 4 Formalization</a></div>
+      </div>
     </div>
-    <aside class="game-links">
-      <div class="game-links-heading">Papers &amp; Formal Proofs</div>
-      <ul>
-        <li><a href="https://github.com/AshishBora/lights-out-lean">Lean 4 Formalization</a> <span class="game-meta">&middot; 6 modules, 10 headline theorems, 0 sorrys</span></li>
-        <li><a href="/assets/lights-out/modular-sutner-obstructions.pdf">P1: Modular Sutner Obstructions &amp; Minimal Counterexamples</a> <span class="game-meta">&middot; 7 pp. &middot; <a href="https://hexagonmath.org/2612.08886v2">Hexagon</a></span></li>
-        <li><a href="https://en.wikipedia.org/wiki/Lights_Out_(game)">Wikipedia: Lights Out</a> <span class="game-meta">&middot; Linear algebra &amp; Sutner&rsquo;s theorem</span></li>
-        <li><a href="https://www.jaapsch.net/puzzles/lightsol.htm">Jaap&rsquo;s Puzzle Page</a> <span class="game-meta">&middot; Variations &amp; mathematics</span></li>
+    <div class="game-papers">
+      <ul class="game-papers-list">
+        <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/lights-out/modular-sutner-obstructions.pdf" | relative_url }}">Classic on/off Lights Out is always solvable from All-On&mdash;what is the smallest board that breaks with <em>k</em> &ge; 3 colors?</a></div>
+          <p class="game-paper-summary">Sutner's 1989 theorem guarantees every 2-state graph is solvable from All-On, but modular (mod <em>k</em>) boards can fail. Checking all 1,096 graphs on <em>n</em> &le; 5 in Lean 4's kernel, we proved the smallest unsolvable graph has 4 vertices when 3|<em>k</em> (<em>C</em><sub>4</sub>), 5 when 3&#8740;<em>k</em> and 5|<em>k</em> (<em>K</em><sub>2,3</sub>), and 6 otherwise&mdash;witnessed by a single 6-vertex tree <em>S</em><sub>2,2</sub> that fails for every <em>k</em> &ge; 3 simultaneously. <span class="game-paper-inline-links"><a href="{{ "/assets/lights-out/modular-sutner-obstructions.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.08886v2">Hexagon</a></span></p>
+        </li>
       </ul>
-    </aside>
+    </div>
   </article>
 
   <!-- Counting Monotonic Subsequences in a Data Stream -->
@@ -500,17 +613,31 @@ permalink: /labs/
     </div>
     <div class="pub-body">
       <div class="pub-header">
-        <h3 class="pub-title">Counting Monotonic Subsequences in a Data Stream</h3>
-        <span class="pub-venue">Hexagon 2026</span>
+        <h3 class="pub-title"><a href="{{ "/assets/projects/cc/streaming_barriers_k3.pdf" | relative_url }}">Why is approximating 3-element decreasing patterns in a data stream fundamentally harder than counting 2-element inversions?</a></h3>
       </div>
-      <p class="pub-summary">Studies streaming space complexity and communication lower bounds for counting <em>k</em>-length monotonic subsequences, establishing &Omega;(<em>n</em>) exact lower bounds and barriers for <em>k</em> &ge; 3 approximation, paired with a Lean 4 formalization.</p>
+      <p class="pub-summary">Sublinear approximation of 2-element inversions relies on the Diaconis&ndash;Graham inequality comparing inversions to Spearman's footrule. We proved no <em>o</em>(<em>n</em>) analogue exists for 3-decreasing subsequences&mdash;even relative to all 321-avoiding permutations&mdash;via an explicit family with <em>K</em><sub>3</sub> = 1 yet distance &ge; (<em>n</em>+1)/2, alongside an unconditional &Omega;((1/&epsilon;) log(&epsilon;<em>n</em>)) one-pass streaming lower bound.</p>
       <div class="pub-links">
-        <a class="pub-link" href="/assets/projects/cc/streaming_barriers_k3.pdf">Preprint (PDF)</a>
+        <a class="pub-link" href="{{ "/assets/projects/cc/streaming_barriers_k3.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="pub-link" href="https://hexagonmath.org/2612.08346v1">Hexagon</a>
         <a class="pub-link" href="https://github.com/AshishBora/monotonic-subsequences-lean">Lean 4</a>
-        <a class="pub-link" href="/assets/projects/cc/report.pdf">2017 Report</a>
+        <a class="pub-link" href="{{ "/assets/projects/cc/report.pdf" | relative_url }}">2017 Report</a>
       </div>
     </div>
   </article>
 
 </div>
+
+<script>
+(function() {
+  document.querySelectorAll('.papers-more-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var box = btn.closest('.game-papers');
+      if (!box) return;
+      var expanded = box.classList.toggle('expanded');
+      btn.textContent = expanded
+        ? btn.getAttribute('data-less-label')
+        : btn.getAttribute('data-more-label');
+    });
+  });
+})();
+</script>
