@@ -14,6 +14,10 @@ permalink: /projects/
 - **[Beat The Traffic](https://ashishbora.github.io/beat-the-traffic/)** ([GitHub](https://github.com/AshishBora/beat-the-traffic)) — Monitors real-time Google Maps traffic between two locations and notifies you when the ETA drops below your threshold.
 - **[Wiki Table Sort](https://github.com/AshishBora/wiki-table-sort)** — Chrome extension for sorting Wikipedia tables in edit mode.
 
+### Science &amp; Curated Lists
+
+- **[Awesome Remote Instruments](https://github.com/AshishBora/awesome-remote-instruments)** — Cross-disciplinary catalog of free remote-access real physical scientific instruments and hardware testbeds (telescopes, quantum computers, tokamaks, synchrotrons, cryo-EM, robotics, wireless/IoT testbeds, and more).
+
 ### Earlier Coursework
 
 - [Longer RNNs]({% post_url projects/2016-12-13-longer-rnns %})
