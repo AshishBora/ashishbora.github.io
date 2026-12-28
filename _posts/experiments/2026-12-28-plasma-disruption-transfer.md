@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Teaching AI to Predict Fusion Disruptions Even When the Reactor Walls Change"
+title: "Can AI still predict fusion reactor collapses weeks later after the reactor walls have changed?"
 date: 2026-12-28 08:50:00 -0800
 categories: experiments
 ---

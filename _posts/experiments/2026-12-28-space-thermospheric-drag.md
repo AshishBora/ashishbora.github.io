@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Measuring How Solar Storms Inflate Earth's Upper Atmosphere With Crowdsourced Radio Antennas"
+title: "Can volunteer-run radio antennas detect solar-storm atmospheric swelling faster than official satellite tracking?"
 date: 2026-12-28 08:00:00 -0800
 categories: experiments
 ---

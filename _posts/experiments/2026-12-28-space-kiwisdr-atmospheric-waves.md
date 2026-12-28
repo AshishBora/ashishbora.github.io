@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Watching Invisible Waves Ripple Through Earth's Upper Atmosphere With Global Shortwave Radios"
+title: "Can a continent-wide network of public shortwave radios act as a camera for invisible atmospheric waves?"
 date: 2026-12-28 09:00:00 -0800
 categories: experiments
 ---

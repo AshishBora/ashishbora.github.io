@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "How Magnetic Turbulence Protects a Fusion Reactor From Runaway Electrons"
+title: "Does magnetic turbulence inside a fusion reactor make \"runaway\" electrons worse—or protect against them?"
 date: 2026-12-28 08:10:00 -0800
 categories: experiments
 ---

@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Stopping Quantum Chips From Leaking Information During Mid-Circuit Measurements"
+title: "Can we stop a quantum computer from losing information while measuring its qubits mid-calculation?"
 date: 2026-12-28 08:20:00 -0800
 categories: experiments
 ---

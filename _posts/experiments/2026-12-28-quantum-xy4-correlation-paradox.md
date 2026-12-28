@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "A Hidden Paradox in Quantum Error-Suppression Pulses Across 100 Qubits"
+title: "Do standard quantum error-suppression pulses accidentally create correlated errors across neighboring qubits?"
 date: 2026-12-28 08:40:00 -0800
 categories: experiments
 ---

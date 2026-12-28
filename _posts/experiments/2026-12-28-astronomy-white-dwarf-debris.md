@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Catching a Shattered Asteroid Cloud Evaporate Around a Dead Star in Real Time"
+title: "Are dust clouds around dead stars permanent rings—or violent, short-lived asteroid smashups?"
 date: 2026-12-28 08:30:00 -0800
 categories: experiments
 ---

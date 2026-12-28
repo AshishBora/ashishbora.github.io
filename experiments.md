@@ -187,8 +187,8 @@ permalink: /experiments/
         <span class="exp-badge inst">IBM Heron r2 (ibm_fez + ibm_kingston)</span>
         <span class="exp-badge preprint">Working Preprint</span>
       </div>
-      <h3><a href="{% post_url experiments/2026-12-28-quantum-ibm-mcm-shielding %}">Stopping Quantum Chips From Leaking Information During Mid-Circuit Measurements</a></h3>
-      <p class="exp-desc">264,192 real shots across two 156-qubit IBM Heron r2 chips (up to 54 qubits, 82 s QPU). Decomposed a 5×–8× mid-circuit measurement charge-leakage step (~75–80% passive barrier T1, ~20–25% active MIST) and showed spectator XY4 shielding cuts leakage by 21%–34%, beating even zero-readout delays.</p>
+      <h3><a href="{% post_url experiments/2026-12-28-quantum-ibm-mcm-shielding %}">Can we stop a quantum computer from losing information while measuring its qubits mid-calculation?</a></h3>
+      <p class="exp-desc">Using two 156-qubit IBM quantum chips (over 264,000 real runs), we found that measuring even a few qubits mid-circuit causes a sudden 5×–8× jump in errors on surrounding qubits—mostly because idle qubits decay while waiting for the slow readout. Applying simple rhythmic shielding pulses to those waiting qubits cut this leakage by 21%–34%, even outperforming a quiet pause with no measurement at all.</p>
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-quantum-ibm-mcm-shielding %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/quantum-ibm-mcm/paper.pdf" | relative_url }}">Preprint (PDF)</a>
@@ -207,8 +207,8 @@ permalink: /experiments/
         <span class="exp-badge inst">SatNOGS Global Network</span>
         <span class="exp-badge preprint">Working Preprint</span>
       </div>
-      <h3><a href="{% post_url experiments/2026-12-28-space-thermospheric-drag %}">Measuring How Solar Storms Inflate Earth's Upper Atmosphere With Crowdsourced Radio Antennas</a></h3>
-      <p class="exp-desc">1.4 GB of raw SatNOGS radio audio (163 clock-vetted passes across the Jan 2026 G4 and Oct 2026 G3 storms). Directly measured a +10.6% thermospheric scale-height expansion (3.19×→4.01×→4.91× drag ratio across 486–813 km) and resolved the G4 peak 12–18 hours earlier than operational TLEs.</p>
+      <h3><a href="{% post_url experiments/2026-12-28-space-thermospheric-drag %}">Can volunteer-run radio antennas detect solar-storm atmospheric swelling faster than official satellite tracking?</a></h3>
+      <p class="exp-desc">Using radio recordings from volunteer SatNOGS ground stations across two major 2026 solar storms, we measured Earth's upper atmosphere puffing upward by over 10%. Our 6-hour radio method caught the peak drag surge 12–18 hours earlier than official orbital updates, showed standard atmospheric models underpredicted it by 3×, and exposed 8–12 km of real-time satellite tracking error.</p>
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-space-thermospheric-drag %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/space-drag/paper.pdf" | relative_url }}">Preprint (PDF)</a>
@@ -227,8 +227,8 @@ permalink: /experiments/
         <span class="exp-badge inst">GOLEM Tokamak (CTU Prague)</span>
         <span class="exp-badge preprint">Working Preprint</span>
       </div>
-      <h3><a href="{% post_url experiments/2026-12-28-plasma-golem-runaway-electrons %}">How Magnetic Turbulence Protects a Fusion Reactor From Runaway Electrons</a></h3>
-      <p class="exp-desc">610 real GOLEM tokamak discharges (473 with 1 MHz X-ray + magnetic-coil waveforms). Showed MHD turbulence precedes runaway X-ray bursts in 99.76% of shots (+4.36 ms lag) and suppresses runaway yield by 4×–25×, alongside a 2.25×/2.80× deuterium-vs-hydrogen isotope effect.</p>
+      <h3><a href="{% post_url experiments/2026-12-28-plasma-golem-runaway-electrons %}">Does magnetic turbulence inside a fusion reactor make "runaway" electrons worse—or protect against them?</a></h3>
+      <p class="exp-desc">Analyzing 610 real plasma shots from the GOLEM tokamak in Prague, we found that magnetic turbulence bursts almost always arrive milliseconds before high-energy X-ray blasts (99.8% of the time)—and stronger turbulence actually suppresses runaway electron bursts by 4× to 25× by shaking seed electrons loose early. We also measured how switching from hydrogen to deuterium fuel boosts both plasma strength (2.25×) and runaway X-rays (2.8×).</p>
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-plasma-golem-runaway-electrons %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/plasma-golem/paper.pdf" | relative_url }}">Preprint (PDF)</a>
@@ -247,8 +247,8 @@ permalink: /experiments/
         <span class="exp-badge inst">NASA TESS (S100/108/109) + ZTF</span>
         <span class="exp-badge preprint">Working Preprint</span>
       </div>
-      <h3><a href="{% post_url experiments/2026-12-28-astronomy-white-dwarf-debris %}">Catching a Shattered Asteroid Cloud Evaporate Around a Dead Star in Real Time</a></h3>
-      <p class="exp-desc">18 TESS FITS datasets + 6,182 ZTF multi-color epochs across 5 debris-transiting white dwarfs. Caught a real-time disruption &amp; shearing event in ZTF J0328–1219 (43.2%→11.6% depth collapse in 27 days with a comet-tail flip), contrasted with 7-year locked stability in WD 1054–226.</p>
+      <h3><a href="{% post_url experiments/2026-12-28-astronomy-white-dwarf-debris %}">Are dust clouds around dead stars permanent rings—or violent, short-lived asteroid smashups?</a></h3>
+      <p class="exp-desc">Combining late-2026 NASA TESS space-telescope data with over 6,000 ground-based color measurements, we caught a shattered asteroid cloud around the white dwarf ZTF J0328–1219 shearing apart in real time—fading from blocking 43% of the star's light down to 12% in just 27 days while stretching into a comet-like tail. By contrast, a companion system (WD 1054–226) stayed clockwork-stable for seven straight years, showing both regimes exist in nature.</p>
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-astronomy-white-dwarf-debris %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/astronomy-wd-debris/paper.pdf" | relative_url }}">Preprint (PDF)</a>
@@ -266,8 +266,8 @@ permalink: /experiments/
         <span class="exp-badge">Quantum Hardware</span>
         <span class="exp-badge inst">IBM Heron r2 (100-qubit array)</span>
       </div>
-      <h3><a href="{% post_url experiments/2026-12-28-quantum-xy4-correlation-paradox %}">A Hidden Paradox in Quantum Error-Suppression Pulses Across 100 Qubits</a></h3>
-      <p class="exp-desc">278,528 real shots across 100 connected qubits on ibm_fez &amp; ibm_kingston. Synchronized XY4 dynamical decoupling slashes marginal dephasing error by 2.3×–2.8× yet amplifies nearest-neighbor spatial error correlations by 2.45× (Fano 1.05→1.37) by commuting with static ZZ crosstalk.</p>
+      <h3><a href="{% post_url experiments/2026-12-28-quantum-xy4-correlation-paradox %}">Do standard quantum error-suppression pulses accidentally create correlated errors across neighboring qubits?</a></h3>
+      <p class="exp-desc">Testing 100 connected qubits on two IBM quantum chips (nearly 280,000 runs), we uncovered a surprising paradox: synchronized shielding pulses cut each individual qubit's error rate by more than half, yet amplified simultaneous errors on neighboring pairs by 2.45×. Because synchronized flips leave pairwise crosstalk untouched, staggering the pulses across alternating qubits offers a simple fix for future error-corrected chips.</p>
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-quantum-xy4-correlation-paradox %}">Overview</a>
       </div>
@@ -284,8 +284,8 @@ permalink: /experiments/
         <span class="exp-badge">Plasma &amp; Fusion</span>
         <span class="exp-badge inst">GOLEM Tokamak (1,541 discharges)</span>
       </div>
-      <h3><a href="{% post_url experiments/2026-12-28-plasma-disruption-transfer %}">Teaching AI to Predict Fusion Disruptions Even When the Reactor Walls Change</a></h3>
-      <p class="exp-desc">1,541 real GOLEM discharges across 25 campaigns (4 months). Dimensionless physics precursors recover raw ML's cross-campaign collapse (LOCO AUROC 0.811→0.950), and Online Adaptive Conformal Inference prevents catastrophic rolling coverage drops (77.6%→91.6%).</p>
+      <h3><a href="{% post_url experiments/2026-12-28-plasma-disruption-transfer %}">Can AI still predict fusion reactor collapses weeks later after the reactor walls have changed?</a></h3>
+      <p class="exp-desc">Across 1,541 real GOLEM tokamak shots spanning 25 campaigns over four months, standard machine-learning models lost significant accuracy and safety coverage as reactor walls drifted. Switching to scale-free physics features restored accuracy on unseen future campaigns, and pairing them with an online self-calibrating safety margin kept warning coverage steady above 91% even through major wall shifts.</p>
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-plasma-disruption-transfer %}">Overview</a>
       </div>
@@ -302,8 +302,8 @@ permalink: /experiments/
         <span class="exp-badge">Space &amp; Ionosphere</span>
         <span class="exp-badge inst">KiwiSDR Global Network</span>
       </div>
-      <h3><a href="{% post_url experiments/2026-12-28-space-kiwisdr-atmospheric-waves %}">Watching Invisible Waves Ripple Through Earth's Upper Atmosphere With Global Shortwave Radios</a></h3>
-      <p class="exp-desc">Live 6-minute GPS-nanosecond-aligned dual-frequency CONUS KiwiSDR array (195 MB raw IQ). 2D f–k &amp; MUSIC beamforming resolved statistically significant altitude-separated wave modes (422 m/s SW at 5 MHz vs. 105 m/s ESE at 10 MHz) with strong vertical E→F coherence.</p>
+      <h3><a href="{% post_url experiments/2026-12-28-space-kiwisdr-atmospheric-waves %}">Can a continent-wide network of public shortwave radios act as a camera for invisible atmospheric waves?</a></h3>
+      <p class="exp-desc">By synchronizing GPS-locked public KiwiSDR shortwave receivers across the United States on two atomic-clock broadcast frequencies at once, we tracked invisible ripples moving through two different layers of Earth's upper atmosphere simultaneously. Our array detected fast 422 m/s waves moving southwest in the lower layer and slower 105 m/s waves moving east-southeast higher up, with clear vertical coupling between them.</p>
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-space-kiwisdr-atmospheric-waves %}">Overview</a>
       </div>
