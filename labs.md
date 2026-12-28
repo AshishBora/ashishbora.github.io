@@ -237,7 +237,7 @@ permalink: /labs/
 </style>
 
 <p class="labs-intro">
-  Interactive mathematical games, simulators, preprints, and machine-checked Lean 4 formalizations. For peer-reviewed ML and healthcare publications, see <a href="{{ "/research/" | relative_url }}">Research</a>.
+  Interactive mathematical games, simulators, preprints, and machine-checked Lean 4 formalizations. For peer-reviewed ML and healthcare publications, see <a href="{{ "/publications/" | relative_url }}">Publications</a>; for remote physical-instrument experiments, see <a href="{{ "/experiments/" | relative_url }}">Experiments</a>.
 </p>
 
 <div class="labs-list">

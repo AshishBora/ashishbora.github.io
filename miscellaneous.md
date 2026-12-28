@@ -1,7 +1,7 @@
 ---
 layout: page
-title: Projects
-permalink: /projects/
+title: Miscellaneous
+permalink: /miscellaneous/
 ---
 
 ### Puzzles &amp; Solvers

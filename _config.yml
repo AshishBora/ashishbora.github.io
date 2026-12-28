@@ -22,9 +22,10 @@ twitter_username: ashish_bora_
 github_username:  AshishBora
 header_pages:
   - about.md
-  - research.md
+  - publications.md
   - labs.md
-  - projects.md
+  - experiments.md
+  - miscellaneous.md
 
 # Build settings
 markdown: kramdown
