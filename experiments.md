@@ -163,13 +163,12 @@ permalink: /experiments/
 </p>
 
 <div class="exp-filters" id="expFilters">
-  <button class="exp-filter-btn active" data-filter="all">All (15)</button>
+  <button class="exp-filter-btn active" data-filter="all">All (13)</button>
   <button class="exp-filter-btn" data-filter="quantum">Quantum Hardware (3)</button>
   <button class="exp-filter-btn" data-filter="space">Space &amp; Ionosphere (3)</button>
-  <button class="exp-filter-btn" data-filter="plasma">Plasma &amp; Fusion (3)</button>
+  <button class="exp-filter-btn" data-filter="plasma">Plasma &amp; Fusion (2)</button>
   <button class="exp-filter-btn" data-filter="astronomy">Astronomy (2)</button>
   <button class="exp-filter-btn" data-filter="wireless">Wireless &amp; IoT (1)</button>
-  <button class="exp-filter-btn" data-filter="robotics">Robotics (1)</button>
   <button class="exp-filter-btn" data-filter="materials">Materials (1)</button>
   <button class="exp-filter-btn" data-filter="biology">Biology &amp; Wetware (1)</button>
 </div>
@@ -336,26 +335,6 @@ permalink: /experiments/
     </div>
   </div>
 
-  <!-- 9. Robotics AERPAW 5G UAV -->
-  <div class="exp-card" data-domain="robotics">
-    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-robotics-aerpaw-5g-uav %}">
-      <img src="{{ "/assets/experiments/robotics-aerpaw-5g-uav/fig.png" | relative_url }}" alt="Real outdoor 5G UAV measurements across NSF AERPAW and 4.9 GHz UAV-RTK" />
-    </a>
-    <div class="exp-main">
-      <div class="exp-badges">
-        <span class="exp-badge">Robotics</span>
-        <span class="exp-badge inst">NSF AERPAW + 5G NR UAV-RTK</span>
-        <span class="exp-badge preprint">Working Preprint</span>
-      </div>
-      <h3><a href="{% post_url experiments/2026-12-28-robotics-aerpaw-5g-uav %}">Why do outdoor 5G drones lose signal along simulated routes—and can attitude-aware safety margins fix it?</a></h3>
-      <p class="exp-desc">Across 12,877 real outdoor drone RF measurements, we found that a drone's own 3D banking and orientation rivals the entire cell-tower beam geometry in driving signal fades. Pairing attitude-aware Gaussian Processes with online conformal risk control cut 5G prediction error by 23.5%, locked outage risk tightly to ~5.5% even across an abrupt real-world 5G beam-uptilt shift, and lifted data-muling throughput by +11.8%.</p>
-      <div class="exp-links">
-        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-robotics-aerpaw-5g-uav %}">Overview</a>
-        <a class="exp-link" href="{{ "/assets/experiments/robotics-aerpaw-5g-uav/paper.pdf" | relative_url }}">Preprint (PDF)</a>
-      </div>
-    </div>
-  </div>
-
   <!-- 10. Materials Synchrotron Hidden Symmetry -->
   <div class="exp-card" data-domain="materials">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-materials-synchrotron-symmetry %}">
@@ -432,26 +411,6 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-astronomy-mdwarf-flares %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/astronomy-mdwarf-flares/paper.pdf" | relative_url }}">Preprint (PDF)</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- 14. Plasma GOLEM SOL Blobs -->
-  <div class="exp-card" data-domain="plasma">
-    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-plasma-golem-sol-blobs %}">
-      <img src="{{ "/assets/experiments/plasma-golem-sol-blobs/fig.png" | relative_url }}" alt="Multi-isotope skewness-kurtosis scaling of SOL plasma blobs in GOLEM" />
-    </a>
-    <div class="exp-main">
-      <div class="exp-badges">
-        <span class="exp-badge">Plasma &amp; Fusion</span>
-        <span class="exp-badge inst">GOLEM Tokamak (307 probe shots)</span>
-        <span class="exp-badge preprint">Working Preprint</span>
-      </div>
-      <h3><a href="{% post_url experiments/2026-12-28-plasma-golem-sol-blobs %}">Do hot plasma "blobs" at the edge of a fusion reactor erupt randomly—or in correlated avalanches?</a></h3>
-      <p class="exp-desc">Across 307 multi-isotope GOLEM tokamak discharges with 1 MHz Ball-Pen and radial rake probes, we showed edge plasma filaments decisively depart from the ideal universal Gamma-blob law—steepening sharply from Hydrogen to Helium—and arrive in correlated self-organized criticality avalanches in 85% of discharges rather than randomly.</p>
-      <div class="exp-links">
-        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-plasma-golem-sol-blobs %}">Overview</a>
-        <a class="exp-link" href="{{ "/assets/experiments/plasma-golem-sol-blobs/paper.pdf" | relative_url }}">Preprint (PDF)</a>
       </div>
     </div>
   </div>
