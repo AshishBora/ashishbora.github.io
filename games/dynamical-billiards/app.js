@@ -5,6 +5,7 @@
 import {
   BilliardParticle,
   ChaosBundle,
+  CoverageGrid,
   TWO_PI,
   sampleFlight,
   traceBounces,
@@ -80,6 +81,14 @@ const els = {
   trailSelect: document.getElementById('trailSelect'),
   btnNormals: document.getElementById('btnNormals'),
   btnCaustic: document.getElementById('btnCaustic'),
+  btnGridOverlayBar: document.getElementById('btnGridOverlayBar'),
+  gridResSelect: document.getElementById('gridResSelect'),
+  btnCovScale: document.getElementById('btnCovScale'),
+  btnGridOverlay: document.getElementById('btnGridOverlay'),
+  coverageCanvas: document.getElementById('coverageCanvas'),
+  covFilled: document.getElementById('covFilled'),
+  covTime: document.getElementById('covTime'),
+  covAlpha: document.getElementById('covAlpha'),
   btnTheory: document.getElementById('btnTheory'),
   theoryModal: document.getElementById('theoryModal'),
   btnTheoryClose: document.getElementById('btnTheoryClose'),
@@ -98,6 +107,8 @@ const state = {
     beta: 55,
     scattererRadius: 0.42,
     straightRatio: 1.6,
+    capA: 1.2,
+    halfH: 0.6,
     stemWidthRatio: 0.7,
     vertices: DEFAULT_CUSTOM_VERTICES.map(p => ({ ...p })),
     triangleVertices: null,
@@ -110,6 +121,10 @@ const state = {
   maxTrail: 250,
   showNormals: false,
   showCaustic: true,
+  showGridOverlay: false,
+  coverageResolution: 48,
+  coverageLogScale: false,
+  coverageGrid: null,
 
   // Active trajectories
   particles: [], // in normal mode: 1 or multiple particles (e.g. sweep/both)
@@ -176,6 +191,7 @@ function rebuildTable(keepLaunch = false) {
 
   syncParamControls();
   renderPresets();
+  resetCoverageGrid();
 
   if (!keepLaunch) {
     clearTrajectories(true);
@@ -185,6 +201,29 @@ function rebuildTable(keepLaunch = false) {
     }
   }
   updateHUD();
+  drawCoveragePlot();
+}
+
+function resetCoverageGrid() {
+  if (!state.table) return;
+  state.coverageGrid = new CoverageGrid(state.table, state.coverageResolution);
+  updateCoverageMetrics();
+  drawCoveragePlot();
+}
+
+function syncGridOverlayButtons() {
+  if (els.btnGridOverlay) els.btnGridOverlay.classList.toggle('active', state.showGridOverlay);
+  if (els.btnGridOverlayBar) els.btnGridOverlayBar.classList.toggle('active', state.showGridOverlay);
+}
+
+function updateCoverageMetrics() {
+  const g = state.coverageGrid;
+  if (!g || !els.covFilled) return;
+  const filledPct = (g.getFilledFraction() * 100).toFixed(1);
+  els.covFilled.textContent = `Filled: ${filledPct}%`;
+  els.covTime.textContent = `T = ${g.lastTime.toFixed(1)}`;
+  const fit = g.estimateDecayExponent();
+  els.covAlpha.textContent = fit.valid ? `α ≈ ${fit.alpha.toFixed(2)}` : 'α ≈ —';
 }
 
 function syncParamControls() {
@@ -207,6 +246,24 @@ function syncParamControls() {
     els.paramSlider2.step = '1';
     els.paramSlider2.value = String(b);
     els.paramVal2.textContent = `${b}°`;
+  } else if (state.tableId === 'elliptical_stadium') {
+    els.paramWrap.hidden = false;
+    els.paramWrap2.hidden = false;
+    els.paramLabel.textContent = 'Cap a';
+    els.paramSlider.min = '0.5';
+    els.paramSlider.max = '2.2';
+    els.paramSlider.step = '0.05';
+    const a = state.tableParams.capA ?? 1.2;
+    els.paramSlider.value = String(a);
+    els.paramVal.textContent = Number(a).toFixed(2);
+
+    els.paramLabel2.textContent = 'Half-len h';
+    els.paramSlider2.min = '0.0';
+    els.paramSlider2.max = '2.5';
+    els.paramSlider2.step = '0.05';
+    const h = state.tableParams.halfH ?? 0.6;
+    els.paramSlider2.value = String(h);
+    els.paramVal2.textContent = Number(h).toFixed(2);
   } else if (cat && cat.paramKey) {
     els.paramWrap.hidden = false;
     els.paramWrap2.hidden = true;
@@ -231,6 +288,7 @@ function clearTrajectories(clearPhase = false) {
   if (clearPhase || !els.chkAccumulate.checked) {
     state.poincarePoints = [];
   }
+  resetCoverageGrid();
   updateHUD();
   drawPoincare();
 }
@@ -251,19 +309,28 @@ function launchAt(x, y, angle, append = false) {
     state.bundle = new ChaosBundle(state.table, x, y, angle, 36, 1e-4, state.magneticB);
     state.bundleStats = state.bundle.measureDivergence();
     if (!els.chkAccumulate.checked) state.poincarePoints = [];
+    resetCoverageGrid();
+    if (state.coverageGrid) state.coverageGrid.markPoint(x, y);
   } else {
     state.bundle = null;
     state.bundleStats = null;
     if (!append) {
       state.particles = [];
       if (!els.chkAccumulate.checked) state.poincarePoints = [];
+      resetCoverageGrid();
     }
     const p = new BilliardParticle(state.table, x, y, angle, state.magneticB, nextColor());
     state.particles.push(p);
+    if (state.coverageGrid) {
+      state.coverageGrid.markPoint(x, y);
+      state.coverageGrid.recordSample(0);
+    }
   }
 
   state.playing = true;
   els.btnPlayPause.textContent = 'Pause';
+  updateCoverageMetrics();
+  drawCoveragePlot();
   updateHUD();
 }
 
@@ -418,6 +485,61 @@ function renderPresets() {
         burstBounces(200);
       },
     });
+  } else if (id === 'elliptical_stadium') {
+    presets.push({
+      label: 'Donnay–Markarian (1.25, 0.8)',
+      highlight: true,
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        state.tableParams.capA = 1.25;
+        state.tableParams.halfH = 0.8;
+        rebuildTable(false);
+      },
+    });
+    presets.push({
+      label: 'Threshold (a=√2, h=0.8)',
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        state.tableParams.capA = 1.41;
+        state.tableParams.halfH = 0.8;
+        rebuildTable(false);
+      },
+    });
+    presets.push({
+      label: 'Island Regime (1.75, 0.5)',
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        state.tableParams.capA = 1.75;
+        state.tableParams.halfH = 0.5;
+        rebuildTable(false);
+      },
+    });
+    presets.push({
+      label: 'Bunimovich (a=1, h=0.8)',
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        state.tableParams.capA = 1.0;
+        state.tableParams.halfH = 0.8;
+        rebuildTable(false);
+      },
+    });
+    presets.push({
+      label: 'Integrable Ellipse (h=0)',
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        state.tableParams.capA = 1.4;
+        state.tableParams.halfH = 0.0;
+        rebuildTable(false);
+      },
+    });
+    presets.push({
+      label: 'Coverage Burst (+300)',
+      action: () => {
+        state.chaosMode = false; syncChaosBtn();
+        if (state.particles.length === 0) launchAt(0, 0.18, 0.58);
+        burstBounces(300);
+      },
+    });
   } else if (id === 'mushroom') {
     presets.push({
       label: 'Trapped Cap Orbit',
@@ -520,8 +642,11 @@ function renderPresets() {
 
 function burstBounces(count = 50) {
   if (state.chaosMode && state.bundle) {
+    const ref = state.bundle.particles[Math.floor(state.bundle.particles.length / 2)];
     for (let i = 0; i < count; i++) {
+      const prevX = ref.x, prevY = ref.y, prevBounces = ref.bounceHistory.length;
       state.bundleStats = state.bundle.advanceTime(0.35, 60);
+      trackParticleCoverage(ref, prevX, prevY, prevBounces);
     }
   } else if (state.particles.length > 0) {
     for (const p of state.particles) {
@@ -529,13 +654,44 @@ function burstBounces(count = 50) {
       for (let i = 0; i < count; i++) {
         const hit = p.stepBounce(state.maxTrail);
         if (!hit || hit.type === 'loop') break;
+        if (state.coverageGrid && p.segments.length > 0) {
+          state.coverageGrid.markFlightSegment(p.segments[p.segments.length - 1]);
+          state.coverageGrid.recordSample(p.totalTime);
+        }
       }
       recordBouncesToPoincare(p, prevLen);
     }
   }
+  updateCoverageMetrics();
+  drawCoveragePlot();
   updateHUD();
   drawPoincare();
   evaluateActiveChallenge();
+}
+
+function trackParticleCoverage(p, prevX, prevY, prevBounces) {
+  const g = state.coverageGrid;
+  if (!g || !p) return;
+  const deltaB = p.bounceHistory.length - prevBounces;
+  if (deltaB > 0) {
+    const startIdx = Math.max(0, p.segments.length - deltaB);
+    for (let i = startIdx; i < p.segments.length; i++) {
+      g.markFlightSegment(p.segments[i]);
+    }
+    if (Math.abs(p.B) >= 1e-7 && p.segElapsed > 0) {
+      const omega = p.B;
+      const R = 1 / Math.abs(omega);
+      const cx = p.segX - p.segVy / omega;
+      const cy = p.segY + p.segVx / omega;
+      const alpha0 = Math.atan2(p.segY - cy, p.segX - cx);
+      g.markArc(cx, cy, R, alpha0, omega * p.segElapsed);
+    } else {
+      g.markSegment(p.segX, p.segY, p.x, p.y);
+    }
+  } else {
+    g.markSegment(prevX, prevY, p.x, p.y);
+  }
+  g.recordSample(p.totalTime);
 }
 
 /* ======================== CHALLENGES ======================== */
@@ -673,6 +829,9 @@ function updateHUD() {
     if (Math.abs(state.magneticB) >= 0.05) {
       els.hudExtra.hidden = false;
       els.hudExtra.textContent = `B = ${state.magneticB.toFixed(1)} · R = ${(1 / Math.abs(state.magneticB)).toFixed(2)}`;
+    } else if (state.table && state.table.ellipticalStatus) {
+      els.hudExtra.hidden = false;
+      els.hudExtra.textContent = state.table.ellipticalStatus.shortBadge;
     } else if (state.table && state.table.triangleInfo) {
       const ti = state.table.triangleInfo;
       els.hudExtra.hidden = false;
@@ -774,6 +933,19 @@ function drawTableBoundary(ctx, table) {
     ctx.arc(cl.x, cl.y, R * scale, -Math.PI / 2, Math.PI / 2, true);
     ctx.closePath();
     ctx.fill();
+  } else if (table.id === 'elliptical_stadium') {
+    const { a, h } = table.params;
+    const cl = worldToScreen(-h, 0);
+    const cr = worldToScreen(h, 0);
+    ctx.beginPath();
+    if (h <= 1e-9) {
+      ctx.ellipse(cr.x, cr.y, a * scale, 1 * scale, 0, 0, TWO_PI);
+    } else {
+      ctx.ellipse(cr.x, cr.y, a * scale, 1 * scale, 0, Math.PI / 2, -Math.PI / 2, true);
+      ctx.ellipse(cl.x, cl.y, a * scale, 1 * scale, 0, -Math.PI / 2, Math.PI / 2, true);
+      ctx.closePath();
+    }
+    ctx.fill();
   } else if (table.id === 'mushroom') {
     const { R, hw, h } = table.params;
     const c = worldToScreen(0, 0);
@@ -821,6 +993,11 @@ function drawTableBoundary(ctx, table) {
     ctx.arc(sc.x, sc.y, table.scatterer.r * scale, 0, TWO_PI);
     ctx.fill();
     ctx.restore();
+  }
+
+  // 2b. Optional ε-grid visited heatmap overlay
+  if (state.showGridOverlay && state.coverageGrid) {
+    drawCoverageGridOverlay(ctx, state.coverageGrid);
   }
 
   // 3. Confocal caustic overlay (Circle / Ellipse)
@@ -893,7 +1070,11 @@ function drawTableBoundary(ctx, table) {
     } else if (el.type === 'ellipse') {
       const c = worldToScreen(el.cx, el.cy);
       ctx.beginPath();
-      ctx.ellipse(c.x, c.y, el.a * scale, el.b * scale, 0, 0, TWO_PI);
+      if (el.full !== false) {
+        ctx.ellipse(c.x, c.y, el.a * scale, el.b * scale, 0, 0, TWO_PI);
+      } else {
+        ctx.ellipse(c.x, c.y, el.a * scale, el.b * scale, 0, -el.startAngle, -(el.startAngle + el.sweep), true);
+      }
       ctx.stroke();
     }
   }
@@ -1210,7 +1391,141 @@ function drawPoincare() {
   ctx.restore();
 }
 
-/* ======================== POINTER INTERACTION ======================== */
+/* ======================== RENDERING: COVERAGE GRID & U(T, ε) PLOT ======================== */
+
+function drawCoverageGridOverlay(ctx, grid) {
+  const scale = state.view.scale;
+  const cellPx = grid.eps * scale;
+  ctx.save();
+  for (let r = 0; r < grid.rows; r++) {
+    const wyTop = grid.originY + (r + 1) * grid.eps;
+    const sy = state.view.oy - wyTop * scale;
+    const rowOff = r * grid.cols;
+    for (let c = 0; c < grid.cols; c++) {
+      const idx = rowOff + c;
+      if (grid.interior[idx] === 0) continue;
+      const wxLeft = grid.originX + c * grid.eps;
+      const sx = state.view.ox + wxLeft * scale;
+      if (grid.visited[idx] === 1) {
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.28)';
+      } else {
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.12)';
+      }
+      ctx.fillRect(sx, sy, cellPx + 0.35, cellPx + 0.35);
+    }
+  }
+  ctx.restore();
+}
+
+function drawCoveragePlot() {
+  const canvas = els.coverageCanvas;
+  if (!canvas || !state.coverageGrid) return;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width < 10 || rect.height < 10) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.floor(rect.width);
+  const h = Math.floor(rect.height);
+  if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+  }
+
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 28, padR = 8, padT = 8, padB = 16;
+  const pw = w - padL - padR;
+  const ph = h - padT - padB;
+
+  // Grid lines
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 2; i++) {
+    const y = padT + (i / 2) * ph;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+  }
+  for (let i = 0; i <= 3; i++) {
+    const x = padL + (i / 3) * pw;
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+  }
+
+  const hist = state.coverageGrid.history;
+  const logMode = state.coverageLogScale;
+
+  ctx.fillStyle = '#64748b';
+  ctx.font = '600 9px -apple-system, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+
+  if (!logMode) {
+    const maxT = Math.max(5, state.coverageGrid.lastTime);
+    ctx.fillText('1.0', padL - 4, padT + 2);
+    ctx.fillText('0.5', padL - 4, padT + ph / 2);
+    ctx.fillText('0', padL - 4, padT + ph - 1);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText('0', padL, padT + ph + 3);
+    ctx.fillText((maxT / 2).toFixed(0), padL + pw / 2, padT + ph + 3);
+    ctx.fillText(maxT.toFixed(0), padL + pw - 2, padT + ph + 3);
+
+    if (hist.length >= 1) {
+      ctx.beginPath();
+      hist.forEach((pt, idx) => {
+        const px = padL + (pt.T / maxT) * pw;
+        const py = padT + (1 - pt.U) * ph;
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Subtle fill beneath curve
+      const last = hist[hist.length - 1];
+      ctx.lineTo(padL + (last.T / maxT) * pw, padT + ph);
+      ctx.lineTo(padL + (hist[0].T / maxT) * pw, padT + ph);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+      ctx.fill();
+    }
+  } else {
+    // Log-Log plot: x = log10(T), y = log10(U)
+    const minLogT = -0.5;
+    const maxLogT = Math.max(1.2, Math.log10(Math.max(1, state.coverageGrid.lastTime)));
+    const minLogU = -2.2;
+    const maxLogU = 0;
+
+    ctx.fillText('1', padL - 4, padT + 2);
+    ctx.fillText('0.1', padL - 4, padT + (1 / 2.2) * ph);
+    ctx.fillText('0.01', padL - 4, padT + (2 / 2.2) * ph);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText('1', padL + ((0 - minLogT) / (maxLogT - minLogT)) * pw, padT + ph + 3);
+    ctx.fillText(`10^${maxLogT.toFixed(1)}`, padL + pw - 10, padT + ph + 3);
+
+    const logPts = hist.filter(pt => pt.T >= Math.pow(10, minLogT) && pt.U > 1e-4);
+    if (logPts.length >= 2) {
+      ctx.beginPath();
+      logPts.forEach((pt, idx) => {
+        const lx = (Math.log10(pt.T) - minLogT) / (maxLogT - minLogT);
+        const ly = (Math.log10(Math.max(Math.pow(10, minLogU), pt.U)) - minLogU) / (maxLogU - minLogU);
+        const px = padL + Math.max(0, Math.min(1, lx)) * pw;
+        const py = padT + (1 - Math.max(0, Math.min(1, ly))) * ph;
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
+}
 
 function getCanvasPoint(e) {
   const rect = els.tableCanvas.getBoundingClientRect();
@@ -1377,6 +1692,9 @@ els.paramSlider2.addEventListener('input', () => {
     state.tableParams.beta = parseFloat(els.paramSlider2.value);
     state.tableParams.triangleVertices = null;
     rebuildTable(false);
+  } else if (state.tableId === 'elliptical_stadium') {
+    state.tableParams.halfH = parseFloat(els.paramSlider2.value);
+    rebuildTable(false);
   }
 });
 
@@ -1454,6 +1772,39 @@ els.btnCaustic.addEventListener('click', () => {
   els.btnCaustic.classList.toggle('active', state.showCaustic);
 });
 
+function toggleGridOverlay() {
+  state.showGridOverlay = !state.showGridOverlay;
+  syncGridOverlayButtons();
+}
+if (els.btnGridOverlay) els.btnGridOverlay.addEventListener('click', toggleGridOverlay);
+if (els.btnGridOverlayBar) els.btnGridOverlayBar.addEventListener('click', toggleGridOverlay);
+
+if (els.btnCovScale) {
+  els.btnCovScale.addEventListener('click', () => {
+    state.coverageLogScale = !state.coverageLogScale;
+    els.btnCovScale.textContent = state.coverageLogScale ? 'Log-Log' : 'Linear';
+    els.btnCovScale.classList.toggle('active', state.coverageLogScale);
+    drawCoveragePlot();
+  });
+}
+
+if (els.gridResSelect) {
+  els.gridResSelect.addEventListener('change', () => {
+    state.coverageResolution = parseInt(els.gridResSelect.value, 10) || 48;
+    resetCoverageGrid();
+    // Re-mark existing trajectory segments on the new grid
+    if (state.particles.length > 0 && state.coverageGrid) {
+      for (const p of state.particles) {
+        for (const seg of p.segments) state.coverageGrid.markFlightSegment(seg);
+        state.coverageGrid.markSegment(p.segX, p.segY, p.x, p.y);
+        state.coverageGrid.recordSample(p.totalTime);
+      }
+      updateCoverageMetrics();
+      drawCoveragePlot();
+    }
+  });
+}
+
 els.btnHint.addEventListener('click', () => {
   const show = els.acHintBox.hidden;
   els.acHintBox.hidden = !show;
@@ -1493,6 +1844,7 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('resize', () => {
   renderTable();
   drawPoincare();
+  drawCoveragePlot();
 });
 
 /* ======================== ANIMATION LOOP ======================== */
@@ -1508,16 +1860,25 @@ function loop(ts) {
     let phaseDirty = false;
 
     if (state.chaosMode && state.bundle) {
+      const ref = state.bundle.particles[Math.floor(state.bundle.particles.length / 2)];
+      const prevX = ref.x, prevY = ref.y, prevBounces = ref.bounceHistory.length;
       state.bundleStats = state.bundle.advanceTime(dtSim, 50);
+      trackParticleCoverage(ref, prevX, prevY, prevBounces);
+      updateCoverageMetrics();
+      drawCoveragePlot();
     } else if (state.particles.length > 0) {
       for (const p of state.particles) {
         const prevLen = p.bounceHistory.length;
+        const prevX = p.x, prevY = p.y;
         p.advanceTime(dtSim, state.maxTrail);
+        trackParticleCoverage(p, prevX, prevY, prevLen);
         if (p.bounceHistory.length > prevLen) {
           recordBouncesToPoincare(p, prevLen);
           phaseDirty = true;
         }
       }
+      updateCoverageMetrics();
+      drawCoveragePlot();
     }
 
     if (phaseDirty) drawPoincare();

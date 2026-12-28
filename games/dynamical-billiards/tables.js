@@ -399,6 +399,132 @@ export function createStadiumTable(straightRatio = 1.6) {
 }
 
 /**
+ * 6b. PARAMETERIZED ELLIPTICAL STADIUM (a, h) — Donnay–Markarian Family
+ *
+ * Two parallel horizontal straight segments of length 2h at y = ±1, x in [-h, h],
+ * joined C^1-smoothly by two half-ellipses of semi-axes (a, 1) centered at (±h, 0).
+ * - h = 0 recovers the integrable ellipse x^2/a^2 + y^2 = 1.
+ * - a = 1 recovers the Bunimovich circular stadium.
+ * - a = sqrt(2) ≈ 1.4142 is the Donnay–Markarian threshold.
+ */
+export function classifyEllipticalStadium(a, h) {
+  const SQRT2 = Math.SQRT2;
+  if (h <= 1e-6) {
+    return {
+      regime: 'Integrable Ellipse (h = 0)',
+      regimeClass: 'integrable',
+      shortBadge: `a=${a.toFixed(2)}, h=0 · Integrable Ellipse`,
+      horizontalOrbit: a < 1 ? 'Elliptic (minor axis)' : a > 1 ? 'Hyperbolic (major axis)' : 'Neutral (circle)',
+      inDonnayMarkarianRange: false,
+      hasEllipticIsland: false,
+    };
+  }
+  if (Math.abs(a - 1) < 0.015) {
+    return {
+      regime: 'Bunimovich Chaotic (a = 1)',
+      regimeClass: 'chaotic',
+      shortBadge: `a=1.00, h=${h.toFixed(2)} · Bunimovich Chaotic`,
+      horizontalOrbit: 'Hyperbolic',
+      inDonnayMarkarianRange: true,
+      hasEllipticIsland: false,
+    };
+  }
+  if (a < 1) {
+    const hCrit = (1 - a * a) / a;
+    if (h < hCrit) {
+      return {
+        regime: 'Elliptic Island (Horiz. 2-Bounce)',
+        regimeClass: 'mixed',
+        shortBadge: `a=${a.toFixed(2)}, h=${h.toFixed(2)} · Elliptic Island (h < ${hCrit.toFixed(2)})`,
+        horizontalOrbit: `Elliptic (h < (1−a²)/a = ${hCrit.toFixed(2)})`,
+        inDonnayMarkarianRange: false,
+        hasEllipticIsland: true,
+      };
+    }
+    return {
+      regime: 'Defocusing / Mixed (a < 1)',
+      regimeClass: 'mixed',
+      shortBadge: `a=${a.toFixed(2)}, h=${h.toFixed(2)} · Horiz. 2-Bounce Hyperbolic`,
+      horizontalOrbit: `Hyperbolic (h ≥ ${hCrit.toFixed(2)})`,
+      inDonnayMarkarianRange: false,
+      hasEllipticIsland: false,
+    };
+  }
+  if (a <= SQRT2 + 1e-4) {
+    const hFocus = Math.sqrt(Math.max(0, a * a - 1));
+    if (h >= hFocus) {
+      return {
+        regime: 'Donnay–Markarian Chaotic',
+        regimeClass: 'chaotic',
+        shortBadge: `a=${a.toFixed(2)}, h=${h.toFixed(2)} · Donnay–Markarian Chaotic`,
+        horizontalOrbit: 'Hyperbolic',
+        inDonnayMarkarianRange: true,
+        hasEllipticIsland: false,
+      };
+    }
+    return {
+      regime: 'Near-Ellipse Mixed (1 < a ≤ √2)',
+      regimeClass: 'mixed',
+      shortBadge: `a=${a.toFixed(2)}, h=${h.toFixed(2)} · Small-h Transition (h < √(a²−1))`,
+      horizontalOrbit: 'Hyperbolic',
+      inDonnayMarkarianRange: false,
+      hasEllipticIsland: true,
+    };
+  }
+  return {
+    regime: 'Elliptic Islands (a > √2)',
+    regimeClass: 'mixed',
+    shortBadge: `a=${a.toFixed(2)}, h=${h.toFixed(2)} · Above √2: Elliptic Islands`,
+    horizontalOrbit: 'Hyperbolic (higher-period islands exist)',
+    inDonnayMarkarianRange: false,
+    hasEllipticIsland: true,
+  };
+}
+
+export function createEllipticalStadiumTable(aRaw = 1.2, hRaw = 0.6) {
+  const a = Math.max(0.5, Math.min(2.2, aRaw));
+  const h = Math.max(0.0, Math.min(2.5, hRaw));
+  const status = classifyEllipticalStadium(a, h);
+
+  let elements;
+  if (h <= 1e-9) {
+    // Exact recovery of the integrable ellipse x^2/a^2 + y^2 = 1
+    elements = [
+      { type: 'ellipse', cx: 0, cy: 0, a, b: 1, full: true },
+    ];
+  } else {
+    elements = [
+      // Bottom straight segment: (-h, -1) -> (h, -1), inward normal (0, +1)
+      { type: 'segment', x1: -h, y1: -1, x2: h, y2: -1, nx: 0, ny: 1 },
+      // Right half-ellipse: centered at (h, 0), semi-axes (a, 1), phi in [-pi/2, pi/2]
+      { type: 'ellipse', cx: h, cy: 0, a, b: 1, startAngle: -Math.PI / 2, endAngle: Math.PI / 2, full: false },
+      // Top straight segment: (h, 1) -> (-h, 1), inward normal (0, -1)
+      { type: 'segment', x1: h, y1: 1, x2: -h, y2: 1, nx: 0, ny: -1 },
+      // Left half-ellipse: centered at (-h, 0), semi-axes (a, 1), phi in [pi/2, 3pi/2]
+      { type: 'ellipse', cx: -h, cy: 0, a, b: 1, startAngle: Math.PI / 2, endAngle: (3 * Math.PI) / 2, full: false },
+    ];
+  }
+
+  return finalizeTable({
+    id: 'elliptical_stadium',
+    name: 'Elliptical Stadium',
+    regime: status.regime,
+    regimeClass: status.regimeClass,
+    description: `Parameterized C¹ elliptical stadium (a = ${a.toFixed(2)}, h = ${h.toFixed(2)}): flat walls of length 2h joined to half-ellipses of semi-axes (a, 1). Horizontal 2-bounce orbit: ${status.horizontalOrbit}. ${h > 1e-6 ? 'Neutral vertical bouncing-ball orbits exist along x ∈ [−h, h]. ' : ''}a = 1 recovers the Bunimovich stadium; a = √2 ≈ 1.414 is the Donnay–Markarian threshold; h = 0 recovers the integrable ellipse.`,
+    elements,
+    ellipticalStatus: status,
+    bounds: { minX: -(h + a) - 0.2, maxX: h + a + 0.2, minY: -1.25, maxY: 1.25 },
+    defaultLaunch: { x: 0, y: 0.18, angle: 0.58 },
+    containsPoint: (x, y, tol = 1e-6) => {
+      if (Math.abs(x) <= h) return Math.abs(y) <= 1 + tol;
+      const dx = x > h ? x - h : x + h;
+      return (dx * dx) / (a * a) + y * y <= 1 + tol;
+    },
+    params: { capA: a, halfH: h, a, h },
+  });
+}
+
+/**
  * 7. BUNIMOVICH MUSHROOM BILLIARD (MIXED PHASE SPACE)
  */
 export function createMushroomTable(stemWidthRatio = 0.7) {
@@ -565,6 +691,8 @@ export function buildTable(id, param = {}) {
       return createSinaiTable(param.scattererRadius ?? 0.42);
     case 'stadium':
       return createStadiumTable(param.straightRatio ?? 1.6);
+    case 'elliptical_stadium':
+      return createEllipticalStadiumTable(param.capA ?? param.a ?? 1.2, param.halfH ?? param.h ?? 0.6);
     case 'mushroom':
       return createMushroomTable(param.stemWidthRatio ?? 0.7);
     case 'tokarsky':
@@ -583,6 +711,7 @@ export const TABLE_CATALOG = [
   { id: 'triangle', label: 'Triangle Explorer', paramLabel: 'Angle α (°)', paramKey: 'alpha', min: 25, max: 120, step: 1, defaultVal: 60 },
   { id: 'sinai', label: 'Sinai Billiard (Chaotic)', paramLabel: 'Scatterer r', paramKey: 'scattererRadius', min: 0.15, max: 0.72, step: 0.02, defaultVal: 0.42 },
   { id: 'stadium', label: 'Bunimovich Stadium', paramLabel: 'Straight a/R', paramKey: 'straightRatio', min: 0.2, max: 2.8, step: 0.1, defaultVal: 1.6 },
+  { id: 'elliptical_stadium', label: 'Elliptical Stadium (a, h)', paramLabel: 'Cap a', paramKey: 'capA', min: 0.5, max: 2.2, step: 0.05, defaultVal: 1.2 },
   { id: 'mushroom', label: 'Mushroom (Mixed Phase)', paramLabel: 'Stem Width w/R', paramKey: 'stemWidthRatio', min: 0.25, max: 1.4, step: 0.05, defaultVal: 0.7 },
   { id: 'tokarsky', label: 'Tokarsky 26-gon Room', paramLabel: null },
   { id: 'custom', label: 'Custom Polygon Builder', paramLabel: null },

@@ -478,7 +478,7 @@ permalink: /labs/
     </a>
     <div class="game-main">
       <h3><a href="{{ "/games/dynamical-billiards/" | relative_url }}">Dynamical Billiards</a></h3>
-      <p>Interactive Hamiltonian billiards simulator &amp; puzzle lab. Explore integrable caustics, chaotic dispersion (Sinai, Stadium, Mushroom), polygonal open problems, magnetic orbits, and live Poincar&eacute; sections.</p>
+      <p>Interactive Hamiltonian billiards simulator &amp; puzzle lab. Explore integrable caustics, parameterized elliptical stadia, chaotic dispersion (Sinai, Stadium, Mushroom), polygonal open problems, live Poincar&eacute; sections, and &epsilon;-grid area-fill rates.</p>
       <div class="game-play-row">
         <a class="game-play-btn emerald" href="{{ "/games/dynamical-billiards/" | relative_url }}">Launch Billiards Lab &rarr;</a>
       </div>

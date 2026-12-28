@@ -36,16 +36,17 @@ export function angleOnArc(ang, startAngle, sweep, tol = 1e-9) {
 
 /**
  * Precompute arclength lookup table for an axis-aligned ellipse (a, b).
- * Parameterization: x = cx + a cos(phi), y = cy + b sin(phi), phi in [0, 2pi].
+ * Parameterization: x = cx + a cos(phi), y = cy + b sin(phi),
+ * phi in [startAngle, startAngle + sweep].
  */
-export function buildEllipseArcTable(a, b, samples = 1024) {
+export function buildEllipseArcTable(a, b, samples = 1024, startAngle = 0, sweep = TWO_PI) {
   const table = new Float64Array(samples + 1);
-  const dphi = TWO_PI / samples;
+  const dphi = sweep / samples;
   let cum = 0;
   table[0] = 0;
   // Composite Simpson's rule per subinterval for ~1e-13 accuracy
   for (let i = 0; i < samples; i++) {
-    const p0 = i * dphi;
+    const p0 = startAngle + i * dphi;
     const p1 = p0 + 0.5 * dphi;
     const p2 = p0 + dphi;
     const f0 = Math.hypot(-a * Math.sin(p0), b * Math.cos(p0));
@@ -54,13 +55,15 @@ export function buildEllipseArcTable(a, b, samples = 1024) {
     cum += (dphi / 6) * (f0 + 4 * f1 + f2);
     table[i + 1] = cum;
   }
-  return { table, totalLength: cum, samples };
+  return { table, totalLength: cum, samples, startAngle, sweep };
 }
 
 export function ellipseArcLengthAt(arcTable, phi) {
-  const p = normAngle(phi);
-  const { table, samples } = arcTable;
-  const idxF = (p / TWO_PI) * samples;
+  const { table, samples, startAngle = 0, sweep = TWO_PI } = arcTable;
+  let d = normAngle(phi - startAngle);
+  if (sweep < TWO_PI - 1e-9 && d > sweep && TWO_PI - d < 1e-6) d = 0;
+  d = Math.min(sweep, Math.max(0, d));
+  const idxF = (d / sweep) * samples;
   const i = Math.min(samples - 1, Math.floor(idxF));
   const frac = idxF - i;
   return table[i] + frac * (table[i + 1] - table[i]);
@@ -107,7 +110,20 @@ export function finalizeTable(table) {
       copy.inward = copy.inward ?? -1; // -1: interior of circle, +1: exterior scatterer
       copy.length = copy.r * copy.sweep;
     } else if (copy.type === 'ellipse') {
-      copy.arcTable = buildEllipseArcTable(copy.a, copy.b, 1024);
+      copy.startAngle = normAngle(copy.startAngle ?? 0);
+      if (copy.full === undefined) {
+        copy.full = copy.endAngle === undefined;
+      }
+      if (copy.full) {
+        copy.sweep = TWO_PI;
+      } else {
+        const rawEnd = copy.endAngle ?? TWO_PI;
+        let sw = rawEnd - copy.startAngle;
+        while (sw <= 0) sw += TWO_PI;
+        if (sw > TWO_PI) sw = TWO_PI;
+        copy.sweep = sw;
+      }
+      copy.arcTable = buildEllipseArcTable(copy.a, copy.b, 1024, copy.startAngle, copy.sweep);
       copy.length = copy.arcTable.totalLength;
     }
     s += copy.length;
@@ -229,6 +245,10 @@ function intersectRayElement(el, x0, y0, vx, vy) {
       if (t <= EPS_T) continue;
       const x = x0 + t * vx;
       const y = y0 + t * vy;
+      if (!el.full) {
+        const phi = Math.atan2((y - el.cy) / el.b, (x - el.cx) / el.a);
+        if (!angleOnArc(phi, el.startAngle, el.sweep, 1e-8)) continue;
+      }
       const info = elementHitInfo(el, x, y);
       const vn = vx * info.nx + vy * info.ny;
       if (vn >= -EPS_DOT) continue;
@@ -427,10 +447,20 @@ function intersectCircleElement(el, cx, cy, R, alpha0, omega) {
           }
         }
         const root = 0.5 * (lo + hi);
+        const rx = cx + R * Math.cos(root);
+        const ry = cy + R * Math.sin(root);
+        if (!el.full) {
+          const phi = Math.atan2((ry - el.cy) / el.b, (rx - el.cx) / el.a);
+          if (!angleOnArc(phi, el.startAngle, el.sweep, 1e-8)) {
+            aPrev = aCurr;
+            fPrev = fCurr;
+            continue;
+          }
+        }
         candidates.push({
           alpha: root,
-          x: cx + R * Math.cos(root),
-          y: cy + R * Math.sin(root),
+          x: rx,
+          y: ry,
         });
       }
       aPrev = aCurr;
@@ -850,5 +880,269 @@ export class ChaosBundle {
       time: t,
       avgBounces,
     };
+  }
+}
+
+/**
+ * Compute tight world-space bounding box of a table's boundary elements.
+ */
+function computeTightTableBounds(table) {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  const expand = (x, y) => {
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  };
+  for (const el of table.elements) {
+    if (el.type === 'segment') {
+      expand(el.x1, el.y1);
+      expand(el.x2, el.y2);
+    } else if (el.type === 'arc') {
+      if (el.full) {
+        expand(el.cx - el.r, el.cy - el.r);
+        expand(el.cx + el.r, el.cy + el.r);
+      } else {
+        const steps = 32;
+        for (let i = 0; i <= steps; i++) {
+          const a = el.startAngle + (el.sweep * i) / steps;
+          expand(el.cx + el.r * Math.cos(a), el.cy + el.r * Math.sin(a));
+        }
+      }
+    } else if (el.type === 'ellipse') {
+      if (el.full !== false) {
+        expand(el.cx - el.a, el.cy - el.b);
+        expand(el.cx + el.a, el.cy + el.b);
+      } else {
+        const steps = 32;
+        for (let i = 0; i <= steps; i++) {
+          const a = el.startAngle + (el.sweep * i) / steps;
+          expand(el.cx + el.a * Math.cos(a), el.cy + el.b * Math.sin(a));
+        }
+      }
+    }
+  }
+  if (!Number.isFinite(minX)) {
+    return table.bounds || { minX: -1, maxX: 1, minY: -1, maxY: 1 };
+  }
+  return { minX, maxX, minY, maxY };
+}
+
+/**
+ * Spatial ε-Grid Area-Fill / Coverage-Rate Tracker U(T, ε).
+ *
+ * Covers the active table's interior with square cells of side ε, counting only
+ * cells whose centers lie inside the table, and traverses trajectory segments
+ * using exact 2D DDA so fast steps never skip cells.
+ */
+export class CoverageGrid {
+  constructor(table, resolution = 48) {
+    this.table = table;
+    this.resolution = Math.max(8, Math.min(160, Math.round(resolution)));
+    const tb = computeTightTableBounds(table);
+    const spanX = Math.max(1e-6, tb.maxX - tb.minX);
+    const spanY = Math.max(1e-6, tb.maxY - tb.minY);
+    this.eps = Math.max(spanX, spanY) / this.resolution;
+    this.cols = Math.max(1, Math.ceil(spanX / this.eps));
+    this.rows = Math.max(1, Math.ceil(spanY / this.eps));
+
+    const cx = 0.5 * (tb.minX + tb.maxX);
+    const cy = 0.5 * (tb.minY + tb.maxY);
+    this.originX = cx - 0.5 * this.cols * this.eps;
+    this.originY = cy - 0.5 * this.rows * this.eps;
+
+    const totalCells = this.cols * this.rows;
+    this.interior = new Uint8Array(totalCells);
+    this.visited = new Uint8Array(totalCells);
+    this.totalInterior = 0;
+
+    for (let r = 0; r < this.rows; r++) {
+      const wy = this.originY + (r + 0.5) * this.eps;
+      const rowOffset = r * this.cols;
+      for (let c = 0; c < this.cols; c++) {
+        const wx = this.originX + (c + 0.5) * this.eps;
+        if (table.containsPoint(wx, wy, 0)) {
+          this.interior[rowOffset + c] = 1;
+          this.totalInterior++;
+        }
+      }
+    }
+
+    this.visitedCount = 0;
+    this.lastTime = 0;
+    this.history = [{ T: 0, U: 1 }];
+  }
+
+  reset() {
+    this.visited.fill(0);
+    this.visitedCount = 0;
+    this.lastTime = 0;
+    this.history = [{ T: 0, U: 1 }];
+  }
+
+  markCell(col, row) {
+    if (col < 0 || col >= this.cols || row < 0 || row >= this.rows) return;
+    const idx = row * this.cols + col;
+    if (this.interior[idx] === 1 && this.visited[idx] === 0) {
+      this.visited[idx] = 1;
+      this.visitedCount++;
+    }
+  }
+
+  markPoint(x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    const col = Math.floor((x - this.originX) / this.eps);
+    const row = Math.floor((y - this.originY) / this.eps);
+    this.markCell(col, row);
+  }
+
+  /**
+   * Exact 2D Amanatides-Woo DDA grid traversal along straight segment (x1,y1)->(x2,y2).
+   */
+  markSegment(x1, y1, x2, y2) {
+    if (!Number.isFinite(x1) || !Number.isFinite(y1) || !Number.isFinite(x2) || !Number.isFinite(y2)) {
+      return;
+    }
+    const gx1 = (x1 - this.originX) / this.eps;
+    const gy1 = (y1 - this.originY) / this.eps;
+    const gx2 = (x2 - this.originX) / this.eps;
+    const gy2 = (y2 - this.originY) / this.eps;
+
+    let ix = Math.floor(gx1);
+    let iy = Math.floor(gy1);
+    const ixEnd = Math.floor(gx2);
+    const iyEnd = Math.floor(gy2);
+
+    this.markCell(ix, iy);
+    if (ix === ixEnd && iy === iyEnd) return;
+
+    const dx = gx2 - gx1;
+    const dy = gy2 - gy1;
+    const stepX = dx > 0 ? 1 : dx < 0 ? -1 : 0;
+    const stepY = dy > 0 ? 1 : dy < 0 ? -1 : 0;
+
+    const tDeltaX = dx !== 0 ? Math.abs(1 / dx) : Infinity;
+    const tDeltaY = dy !== 0 ? Math.abs(1 / dy) : Infinity;
+
+    let tMaxX = dx > 0
+      ? (Math.floor(gx1) + 1 - gx1) * tDeltaX
+      : dx < 0
+        ? (gx1 - Math.floor(gx1)) * tDeltaX
+        : Infinity;
+
+    let tMaxY = dy > 0
+      ? (Math.floor(gy1) + 1 - gy1) * tDeltaY
+      : dy < 0
+        ? (gy1 - Math.floor(gy1)) * tDeltaY
+        : Infinity;
+
+    const maxSteps = Math.abs(ixEnd - ix) + Math.abs(iyEnd - iy) + 2;
+    for (let s = 0; s < maxSteps; s++) {
+      if (tMaxX < tMaxY) {
+        ix += stepX;
+        tMaxX += tDeltaX;
+      } else {
+        iy += stepY;
+        tMaxY += tDeltaY;
+      }
+      this.markCell(ix, iy);
+      if (ix === ixEnd && iy === iyEnd) break;
+    }
+    this.markCell(ixEnd, iyEnd);
+  }
+
+  /**
+   * Mark a curved cyclotron arc by subdividing into sub-ε chords.
+   */
+  markArc(cx, cy, R, alpha0, dAlpha) {
+    if (!Number.isFinite(cx) || !Number.isFinite(cy) || !Number.isFinite(R) || !Number.isFinite(dAlpha)) {
+      return;
+    }
+    const arcLen = Math.abs(dAlpha) * R;
+    const steps = Math.max(1, Math.min(2048, Math.ceil(arcLen / (0.4 * this.eps))));
+    let px = cx + R * Math.cos(alpha0);
+    let py = cy + R * Math.sin(alpha0);
+    for (let i = 1; i <= steps; i++) {
+      const a = alpha0 + (dAlpha * i) / steps;
+      const nx = cx + R * Math.cos(a);
+      const ny = cy + R * Math.sin(a);
+      this.markSegment(px, py, nx, ny);
+      px = nx;
+      py = ny;
+    }
+  }
+
+  markFlightSegment(seg) {
+    if (!seg) return;
+    if (seg.arc) {
+      const { cx, cy, R, alpha0, dAlpha } = seg.arc;
+      this.markArc(cx, cy, R, alpha0, dAlpha);
+    } else {
+      this.markSegment(seg.x1, seg.y1, seg.x2, seg.y2);
+    }
+  }
+
+  getUncoveredFraction() {
+    if (this.totalInterior <= 0) return 1;
+    const u = 1 - this.visitedCount / this.totalInterior;
+    return Math.max(0, Math.min(1, u));
+  }
+
+  getFilledFraction() {
+    return 1 - this.getUncoveredFraction();
+  }
+
+  recordSample(T) {
+    if (!Number.isFinite(T) || T < 0) return;
+    const U = this.getUncoveredFraction();
+    const tMonotonic = Math.max(this.lastTime, T);
+    this.lastTime = tMonotonic;
+
+    const last = this.history[this.history.length - 1];
+    if (!last || tMonotonic - last.T >= 0.08 || Math.abs(U - last.U) >= 0.0025) {
+      this.history.push({ T: tMonotonic, U });
+      if (this.history.length > 1000) {
+        // Thin older points while keeping start and recent tail intact
+        const thinned = [this.history[0]];
+        for (let i = 1; i < this.history.length - 200; i += 2) {
+          thinned.push(this.history[i]);
+        }
+        for (let i = this.history.length - 200; i < this.history.length; i++) {
+          thinned.push(this.history[i]);
+        }
+        this.history = thinned;
+      }
+    }
+  }
+
+  /**
+   * Estimate effective power-law decay exponent α from U(T) ~ T^{-α} via log-log OLS.
+   */
+  estimateDecayExponent() {
+    const pts = [];
+    for (const s of this.history) {
+      if (s.T >= 0.5 && s.U > 1e-4 && s.U < 0.99) {
+        pts.push({ x: Math.log(s.T), y: Math.log(s.U) });
+      }
+    }
+    if (pts.length < 6) return { valid: false, alpha: 0, r2: 0 };
+    const n = pts.length;
+    let sx = 0, sy = 0;
+    for (const p of pts) { sx += p.x; sy += p.y; }
+    const mx = sx / n;
+    const my = sy / n;
+    let sxx = 0, sxy = 0, syy = 0;
+    for (const p of pts) {
+      const dx = p.x - mx;
+      const dy = p.y - my;
+      sxx += dx * dx;
+      sxy += dx * dy;
+      syy += dy * dy;
+    }
+    if (sxx < 1e-9) return { valid: false, alpha: 0, r2: 0 };
+    const slope = sxy / sxx;
+    const alpha = Math.max(0, -slope);
+    const r2 = syy > 1e-12 ? Math.max(0, Math.min(1, (sxy * sxy) / (sxx * syy))) : 0;
+    return { valid: true, alpha, r2 };
   }
 }
