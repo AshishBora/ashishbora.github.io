@@ -246,6 +246,7 @@ permalink: /research/
           <a class="pub-link" href="https://openreview.net/forum?id=Hy7fDog0b">Paper</a>
           <a class="pub-link" href="https://github.com/AshishBora/ambient-gan">Code</a>
           <a class="pub-link" href="/assets/ambientgan/identifiability_note.pdf">Identifiability Note (2026)</a>
+          <a class="pub-link" href="https://hexagonmath.org/2612.08318v3">Hexagon</a>
         </div>
       </div>
     </article>
