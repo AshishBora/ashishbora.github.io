@@ -163,11 +163,15 @@ permalink: /experiments/
 </p>
 
 <div class="exp-filters" id="expFilters">
-  <button class="exp-filter-btn active" data-filter="all">All (7)</button>
-  <button class="exp-filter-btn" data-filter="quantum">Quantum Hardware (2)</button>
-  <button class="exp-filter-btn" data-filter="space">Space &amp; Ionosphere (2)</button>
-  <button class="exp-filter-btn" data-filter="plasma">Plasma &amp; Fusion (2)</button>
-  <button class="exp-filter-btn" data-filter="astronomy">Astronomy (1)</button>
+  <button class="exp-filter-btn active" data-filter="all">All (15)</button>
+  <button class="exp-filter-btn" data-filter="quantum">Quantum Hardware (3)</button>
+  <button class="exp-filter-btn" data-filter="space">Space &amp; Ionosphere (3)</button>
+  <button class="exp-filter-btn" data-filter="plasma">Plasma &amp; Fusion (3)</button>
+  <button class="exp-filter-btn" data-filter="astronomy">Astronomy (2)</button>
+  <button class="exp-filter-btn" data-filter="wireless">Wireless &amp; IoT (1)</button>
+  <button class="exp-filter-btn" data-filter="robotics">Robotics (1)</button>
+  <button class="exp-filter-btn" data-filter="materials">Materials (1)</button>
+  <button class="exp-filter-btn" data-filter="biology">Biology &amp; Wetware (1)</button>
 </div>
 
 <div class="exp-list">
@@ -308,6 +312,166 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-space-kiwisdr-atmospheric-waves %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/space-es-mstid/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Wireless FIT IoT-LAB BLE vs Jamming -->
+  <div class="exp-card" data-domain="wireless">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-wireless-iotlab-jamming %}">
+      <img src="{{ "/assets/experiments/wireless-iotlab-jamming/fig.png" | relative_url }}" alt="Hardware OML energy Pareto frontier and jamming power side-channel on FIT IoT-LAB" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Wireless &amp; IoT</span>
+        <span class="exp-badge inst">FIT IoT-LAB Saclay (10 nodes + OML)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-28-wireless-iotlab-jamming %}">Can a tiny battery-powered sensor tell stealthy radio jamming apart from everyday Bluetooth traffic?</a></h3>
+      <p class="exp-desc">Running a live 10-node physical wireless campaign on FIT IoT-LAB in France with hardware wattmeters, we boosted stealthy jamming detection by +12.6 pp while cutting false-alarm drift 3× at under 1% extra battery cost. The wattmeters also uncovered a built-in power side-channel: heavy Bluetooth traffic adds 0.0 mW to a victim sensor, whereas reactive 802.15.4 jamming spikes its power draw by 8%–19%.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-wireless-iotlab-jamming %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/wireless-iotlab-jamming/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Robotics AERPAW 5G UAV -->
+  <div class="exp-card" data-domain="robotics">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-robotics-aerpaw-5g-uav %}">
+      <img src="{{ "/assets/experiments/robotics-aerpaw-5g-uav/fig.png" | relative_url }}" alt="Real outdoor 5G UAV measurements across NSF AERPAW and 4.9 GHz UAV-RTK" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Robotics</span>
+        <span class="exp-badge inst">NSF AERPAW + 5G NR UAV-RTK</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-28-robotics-aerpaw-5g-uav %}">Why do outdoor 5G drones lose signal along simulated routes—and can attitude-aware safety margins fix it?</a></h3>
+      <p class="exp-desc">Across 12,877 real outdoor drone RF measurements, we found that a drone's own 3D banking and orientation rivals the entire cell-tower beam geometry in driving signal fades. Pairing attitude-aware Gaussian Processes with online conformal risk control cut 5G prediction error by 23.5%, locked outage risk tightly to ~5.5% even across an abrupt real-world 5G beam-uptilt shift, and lifted data-muling throughput by +11.8%.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-robotics-aerpaw-5g-uav %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/robotics-aerpaw-5g-uav/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. Materials Synchrotron Hidden Symmetry -->
+  <div class="exp-card" data-domain="materials">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-materials-synchrotron-symmetry %}">
+      <img src="{{ "/assets/experiments/materials-synchrotron-symmetry/fig.png" | relative_url }}" alt="Purely c-axis-selective amino-acid microstrain across 625 Diamond I11 calcite crystals" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Materials</span>
+        <span class="exp-badge inst">ESRF ID22 + Diamond I11 (636 patterns)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-28-materials-synchrotron-symmetry %}">Can synchrotron X-rays automatically separate hidden crystal symmetry-breaking from directional internal strain?</a></h3>
+      <p class="exp-desc">Screening 636 real synchrotron X-ray diffraction patterns calibrated against NIST silicon, our automated physics pipeline recovered true orthorhombic distortion in ESRF LaFeO₃ to 2×10⁻⁶ strain accuracy while uncovering purely c-axis-selective microstrain across 625 Diamond I11 calcite crystals—driven by polar/charged amino acids and tightly coupled to elastic lattice expansion with zero false symmetry breaking.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-materials-synchrotron-symmetry %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/materials-synchrotron-symmetry/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. Biology Human Brain Organoid Criticality -->
+  <div class="exp-card" data-domain="biology">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-biology-organoid-criticality %}">
+      <img src="{{ "/assets/experiments/biology-organoid-criticality/fig.png" | relative_url }}" alt="Cross-channel multistep regression decomposition in living human brain organoids" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Biology &amp; Wetware</span>
+        <span class="exp-badge inst">FinalSpark + UCSC Braingeneers (52 organoids)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-28-biology-organoid-criticality %}">Do living human brain organoids truly self-organize near a critical tipping point—or is it an electrode artifact?</a></h3>
+      <p class="exp-desc">Analyzing 58 recordings across 52 living human brain organoids from two radically different electrode platforms, we proved that 8-electrode subsampling collapses standard avalanche metrics by 80% and exposed a surrogate confound in standard branching estimators. Deriving an exact cross-channel estimator fixed the confound cleanly (subsampling error &lt;1%) and revealed a conserved reverberating regime across both platforms.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-biology-organoid-criticality %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/biology-organoid-criticality/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12. Quantum 100q 2D Floquet Time Crystal -->
+  <div class="exp-card" data-domain="quantum">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-quantum-100q-time-crystal %}">
+      <img src="{{ "/assets/experiments/quantum-100q-time-crystal/fig.png" | relative_url }}" alt="100-qubit 2D Floquet Discrete Time Crystal phase diagram on ibm_fez and ibm_kingston" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Quantum Hardware</span>
+        <span class="exp-badge inst">IBM Heron r2 (100-qubit 2D array)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-28-quantum-100q-time-crystal %}">Can a 100-qubit quantum chip sustain a 2D time crystal past where classical Pauli-propagation simulators break down?</a></h3>
+      <p class="exp-desc">Running 131,072 real shots across 100 connected qubits on two IBM Heron r2 chips in 40 seconds, we observed reproducible many-body coherent revivals missed by weight-2 classical Pauli Propagation and mapped a sharp classical collapse wall (only 38% retained operator norm at weight 8). We also honestly showed that adding extra staggered pulses inside a self-echoing Floquet drive hurts rather than helps.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-quantum-100q-time-crystal %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/quantum-100q-time-crystal/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 13. Astronomy M-Dwarf 20s Flares -->
+  <div class="exp-card" data-domain="astronomy">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-astronomy-mdwarf-flares %}">
+      <img src="{{ "/assets/experiments/astronomy-mdwarf-flares/fig.png" | relative_url }}" alt="Sympathetic M-dwarf flare cascade dichotomy across 20-second NASA TESS data" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Astronomy</span>
+        <span class="exp-badge inst">NASA TESS (20-s) + ZTF (23 M-dwarfs)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-28-astronomy-mdwarf-flares %}">Do rapid stellar flares on small red stars cluster in chains—and how badly do they contaminate JWST exoplanet spectra?</a></h3>
+      <p class="exp-desc">Scanning 4.18 million 20-second NASA TESS measurements and 7,653 ZTF color epochs across 23 M-dwarf stars (527 flares), we found that early/young M-dwarfs erupt in clustered sympathetic chains (raising JWST transit flare risk 1.44×) while fully-convective dwarfs erupt randomly. Standard 2-minute exposures smear out 72% of flare peaks by 1.7×–2.5×, and warm 4,500–4,855 K faculae inject 3.2× more JWST infrared contamination than standard models assume.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-astronomy-mdwarf-flares %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/astronomy-mdwarf-flares/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 14. Plasma GOLEM SOL Blobs -->
+  <div class="exp-card" data-domain="plasma">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-plasma-golem-sol-blobs %}">
+      <img src="{{ "/assets/experiments/plasma-golem-sol-blobs/fig.png" | relative_url }}" alt="Multi-isotope skewness-kurtosis scaling of SOL plasma blobs in GOLEM" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Plasma &amp; Fusion</span>
+        <span class="exp-badge inst">GOLEM Tokamak (307 probe shots)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-28-plasma-golem-sol-blobs %}">Do hot plasma "blobs" at the edge of a fusion reactor erupt randomly—or in correlated avalanches?</a></h3>
+      <p class="exp-desc">Across 307 multi-isotope GOLEM tokamak discharges with 1 MHz Ball-Pen and radial rake probes, we showed edge plasma filaments decisively depart from the ideal universal Gamma-blob law—steepening sharply from Hydrogen to Helium—and arrive in correlated self-organized criticality avalanches in 85% of discharges rather than randomly.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-plasma-golem-sol-blobs %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/plasma-golem-sol-blobs/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 15. Space AU/NZ Summer Sporadic-E -->
+  <div class="exp-card" data-domain="space">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-space-summer-sporadic-e %}">
+      <img src="{{ "/assets/experiments/space-summer-sporadic-e/fig.png" | relative_url }}" alt="Hemispheric contrast between Southern-Hemisphere summer Sporadic-E and Northern-Hemisphere winter F2" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Space &amp; Ionosphere</span>
+        <span class="exp-badge inst">KiwiSDR (16 AU/NZ nodes) + GIRO</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-28-space-summer-sporadic-e %}">Can 16 public shortwave radios in Australia and New Zealand catch summer metallic-ion mirrors in Earth's sky live?</a></h3>
+      <p class="exp-desc">Pairing 16 live GPS-locked KiwiSDRs across Australia and New Zealand with live Australian ionosonde radars during an intense summer Sporadic-E event (94% blanketing), we separated clean mirror-like long-distance reflection (suppressing radio fading) from persistent bimodal "railroad-track" Doppler splitting on steep short-skip New Zealand paths—in stark contrast to our same-day Northern-Hemisphere winter array.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-space-summer-sporadic-e %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/space-summer-sporadic-e/paper.pdf" | relative_url }}">Preprint (PDF)</a>
       </div>
     </div>
   </div>
