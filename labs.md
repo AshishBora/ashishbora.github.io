@@ -612,8 +612,8 @@ permalink: /labs/
   </article>
 
   <!-- Counting Monotonic Subsequences in a Data Stream -->
-  <article class="pub-card">
-    <div class="pub-thumb">
+  <article class="game-card">
+    <div class="game-thumb">
       <svg viewBox="0 0 140 112" aria-hidden="true">
         <rect width="140" height="112" fill="#f8fafc"/>
         <rect x="14" y="28" width="10" height="56" rx="2.5" fill="#2563eb"/>
@@ -631,17 +631,25 @@ permalink: /labs/
         <text x="70" y="100" font-size="8.5" font-weight="600" fill="#475569" text-anchor="middle">k-dec-count</text>
       </svg>
     </div>
-    <div class="pub-body">
-      <div class="pub-header">
-        <h3 class="pub-title"><a href="{{ "/assets/projects/cc/streaming_barriers_k3.pdf" | relative_url }}">Why is approximating 3-element decreasing patterns in a data stream fundamentally harder than counting 2-element inversions?</a></h3>
+    <div class="game-main">
+      <h3>Counting Monotonic Subsequences</h3>
+      <p>Space complexity, permutation-pattern barriers, and RSK supersaturation thresholds for counting <em>k</em>-length decreasing subsequences in a data stream.</p>
+      <div class="game-resources">
+        <div><a href="{{ "/assets/projects/cc/report.pdf" | relative_url }}">2017 Report (Patched PDF)</a></div>
+        <div><a href="https://github.com/AshishBora/monotonic-subsequences-lean">Lean 4 Formalization</a></div>
       </div>
-      <p class="pub-summary">Sublinear approximation of 2-element inversions relies on the Diaconis&ndash;Graham inequality comparing inversions to Spearman's footrule. We proved no <em>o</em>(<em>n</em>) analogue exists for 3-decreasing subsequences&mdash;even relative to all 321-avoiding permutations&mdash;via an explicit family with <em>K</em><sub>3</sub> = 1 yet distance &ge; (<em>n</em>+1)/2, alongside an unconditional &Omega;((1/&epsilon;) log(&epsilon;<em>n</em>)) one-pass streaming lower bound.</p>
-      <div class="pub-links">
-        <a class="pub-link" href="{{ "/assets/projects/cc/streaming_barriers_k3.pdf" | relative_url }}">Preprint (PDF)</a>
-        <a class="pub-link" href="https://hexagonmath.org/2612.08346v1">Hexagon</a>
-        <a class="pub-link" href="https://github.com/AshishBora/monotonic-subsequences-lean">Lean 4</a>
-        <a class="pub-link" href="{{ "/assets/projects/cc/report.pdf" | relative_url }}">2017 Report</a>
-      </div>
+    </div>
+    <div class="game-papers">
+      <ul class="game-papers-list">
+        <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/projects/cc/k_chain_supersaturation_rsk.pdf" | relative_url }}">How many <em>k</em>-decreasing subsequences are forced once a permutation's RSK Young diagram crosses its tail threshold?</a></div>
+          <p class="game-paper-summary">Connecting streaming pattern counting to Greene&ndash;Kleitman chain partitions, RSK tail mass <em>R</em><sub><em>k</em></sub> = <em>n</em> &minus; LIS<sub><em>k</em>&minus;1</sub>, and comparability-graph Tur&aacute;n supersaturation, we proved the exact closed-form minimum &Phi;(<em>n</em>,<em>k</em>,<em>L</em>) for all <em>k</em> &ge; 2, explicit block-balanced tightness, and a sharp phase transition at <em>r</em> = &lfloor;<em>n</em>/<em>k</em>&rfloor;. <span class="game-paper-inline-links"><a href="{{ "/assets/projects/cc/k_chain_supersaturation_rsk.pdf" | relative_url }}">PDF</a></span></p>
+        </li>
+        <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/projects/cc/streaming_barriers_k3.pdf" | relative_url }}">Why is approximating 3-element decreasing patterns in a data stream fundamentally harder than counting 2-element inversions?</a></div>
+          <p class="game-paper-summary">Sublinear approximation of 2-element inversions relies on the Diaconis&ndash;Graham inequality comparing inversions to Spearman's footrule. We proved no <em>o</em>(<em>n</em>) analogue exists for 3-decreasing subsequences&mdash;even relative to all 321-avoiding permutations&mdash;via an explicit family with <em>K</em><sub>3</sub> = 1 yet distance &ge; (<em>n</em>+1)/2, alongside an unconditional &Omega;((1/&epsilon;) log(&epsilon;<em>n</em>)) one-pass streaming lower bound. <span class="game-paper-inline-links"><a href="{{ "/assets/projects/cc/streaming_barriers_k3.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.08346v1">Hexagon</a></span></p>
+        </li>
+      </ul>
     </div>
   </article>
 
