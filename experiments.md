@@ -164,10 +164,10 @@ permalink: /experiments/
 </p>
 
 <div class="exp-filters" id="expFilters">
-  <button class="exp-filter-btn active" data-filter="all">All (21)</button>
+  <button class="exp-filter-btn active" data-filter="all">All (22)</button>
   <button class="exp-filter-btn" data-filter="earth">Earth &amp; Ocean (1)</button>
   <button class="exp-filter-btn" data-filter="quantum">Quantum Hardware (3)</button>
-  <button class="exp-filter-btn" data-filter="biology">Biology &amp; Wetware (2)</button>
+  <button class="exp-filter-btn" data-filter="biology">Biology &amp; Wetware (3)</button>
   <button class="exp-filter-btn" data-filter="astronomy">Astronomy (3)</button>
   <button class="exp-filter-btn" data-filter="plasma">Plasma &amp; Fusion (2)</button>
   <button class="exp-filter-btn" data-filter="wireless">Wireless &amp; IoT (2)</button>
@@ -178,6 +178,27 @@ permalink: /experiments/
 </div>
 
 <div class="exp-list">
+
+  <!-- Biology: Glaucoma RGC Neuroprotection Multi-Omics Repurposing -->
+  <div class="exp-card" data-domain="biology">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-29-biology-glaucoma-neuroprotection %}">
+      <img src="{{ "/assets/experiments/biology-glaucoma-neuroprotection/fig.png" | relative_url }}" alt="2D ONH transcriptional orthogonality, single-cell RGC regeneration enrichment, and NAM x SS-31 dose-sparing isobologram" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Biology &amp; Wetware</span>
+        <span class="exp-badge inst">Open Targets + 8 GEO Atlases (140k Human ONH Nuclei, 30k RGCs)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-29-biology-glaucoma-neuroprotection %}">Can safety-gated multi-omics uncover low-dose combination therapies that protect optic nerve cells in glaucoma without liver toxicity?</a></h3>
+      <p class="exp-desc">Integrating IOP-independent human glaucoma genetics, chronic RGC and optic nerve head (ONH) transcriptomics, 30,163 single RGCs, and 139,978 human ONH nuclei, we show that while nicotinamide reverses 89–90% of RGC soma disease genes, it leaves ~40% of chronic ONH glial/fibrosis genes unrescued—with Endothelin-2 (EDN2) as the #1 nicotinamide-resistant gene. We nominate untested low-dose NAM + aprocitentan/macitentan synergy (0.0%–2.7% antagonism), cardiolipin stabilization (CRLS1/COX7A2L GWAS; +18.8 pp ODE Bliss synergy), and local ocular Flindokalner (KCNMA1 +2.3× in regenerating RGCs), while documenting four high-value safety/PK kills.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-29-biology-glaucoma-neuroprotection %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/biology-glaucoma-neuroprotection/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://github.com/AshishBora/glaucoma-rgc-repurpose">Code (GitHub)</a>
+      </div>
+    </div>
+  </div>
 
   <!-- Wave 5 — 1. Earth & Ocean: Axial Seamount Stalled Eruption Criticality -->
   <div class="exp-card" data-domain="earth">
