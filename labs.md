@@ -657,10 +657,14 @@ permalink: /labs/
     <div class="game-papers">
       <ul class="game-papers-list">
         <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/stendhal/tolerance-threshold-spiral.pdf" | relative_url }}">What happens when greedy spiral pieces tolerate up to <em>r</em> &minus; 1 attacks before rejecting a square?</a></div>
+          <p class="game-paper-summary">Proving a universal backward-degree ceiling deg<sup>&minus;</sup><sub><em>L</em></sub>(<em>u</em>) &le; |<em>L</em>|/2 on both &#x2124;&sup2; and &#x2115;&sup2;, we established exact saturation at <em>r</em> &gt; |<em>L</em>|/2, showed that raising Vazir (1,0) to <em>r</em> = 2 gives zero density gain while nucleating a diagonal domain wall flipping the East quadrant's parity, and proved that first-quadrant knights at <em>r</em> = 2 self-heal after 14 defects into the opposite checkerboard from A392181. <span class="game-paper-inline-links"><a href="{{ "/assets/stendhal/tolerance-threshold-spiral.pdf" | relative_url }}">PDF</a></span></p>
+        </li>
+        <li class="game-paper-item">
           <div class="game-paper-title"><a href="{{ "/assets/stendhal/trapped-leapers-spiral.pdf" | relative_url }}">Which greedy spiral leapers escape to infinity&mdash;and why does confining diagonal leapers to the first quadrant trap them in 6 or 8 steps?</a></div>
           <p class="game-paper-summary">We proved universal dilation invariance on &#x2124;&sup2; (every scaled knight (2<em>c</em>,<em>c</em>) traps at step 2015), infinite escape for all orthogonal (<em>a</em>,0) leapers, and a sharp geometry-induced transition where every diagonal (<em>a</em>,<em>a</em>)-leaper escapes along an &#x2113;<sub>1</sub>-diamond spiral on &#x2124;&sup2; yet traps in 6 or 8 steps on &#x2115;&sup2;&mdash;alongside the first pure-kernel Lean 4 certification of Sloane's Trapped Knight (OEIS A316667, square 2084). <span class="game-paper-inline-links"><a href="{{ "/assets/stendhal/trapped-leapers-spiral.pdf" | relative_url }}">PDF</a></span></p>
         </li>
-        <li class="game-paper-item">
+        <li class="game-paper-item extra-paper">
           <div class="game-paper-title"><a href="{{ "/assets/stendhal/first-quadrant-self-healing.pdf" | relative_url }}">Why do greedy knights jam at density 1/3 on the full plane, yet magically self-heal to 1/2 in the first quadrant?</a></div>
           <p class="game-paper-summary">Unconditionally resolving Sloane's Feb 2026 sequence OEIS A392181 on the first-quadrant boustrophedon spiral, we proved it differs from the optimal checkerboard (<em>x</em>+<em>y</em>) mod 2 = 0 at exactly 20 coordinates (all inside [0,7]&times;[0,9]) and coincides identically for every max(<em>x</em>,<em>y</em>) &ge; 10&mdash;yielding exact density 1/2 and a sharp geometry-induced jamming transition from 1/3 to 1/2. <span class="game-paper-inline-links"><a href="{{ "/assets/stendhal/first-quadrant-self-healing.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.11109v1">Hexagon</a></span></p>
         </li>
@@ -673,7 +677,7 @@ permalink: /labs/
           <p class="game-paper-summary">Settling N. J. A. Sloane's Feb 2026 open question unconditionally on all of &#x2124;&sup2;, we proved that A308885 locks at shell <em>k</em> = 7 into an exact 4-quadrant 6&times;6 crystal with period-6 axis seams, box count <em>C</em>(6<em>m</em>) = 48<em>m</em>&sup2; + 5<em>m</em>, and exact jamming density 1/3 (strictly below the bipartite 1/2 density of all orthogonal and diagonal leapers). <span class="game-paper-inline-links"><a href="{{ "/assets/stendhal/spiral-leapers-crystal.pdf" | relative_url }}">PDF</a></span></p>
         </li>
       </ul>
-      <button type="button" class="papers-more-btn" data-more-label="Show 2 more papers" data-less-label="Show fewer">Show 2 more papers</button>
+      <button type="button" class="papers-more-btn" data-more-label="Show 3 more papers" data-less-label="Show fewer">Show 3 more papers</button>
     </div>
   </article>
 
