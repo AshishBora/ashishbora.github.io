@@ -497,10 +497,14 @@ permalink: /labs/
     <div class="game-papers">
       <ul class="game-papers-list">
         <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/billiards/poncelet-arithmetic-billiards.pdf" | relative_url }}">Why do rational elliptical billiards only close in 4 periods&mdash;and how do they encode the ancient Congruent Number Problem?</a></div>
+          <p class="game-paper-summary">Twisting a rational confocal elliptical billiard onto an elliptic curve with full &#x211A;-rational 2-torsion collapses Malyshev's 14 general Poncelet periods sharply to {3, 4, 6, 8} (with explicit genus-0 parametrizations for all 8 branches and an elementary <em>X</em><sub>1</sub>(2, 10) proof ruling out 5 and 10). Moreover, a squarefree integer <em>D</em> &gt; 0 is a congruent number iff it arises from a <em>j</em> = 1728 rational confocal billiard&mdash;every one of which is strictly aperiodic and yields an explicit rational right triangle. <span class="game-paper-inline-links"><a href="{{ "/assets/billiards/poncelet-arithmetic-billiards.pdf" | relative_url }}">PDF</a></span></p>
+        </li>
+        <li class="game-paper-item">
           <div class="game-paper-title"><a href="{{ "/assets/billiards/e2-horseshoe-entropy.pdf" | relative_url }}">Can you prove chaos from scratch&mdash;with zero floating-point trust&mdash;inside a smooth strictly convex billiard?</a></div>
           <p class="game-paper-summary">Using pure rational interval arithmetic in Lean 4's kernel (no floating-point trust), we certified a 52-state uniformly hyperbolic topological horseshoe on the real-analytic quartic oval <em>x</em><sup>2</sup> + <em>y</em><sup>2</sup> + 2<em>x</em><sup>2</sup><em>y</em><sup>2</sup> = 1, proving positive topological entropy <em>h</em><sub>top</sub> &ge; ln(1.897) &gt; 0.640, exponential periodic-orbit growth, and a uniform Lyapunov exponent &lambda;(<em>x</em>) &ge; ln(5/4) &gt; 0.223 coexisting with Lazutkin caustics and stable diagonal islands. <span class="game-paper-inline-links"><a href="{{ "/assets/billiards/e2-horseshoe-entropy.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.10653v1">Hexagon</a></span></p>
         </li>
-        <li class="game-paper-item">
+        <li class="game-paper-item extra-paper">
           <div class="game-paper-title"><a href="{{ "/assets/billiards/smooth-quartic-ovals.pdf" | relative_url }}">Can a completely smooth, strictly convex oval sustain a macroscopic chaotic engine alongside stable islands?</a></div>
           <p class="game-paper-summary">On the real-analytic quartic oval <em>x</em><sup>2</sup> + <em>y</em><sup>2</sup> + <em>&gamma;x</em><sup>2</sup><em>y</em><sup>2</sup> = 1, we proved exact strict convexity iff <em>&gamma;</em> &isin; (&minus;1, 3), simultaneous hyperbolicity of both axis orbits, an <em>&alpha;</em><sup>&minus;1</sup> Birkhoff-twist blow-up on smoothed stadia, and a zero-square-root certification of four polar caps on <em>E</em><sub>2</sub>(1) forming a complete <em>K</em><sub>4</sub> Wojtkowski defocusing engine (2.60% Liouville measure) coexisting with Lazutkin caustics and stable diagonal islands. <span class="game-paper-inline-links"><a href="{{ "/assets/billiards/smooth-quartic-ovals.pdf" | relative_url }}">PDF</a></span></p>
         </li>
@@ -521,7 +525,7 @@ permalink: /labs/
           <p class="game-paper-summary">Grid polygons with holes define higher-genus translation surfaces for 45&deg; billiard beams. We proved exact all-genera loop-count and parity theorems settling open conjectures on grid-polygon billiards. <span class="game-paper-inline-links"><a href="{{ "/assets/billiards/grid-polygon-billiards.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06819v1">Hexagon</a></span></p>
         </li>
       </ul>
-      <button type="button" class="papers-more-btn" data-more-label="Show 4 more papers" data-less-label="Show fewer">Show 4 more papers</button>
+      <button type="button" class="papers-more-btn" data-more-label="Show 5 more papers" data-less-label="Show fewer">Show 5 more papers</button>
     </div>
   </article>
 
