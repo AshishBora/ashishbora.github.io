@@ -653,14 +653,19 @@ permalink: /labs/
     <div class="game-papers">
       <ul class="game-papers-list">
         <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/stendhal/first-quadrant-self-healing.pdf" | relative_url }}">Why do greedy knights jam at density 1/3 on the full plane, yet magically self-heal to 1/2 in the first quadrant?</a></div>
+          <p class="game-paper-summary">Unconditionally resolving Sloane's Feb 2026 sequence OEIS A392181 on the first-quadrant boustrophedon spiral, we proved it differs from the optimal checkerboard (<em>x</em>+<em>y</em>) mod 2 = 0 at exactly 20 coordinates (all inside [0,7]&times;[0,9]) and coincides identically for every max(<em>x</em>,<em>y</em>) &ge; 10&mdash;yielding exact density 1/2 and a sharp geometry-induced jamming transition from 1/3 to 1/2. <span class="game-paper-inline-links"><a href="{{ "/assets/stendhal/first-quadrant-self-healing.pdf" | relative_url }}">PDF</a></span></p>
+        </li>
+        <li class="game-paper-item">
           <div class="game-paper-title"><a href="{{ "/assets/stendhal/multiplayer-enmity-spiral.pdf" | relative_url }}">When multiple armies of chess pieces take turns on a spiral, when do they blur together, lock out half the board, or never halt?</a></div>
           <p class="game-paper-summary">Building the first general multi-player directed-enmity theory for Stendhal systems, we proved universal non-halting (<em>p</em>(<em>t</em>) &le; <em>t</em>(&Delta;+1)), exact even-parity decoupling (<em>p</em>(<em>t</em>) = <em>t</em>, explaining why even-parity leapers blur together with zero phase separation), exact <em>k</em>-player Vazir interlocking (<em>p</em>(<em>t</em>) = 2<em>t</em>, leaving all odd cells empty), and that any source player with zero enemies eliminates every empty square on &#x2124;&sup2;. <span class="game-paper-inline-links"><a href="{{ "/assets/stendhal/multiplayer-enmity-spiral.pdf" | relative_url }}">PDF</a></span></p>
         </li>
-        <li class="game-paper-item">
+        <li class="game-paper-item extra-paper">
           <div class="game-paper-title"><a href="{{ "/assets/stendhal/spiral-leapers-crystal.pdf" | relative_url }}">Does the greedy knight spiral (OEIS A308885) stay regular forever, or eventually break into chaos?</a></div>
           <p class="game-paper-summary">Settling N. J. A. Sloane's Feb 2026 open question unconditionally on all of &#x2124;&sup2;, we proved that A308885 locks at shell <em>k</em> = 7 into an exact 4-quadrant 6&times;6 crystal with period-6 axis seams, box count <em>C</em>(6<em>m</em>) = 48<em>m</em>&sup2; + 5<em>m</em>, and exact jamming density 1/3 (strictly below the bipartite 1/2 density of all orthogonal and diagonal leapers). <span class="game-paper-inline-links"><a href="{{ "/assets/stendhal/spiral-leapers-crystal.pdf" | relative_url }}">PDF</a></span></p>
         </li>
       </ul>
+      <button type="button" class="papers-more-btn" data-more-label="Show 1 more paper" data-less-label="Show fewer">Show 1 more paper</button>
     </div>
   </article>
 
