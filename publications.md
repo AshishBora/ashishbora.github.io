@@ -286,6 +286,7 @@ permalink: /publications/
           <a class="pub-link" href="https://arxiv.org/abs/1703.03208">arXiv</a>
           <a class="pub-link" href="https://github.com/AshishBora/csgm">Code</a>
           <a class="pub-link" href="/assets/csgm/tropical-matroid-srec.pdf">Tropical &amp; Matroid S-REC (2026)</a>
+          <a class="pub-link" href="https://hexagonmath.org/2612.11062v1">Hexagon</a>
           <a class="pub-link" href="{{ "/assets/csgm/slides_google_ashish.pdf" | relative_url }}">Slides</a>
           <a class="pub-link" href="{{ "/assets/csgm/poster_icml.pdf" | relative_url }}">Poster</a>
         </div>
