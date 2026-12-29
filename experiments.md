@@ -160,23 +160,204 @@ permalink: /experiments/
 </style>
 
 <p class="exp-intro">
-  AI-assisted empirical experiments designed, adversarially audited, and run remotely on <strong>free, real physical scientific instruments</strong>—including superconducting quantum processors, living human brain organoids, synchrotron X-ray beamlines, radio antenna networks, IoT wireless testbeds, a fusion tokamak, and space telescopes. These are unpublished working preprints backed by archived raw instrument data (see also <a href="https://github.com/AshishBora/awesome-remote-instruments"><strong>awesome-remote-instruments</strong></a>).
+  AI-assisted empirical experiments designed, adversarially audited, and run remotely on <strong>free, real physical scientific instruments</strong>—including superconducting quantum processors, seafloor volcano observatories, living human brain organoids, cryo-electron microscopes, synchrotron &amp; muon/neutron beamlines, global meteor &amp; radio antenna networks, multi-city IoT testbeds, robotic arms, fusion tokamaks, analog neuromorphic chips, and space telescopes. These are unpublished working preprints backed by archived raw instrument data (see also <a href="https://github.com/AshishBora/awesome-remote-instruments"><strong>awesome-remote-instruments</strong></a>).
 </p>
 
 <div class="exp-filters" id="expFilters">
-  <button class="exp-filter-btn active" data-filter="all">All (12)</button>
-  <button class="exp-filter-btn" data-filter="biology">Biology &amp; Wetware (1)</button>
-  <button class="exp-filter-btn" data-filter="quantum">Quantum Hardware (2)</button>
-  <button class="exp-filter-btn" data-filter="astronomy">Astronomy (2)</button>
-  <button class="exp-filter-btn" data-filter="materials">Materials (1)</button>
+  <button class="exp-filter-btn active" data-filter="all">All (21)</button>
+  <button class="exp-filter-btn" data-filter="earth">Earth &amp; Ocean (1)</button>
+  <button class="exp-filter-btn" data-filter="quantum">Quantum Hardware (3)</button>
+  <button class="exp-filter-btn" data-filter="biology">Biology &amp; Wetware (2)</button>
+  <button class="exp-filter-btn" data-filter="astronomy">Astronomy (3)</button>
+  <button class="exp-filter-btn" data-filter="plasma">Plasma &amp; Fusion (2)</button>
+  <button class="exp-filter-btn" data-filter="wireless">Wireless &amp; IoT (2)</button>
+  <button class="exp-filter-btn" data-filter="space">Space &amp; Ionosphere (3)</button>
+  <button class="exp-filter-btn" data-filter="robotics">Robotics (2)</button>
+  <button class="exp-filter-btn" data-filter="materials">Materials (2)</button>
   <button class="exp-filter-btn" data-filter="neuromorphic">Neuromorphic (1)</button>
-  <button class="exp-filter-btn" data-filter="space">Space &amp; Ionosphere (2)</button>
-  <button class="exp-filter-btn" data-filter="plasma">Plasma &amp; Fusion (1)</button>
-  <button class="exp-filter-btn" data-filter="wireless">Wireless &amp; IoT (1)</button>
-  <button class="exp-filter-btn" data-filter="robotics">Robotics (1)</button>
 </div>
 
 <div class="exp-list">
+
+  <!-- Wave 5 — 1. Earth & Ocean: Axial Seamount Stalled Eruption Criticality -->
+  <div class="exp-card" data-domain="earth">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-earth-axial-seamount %}">
+      <img src="{{ "/assets/experiments/earth-axial-seamount/fig.png" | relative_url }}" alt="Axial Seamount 12-year seafloor uplift and sustained brittle tidal stress sensitivity" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Earth &amp; Ocean</span>
+        <span class="exp-badge inst">NSF OOI Cabled Array + EarthScope + NOAA NDBC</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-28-earth-axial-seamount %}">After slowing down in 2026 without erupting, is the Axial Seamount underwater volcano still cocked to blow?</a></h3>
+      <p class="exp-desc">Across 12 years of live seafloor pressure gauges, 348,489 earthquakes, offshore wave buoys, and matched ocean-bottom seismometer/hydrophone waveforms, we removed winter storm-wave detection bias and tested whether Axial Seamount relaxed during its 58% uplift slowdown. Declustered tidal triggering stayed locked at +9.0%/kPa (+9.5%/kPa for larger quakes) and seafloor acoustic-to-seismic admittance held steady within ±0.002 dex—showing the caldera roof remains brittly supercritical.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-earth-axial-seamount %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/earth-axial-seamount/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 5 — 2. Quantum: 100q 4-Color Distance-2 Staggered XY4 DD -->
+  <div class="exp-card" data-domain="quantum">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-quantum-4color-dd %}">
+      <img src="{{ "/assets/experiments/quantum-4color-dd/fig.png" | relative_url }}" alt="4-Color Distance-2 Staggered XY4 across 100 qubits on ibm_fez and ibm_kingston" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Quantum Hardware</span>
+        <span class="exp-badge inst">IBM Heron r2 (100q ibm_fez + ibm_kingston)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-28-quantum-4color-dd %}">Can 4-color staggered pulses eliminate next-nearest-neighbor error leakage across 100 qubits for free?</a></h3>
+      <p class="exp-desc">Across 147,456 live shots on two 100-qubit IBM Heron r2 chips, our exact pairwise-orthogonal 4-Color Distance-2 Staggered XY4 schedule eliminated the next-nearest-neighbor correlation rebound left behind by 2-coloring (−39.7% on ibm_fez, −59.6% on ibm_kingston) and cut excess burst clustering another 36%–46% with zero extra gates. A per-color breakdown proved Color 0 suffers zero marginal error penalty while Colors 1–3 account for 100% of the modest +0.18%–0.42% trade-off.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-quantum-4color-dd %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/quantum-4color-dd/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 5 — 3. Biology: CZII Cryo-ET Missing-Wedge Ribosome Crowding -->
+  <div class="exp-card" data-domain="biology">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-biology-cryoet-crowding %}">
+      <img src="{{ "/assets/experiments/biology-cryoet-crowding/fig.png" | relative_url }}" alt="Missing-wedge anisotropy across 229 real cryo-ET tomograms" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Biology &amp; Wetware</span>
+        <span class="exp-badge inst">CZII CryoET Data Portal (229 tomograms, 77k ribosomes)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-28-biology-cryoet-crowding %}">How much of the 3D ribosome crowding seen inside frozen cells is real biology—and how much is a microscope illusion?</a></h3>
+      <p class="exp-desc">Across 229 distinct 3D cryo-ET tomograms spanning three living species and real 300 kV phantoms, we uncovered 49%–84.5% unphysical vertical doublet picks and showed that a plane-matched tilted-lamella null separates sample tilt from true missing-wedge suppression. Local neighbor spacing also proved that extreme phantom anisotropy comes mostly from 2D air–water interface monolayers, while equatorial pair correlations recover an unbiased cross-kingdom ribosome crowding hierarchy.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-biology-cryoet-crowding %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/biology-cryoet-crowding/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 5 — 4. Astronomy: GMN 1.98M Orbits Interstellar Meteoroid Flux -->
+  <div class="exp-card" data-domain="astronomy">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-astronomy-gmn-interstellar %}">
+      <img src="{{ "/assets/experiments/astronomy-gmn-interstellar/fig.png" | relative_url }}" alt="Interstellar meteoroid flux upper bounds and shower velocity-error calibration across 1.98M GMN orbits" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Astronomy</span>
+        <span class="exp-badge inst">Global Meteor Network (1.98M multi-station orbits)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-28-astronomy-gmn-interstellar %}">Are thousands of fast meteors really arriving from interstellar space—or are camera speed errors fooling us?</a></h3>
+      <p class="exp-desc">Analyzing 1.98 million real 2025–2026 multi-station meteor orbits, known bound showers revealed that true velocity errors are 4×–11× larger than formal camera uncertainties—causing 200 bound Perseids to look interstellar. Once showers are removed and heavy-tailed errors are modeled, we find a clean null result setting a 95% upper bound below 0.031% overall and below 0.0118% (zero events) at 'Oumuamua/Borisov speeds, with no directional excess toward the Solar Apex or Local Interstellar Cloud.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-astronomy-gmn-interstellar %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/astronomy-gmn-interstellar/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 5 — 5. Plasma: Cross-Tokamak MAST + GOLEM Conformal Disruption Safety -->
+  <div class="exp-card" data-domain="plasma">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-plasma-cross-tokamak-aci %}">
+      <img src="{{ "/assets/experiments/plasma-cross-tokamak-aci/fig.png" | relative_url }}" alt="Cross-tokamak ITPA current-quench scaling and zero-shot Online ACI transfer between GOLEM and MAST" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Plasma &amp; Fusion</span>
+        <span class="exp-badge inst">UKAEA FAIR-MAST + CTU GOLEM (93× Ip span)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-28-plasma-cross-tokamak-aci %}">Can AI disruption safety guarantees survive jumping between two completely different fusion reactors?</a></h3>
+      <p class="exp-desc">Combining 2,790 multi-year UKAEA MAST discharges (plus 120 raw current-quench waveforms) with 383 GOLEM discharges spanning 93× in plasma current, strictly pre-termination dimensionless MHD invariants beat raw sensors by +5.3 pp AUROC across 2,529 future shots while Rolling Online ACI tracked every safety target within 0.4 pp. Dropping collinear aspect-ratio-dependent features cut cross-reactor extrapolation error 74× and let Online ACI recover 87.5%–90.1% zero-shot coverage across machines.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-plasma-cross-tokamak-aci %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/plasma-cross-tokamak-aci/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 5 — 6. Wireless: Live 3-City FIT IoT-LAB 1-5% TSCH Power & Inter-City Transfer -->
+  <div class="exp-card" data-domain="wireless">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-wireless-tsch-diurnal %}">
+      <img src="{{ "/assets/experiments/wireless-tsch-diurnal/fig.png" | relative_url }}" alt="Real 1% to 100% TSCH hardware OML power draw across three French FIT IoT-LAB cities" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Wireless &amp; IoT</span>
+        <span class="exp-badge inst">FIT IoT-LAB (Saclay + Grenoble + Lille, 24 nodes)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-28-wireless-tsch-diurnal %}">How much battery does radio-jamming detection really cost on sleeping IoT sensors across three cities?</a></h3>
+      <p class="exp-desc">Flashing real 1%–5% TSCH hardware sleep firmware across three French FIT IoT-LAB cities and auditing every board's wattmeter and serial log revealed a 14.1× (5% DC) to 78.1× (1% DC) overhead gap between slot-synchronized probing (+0.10 mW) and unsynchronized polling (+8.05 mW). Across a 5.5× inter-city jump in office Wi-Fi, a compact 4-feature linear model held 0.847 AUROC where a Random Forest collapsed, while revealing why online ACI must be alarm-latched during sustained jamming.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-wireless-tsch-diurnal %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/wireless-tsch-diurnal/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 5 — 7. Space: Four-Instrument Forbush-Thermosphere Superstorm Closure -->
+  <div class="exp-card" data-domain="space">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-space-forbush-thermo %}">
+      <img src="{{ "/assets/experiments/space-forbush-thermo/fig.png" | relative_url }}" alt="Four-instrument Sun-to-Thermosphere closure across May 2024 G5, Jan 2026 G4, and Oct 2026 G3 storms" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Space &amp; Ionosphere</span>
+        <span class="exp-badge inst">e-CALLISTO + 11 NMDB + 5 INTERMAGNET + SatNOGS</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-28-space-forbush-thermo %}">Can ground neutron monitors tell which solar superstorms will hit Earth's auroras and satellites hardest?</a></h3>
+      <p class="exp-desc">Fusing four independent global instrument networks across Solar Cycle 25 storms, we contrasted the May 2024 G5 storm (classic two-step cosmic-ray rigidity hardening) against the Jan 2026 G4 storm—which carved a nearly 2× deeper cosmic-ray hole with an ultra-flat hard magnetic barrier and stronger peak auroral heating, confirmed even on sea-level-only stations. Across both superstorms, auroral heating and satellite drag led the cosmic-ray minimum by 4–6 hours.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-space-forbush-thermo %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/space-forbush-thermo/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 5 — 8. Robotics: KTH CloudGripper Contact-Phase Conformal Risk Control -->
+  <div class="exp-card" data-domain="robotics">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-robotics-cloudgripper-cp %}">
+      <img src="{{ "/assets/experiments/robotics-cloudgripper-cp/fig.png" | relative_url }}" alt="Contact-Phase Calibration Paradox and Contact-ACI across 6 KTH CloudGripper transfers" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Robotics</span>
+        <span class="exp-badge inst">KTH CloudGripper (5 cells, 1,499 episodes)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-28-robotics-cloudgripper-cp %}">Why do vision-guided robot arms fail silently across 'identical' cells—and how does contact-phase calibration fix it?</a></h3>
+      <p class="exp-desc">Across 1,499 real manipulation episodes (74,950 frames) on five physical KTH CloudGripper arms, we uncovered a Contact-Phase Calibration Paradox: standard online conformal trackers look calibrated overall while failing on 8.6%–11.4% of active-contact frames. Conditioning causally on past object motion (Contact-ACI) locked sustained-contact miscoverage to 5.3%–5.9% and cut risk-adjusted Winkler scores 17%–28%, while honestly quantifying the first-contact blind spot of vision-only kinematics.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-robotics-cloudgripper-cp %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/robotics-cloudgripper-cp/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 5 — 9. Materials: PSI/ISIS µSR & Multi-Facility Neutron/Synchrotron Magnetism -->
+  <div class="exp-card" data-domain="materials">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-materials-musr-altermagnet %}">
+      <img src="{{ "/assets/experiments/materials-musr-altermagnet/fig.png" | relative_url }}" alt="Three-regime µSR model selection across PSI and ISIS beamlines" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Materials</span>
+        <span class="exp-badge inst">PSI SµS + ISIS µSR/WISH + ESRF ID22 + ANSTO</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-28-materials-musr-altermagnet %}">How can we stop false 'magnetism' calls in ultra-sensitive muon-spin experiments across major beamline facilities?</a></h3>
+      <p class="exp-desc">Naive cosine fitting triggered 21.4% false-positive static-magnetism calls on non-ordered muon-spin controls from PSI and ISIS. Adding a physical underdamped coherence bound, a two-component dynamic null, and dispersion-calibrated model selection eliminated all false positives (0/14 real, 0/400 bootstrap) while resolving two muon stopping sites in ordered NaOsO3 and cleanly benchmarking thermal-shift-corrected ISIS WISH neutron sensitivity limits.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-materials-musr-altermagnet %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/materials-musr-altermagnet/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
 
   <!-- 1. Biology: Living Human Brain Organoids -->
   <div class="exp-card" data-domain="biology">
