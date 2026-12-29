@@ -302,7 +302,7 @@ permalink: /labs/
 
   <!-- ReduceIt -->
   <article class="game-card">
-    <a class="game-thumb" href="{{ "/games/reduce-it/" | relative_url }}" aria-label="Play ReduceIt">
+    <a class="game-thumb" href="{{ "/labs/reduce-it/" | relative_url }}" aria-label="Play ReduceIt">
       <svg viewBox="0 0 134 102" aria-hidden="true">
         <polygon points="36,22 98,22 67,78" fill="none" stroke="#334155" stroke-width="2.6"/>
         <line x1="67" y1="44" x2="36" y2="22" stroke="#00b894" stroke-width="2.4" stroke-dasharray="4 3"/>
@@ -315,15 +315,15 @@ permalink: /labs/
       </svg>
     </a>
     <div class="game-main">
-      <h3><a href="{{ "/games/reduce-it/" | relative_url }}">ReduceIt</a></h3>
+      <h3><a href="{{ "/labs/reduce-it/" | relative_url }}">ReduceIt</a></h3>
       <p>Planar graph reduction puzzle inspired by electrical resistor networks. Reduce each undirected graph to zero vertices using Dead-end, Series, Wye&ndash;Delta, and Delta&ndash;Wye moves.</p>
       <div class="game-play-row">
-        <a class="game-play-btn" href="{{ "/games/reduce-it/" | relative_url }}">Play ReduceIt &rarr;</a>
-        <a class="game-play-btn indigo" href="{{ "/games/reduce-it/quantum.html" | relative_url }}">Quantum &rarr;</a>
-        <a class="game-play-btn emerald" href="{{ "/games/reduce-it/nim.html" | relative_url }}">Two-Player &rarr;</a>
+        <a class="game-play-btn" href="{{ "/labs/reduce-it/" | relative_url }}">Play ReduceIt &rarr;</a>
+        <a class="game-play-btn indigo" href="{{ "/labs/reduce-it/quantum.html" | relative_url }}">Quantum &rarr;</a>
+        <a class="game-play-btn emerald" href="{{ "/labs/reduce-it/nim.html" | relative_url }}">Two-Player &rarr;</a>
       </div>
       <div class="game-resources">
-        <div><a href="{{ "/games/reduce-it/tutorial.html" | relative_url }}">Visual Math Textbook</a> <span class="game-meta">&middot; 7 chapters</span></div>
+        <div><a href="{{ "/labs/reduce-it/tutorial.html" | relative_url }}">Visual Math Textbook</a> <span class="game-meta">&middot; 7 chapters</span></div>
         <div><a href="https://github.com/AshishBora/reduce-it-lean">Lean 4 Formalization</a></div>
       </div>
     </div>
@@ -360,7 +360,7 @@ permalink: /labs/
 
   <!-- Sprouts -->
   <article class="game-card">
-    <a class="game-thumb" href="{{ "/games/sprouts/" | relative_url }}" aria-label="Play Sprouts">
+    <a class="game-thumb" href="{{ "/labs/sprouts/" | relative_url }}" aria-label="Play Sprouts">
       <svg viewBox="0 0 134 102" aria-hidden="true">
         <path d="M 30 56 C 14 14, 72 8, 68 46" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
         <path d="M 68 46 C 65 76, 118 82, 104 42" fill="none" stroke="#e11d48" stroke-width="3" stroke-linecap="round"/>
@@ -373,10 +373,10 @@ permalink: /labs/
       </svg>
     </a>
     <div class="game-main">
-      <h3><a href="{{ "/games/sprouts/" | relative_url }}">Sprouts</a></h3>
+      <h3><a href="{{ "/labs/sprouts/" | relative_url }}">Sprouts</a></h3>
       <p>Conway &amp; Paterson's topological paper-and-pencil game. Draw non-crossing curves between live spots and add a new spot along each curve (at most 3 lines per spot).</p>
       <div class="game-play-row">
-        <a class="game-play-btn teal" href="{{ "/games/sprouts/" | relative_url }}">Play Sprouts &rarr;</a>
+        <a class="game-play-btn teal" href="{{ "/labs/sprouts/" | relative_url }}">Play Sprouts &rarr;</a>
       </div>
       <div class="game-resources">
         <div><a href="https://github.com/AshishBora/sprouts-lean">Lean 4 Formalization</a></div>
@@ -411,7 +411,7 @@ permalink: /labs/
 
   <!-- Pursuit-Evasion -->
   <article class="game-card">
-    <a class="game-thumb" href="{{ "/games/pursuit-evasion/" | relative_url }}" aria-label="Play Pursuit-Evasion">
+    <a class="game-thumb" href="{{ "/labs/pursuit-evasion/" | relative_url }}" aria-label="Play Pursuit-Evasion">
       <svg viewBox="0 0 134 102" aria-hidden="true">
         <line x1="67" y1="16" x2="104" y2="42" stroke="#94a3b8" stroke-width="2.2"/>
         <line x1="104" y1="42" x2="90" y2="84" stroke="#94a3b8" stroke-width="2.2"/>
@@ -432,10 +432,10 @@ permalink: /labs/
       </svg>
     </a>
     <div class="game-main">
-      <h3><a href="{{ "/games/pursuit-evasion/" | relative_url }}">Pursuit&ndash;Evasion (Cops &amp; Robbers)</a></h3>
+      <h3><a href="{{ "/labs/pursuit-evasion/" | relative_url }}">Pursuit&ndash;Evasion (Cops &amp; Robbers)</a></h3>
       <p>Graph-theoretic pursuit&ndash;evasion simulator with exact retrograde minimax AI across curated graphs and variants including Fast Robber, Helicopter Cops, Fog of War, and Hunter &amp; Rabbit.</p>
       <div class="game-play-row">
-        <a class="game-play-btn indigo" href="{{ "/games/pursuit-evasion/" | relative_url }}">Play Pursuit&ndash;Evasion &rarr;</a>
+        <a class="game-play-btn indigo" href="{{ "/labs/pursuit-evasion/" | relative_url }}">Play Pursuit&ndash;Evasion &rarr;</a>
       </div>
       <div class="game-resources">
         <div><a href="https://github.com/AshishBora/pursuit-evasion-lean">Lean 4 Formalization</a></div>
@@ -474,7 +474,7 @@ permalink: /labs/
 
   <!-- Dynamical Billiards -->
   <article class="game-card">
-    <a class="game-thumb" href="{{ "/games/dynamical-billiards/" | relative_url }}" aria-label="Launch Dynamical Billiards">
+    <a class="game-thumb" href="{{ "/labs/dynamical-billiards/" | relative_url }}" aria-label="Launch Dynamical Billiards">
       <svg viewBox="0 0 134 102" aria-hidden="true">
         <ellipse cx="67" cy="51" rx="54" ry="37" fill="#ffffff" stroke="#1e293b" stroke-width="2.4"/>
         <ellipse cx="67" cy="51" rx="34" ry="20" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="3 3"/>
@@ -485,10 +485,10 @@ permalink: /labs/
       </svg>
     </a>
     <div class="game-main">
-      <h3><a href="{{ "/games/dynamical-billiards/" | relative_url }}">Dynamical Billiards</a></h3>
+      <h3><a href="{{ "/labs/dynamical-billiards/" | relative_url }}">Dynamical Billiards</a></h3>
       <p>Interactive Hamiltonian billiards simulator &amp; puzzle lab. Explore integrable caustics, parameterized elliptical stadia, chaotic dispersion (Sinai, Stadium, Mushroom), polygonal open problems, live Poincar&eacute; sections, and &epsilon;-grid area-fill rates.</p>
       <div class="game-play-row">
-        <a class="game-play-btn emerald" href="{{ "/games/dynamical-billiards/" | relative_url }}">Launch Billiards Lab &rarr;</a>
+        <a class="game-play-btn emerald" href="{{ "/labs/dynamical-billiards/" | relative_url }}">Launch Billiards Lab &rarr;</a>
       </div>
       <div class="game-resources">
         <div><a href="https://github.com/AshishBora/billiards-lean">Lean 4 Formalization</a></div>
@@ -531,7 +531,7 @@ permalink: /labs/
 
   <!-- Steiner Tree Simulator -->
   <article class="game-card">
-    <a class="game-thumb" href="{{ "/games/steiner-tree/" | relative_url }}" aria-label="Launch Steiner Tree Simulator">
+    <a class="game-thumb" href="{{ "/labs/steiner-tree/" | relative_url }}" aria-label="Launch Steiner Tree Simulator">
       <svg viewBox="0 0 134 102" aria-hidden="true">
         <rect x="6" y="6" width="122" height="90" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
         <line x1="26" y1="24" x2="108" y2="24" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3"/>
@@ -551,10 +551,10 @@ permalink: /labs/
       </svg>
     </a>
     <div class="game-main">
-      <h3><a href="{{ "/games/steiner-tree/" | relative_url }}">Steiner Tree Simulator</a></h3>
+      <h3><a href="{{ "/labs/steiner-tree/" | relative_url }}">Steiner Tree Simulator</a></h3>
       <p>Interactive 2D and rotatable 3D Euclidean (<em>L</em><sub>2</sub>) and Rectilinear (<em>L</em><sub>1</sub>) Steiner minimum tree lab with live 120&deg; Fermat&ndash;Torricelli junctions, Hanan-grid networks, and MST ratio readouts.</p>
       <div class="game-play-row">
-        <a class="game-play-btn" href="{{ "/games/steiner-tree/" | relative_url }}">Launch Steiner Lab &rarr;</a>
+        <a class="game-play-btn" href="{{ "/labs/steiner-tree/" | relative_url }}">Launch Steiner Lab &rarr;</a>
       </div>
       <div class="game-resources">
         <div><a href="https://github.com/AshishBora/steiner-tree-lean">Lean 4 Formalization</a></div>
@@ -585,7 +585,7 @@ permalink: /labs/
 
   <!-- Lights Out Lab -->
   <article class="game-card">
-    <a class="game-thumb" href="{{ "/games/lights-out/" | relative_url }}" aria-label="Launch Lights Out Lab">
+    <a class="game-thumb" href="{{ "/labs/lights-out/" | relative_url }}" aria-label="Launch Lights Out Lab">
       <svg viewBox="0 0 134 102" aria-hidden="true">
         <rect x="6" y="6" width="122" height="90" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.4"/>
         <rect x="27" y="15" width="22" height="20" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
@@ -600,10 +600,10 @@ permalink: /labs/
       </svg>
     </a>
     <div class="game-main">
-      <h3><a href="{{ "/games/lights-out/" | relative_url }}">Lights Out Lab</a></h3>
+      <h3><a href="{{ "/labs/lights-out/" | relative_url }}">Lights Out Lab</a></h3>
       <p>Multi-variant Lights Out simulator with exact <strong>F</strong><sub>2</sub>, <strong>Z</strong><sub>3</sub>, and <strong>Z</strong><sub>4</sub> (Smith Normal Form) solvers, interactive Quiet Patterns (ker <em>A</em>) basis visualizer, Lit-Only &sigma;<sup>+</sup>-game BFS solver, Torus &amp; Hex topologies, and custom wall carving.</p>
       <div class="game-play-row">
-        <a class="game-play-btn" href="{{ "/games/lights-out/" | relative_url }}">Launch Lights Out Lab &rarr;</a>
+        <a class="game-play-btn" href="{{ "/labs/lights-out/" | relative_url }}">Launch Lights Out Lab &rarr;</a>
       </div>
       <div class="game-resources">
         <div><a href="https://github.com/AshishBora/lights-out-lean">Lean 4 Formalization</a></div>
@@ -625,7 +625,7 @@ permalink: /labs/
 
   <!-- Stendhal: Greedy Spiral Leapers -->
   <article class="game-card">
-    <a class="game-thumb" href="{{ "/games/stendhal/" | relative_url }}" aria-label="Launch Stendhal Spiral Explorer">
+    <a class="game-thumb" href="{{ "/labs/stendhal/" | relative_url }}" aria-label="Launch Stendhal Spiral Explorer">
       <svg viewBox="0 0 134 102" aria-hidden="true">
         <rect x="6" y="6" width="122" height="90" rx="10" fill="#0f172a"/>
         <path d="M 67 51 L 79 51 L 79 39 L 55 39 L 55 63 L 91 63 L 91 27 L 43 27 L 43 75 L 103 75" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
@@ -641,10 +641,10 @@ permalink: /labs/
       </svg>
     </a>
     <div class="game-main">
-      <h3><a href="{{ "/games/stendhal/" | relative_url }}">Stendhal: Greedy Spiral Leapers</a></h3>
+      <h3><a href="{{ "/labs/stendhal/" | relative_url }}">Stendhal: Greedy Spiral Leapers</a></h3>
       <p>Fast interactive explorer for greedy chess-piece placement on the infinite square spiral (OEIS A308885 &amp; A392177). Explore 1&ndash;4 players, 11 named and custom (<em>a</em>,<em>b</em>)-leapers, directed enmity graphs, and emergent half-plane phase separation across 200,000+ cells.</p>
       <div class="game-play-row">
-        <a class="game-play-btn" href="{{ "/games/stendhal/" | relative_url }}">Launch Stendhal Lab &rarr;</a>
+        <a class="game-play-btn" href="{{ "/labs/stendhal/" | relative_url }}">Launch Stendhal Lab &rarr;</a>
       </div>
       <div class="game-resources">
         <div><a href="https://github.com/AshishBora/stendhal-lean">Lean 4 Formalization</a></div>
