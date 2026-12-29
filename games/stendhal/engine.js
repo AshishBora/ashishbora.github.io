@@ -1,0 +1,847 @@
+/**
+ * DOM-STENDHAL — Greedy Spiral Chess-Piece / Leaper Placement Engine
+ * UMD module: works in browser (<script>) via window.StendhalEngine and in Node.js via require('./engine.js').
+ *
+ * Spiral indexing (OEIS A274641 / A308884 / A308885 / A392177):
+ *   0=(0,0), 1=(1,0), 2=(1,1), 3=(0,1), 4=(-1,1), 5=(-1,0), 6=(-1,-1), 7=(0,-1), 8=(1,-1), 9=(2,-1), ...
+ * Shell k (k >= 1) contains 8k cells: indices [(2k-1)^2, (2k+1)^2 - 1]. Shell 0 is index 0.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.StendhalEngine = factory();
+  }
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // All 11 Karlsson leapers
+  const LEAPERS = {
+    knight:   { id: 'knight',   name: 'Knight',   a: 2, b: 1, symbol: '♘' },
+    fers:     { id: 'fers',     name: 'Fers',     a: 1, b: 1, symbol: '❖' },
+    vazir:    { id: 'vazir',    name: 'Vazir',    a: 1, b: 0, symbol: '✚' },
+    camel:    { id: 'camel',    name: 'Camel',    a: 3, b: 1, symbol: '⛃' },
+    zebra:    { id: 'zebra',    name: 'Zebra',    a: 3, b: 2, symbol: '⛂' },
+    antelope: { id: 'antelope', name: 'Antelope', a: 4, b: 3, symbol: '◈' },
+    eland:    { id: 'eland',    name: 'Eland',    a: 5, b: 3, symbol: '✦' },
+    satrap:   { id: 'satrap',   name: 'Satrap',   a: 2, b: 0, symbol: '✛' },
+    aspbad:   { id: 'aspbad',   name: 'Aspbad',   a: 2, b: 2, symbol: '✧' },
+    spehbed:  { id: 'spehbed',  name: 'Spehbed',  a: 3, b: 0, symbol: '✢' },
+    marzban:  { id: 'marzban',  name: 'Marzban',  a: 3, b: 3, symbol: '✴' },
+  };
+
+  const LEAPER_LIST = Object.values(LEAPERS);
+
+  /**
+   * Generate all distinct (dx, dy) offsets for an (a, b)-leaper.
+   */
+  function getLeaperMoves(a, b) {
+    a = Math.abs(Math.trunc(a));
+    b = Math.abs(Math.trunc(b));
+    if (a === 0 && b === 0) return [];
+    const seen = new Set();
+    const moves = [];
+    const candidates = [
+      [ a,  b], [ a, -b], [-a,  b], [-a, -b],
+      [ b,  a], [ b, -a], [-b,  a], [-b, -a],
+    ];
+    for (let i = 0; i < candidates.length; i++) {
+      const dx = candidates[i][0];
+      const dy = candidates[i][1];
+      const key = dx + ',' + dy;
+      if (!seen.has(key)) {
+        seen.add(key);
+        moves.push([dx, dy]);
+      }
+    }
+    return moves;
+  }
+
+  /**
+   * Convert spiral index n >= 0 to [x, y].
+   * Exact OEIS square spiral: 0=(0,0), 1=(1,0), 2=(1,1), 3=(0,1), ...
+   */
+  function spiralToXY(n) {
+    if (n <= 0) return [0, 0];
+    let m = Math.floor(Math.sqrt(n));
+    if ((m & 1) === 0) m--;
+    while ((m + 2) * (m + 2) <= n) m += 2;
+    while (m * m > n) m -= 2;
+    const k = (m + 1) >> 1;
+    const L = k << 1;
+    const offset = n - m * m;
+    if (offset < L) {
+      return [k, -(k - 1) + offset];
+    } else if (offset < 2 * L) {
+      return [(k - 1) - (offset - L), k];
+    } else if (offset < 3 * L) {
+      return [-k, (k - 1) - (offset - 2 * L)];
+    } else {
+      return [-(k - 1) + (offset - 3 * L), -k];
+    }
+  }
+
+  /**
+   * Convert [x, y] to spiral index n >= 0.
+   */
+  function xyToSpiral(x, y) {
+    if (x === 0 && y === 0) return 0;
+    const ax = x < 0 ? -x : x;
+    const ay = y < 0 ? -y : y;
+    const k = ax > ay ? ax : ay;
+    const m = (k << 1) - 1;
+    const base = m * m;
+    const L = k << 1;
+    if (x === k && y > -k) {
+      return base + (y + k - 1);
+    } else if (y === k) {
+      return base + L + (k - 1 - x);
+    } else if (x === -k) {
+      return base + 2 * L + (k - 1 - y);
+    } else {
+      return base + 3 * L + (x + k - 1);
+    }
+  }
+
+  /**
+   * Return shell index k = max(|x|, |y|) for spiral index n.
+   */
+  function spiralToShell(n) {
+    if (n <= 0) return 0;
+    let m = Math.floor(Math.sqrt(n));
+    if ((m & 1) === 0) m--;
+    while ((m + 2) * (m + 2) <= n) m += 2;
+    while (m * m > n) m -= 2;
+    return (m + 1) >> 1;
+  }
+
+  /**
+   * Number of cells in shells 0..k inclusive: (2k + 1)^2.
+   */
+  function cellsUpToShell(k) {
+    const s = (k << 1) + 1;
+    return s * s;
+  }
+
+  /**
+   * Spiral walker state: walks 0, 1, 2, 3, ... in O(1) per step with zero sqrt calls.
+   * Directions: 0=(1,0), 1=(0,1), 2=(-1,0), 3=(0,-1).
+   */
+  const DIR_X = [1, 0, -1, 0];
+  const DIR_Y = [0, 1, 0, -1];
+
+  function createWalker() {
+    return {
+      n: 0,
+      x: 0,
+      y: 0,
+      dir: 0,
+      segLen: 1,
+      segPos: 0,
+      segPair: 0, // 0 or 1; segLen increments after every 2 segments
+    };
+  }
+
+  function advanceWalker(w) {
+    w.n++;
+    w.x += DIR_X[w.dir];
+    w.y += DIR_Y[w.dir];
+    w.segPos++;
+    if (w.segPos === w.segLen) {
+      w.segPos = 0;
+      w.dir = (w.dir + 1) & 3;
+      w.segPair ^= 1;
+      if (w.segPair === 0) {
+        w.segLen++;
+      }
+    }
+  }
+
+  // Preset configurations
+  const PRESETS = [
+    {
+      id: 'knight-1p',
+      name: '1P Knight (A308885)',
+      oeis: 'A308885',
+      description: "Sloane's greedy non-attacking knight spiral (self-loop enmity).",
+      players: [
+        { name: 'Knight', a: 2, b: 1, color: '#38bdf8', paperColor: '#111827' },
+      ],
+      enmity: [[true]],
+    },
+    {
+      id: 'knights-2p',
+      name: '2P Red & Black Knights (A392177)',
+      oeis: 'A392177',
+      description: 'Karlsson & Sloane: Red vs. Black knights spontaneously separate into half-planes.',
+      players: [
+        { name: 'Black', a: 2, b: 1, color: '#e2e8f0', paperColor: '#111827' },
+        { name: 'Red',   a: 2, b: 1, color: '#ef4444', paperColor: '#dc2626' },
+      ],
+      enmity: [
+        [false, true],
+        [true,  false],
+      ],
+    },
+    {
+      id: 'knights-3p',
+      name: '3P RGB Knights (A400005)',
+      oeis: 'A400005',
+      description: 'Three mutually hostile knight armies breaking symmetry into 3 asymmetric sectors.',
+      players: [
+        { name: 'Red',   a: 2, b: 1, color: '#ef4444', paperColor: '#dc2626' },
+        { name: 'Green', a: 2, b: 1, color: '#22c55e', paperColor: '#15803d' },
+        { name: 'Blue',  a: 2, b: 1, color: '#3b82f6', paperColor: '#1d4ed8' },
+      ],
+      enmity: [
+        [false, true,  true],
+        [true,  false, true],
+        [true,  true,  false],
+      ],
+    },
+    {
+      id: 'vazir-1p',
+      name: '1P Vazir (1,0)',
+      oeis: null,
+      description: 'Orthogonal step-1 leaper — yields an exact checkerboard with density 1/2.',
+      players: [
+        { name: 'Vazir', a: 1, b: 0, color: '#f59e0b', paperColor: '#b45309' },
+      ],
+      enmity: [[true]],
+    },
+    {
+      id: 'fers-1p',
+      name: '1P Fers (1,1)',
+      oeis: null,
+      description: 'Diagonal step-1 leaper — separates into horizontal/vertical stripes.',
+      players: [
+        { name: 'Fers', a: 1, b: 1, color: '#a855f7', paperColor: '#7e22ce' },
+      ],
+      enmity: [[true]],
+    },
+    {
+      id: 'satrap-1p',
+      name: '1P Satrap (2,0)',
+      oeis: null,
+      description: 'Orthogonal step-2 leaper — decomposes into 4 independent coset sublattices.',
+      players: [
+        { name: 'Satrap', a: 2, b: 0, color: '#14b8a6', paperColor: '#0f766e' },
+      ],
+      enmity: [[true]],
+    },
+    {
+      id: 'aspbad-1p',
+      name: '1P Aspbad (2,2)',
+      oeis: null,
+      description: 'Diagonal step-2 leaper — 2x2 block crystalline structure.',
+      players: [
+        { name: 'Aspbad', a: 2, b: 2, color: '#ec4899', paperColor: '#be185d' },
+      ],
+      enmity: [[true]],
+    },
+    {
+      id: 'camel-1p',
+      name: '1P Camel (3,1)',
+      oeis: null,
+      description: 'Colorbound (3,1)-leaper — intricate long-range crystalline moiré.',
+      players: [
+        { name: 'Camel', a: 3, b: 1, color: '#f97316', paperColor: '#c2410c' },
+      ],
+      enmity: [[true]],
+    },
+    {
+      id: 'zebra-1p',
+      name: '1P Zebra (3,2)',
+      oeis: null,
+      description: 'Color-alternating (3,2)-leaper — rich faceted domains.',
+      players: [
+        { name: 'Zebra', a: 3, b: 2, color: '#84cc16', paperColor: '#4d7c0f' },
+      ],
+      enmity: [[true]],
+    },
+    {
+      id: 'aspbad-spehbed-2p',
+      name: '2P Aspbad vs. Spehbed',
+      oeis: null,
+      description: "Karlsson's famous 'out-of-focus blur' — coset mixing between (2,2) and (3,0).",
+      players: [
+        { name: 'Black Aspbad',   a: 2, b: 2, color: '#e2e8f0', paperColor: '#111827' },
+        { name: 'Orange Spehbed', a: 3, b: 0, color: '#f97316', paperColor: '#ea580c' },
+      ],
+      enmity: [
+        [false, true],
+        [true,  false],
+      ],
+    },
+    {
+      id: 'knight-antelope-2p',
+      name: '2P Knight vs. Antelope',
+      oeis: null,
+      description: 'Heterogeneous pair: (2,1) Knight vs. long-range (4,3) Antelope.',
+      players: [
+        { name: 'Black Knight',  a: 2, b: 1, color: '#e2e8f0', paperColor: '#111827' },
+        { name: 'Cyan Antelope', a: 4, b: 3, color: '#06b6d4', paperColor: '#0e7490' },
+      ],
+      enmity: [
+        [false, true],
+        [true,  false],
+      ],
+    },
+    {
+      id: 'directed-cycle-3p',
+      name: '3P Directed Cycle (K / E / V)',
+      oeis: null,
+      description: 'Directed enmity: Knight threatens all, Eland threatens Vazir, Vazir threatens Knight.',
+      players: [
+        { name: 'Knight', a: 2, b: 1, color: '#f43f5e', paperColor: '#be123c' },
+        { name: 'Eland',  a: 5, b: 3, color: '#a855f7', paperColor: '#7e22ce' },
+        { name: 'Vazir',  a: 1, b: 0, color: '#22d3ee', paperColor: '#0e7490' },
+      ],
+      // enmity[j][i]: j threatens i
+      enmity: [
+        [true,  true,  true ], // Knight threatens Knight, Eland, Vazir
+        [false, false, true ], // Eland threatens Vazir
+        [true,  false, false], // Vazir threatens Knight
+      ],
+    },
+  ];
+
+  /**
+   * Core simulation class.
+   * Uses a centered 2D flat Int8Array (`board`) and Uint8Array (`attackedMask`) with dynamic resizing.
+   * Each player has an O(1) monotone spiral walker.
+   */
+  class StendhalSim {
+    /**
+     * @param {Object} config
+     * @param {Array<{name?: string, a: number, b: number, color?: string, paperColor?: string}>} config.players
+     * @param {boolean[][]} config.enmity - enmity[j][i] = true iff a piece of player j threatens/blocks player i
+     * @param {number} [config.initialRadius=64] - initial half-width of 2D grid
+     * @param {number} [config.maxRadius=1200] - safety cap on 2D grid half-width
+     */
+    constructor(config) {
+      if (!config || !Array.isArray(config.players) || config.players.length < 1 || config.players.length > 8) {
+        throw new Error('StendhalSim requires 1 to 8 players.');
+      }
+      this.numPlayers = config.players.length;
+      this.players = config.players.map((p, idx) => {
+        const a = Math.abs(Math.trunc(p.a));
+        const b = Math.abs(Math.trunc(p.b));
+        const moves = getLeaperMoves(a, b);
+        const dx = new Int8Array(moves.length);
+        const dy = new Int8Array(moves.length);
+        for (let m = 0; m < moves.length; m++) {
+          dx[m] = moves[m][0];
+          dy[m] = moves[m][1];
+        }
+        return {
+          id: idx,
+          name: p.name || ('P' + (idx + 1)),
+          a,
+          b,
+          color: p.color || '#38bdf8',
+          paperColor: p.paperColor || '#111827',
+          moves,
+          dx,
+          dy,
+          moveCount: moves.length,
+        };
+      });
+
+      this.maxReach = 1;
+      for (let i = 0; i < this.numPlayers; i++) {
+        const r = Math.max(this.players[i].a, this.players[i].b);
+        if (r > this.maxReach) this.maxReach = r;
+      }
+
+      // Normalize enmity matrix: enmity[j][i] = true means j threatens i
+      this.enmity = [];
+      // threatenedByMask[i]: bitmask of players j such that enmity[j][i] === true
+      this.threatenedByMask = new Uint8Array(this.numPlayers);
+      // threatensMask[i]: bitmask of players j such that enmity[i][j] === true
+      this.threatensMask = new Uint8Array(this.numPlayers);
+      // Whether we need the reverse-attack check for player i (needed if enmity is asymmetric or moves differ)
+      this.needsReverseCheck = new Uint8Array(this.numPlayers);
+
+      for (let j = 0; j < this.numPlayers; j++) {
+        this.enmity[j] = [];
+        for (let i = 0; i < this.numPlayers; i++) {
+          const val = !!(config.enmity && config.enmity[j] && config.enmity[j][i]);
+          this.enmity[j][i] = val;
+          if (val) {
+            this.threatenedByMask[i] |= (1 << j);
+            this.threatensMask[j] |= (1 << i);
+          }
+        }
+      }
+
+      for (let i = 0; i < this.numPlayers; i++) {
+        let need = false;
+        const pi = this.players[i];
+        for (let j = 0; j < this.numPlayers; j++) {
+          if (this.enmity[i][j]) {
+            const pj = this.players[j];
+            const sameMoves =
+              (pi.a === pj.a && pi.b === pj.b) ||
+              (pi.a === pj.b && pi.b === pj.a);
+            // If enmity[j][i] is false OR moves differ, placing i at v might attack an existing j
+            // even though j did not attack v!
+            if (!this.enmity[j][i] || !sameMoves) {
+              need = true;
+              break;
+            }
+          }
+        }
+        this.needsReverseCheck[i] = need ? 1 : 0;
+      }
+
+      this.maxRadius = config.maxRadius || 1200;
+      const initR = Math.max(32, config.initialRadius || 64, this.maxReach + 8);
+      this._allocGrid(initR);
+
+      this.walkers = [];
+      this.counts = new Int32Array(this.numPlayers);
+      this.firstTerms = [];
+      for (let i = 0; i < this.numPlayers; i++) {
+        this.walkers.push(createWalker());
+        this.firstTerms.push([]);
+      }
+      this.maxFirstTerms = 25;
+
+      this.turn = 0;          // total placements made
+      this.nextPlayer = 0;    // whose turn is next
+      this.maxPlacedIndex = -1;
+      this.maxPlacedShell = 0;
+
+      // Shell statistics cache (computed lazily up to finalizedShell)
+      this._statsComputedShell = -1;
+      this.shellCounts = []; // shellCounts[i] = Array of counts per shell k
+      for (let i = 0; i < this.numPlayers; i++) {
+        this.shellCounts.push([]);
+      }
+      this.shellEmptyCounts = [];
+    }
+
+    _allocGrid(radius) {
+      this.radius = radius;
+      this.stride = (radius << 1) + 1;
+      const total = this.stride * this.stride;
+      this.board = new Int8Array(total);
+      this.board.fill(-1);
+      this.attackedMask = new Uint8Array(total);
+      // Precompute flat grid offsets for each player's moves
+      this._updateMoveOffsets();
+    }
+
+    _updateMoveOffsets() {
+      const S = this.stride;
+      for (let i = 0; i < this.numPlayers; i++) {
+        const p = this.players[i];
+        const offsets = new Int32Array(p.moveCount);
+        for (let m = 0; m < p.moveCount; m++) {
+          offsets[m] = p.dy[m] * S + p.dx[m];
+        }
+        p.offsets = offsets;
+      }
+    }
+
+    _growGrid(requiredRadius) {
+      let newR = this.radius;
+      while (newR < requiredRadius) {
+        newR = Math.min(this.maxRadius, Math.max(newR * 2, requiredRadius + 16));
+        if (newR === this.maxRadius && newR < requiredRadius) {
+          return false; // hit safety cap
+        }
+      }
+      const oldR = this.radius;
+      const oldS = this.stride;
+      const oldBoard = this.board;
+      const oldMask = this.attackedMask;
+
+      const newS = (newR << 1) + 1;
+      const newBoard = new Int8Array(newS * newS);
+      newBoard.fill(-1);
+      const newMask = new Uint8Array(newS * newS);
+
+      const shift = newR - oldR;
+      for (let row = 0; row < oldS; row++) {
+        const srcStart = row * oldS;
+        const dstStart = (row + shift) * newS + shift;
+        newBoard.set(oldBoard.subarray(srcStart, srcStart + oldS), dstStart);
+        newMask.set(oldMask.subarray(srcStart, srcStart + oldS), dstStart);
+      }
+
+      this.radius = newR;
+      this.stride = newS;
+      this.board = newBoard;
+      this.attackedMask = newMask;
+      this._updateMoveOffsets();
+      return true;
+    }
+
+    /**
+     * Get the minimum spiral index across all players' pointers.
+     * Every cell with index < getFinalizedIndex() is guaranteed permanently finalized!
+     */
+    getFinalizedIndex() {
+      let minN = this.walkers[0].n;
+      for (let i = 1; i < this.numPlayers; i++) {
+        if (this.walkers[i].n < minN) minN = this.walkers[i].n;
+      }
+      return minN;
+    }
+
+    /**
+     * Highest shell k whose cells 0..(2k+1)^2-1 are ALL finalized.
+     */
+    getFinalizedShell() {
+      const fin = this.getFinalizedIndex();
+      if (fin <= 0) return -1;
+      // We need (2k+1)^2 <= fin
+      let m = Math.floor(Math.sqrt(fin));
+      if ((m & 1) === 0) m--;
+      while ((m + 2) * (m + 2) <= fin) m += 2;
+      while (m * m > fin) m -= 2;
+      if (m < 1) return -1;
+      return (m - 1) >> 1;
+    }
+
+    /**
+     * Place a single piece for the current player (`this.nextPlayer`).
+     * Returns the spiral index where the piece was placed, or -1 if safety cap hit.
+     */
+    stepOnce() {
+      const i = this.nextPlayer;
+      const w = this.walkers[i];
+      const p = this.players[i];
+      const tByMask = this.threatenedByMask[i];
+      const tMask = this.threatensMask[i];
+      const needRev = this.needsReverseCheck[i];
+      const moveCount = p.moveCount;
+      const bitI = 1 << i;
+
+      let board = this.board;
+      let mask = this.attackedMask;
+      let R = this.radius;
+      let S = this.stride;
+      let offsets = p.offsets;
+      let safeLimit = R - this.maxReach - 1;
+
+      while (true) {
+        const x = w.x;
+        const y = w.y;
+        const ax = x < 0 ? -x : x;
+        const ay = y < 0 ? -y : y;
+        const shell = ax > ay ? ax : ay;
+
+        if (shell > safeLimit) {
+          const ok = this._growGrid(shell + this.maxReach + 16);
+          if (!ok) return -1;
+          board = this.board;
+          mask = this.attackedMask;
+          R = this.radius;
+          S = this.stride;
+          offsets = p.offsets;
+          safeLimit = R - this.maxReach - 1;
+        }
+
+        const cellIdx = (y + R) * S + (x + R);
+
+        // 1. Must be empty and not attacked by any enemy j (enmity[j][i])
+        if (board[cellIdx] === -1 && (mask[cellIdx] & tByMask) === 0) {
+          // 2. If asymmetric/heterogeneous, verify placing i here doesn't attack an existing j (enmity[i][j])
+          let legal = true;
+          if (needRev) {
+            for (let m = 0; m < moveCount; m++) {
+              const occ = board[cellIdx + offsets[m]];
+              if (occ !== -1 && (tMask & (1 << occ)) !== 0) {
+                legal = false;
+                break;
+              }
+            }
+          }
+
+          if (legal) {
+            // Place piece!
+            board[cellIdx] = i;
+            for (let m = 0; m < moveCount; m++) {
+              mask[cellIdx + offsets[m]] |= bitI;
+            }
+            const placedN = w.n;
+            this.counts[i]++;
+            if (this.firstTerms[i].length < this.maxFirstTerms) {
+              this.firstTerms[i].push(placedN);
+            }
+            if (placedN > this.maxPlacedIndex) this.maxPlacedIndex = placedN;
+            if (shell > this.maxPlacedShell) this.maxPlacedShell = shell;
+
+            advanceWalker(w);
+            this.turn++;
+            this.nextPlayer = (i + 1) % this.numPlayers;
+            return placedN;
+          }
+        }
+
+        advanceWalker(w);
+      }
+    }
+
+    /**
+     * Advance the simulation until all cells 0..(targetN - 1) are finalized,
+     * optionally stopping after `maxTurns` placements (for incremental browser chunking).
+     * Returns true if targetN is reached, false if paused early by maxTurns or safety cap.
+     */
+    advanceToCells(targetN, maxTurns) {
+      const limit = maxTurns || Infinity;
+      let done = 0;
+      while (this.getFinalizedIndex() < targetN && done < limit) {
+        const res = this.stepOnce();
+        if (res === -1) return false;
+        done++;
+      }
+      return this.getFinalizedIndex() >= targetN;
+    }
+
+    /**
+     * Advance until shell `targetShell` (inclusive) is completely finalized.
+     */
+    advanceToShell(targetShell, maxTurns) {
+      return this.advanceToCells(cellsUpToShell(targetShell), maxTurns);
+    }
+
+    /**
+     * Query occupant at (x, y): returns player id 0..k-1, or -1 if empty/out-of-bounds.
+     */
+    getCellXY(x, y) {
+      const R = this.radius;
+      if (x < -R || x > R || y < -R || y > R) return -1;
+      return this.board[(y + R) * this.stride + (x + R)];
+    }
+
+    /**
+     * Query occupant at spiral index n.
+     */
+    getCellSpiral(n) {
+      const xy = spiralToXY(n);
+      return this.getCellXY(xy[0], xy[1]);
+    }
+
+    /**
+     * Extract sorted list of spiral indices for player `playerId` (or `-1` for empty) up to `maxN` (exclusive).
+     */
+    getSequence(playerId, maxN, limitCount) {
+      const res = [];
+      const limit = limitCount || Infinity;
+      const w = createWalker();
+      const R = this.radius;
+      const S = this.stride;
+      const board = this.board;
+      while (w.n < maxN && res.length < limit) {
+        const x = w.x;
+        const y = w.y;
+        const occ = (x >= -R && x <= R && y >= -R && y <= R)
+          ? board[(y + R) * S + (x + R)]
+          : -1;
+        if (occ === playerId) {
+          res.push(w.n);
+        }
+        advanceWalker(w);
+      }
+      return res;
+    }
+
+    /**
+     * Update cached per-shell occupancy counts up to the current finalized shell.
+     */
+    updateShellStats() {
+      const finShell = this.getFinalizedShell();
+      if (finShell <= this._statsComputedShell) return finShell;
+
+      const R = this.radius;
+      const S = this.stride;
+      const board = this.board;
+      const kCount = this.numPlayers;
+
+      for (let k = this._statsComputedShell + 1; k <= finShell; k++) {
+        const counts = new Int32Array(kCount);
+        let empty = 0;
+
+        if (k === 0) {
+          const occ = board[R * S + R];
+          if (occ === -1) empty++;
+          else counts[occ]++;
+        } else {
+          // East: x = k, y = -(k-1) .. k
+          for (let y = -(k - 1); y <= k; y++) {
+            const occ = board[(y + R) * S + (k + R)];
+            if (occ === -1) empty++; else counts[occ]++;
+          }
+          // North: y = k, x = k-1 .. -k
+          const rowN = (k + R) * S;
+          for (let x = k - 1; x >= -k; x--) {
+            const occ = board[rowN + (x + R)];
+            if (occ === -1) empty++; else counts[occ]++;
+          }
+          // West: x = -k, y = k-1 .. -k
+          for (let y = k - 1; y >= -k; y--) {
+            const occ = board[(y + R) * S + (-k + R)];
+            if (occ === -1) empty++; else counts[occ]++;
+          }
+          // South: y = -k, x = -(k-1) .. k
+          const rowS = (-k + R) * S;
+          for (let x = -(k - 1); x <= k; x++) {
+            const occ = board[rowS + (x + R)];
+            if (occ === -1) empty++; else counts[occ]++;
+          }
+        }
+
+        for (let i = 0; i < kCount; i++) {
+          this.shellCounts[i].push(counts[i]);
+        }
+        this.shellEmptyCounts.push(empty);
+      }
+
+      this._statsComputedShell = finShell;
+      return finShell;
+    }
+
+    /**
+     * Compute cumulative counts and densities up to shell `upToShell` (defaults to finalizedShell).
+     */
+    getMetrics(upToShell) {
+      const finShell = this.updateShellStats();
+      const K = (upToShell !== undefined && upToShell <= finShell) ? upToShell : finShell;
+      if (K < 0) {
+        return {
+          shell: -1,
+          totalCells: 0,
+          counts: new Array(this.numPlayers).fill(0),
+          emptyCount: 0,
+          densities: new Array(this.numPlayers).fill(0),
+          emptyDensity: 0,
+          periodicity: new Array(this.numPlayers).fill(null),
+        };
+      }
+      const totalCells = cellsUpToShell(K);
+      const counts = new Array(this.numPlayers).fill(0);
+      let emptyCount = 0;
+      for (let k = 0; k <= K; k++) {
+        for (let i = 0; i < this.numPlayers; i++) {
+          counts[i] += this.shellCounts[i][k];
+        }
+        emptyCount += this.shellEmptyCounts[k];
+      }
+      const densities = counts.map(c => c / totalCells);
+      const periodicity = [];
+      for (let i = 0; i < this.numPlayers; i++) {
+        periodicity.push(detectShellPeriodicity(this.shellCounts[i], K));
+      }
+      return {
+        shell: K,
+        totalCells,
+        counts,
+        emptyCount,
+        densities,
+        emptyDensity: emptyCount / totalCells,
+        periodicity,
+      };
+    }
+
+    /**
+     * Verify static enmity invariant across all finalized cells:
+     * For every placed piece (u, a) and (v, b) inside finalized region,
+     * if enmity[a][b] is true, then v - u is NOT in moves[a].
+     */
+    verifyInvariants(maxShellToCheck) {
+      const K = Math.min(maxShellToCheck !== undefined ? maxShellToCheck : this.getFinalizedShell(), this.radius - this.maxReach);
+      const R = this.radius;
+      const S = this.stride;
+      const board = this.board;
+      let violations = 0;
+      let firstViolation = null;
+
+      for (let y = -K; y <= K; y++) {
+        const row = (y + R) * S;
+        for (let x = -K; x <= K; x++) {
+          const a = board[row + (x + R)];
+          if (a === -1) continue;
+          const pa = this.players[a];
+          const tMask = this.threatensMask[a];
+          if (tMask === 0) continue;
+          for (let m = 0; m < pa.moveCount; m++) {
+            const nx = x + pa.dx[m];
+            const ny = y + pa.dy[m];
+            if (nx < -K || nx > K || ny < -K || ny > K) continue;
+            const b = board[(ny + R) * S + (nx + R)];
+            if (b !== -1 && (tMask & (1 << b)) !== 0) {
+              violations++;
+              if (!firstViolation) {
+                firstViolation = { from: [x, y], attacker: a, to: [nx, ny], victim: b };
+              }
+            }
+          }
+        }
+      }
+      return { ok: violations === 0, violations, firstViolation, checkedShell: K };
+    }
+  }
+
+  /**
+   * Detect exact degree-1 quasi-polynomial shell periodicity of period p:
+   *   c(k) - 2*c(k - p) + c(k - 2p) === 0  for all k in [onsetShell, K]
+   * Equivalently, delta_r = c(k) - c(k - p) depends only on k mod p.
+   * Over one period of p shells, total cells grow by 8 * p^2, so:
+   *   exactDensity = (sum_{r=0}^{p-1} delta_r) / (8 * p^2).
+   * Returns { period, deltas, totalDelta, onsetShell, exactDensity } or null.
+   */
+  function detectShellPeriodicity(series, maxShell) {
+    const K = maxShell !== undefined ? Math.min(maxShell, series.length - 1) : series.length - 1;
+    if (K < 12) return null;
+
+    const maxP = Math.min(24, Math.floor(K / 3));
+    for (let p = 1; p <= maxP; p++) {
+      // Require at least max(2*p, 6) consecutive shells satisfying the 2nd-order recurrence
+      const minRun = Math.max(2 * p, 6);
+      let run = 0;
+      let k = K;
+      while (k - 2 * p >= 1) {
+        const d1 = series[k] - series[k - p];
+        const d2 = series[k - p] - series[k - 2 * p];
+        if (d1 !== d2 || d1 < 0) break;
+        run++;
+        k--;
+      }
+      if (run >= minRun) {
+        const deltas = new Array(p);
+        let totalDelta = 0;
+        for (let r = 0; r < p; r++) {
+          const idx = K - r;
+          const d = series[idx] - series[idx - p];
+          deltas[idx % p] = d;
+          totalDelta += d;
+        }
+        return {
+          period: p,
+          deltas,
+          delta: totalDelta,
+          onsetShell: k + 1,
+          exactDensity: totalDelta / (8 * p * p),
+        };
+      }
+    }
+    return null;
+  }
+
+  return {
+    LEAPERS,
+    LEAPER_LIST,
+    PRESETS,
+    getLeaperMoves,
+    spiralToXY,
+    xyToSpiral,
+    spiralToShell,
+    cellsUpToShell,
+    detectShellPeriodicity,
+    StendhalSim,
+  };
+}));

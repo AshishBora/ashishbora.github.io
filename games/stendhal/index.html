@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stendhal — Greedy Spiral Leaper Placement Simulator</title>
+  <style>
+    :root {
+      --bg-0: #090b10;
+      --bg-1: #0f131b;
+      --bg-2: #161b26;
+      --bg-3: #1e2536;
+      --border: #252e42;
+      --border-hi: #364461;
+      --text-0: #f1f5f9;
+      --text-1: #cbd5e1;
+      --text-2: #8a99b3;
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.14);
+      --danger: #f43f5e;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-0);
+      color: var(--text-0);
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* App Shell */
+    .app {
+      display: grid;
+      grid-template-rows: 48px 1fr;
+      grid-template-columns: 310px 1fr 310px;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Header */
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: var(--bg-1);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #38bdf8 0%, #ef4444 100%);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #090b10;
+      letter-spacing: -0.5px;
+    }
+
+    .brand h1 {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-0);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-2);
+      border-left: 1px solid var(--border);
+      padding-left: 10px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-family: var(--mono);
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      color: var(--text-1);
+    }
+
+    .pill.accent {
+      background: var(--accent-dim);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+    }
+
+    /* Sidebars */
+    aside {
+      background: var(--bg-1);
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    aside.left {
+      border-right: 1px solid var(--border);
+    }
+
+    aside.right {
+      border-left: 1px solid var(--border);
+    }
+
+    aside::-webkit-scrollbar { width: 6px; }
+    aside::-webkit-scrollbar-track { background: transparent; }
+    aside::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius: 3px; }
+
+    .panel {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-2);
+    }
+
+    /* Controls */
+    select, input[type="number"], input[type="text"] {
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      color: var(--text-0);
+      border-radius: 5px;
+      padding: 5px 8px;
+      font-family: var(--sans);
+      font-size: 12px;
+      outline: none;
+      width: 100%;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="color"] {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    button {
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      color: var(--text-0);
+      border-radius: 5px;
+      padding: 5px 9px;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    button:hover {
+      background: #273147;
+      border-color: var(--border-hi);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #06101a;
+      font-weight: 600;
+    }
+
+    button.primary:hover {
+      background: #60ccf9;
+    }
+
+    button.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.sm {
+      padding: 3px 7px;
+      font-size: 11px;
+    }
+
+    button.danger {
+      color: var(--danger);
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    button.danger:hover {
+      background: rgba(244, 63, 94, 0.15);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .preset-desc {
+      font-size: 11.5px;
+      color: var(--text-2);
+      line-height: 1.4;
+      background: var(--bg-1);
+      padding: 7px 9px;
+      border-radius: 5px;
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+
+    /* Slider */
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--text-1);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Sandbox Players */
+    .player-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ab-inputs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-2);
+    }
+
+    .ab-inputs input {
+      width: 44px;
+      text-align: center;
+      font-family: var(--mono);
+      padding: 3px 4px;
+    }
+
+    /* Enmity Matrix */
+    .enmity-wrap {
+      overflow-x: auto;
+    }
+
+    .enmity-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .enmity-table th, .enmity-table td {
+      text-align: center;
+      padding: 3px;
+    }
+
+    .enmity-table th {
+      color: var(--text-2);
+      font-weight: 600;
+    }
+
+    .enmity-cell {
+      width: 28px;
+      height: 24px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-0);
+      color: var(--text-2);
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-grid;
+      place-items: center;
+      transition: all 0.1s;
+    }
+
+    .enmity-cell.on {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: #f43f5e;
+      color: #fda4af;
+      font-weight: 700;
+    }
+
+    /* Toggle checkboxes */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-1);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item input {
+      accent-color: var(--accent);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    /* Main Canvas Viewport */
+    .viewport {
+      position: relative;
+      background: #07090e;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #simCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      image-rendering: pixelated;
+    }
+
+    #simCanvas:active {
+      cursor: grabbing;
+    }
+
+    .canvas-hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 8px;
+    }
+
+    .hud-group {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+      background: rgba(15, 19, 27, 0.86);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      align-items: center;
+    }
+
+    .canvas-hud-bottom {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+
+    .inspector-box {
+      pointer-events: auto;
+      background: rgba(15, 19, 27, 0.9);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-1);
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .inspector-box .k { color: var(--text-2); margin-right: 3px; }
+    .inspector-box .v { color: var(--text-0); font-weight: 600; }
+
+    .swatch {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: middle;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .progress-bar-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: transparent;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #a855f7);
+      transition: width 0.08s linear;
+    }
+
+    /* Right Metrics Panel */
+    .stat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 9px;
+    }
+
+    .stat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .stat-nums {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-1);
+    }
+
+    .period-badge {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #86efac;
+      margin-top: 2px;
+      display: inline-block;
+    }
+
+    .period-badge.none {
+      background: rgba(148, 163, 184, 0.08);
+      border-color: var(--border);
+      color: var(--text-2);
+    }
+
+    #sparkCanvas {
+      width: 100%;
+      height: 130px;
+      display: block;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .seq-block {
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-1);
+      word-break: break-word;
+      line-height: 1.5;
+    }
+
+    .seq-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text-2);
+    }
+
+    @media (max-width: 1120px) {
+      .app {
+        grid-template-columns: 270px 1fr 270px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .app {
+        grid-template-columns: 1fr;
+        grid-template-rows: 48px 50vh auto auto;
+        height: auto;
+        overflow-y: auto;
+      }
+      html, body { overflow: auto; }
+      aside.left { border-right: none; border-bottom: 1px solid var(--border); }
+      aside.right { border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <h1>Stendhal</h1>
+      <span class="brand-sub">Greedy Spiral Leaper Placement Studio</span>
+    </div>
+    <div class="header-actions">
+      <span class="pill accent" id="oeisBadge">OEIS A392177</span>
+      <span class="pill" id="computeBadge">0 cells · 0 ms</span>
+      <button class="sm" id="btnTheme" title="Toggle Dark Studio / Editorial Paper canvas">Paper Canvas</button>
+    </div>
+  </header>
+
+  <!-- Left Control Dock -->
+  <aside class="left">
+    <!-- Presets -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>Preset Experiment</span>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--accent)">12 presets + custom</span>
+      </div>
+      <select id="presetSelect"></select>
+      <div class="preset-desc" id="presetDesc"></div>
+    </div>
+
+    <!-- Compute & Replay -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>Spiral Scale & Replay</span>
+        <span id="statusTag" style="font-family:var(--mono);font-size:10px;color:var(--success)">READY</span>
+      </div>
+
+      <div class="btn-grid-4">
+        <button class="sm" data-target="10000">10⁴</button>
+        <button class="sm" data-target="100000">10⁵</button>
+        <button class="sm" data-target="500000">5×10⁵</button>
+        <button class="sm" data-target="1000000">10⁶</button>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-meta">
+          <span>Display Shell k</span>
+          <span id="shellLabel">0 / 0</span>
+        </div>
+        <input type="range" id="shellSlider" min="0" max="0" value="0" />
+      </div>
+
+      <div class="btn-row">
+        <button class="primary" id="btnPlay" style="flex:1">▶ Play</button>
+        <button id="btnStep" title="Advance 1 shell">+1 Shell</button>
+        <button id="btnRestart" title="Replay from shell 0">↺</button>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-meta">
+          <span>Replay Speed</span>
+          <span id="speedLabel">2 shells/frame</span>
+        </div>
+        <input type="range" id="speedSlider" min="1" max="20" value="2" />
+      </div>
+    </div>
+
+    <!-- Custom Sandbox & Enmity Digraph -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>Players & Leapers (1–4)</span>
+        <button class="sm" id="btnAddPlayer">+ Add</button>
+      </div>
+      <div id="playersContainer" style="display:flex;flex-direction:column;gap:6px;"></div>
+
+      <div class="panel-title" style="margin-top:4px;">
+        <span>Enmity Digraph (row → col)</span>
+      </div>
+      <div class="hint">Toggle <code>j → i</code>: piece <b>j</b> threatens player <b>i</b>.</div>
+      <div class="enmity-wrap" id="enmityContainer"></div>
+      <div class="btn-row">
+        <button class="sm" id="btnEnmitySelf">Self-loops</button>
+        <button class="sm" id="btnEnmityMutual">All-vs-All</button>
+        <button class="sm" id="btnEnmityClear">Clear</button>
+      </div>
+    </div>
+
+    <!-- Overlays -->
+    <div class="panel">
+      <div class="panel-title"><span>Canvas Overlays</span></div>
+      <div class="toggle-list">
+        <label class="toggle-item">
+          <span>Coordinate Axes & Origin</span>
+          <input type="checkbox" id="chkAxes" checked />
+        </label>
+        <label class="toggle-item">
+          <span>Shell Boundaries (zoomed in)</span>
+          <input type="checkbox" id="chkShells" />
+        </label>
+        <label class="toggle-item">
+          <span>Click-a-Cell Attack Neighborhood</span>
+          <input type="checkbox" id="chkAttack" checked />
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Center Canvas -->
+  <main class="viewport">
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar"></div></div>
+    <canvas id="simCanvas"></canvas>
+
+    <div class="canvas-hud-top">
+      <div class="hud-group">
+        <button class="sm" id="btnZoomIn" title="Zoom In">+</button>
+        <button class="sm" id="btnZoomOut" title="Zoom Out">−</button>
+        <button class="sm" id="btnFit" title="Fit current shell to viewport">Fit Shell</button>
+        <button class="sm" id="btnResetView" title="Reset pan & zoom (R)">Reset</button>
+        <span style="font-family:var(--mono);font-size:11px;color:var(--text-2);margin-left:4px;" id="zoomLabel">1.0×</span>
+      </div>
+      <div class="hud-group" id="selectionHud" style="display:none;">
+        <span style="font-family:var(--mono);font-size:11px;" id="selectionText"></span>
+        <button class="sm" id="btnClearSel">✕</button>
+      </div>
+    </div>
+
+    <div class="canvas-hud-bottom">
+      <div class="inspector-box" id="inspectorBox">
+        <span><span class="k">(x,y)</span><span class="v" id="inspXY">0, 0</span></span>
+        <span><span class="k">n</span><span class="v" id="inspN">0</span></span>
+        <span><span class="k">shell</span><span class="v" id="inspK">0</span></span>
+        <span><span class="k">cell</span><span class="v" id="inspOcc">—</span></span>
+      </div>
+      <div class="hud-group" style="font-size:11px;color:var(--text-2);">
+        Scroll to zoom · Drag to pan · Click cell for attacks
+      </div>
+    </div>
+  </main>
+
+  <!-- Right Live Metrics Panel -->
+  <aside class="right">
+    <div class="panel">
+      <div class="panel-title">
+        <span>Occupancy & Periodicity</span>
+        <span style="font-family:var(--mono);font-size:10px;" id="metricsShellTag">k = 0</span>
+      </div>
+      <div id="statsContainer" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>Shell Density c(k) / (8k)</span>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--text-2)">vs shell k</span>
+      </div>
+      <canvas id="sparkCanvas" width="280" height="130"></canvas>
+      <div class="hint">Horizontal periodicity in <code>c(k)/(8k)</code> reveals exact quasi-polynomial shell structure.</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>First 15 Sequence Terms</span>
+        <button class="sm" id="btnCopySeqs">Copy</button>
+      </div>
+      <div id="seqsContainer" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+  </aside>
+</div>
+
+<script src="./engine.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const {
+    StendhalSim,
+    PRESETS,
+    LEAPER_LIST,
+    spiralToXY,
+    xyToSpiral,
+    cellsUpToShell,
+    getLeaperMoves,
+  } = window.StendhalEngine;
+
+  // Color helpers
+  function hexToRgba32(hex) {
+    const clean = hex.replace('#', '');
+    const r = parseInt(clean.slice(0, 2), 16) || 0;
+    const g = parseInt(clean.slice(2, 4), 16) || 0;
+    const b = parseInt(clean.slice(4, 6), 16) || 0;
+    // Little-endian ABGR for Uint32Array ImageData
+    return (255 << 24) | (b << 16) | (g << 8) | r;
+  }
+
+  const DEFAULT_PALETTE = [
+    { color: '#e2e8f0', paperColor: '#111827' },
+    { color: '#ef4444', paperColor: '#dc2626' },
+    { color: '#22c55e', paperColor: '#15803d' },
+    { color: '#3b82f6', paperColor: '#1d4ed8' },
+  ];
+
+  // Application state
+  const state = {
+    presetId: 'knights-2p',
+    players: [],
+    enmity: [],
+    sim: null,
+    targetCells: 100000,
+    displayShell: 0,
+    maxFinalizedShell: 0,
+    computing: false,
+    playing: false,
+    playSpeed: 2,
+    paperMode: false,
+
+    // Camera (world coords: x right, y up; screen: center + (x - camX)*zoom, center - (y - camY)*zoom)
+    camX: 0,
+    camY: 0,
+    zoom: 3.0, // pixels per cell
+    dragging: false,
+    dragMoved: false,
+    dragStartX: 0,
+    dragStartY: 0,
+    camStartX: 0,
+    camStartY: 0,
+
+    selectedCell: null, // { x, y }
+    hoverCell: { x: 0, y: 0 },
+    lastComputeMs: 0,
+    computeJobId: 0,
+  };
+
+  // DOM refs
+  const dom = {
+    presetSelect: document.getElementById('presetSelect'),
+    presetDesc: document.getElementById('presetDesc'),
+    oeisBadge: document.getElementById('oeisBadge'),
+    computeBadge: document.getElementById('computeBadge'),
+    btnTheme: document.getElementById('btnTheme'),
+    statusTag: document.getElementById('statusTag'),
+    shellSlider: document.getElementById('shellSlider'),
+    shellLabel: document.getElementById('shellLabel'),
+    speedSlider: document.getElementById('speedSlider'),
+    speedLabel: document.getElementById('speedLabel'),
+    btnPlay: document.getElementById('btnPlay'),
+    btnStep: document.getElementById('btnStep'),
+    btnRestart: document.getElementById('btnRestart'),
+    btnAddPlayer: document.getElementById('btnAddPlayer'),
+    playersContainer: document.getElementById('playersContainer'),
+    enmityContainer: document.getElementById('enmityContainer'),
+    btnEnmitySelf: document.getElementById('btnEnmitySelf'),
+    btnEnmityMutual: document.getElementById('btnEnmityMutual'),
+    btnEnmityClear: document.getElementById('btnEnmityClear'),
+    chkAxes: document.getElementById('chkAxes'),
+    chkShells: document.getElementById('chkShells'),
+    chkAttack: document.getElementById('chkAttack'),
+    simCanvas: document.getElementById('simCanvas'),
+    sparkCanvas: document.getElementById('sparkCanvas'),
+    progressBar: document.getElementById('progressBar'),
+    zoomLabel: document.getElementById('zoomLabel'),
+    selectionHud: document.getElementById('selectionHud'),
+    selectionText: document.getElementById('selectionText'),
+    btnClearSel: document.getElementById('btnClearSel'),
+    inspXY: document.getElementById('inspXY'),
+    inspN: document.getElementById('inspN'),
+    inspK: document.getElementById('inspK'),
+    inspOcc: document.getElementById('inspOcc'),
+    metricsShellTag: document.getElementById('metricsShellTag'),
+    statsContainer: document.getElementById('statsContainer'),
+    seqsContainer: document.getElementById('seqsContainer'),
+    btnCopySeqs: document.getElementById('btnCopySeqs'),
+  };
+
+  const ctx = dom.simCanvas.getContext('2d', { alpha: false });
+  let imgData = null;
+  let imgBuf32 = null;
+
+  // Populate preset dropdown
+  function initPresets() {
+    dom.presetSelect.innerHTML = '';
+    for (const p of PRESETS) {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name;
+      dom.presetSelect.appendChild(opt);
+    }
+    const customOpt = document.createElement('option');
+    customOpt.value = 'custom';
+    customOpt.textContent = '★ Custom Sandbox';
+    dom.presetSelect.appendChild(customOpt);
+    dom.presetSelect.value = state.presetId;
+  }
+
+  function loadPreset(presetId, targetN) {
+    state.presetId = presetId;
+    dom.presetSelect.value = presetId;
+    const preset = PRESETS.find(p => p.id === presetId);
+    if (preset) {
+      state.players = preset.players.map(p => ({ ...p }));
+      state.enmity = preset.enmity.map(row => row.slice());
+      dom.presetDesc.textContent = preset.description;
+      if (preset.oeis) {
+        dom.oeisBadge.textContent = 'OEIS ' + preset.oeis;
+        dom.oeisBadge.style.display = 'inline-flex';
+      } else {
+        dom.oeisBadge.style.display = 'none';
+      }
+    } else {
+      dom.presetDesc.textContent = 'Custom Sandbox: edit players, (a,b) leaper vectors, and directed enmity edges below.';
+      dom.oeisBadge.style.display = 'none';
+    }
+    renderSandboxControls();
+    startSimulation(targetN || state.targetCells, true);
+  }
+
+  function markCustom() {
+    state.presetId = 'custom';
+    dom.presetSelect.value = 'custom';
+    dom.presetDesc.textContent = 'Custom Sandbox: edit players, (a,b) leaper vectors, and directed enmity edges below.';
+    dom.oeisBadge.style.display = 'none';
+  }
+
+  // Render Sandbox player cards and enmity matrix
+  function renderSandboxControls() {
+    dom.playersContainer.innerHTML = '';
+    dom.btnAddPlayer.disabled = state.players.length >= 4;
+
+    state.players.forEach((p, idx) => {
+      const card = document.createElement('div');
+      card.className = 'player-card';
+
+      const row1 = document.createElement('div');
+      row1.className = 'player-row';
+
+      const colorIn = document.createElement('input');
+      colorIn.type = 'color';
+      colorIn.value = state.paperMode ? p.paperColor : p.color;
+      colorIn.title = 'Piece color';
+      colorIn.addEventListener('input', () => {
+        if (state.paperMode) p.paperColor = colorIn.value;
+        else p.color = colorIn.value;
+        renderCanvas();
+        renderMetrics();
+      });
+
+      const nameIn = document.createElement('input');
+      nameIn.type = 'text';
+      nameIn.value = p.name;
+      nameIn.style.flex = '1';
+      nameIn.addEventListener('change', () => {
+        p.name = nameIn.value.trim() || ('P' + (idx + 1));
+        renderEnmityMatrix();
+        renderMetrics();
+      });
+
+      row1.appendChild(colorIn);
+      row1.appendChild(nameIn);
+
+      if (state.players.length > 1) {
+        const delBtn = document.createElement('button');
+        delBtn.className = 'sm danger';
+        delBtn.textContent = '✕';
+        delBtn.title = 'Remove player';
+        delBtn.addEventListener('click', () => {
+          state.players.splice(idx, 1);
+          state.enmity.splice(idx, 1);
+          state.enmity.forEach(r => r.splice(idx, 1));
+          markCustom();
+          renderSandboxControls();
+          startSimulation(state.targetCells, false);
+        });
+        row1.appendChild(delBtn);
+      }
+
+      const row2 = document.createElement('div');
+      row2.className = 'player-row';
+
+      const leaperSel = document.createElement('select');
+      leaperSel.style.flex = '1';
+      let matched = false;
+      for (const l of LEAPER_LIST) {
+        const opt = document.createElement('option');
+        opt.value = l.a + ',' + l.b;
+        opt.textContent = `${l.name} (${l.a},${l.b})`;
+        if ((l.a === p.a && l.b === p.b) || (l.a === p.b && l.b === p.a)) {
+          opt.selected = true;
+          matched = true;
+        }
+        leaperSel.appendChild(opt);
+      }
+      const customL = document.createElement('option');
+      customL.value = 'custom';
+      customL.textContent = 'Custom (a,b)';
+      if (!matched) customL.selected = true;
+      leaperSel.appendChild(customL);
+
+      const abWrap = document.createElement('div');
+      abWrap.className = 'ab-inputs';
+      const inA = document.createElement('input');
+      inA.type = 'number';
+      inA.min = '0';
+      inA.max = '12';
+      inA.value = p.a;
+      const inB = document.createElement('input');
+      inB.type = 'number';
+      inB.min = '0';
+      inB.max = '12';
+      inB.value = p.b;
+
+      const applyAB = (newA, newB) => {
+        newA = Math.max(0, Math.min(12, parseInt(newA, 10) || 0));
+        newB = Math.max(0, Math.min(12, parseInt(newB, 10) || 0));
+        if (newA === 0 && newB === 0) newA = 1;
+        p.a = newA;
+        p.b = newB;
+        inA.value = newA;
+        inB.value = newB;
+        markCustom();
+        startSimulation(state.targetCells, false);
+      };
+
+      leaperSel.addEventListener('change', () => {
+        if (leaperSel.value !== 'custom') {
+          const [na, nb] = leaperSel.value.split(',').map(Number);
+          applyAB(na, nb);
+        }
+      });
+      inA.addEventListener('change', () => { leaperSel.value = 'custom'; applyAB(inA.value, inB.value); });
+      inB.addEventListener('change', () => { leaperSel.value = 'custom'; applyAB(inA.value, inB.value); });
+
+      abWrap.appendChild(inA);
+      abWrap.appendChild(document.createTextNode(','));
+      abWrap.appendChild(inB);
+
+      row2.appendChild(leaperSel);
+      row2.appendChild(abWrap);
+
+      card.appendChild(row1);
+      card.appendChild(row2);
+      dom.playersContainer.appendChild(card);
+    });
+
+    renderEnmityMatrix();
+  }
+
+  function renderEnmityMatrix() {
+    const k = state.players.length;
+    const table = document.createElement('table');
+    table.className = 'enmity-table';
+
+    const thead = document.createElement('thead');
+    const hrow = document.createElement('tr');
+    const corner = document.createElement('th');
+    corner.textContent = 'j \\ i';
+    hrow.appendChild(corner);
+    for (let i = 0; i < k; i++) {
+      const th = document.createElement('th');
+      th.innerHTML = `<span class="swatch" style="background:${getPlayerColor(i)}"></span>P${i + 1}`;
+      th.title = state.players[i].name;
+      hrow.appendChild(th);
+    }
+    thead.appendChild(hrow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    for (let j = 0; j < k; j++) {
+      const tr = document.createElement('tr');
+      const th = document.createElement('th');
+      th.innerHTML = `<span class="swatch" style="background:${getPlayerColor(j)}"></span>P${j + 1}`;
+      th.title = state.players[j].name;
+      tr.appendChild(th);
+
+      for (let i = 0; i < k; i++) {
+        const td = document.createElement('td');
+        const btn = document.createElement('button');
+        const isOn = !!state.enmity[j][i];
+        btn.className = 'enmity-cell' + (isOn ? ' on' : '');
+        btn.textContent = isOn ? '⚔' : '·';
+        btn.title = `${state.players[j].name} ${isOn ? 'threatens' : 'ignores'} ${state.players[i].name}`;
+        btn.addEventListener('click', () => {
+          state.enmity[j][i] = !state.enmity[j][i];
+          markCustom();
+          renderEnmityMatrix();
+          startSimulation(state.targetCells, false);
+        });
+        td.appendChild(btn);
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    dom.enmityContainer.innerHTML = '';
+    dom.enmityContainer.appendChild(table);
+  }
+
+  function getPlayerColor(i) {
+    const p = state.players[i];
+    if (!p) return '#38bdf8';
+    return state.paperMode ? p.paperColor : p.color;
+  }
+
+  // Simulation execution (chunked via rAF for 100k - 1M cells without freezing)
+  function startSimulation(targetN, resetCamera) {
+    state.computeJobId++;
+    const jobId = state.computeJobId;
+    state.targetCells = targetN;
+    state.playing = false;
+    updatePlayButton();
+    state.selectedCell = null;
+    dom.selectionHud.style.display = 'none';
+
+    // Highlight active target button
+    document.querySelectorAll('[data-target]').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.target) === targetN);
+    });
+
+    const estRadius = Math.min(1000, Math.ceil(Math.sqrt(targetN) / 2) + 20);
+    state.sim = new StendhalSim({
+      players: state.players,
+      enmity: state.enmity,
+      initialRadius: Math.max(64, estRadius),
+      maxRadius: 1200,
+    });
+
+    state.computing = true;
+    dom.statusTag.textContent = 'COMPUTING…';
+    dom.statusTag.style.color = 'var(--warn)';
+    dom.progressBar.style.width = '5%';
+
+    const tStart = performance.now();
+    const chunkTurns = targetN >= 500000 ? 35000 : 25000;
+
+    function runChunk() {
+      if (jobId !== state.computeJobId) return;
+      const done = state.sim.advanceToCells(targetN, chunkTurns);
+      const fin = state.sim.getFinalizedIndex();
+      const finShell = Math.max(0, state.sim.getFinalizedShell());
+      state.maxFinalizedShell = finShell;
+      state.displayShell = finShell;
+
+      dom.shellSlider.max = finShell;
+      dom.shellSlider.value = finShell;
+      dom.shellLabel.textContent = `${finShell} / ${finShell}`;
+
+      const pct = Math.min(100, Math.round((fin / targetN) * 100));
+      dom.progressBar.style.width = done ? '0%' : (pct + '%');
+
+      if (done) {
+        state.computing = false;
+        state.lastComputeMs = performance.now() - tStart;
+        dom.statusTag.textContent = 'READY';
+        dom.statusTag.style.color = 'var(--success)';
+        dom.computeBadge.textContent = `${cellsUpToShell(finShell).toLocaleString()} cells · ${state.lastComputeMs.toFixed(1)} ms`;
+        if (resetCamera) fitShellToViewport();
+        renderCanvas();
+        renderMetrics();
+      } else {
+        if (resetCamera && finShell > 0) fitShellToViewport();
+        renderCanvas();
+        requestAnimationFrame(runChunk);
+      }
+    }
+
+    requestAnimationFrame(runChunk);
+  }
+
+  // Camera utilities
+  function resizeCanvas() {
+    const rect = dom.simCanvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(1, Math.floor(rect.width * dpr));
+    const h = Math.max(1, Math.floor(rect.height * dpr));
+    if (dom.simCanvas.width !== w || dom.simCanvas.height !== h) {
+      dom.simCanvas.width = w;
+      dom.simCanvas.height = h;
+      imgData = ctx.createImageData(w, h);
+      imgBuf32 = new Uint32Array(imgData.data.buffer);
+    }
+    renderCanvas();
+  }
+
+  function fitShellToViewport() {
+    const w = dom.simCanvas.width;
+    const h = dom.simCanvas.height;
+    const k = Math.max(10, state.displayShell);
+    const span = 2 * k + 3;
+    state.camX = 0;
+    state.camY = 0;
+    state.zoom = Math.max(0.5, Math.min(48, (Math.min(w, h) * 0.90) / span));
+    updateZoomLabel();
+  }
+
+  function updateZoomLabel() {
+    const dpr = window.devicePixelRatio || 1;
+    dom.zoomLabel.textContent = (state.zoom / dpr).toFixed(1) + ' px/cell';
+  }
+
+  function screenToWorld(clientX, clientY) {
+    const rect = dom.simCanvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const sx = (clientX - rect.left) * dpr;
+    const sy = (clientY - rect.top) * dpr;
+    const cx = dom.simCanvas.width * 0.5;
+    const cy = dom.simCanvas.height * 0.5;
+    const wx = state.camX + (sx - cx) / state.zoom;
+    const wy = state.camY - (sy - cy) / state.zoom;
+    return [Math.floor(wx + 0.5), Math.floor(wy + 0.5)];
+  }
+
+  function worldToScreen(wx, wy) {
+    const cx = dom.simCanvas.width * 0.5;
+    const cy = dom.simCanvas.height * 0.5;
+    return [
+      cx + (wx - state.camX) * state.zoom,
+      cy - (wy - state.camY) * state.zoom,
+    ];
+  }
+
+  // Fast ImageData pixel renderer
+  function renderCanvas() {
+    if (!state.sim || !imgData) return;
+    const W = dom.simCanvas.width;
+    const H = dom.simCanvas.height;
+    const sim = state.sim;
+    const R = sim.radius;
+    const S = sim.stride;
+    const board = sim.board;
+    const dispK = state.displayShell;
+
+    const bg32 = hexToRgba32(state.paperMode ? '#f8fafc' : '#0b0f17');
+    const out32 = hexToRgba32(state.paperMode ? '#e2e8f0' : '#06080d');
+    const colors32 = new Uint32Array(sim.numPlayers);
+    for (let i = 0; i < sim.numPlayers; i++) {
+      colors32[i] = hexToRgba32(getPlayerColor(i));
+    }
+
+    const cx = W * 0.5;
+    const cy = H * 0.5;
+    const invZoom = 1 / state.zoom;
+    const camX = state.camX;
+    const camY = state.camY;
+
+    // Precompute world X for each screen column
+    const colX = new Int32Array(W);
+    for (let px = 0; px < W; px++) {
+      colX[px] = Math.floor(camX + (px - cx) * invZoom + 0.5);
+    }
+
+    const buf = imgBuf32;
+    for (let py = 0; py < H; py++) {
+      const wy = Math.floor(camY - (py - cy) * invZoom + 0.5);
+      const rowOff = py * W;
+      const ay = wy < 0 ? -wy : wy;
+
+      if (ay > dispK || ay > R) {
+        buf.fill(out32, rowOff, rowOff + W);
+        continue;
+      }
+
+      const boardRow = (wy + R) * S;
+      for (let px = 0; px < W; px++) {
+        const wx = colX[px];
+        const ax = wx < 0 ? -wx : wx;
+        if (ax > dispK || ax > R) {
+          buf[rowOff + px] = out32;
+        } else {
+          const occ = board[boardRow + (wx + R)];
+          buf[rowOff + px] = occ === -1 ? bg32 : colors32[occ];
+        }
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+
+    // Optional vector overlays
+    const zoom = state.zoom;
+
+    // 1. Subtle grid lines when zoomed in deeply
+    if (zoom >= 10) {
+      ctx.save();
+      ctx.strokeStyle = state.paperMode ? 'rgba(15,23,42,0.10)' : 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1;
+      const [xMin] = screenToWorld(dom.simCanvas.getBoundingClientRect().left, 0);
+      const [xMax] = screenToWorld(dom.simCanvas.getBoundingClientRect().right, 0);
+      const [, yMax] = screenToWorld(0, dom.simCanvas.getBoundingClientRect().top);
+      const [, yMin] = screenToWorld(0, dom.simCanvas.getBoundingClientRect().bottom);
+      ctx.beginPath();
+      for (let x = Math.max(-dispK, xMin - 1); x <= Math.min(dispK + 1, xMax + 1); x++) {
+        const [sx] = worldToScreen(x - 0.5, 0);
+        ctx.moveTo(sx, 0);
+        ctx.lineTo(sx, H);
+      }
+      for (let y = Math.max(-dispK, yMin - 1); y <= Math.min(dispK + 1, yMax + 1); y++) {
+        const [, sy] = worldToScreen(0, y - 0.5);
+        ctx.moveTo(0, sy);
+        ctx.lineTo(W, sy);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. Shell boundaries overlay
+    if (dom.chkShells.checked && zoom >= 3) {
+      ctx.save();
+      ctx.strokeStyle = state.paperMode ? 'rgba(15,23,42,0.20)' : 'rgba(56,189,248,0.22)';
+      ctx.lineWidth = 1;
+      const step = zoom >= 8 ? 1 : (zoom >= 5 ? 2 : 5);
+      for (let k = step; k <= dispK; k += step) {
+        const [x0, y0] = worldToScreen(-k - 0.5, k + 0.5);
+        const [x1, y1] = worldToScreen(k + 0.5, -k - 0.5);
+        ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+      }
+      ctx.restore();
+    }
+
+    // 3. Coordinate axes & origin marker
+    if (dom.chkAxes.checked) {
+      ctx.save();
+      const [ox, oy] = worldToScreen(0, 0);
+      ctx.strokeStyle = state.paperMode ? 'rgba(15,23,42,0.25)' : 'rgba(148,163,184,0.24)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, oy);
+      ctx.lineTo(W, oy);
+      ctx.moveTo(ox, 0);
+      ctx.lineTo(ox, H);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Origin crosshair box
+      const r = Math.max(3, zoom * 0.5);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(ox - r, oy - r, r * 2, r * 2);
+      ctx.restore();
+    }
+
+    // 4. Selected cell attack neighborhood
+    if (dom.chkAttack.checked && state.selectedCell) {
+      const { x, y } = state.selectedCell;
+      const occ = sim.getCellXY(x, y);
+      const pIdx = occ !== -1 ? occ : 0;
+      const player = sim.players[pIdx];
+      const moves = player ? player.moves : getLeaperMoves(2, 1);
+
+      ctx.save();
+      const [sx, sy] = worldToScreen(x, y);
+      const cellR = Math.max(3.5, zoom * 0.5);
+
+      // Draw attack rays & target highlights
+      for (let m = 0; m < moves.length; m++) {
+        const tx = x + moves[m][0];
+        const ty = y + moves[m][1];
+        const [txs, tys] = worldToScreen(tx, ty);
+        const tOcc = sim.getCellXY(tx, ty);
+        const isEnemy = occ !== -1 && tOcc !== -1 && sim.enmity[occ][tOcc];
+
+        ctx.strokeStyle = isEnemy ? 'rgba(244,63,94,0.9)' : 'rgba(56,189,248,0.65)';
+        ctx.lineWidth = Math.max(1.2, Math.min(2.5, zoom * 0.15));
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(txs, tys);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(txs - cellR, tys - cellR, cellR * 2, cellR * 2);
+        ctx.strokeRect(txs - cellR, tys - cellR, cellR * 2, cellR * 2);
+      }
+
+      // Highlight selected square
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(sx - cellR - 1, sy - cellR - 1, (cellR + 1) * 2, (cellR + 1) * 2);
+      ctx.restore();
+    }
+  }
+
+  // Live Metrics & Sparkline
+  function renderMetrics() {
+    if (!state.sim) return;
+    const sim = state.sim;
+    const K = state.displayShell;
+    const metrics = sim.getMetrics(K);
+    dom.metricsShellTag.textContent = `k = ${K} (${metrics.totalCells.toLocaleString()} cells)`;
+
+    // Occupancy cards
+    dom.statsContainer.innerHTML = '';
+    for (let i = 0; i < sim.numPlayers; i++) {
+      const p = state.players[i];
+      const count = metrics.counts[i] || 0;
+      const dens = metrics.densities[i] || 0;
+      const per = metrics.periodicity[i];
+
+      const row = document.createElement('div');
+      row.className = 'stat-row';
+
+      let badgeHtml;
+      if (per) {
+        badgeHtml = `<span class="period-badge">Period p=${per.period} (k≥${per.onsetShell}) · exact ρ=${per.exactDensity.toFixed(5)}</span>`;
+      } else {
+        badgeHtml = `<span class="period-badge none">No exact shell period ≤24 yet</span>`;
+      }
+
+      row.innerHTML = `
+        <div class="stat-head">
+          <span><span class="swatch" style="background:${getPlayerColor(i)}"></span>${escapeHtml(p.name)} <span style="color:var(--text-2);font-weight:400;">(${p.a},${p.b})</span></span>
+          <span style="font-family:var(--mono);color:var(--accent);">${(dens * 100).toFixed(2)}%</span>
+        </div>
+        <div class="stat-nums">
+          <span>count: ${count.toLocaleString()}</span>
+          <span>ρ = ${dens.toFixed(5)}</span>
+        </div>
+        ${badgeHtml}
+      `;
+      dom.statsContainer.appendChild(row);
+    }
+
+    // Empty row
+    const emptyRow = document.createElement('div');
+    emptyRow.className = 'stat-row';
+    emptyRow.innerHTML = `
+      <div class="stat-head">
+        <span><span class="swatch" style="background:${state.paperMode ? '#f8fafc' : '#0b0f17'}"></span>Empty</span>
+        <span style="font-family:var(--mono);color:var(--text-2);">${(metrics.emptyDensity * 100).toFixed(2)}%</span>
+      </div>
+      <div class="stat-nums">
+        <span>count: ${metrics.emptyCount.toLocaleString()}</span>
+        <span>ρ = ${metrics.emptyDensity.toFixed(5)}</span>
+      </div>
+    `;
+    dom.statsContainer.appendChild(emptyRow);
+
+    // Sparkline c(k) / (8k)
+    renderSparkline(K);
+
+    // First 15 sequence terms
+    renderSequences();
+  }
+
+  function renderSparkline(K) {
+    const canvas = dom.sparkCanvas;
+    const sctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+    sctx.clearRect(0, 0, W, H);
+    sctx.fillStyle = '#090b10';
+    sctx.fillRect(0, 0, W, H);
+
+    const padL = 30, padR = 8, padT = 10, padB = 18;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    // Grid lines at 0, 0.25, 0.5, 0.75, 1.0
+    sctx.strokeStyle = 'rgba(148,163,184,0.14)';
+    sctx.fillStyle = '#64748b';
+    sctx.font = '10px ui-monospace, monospace';
+    sctx.textAlign = 'right';
+    sctx.textBaseline = 'middle';
+
+    for (const v of [0, 0.25, 0.5, 0.75, 1.0]) {
+      const y = padT + plotH * (1 - v);
+      sctx.beginPath();
+      sctx.moveTo(padL, y);
+      sctx.lineTo(W - padR, y);
+      sctx.stroke();
+      sctx.fillText(v.toFixed(2), padL - 4, y);
+    }
+
+    if (!state.sim || K < 2) return;
+
+    const sim = state.sim;
+    // Show last 80 shells (or all if K <= 80) so periodicity stands out sharply
+    const startK = Math.max(1, K - 79);
+    const span = Math.max(1, K - startK);
+
+    for (let i = 0; i < sim.numPlayers; i++) {
+      const series = sim.shellCounts[i];
+      sctx.strokeStyle = getPlayerColor(i);
+      sctx.lineWidth = 1.6;
+      sctx.beginPath();
+      for (let k = startK; k <= K; k++) {
+        const val = Math.min(1, (series[k] || 0) / (8 * k));
+        const x = padL + ((k - startK) / span) * plotW;
+        const y = padT + plotH * (1 - val);
+        if (k === startK) sctx.moveTo(x, y);
+        else sctx.lineTo(x, y);
+      }
+      sctx.stroke();
+    }
+
+    // X-axis range labels
+    sctx.fillStyle = '#64748b';
+    sctx.textAlign = 'left';
+    sctx.textBaseline = 'top';
+    sctx.fillText('k=' + startK, padL, H - 13);
+    sctx.textAlign = 'right';
+    sctx.fillText('k=' + K, W - padR, H - 13);
+  }
+
+  function renderSequences() {
+    const sim = state.sim;
+    dom.seqsContainer.innerHTML = '';
+    const maxN = Math.min(2000, sim.getFinalizedIndex());
+
+    for (let i = 0; i < sim.numPlayers; i++) {
+      const terms = sim.firstTerms[i].slice(0, 15);
+      const div = document.createElement('div');
+      div.innerHTML = `
+        <div class="seq-label">
+          <span><span class="swatch" style="background:${getPlayerColor(i)}"></span>${escapeHtml(state.players[i].name)}</span>
+          <span style="font-family:var(--mono);font-size:10px;">n₀..n₁₄</span>
+        </div>
+        <div class="seq-block">${terms.join(', ') || '—'}</div>
+      `;
+      dom.seqsContainer.appendChild(div);
+    }
+
+    // Also show Empty sequence
+    const emptyTerms = sim.getSequence(-1, maxN, 15);
+    const ediv = document.createElement('div');
+    ediv.innerHTML = `
+      <div class="seq-label">
+        <span>Empty cells</span>
+        <span style="font-family:var(--mono);font-size:10px;">first 15</span>
+      </div>
+      <div class="seq-block">${emptyTerms.join(', ') || '—'}</div>
+    `;
+    dom.seqsContainer.appendChild(ediv);
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  // Hover & selection inspector
+  function updateInspector(x, y) {
+    const n = xyToSpiral(x, y);
+    const k = Math.max(Math.abs(x), Math.abs(y));
+    dom.inspXY.textContent = `${x}, ${y}`;
+    dom.inspN.textContent = n.toLocaleString();
+    dom.inspK.textContent = k;
+
+    if (!state.sim || k > state.displayShell) {
+      dom.inspOcc.textContent = 'Outside shell';
+      return;
+    }
+    const occ = state.sim.getCellXY(x, y);
+    if (occ === -1) {
+      dom.inspOcc.innerHTML = 'Empty';
+    } else {
+      const p = state.players[occ];
+      dom.inspOcc.innerHTML = `<span class="swatch" style="background:${getPlayerColor(occ)}"></span>${escapeHtml(p.name)} (${p.a},${p.b})`;
+    }
+  }
+
+  // Replay loop
+  function updatePlayButton() {
+    dom.btnPlay.textContent = state.playing ? '⏸ Pause' : '▶ Play';
+  }
+
+  function replayLoop() {
+    if (!state.playing) return;
+    if (state.displayShell >= state.maxFinalizedShell) {
+      state.playing = false;
+      updatePlayButton();
+      return;
+    }
+    state.displayShell = Math.min(state.maxFinalizedShell, state.displayShell + state.playSpeed);
+    dom.shellSlider.value = state.displayShell;
+    dom.shellLabel.textContent = `${state.displayShell} / ${state.maxFinalizedShell}`;
+    renderCanvas();
+    renderMetrics();
+    requestAnimationFrame(replayLoop);
+  }
+
+  // Event wiring
+  dom.presetSelect.addEventListener('change', () => {
+    loadPreset(dom.presetSelect.value, state.targetCells);
+  });
+
+  document.querySelectorAll('[data-target]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      startSimulation(Number(btn.dataset.target), true);
+    });
+  });
+
+  dom.shellSlider.addEventListener('input', () => {
+    state.playing = false;
+    updatePlayButton();
+    state.displayShell = Number(dom.shellSlider.value);
+    dom.shellLabel.textContent = `${state.displayShell} / ${state.maxFinalizedShell}`;
+    renderCanvas();
+    renderMetrics();
+  });
+
+  dom.speedSlider.addEventListener('input', () => {
+    state.playSpeed = Number(dom.speedSlider.value);
+    dom.speedLabel.textContent = `${state.playSpeed} shell${state.playSpeed > 1 ? 's' : ''}/frame`;
+  });
+
+  dom.btnPlay.addEventListener('click', () => {
+    if (state.computing) return;
+    if (state.displayShell >= state.maxFinalizedShell) {
+      state.displayShell = 0;
+    }
+    state.playing = !state.playing;
+    updatePlayButton();
+    if (state.playing) requestAnimationFrame(replayLoop);
+  });
+
+  dom.btnStep.addEventListener('click', () => {
+    if (state.computing) return;
+    state.playing = false;
+    updatePlayButton();
+    if (state.displayShell < state.maxFinalizedShell) {
+      state.displayShell++;
+      dom.shellSlider.value = state.displayShell;
+      dom.shellLabel.textContent = `${state.displayShell} / ${state.maxFinalizedShell}`;
+      renderCanvas();
+      renderMetrics();
+    }
+  });
+
+  dom.btnRestart.addEventListener('click', () => {
+    if (state.computing) return;
+    state.displayShell = 0;
+    dom.shellSlider.value = 0;
+    dom.shellLabel.textContent = `0 / ${state.maxFinalizedShell}`;
+    state.playing = true;
+    updatePlayButton();
+    renderCanvas();
+    renderMetrics();
+    requestAnimationFrame(replayLoop);
+  });
+
+  dom.btnAddPlayer.addEventListener('click', () => {
+    if (state.players.length >= 4) return;
+    const idx = state.players.length;
+    const pal = DEFAULT_PALETTE[idx % DEFAULT_PALETTE.length];
+    state.players.push({
+      name: 'Player ' + (idx + 1),
+      a: 2,
+      b: 1,
+      color: pal.color,
+      paperColor: pal.paperColor,
+    });
+    // Expand enmity matrix (mutual enmity with existing players by default)
+    state.enmity.forEach(row => row.push(true));
+    const newRow = new Array(idx + 1).fill(true);
+    newRow[idx] = false;
+    state.enmity.push(newRow);
+
+    markCustom();
+    renderSandboxControls();
+    startSimulation(state.targetCells, false);
+  });
+
+  dom.btnEnmitySelf.addEventListener('click', () => {
+    const k = state.players.length;
+    for (let j = 0; j < k; j++) {
+      for (let i = 0; i < k; i++) state.enmity[j][i] = (j === i);
+    }
+    markCustom();
+    renderEnmityMatrix();
+    startSimulation(state.targetCells, false);
+  });
+
+  dom.btnEnmityMutual.addEventListener('click', () => {
+    const k = state.players.length;
+    for (let j = 0; j < k; j++) {
+      for (let i = 0; i < k; i++) state.enmity[j][i] = (j !== i);
+    }
+    markCustom();
+    renderEnmityMatrix();
+    startSimulation(state.targetCells, false);
+  });
+
+  dom.btnEnmityClear.addEventListener('click', () => {
+    const k = state.players.length;
+    for (let j = 0; j < k; j++) {
+      for (let i = 0; i < k; i++) state.enmity[j][i] = false;
+    }
+    markCustom();
+    renderEnmityMatrix();
+    startSimulation(state.targetCells, false);
+  });
+
+  dom.btnTheme.addEventListener('click', () => {
+    state.paperMode = !state.paperMode;
+    dom.btnTheme.textContent = state.paperMode ? 'Dark Studio' : 'Paper Canvas';
+    dom.btnTheme.classList.toggle('active', state.paperMode);
+    renderSandboxControls();
+    renderCanvas();
+    renderMetrics();
+  });
+
+  dom.chkAxes.addEventListener('change', renderCanvas);
+  dom.chkShells.addEventListener('change', renderCanvas);
+  dom.chkAttack.addEventListener('change', renderCanvas);
+
+  // Canvas interactions: wheel zoom, drag pan, click attack highlight
+  dom.simCanvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const rect = dom.simCanvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const sx = (e.clientX - rect.left) * dpr;
+    const sy = (e.clientY - rect.top) * dpr;
+    const cx = dom.simCanvas.width * 0.5;
+    const cy = dom.simCanvas.height * 0.5;
+
+    const wxBefore = state.camX + (sx - cx) / state.zoom;
+    const wyBefore = state.camY - (sy - cy) / state.zoom;
+
+    const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+    state.zoom = Math.max(0.4, Math.min(80, state.zoom * factor));
+
+    state.camX = wxBefore - (sx - cx) / state.zoom;
+    state.camY = wyBefore + (sy - cy) / state.zoom;
+    updateZoomLabel();
+    renderCanvas();
+  }, { passive: false });
+
+  dom.simCanvas.addEventListener('mousedown', (e) => {
+    state.dragging = true;
+    state.dragMoved = false;
+    state.dragStartX = e.clientX;
+    state.dragStartY = e.clientY;
+    state.camStartX = state.camX;
+    state.camStartY = state.camY;
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (state.dragging) {
+      const dx = e.clientX - state.dragStartX;
+      const dy = e.clientY - state.dragStartY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) state.dragMoved = true;
+      const dpr = window.devicePixelRatio || 1;
+      state.camX = state.camStartX - (dx * dpr) / state.zoom;
+      state.camY = state.camStartY + (dy * dpr) / state.zoom;
+      renderCanvas();
+    }
+    const rect = dom.simCanvas.getBoundingClientRect();
+    if (
+      e.clientX >= rect.left && e.clientX <= rect.right &&
+      e.clientY >= rect.top && e.clientY <= rect.bottom
+    ) {
+      const [wx, wy] = screenToWorld(e.clientX, e.clientY);
+      state.hoverCell = { x: wx, y: wy };
+      updateInspector(wx, wy);
+    }
+  });
+
+  window.addEventListener('mouseup', (e) => {
+    if (state.dragging && !state.dragMoved) {
+      const rect = dom.simCanvas.getBoundingClientRect();
+      if (
+        e.clientX >= rect.left && e.clientX <= rect.right &&
+        e.clientY >= rect.top && e.clientY <= rect.bottom
+      ) {
+        const [wx, wy] = screenToWorld(e.clientX, e.clientY);
+        if (state.selectedCell && state.selectedCell.x === wx && state.selectedCell.y === wy) {
+          state.selectedCell = null;
+          dom.selectionHud.style.display = 'none';
+        } else {
+          state.selectedCell = { x: wx, y: wy };
+          const occ = state.sim ? state.sim.getCellXY(wx, wy) : -1;
+          const p = occ !== -1 ? state.players[occ] : state.players[0];
+          dom.selectionText.textContent = `Selected (${wx},${wy}) n=${xyToSpiral(wx, wy)} · ${p.name} (${p.a},${p.b}) attacks`;
+          dom.selectionHud.style.display = 'flex';
+        }
+        renderCanvas();
+      }
+    }
+    state.dragging = false;
+  });
+
+  dom.btnClearSel.addEventListener('click', () => {
+    state.selectedCell = null;
+    dom.selectionHud.style.display = 'none';
+    renderCanvas();
+  });
+
+  document.getElementById('btnZoomIn').addEventListener('click', () => {
+    state.zoom = Math.min(80, state.zoom * 1.4);
+    updateZoomLabel();
+    renderCanvas();
+  });
+
+  document.getElementById('btnZoomOut').addEventListener('click', () => {
+    state.zoom = Math.max(0.4, state.zoom / 1.4);
+    updateZoomLabel();
+    renderCanvas();
+  });
+
+  document.getElementById('btnFit').addEventListener('click', () => {
+    fitShellToViewport();
+    renderCanvas();
+  });
+
+  document.getElementById('btnResetView').addEventListener('click', () => {
+    fitShellToViewport();
+    renderCanvas();
+  });
+
+  dom.btnCopySeqs.addEventListener('click', () => {
+    if (!state.sim) return;
+    const lines = state.players.map((p, i) => `${p.name}: ${state.sim.firstTerms[i].slice(0, 15).join(', ')}`);
+    const empty = state.sim.getSequence(-1, Math.min(2000, state.sim.getFinalizedIndex()), 15);
+    lines.push(`Empty: ${empty.join(', ')}`);
+    navigator.clipboard?.writeText(lines.join('\n')).then(() => {
+      dom.btnCopySeqs.textContent = 'Copied!';
+      setTimeout(() => { dom.btnCopySeqs.textContent = 'Copy'; }, 1200);
+    });
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.key === 'Escape') {
+      state.selectedCell = null;
+      dom.selectionHud.style.display = 'none';
+      renderCanvas();
+    } else if (e.key === 'r' || e.key === 'R') {
+      fitShellToViewport();
+      renderCanvas();
+    } else if (e.key === ' ') {
+      e.preventDefault();
+      dom.btnPlay.click();
+    }
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+
+  // Boot
+  initPresets();
+  resizeCanvas();
+  loadPreset('knights-2p', 100000);
+})();
+</script>
+</body>
+</html>

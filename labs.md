@@ -611,6 +611,43 @@ permalink: /labs/
     </div>
   </article>
 
+  <!-- Stendhal: Greedy Spiral Leapers -->
+  <article class="game-card">
+    <a class="game-thumb" href="{{ "/games/stendhal/" | relative_url }}" aria-label="Launch Stendhal Spiral Explorer">
+      <svg viewBox="0 0 134 102" aria-hidden="true">
+        <rect x="6" y="6" width="122" height="90" rx="10" fill="#0f172a"/>
+        <path d="M 67 51 L 79 51 L 79 39 L 55 39 L 55 63 L 91 63 L 91 27 L 43 27 L 43 75 L 103 75" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="67" cy="51" r="4.5" fill="#f8fafc"/>
+        <circle cx="79" cy="39" r="4.5" fill="#ef4444"/>
+        <circle cx="55" cy="39" r="4.5" fill="#ef4444"/>
+        <circle cx="55" cy="63" r="4.5" fill="#f8fafc"/>
+        <circle cx="91" cy="63" r="4.5" fill="#f8fafc"/>
+        <circle cx="91" cy="27" r="4.5" fill="#ef4444"/>
+        <circle cx="43" cy="27" r="4.5" fill="#ef4444"/>
+        <circle cx="43" cy="75" r="4.5" fill="#f8fafc"/>
+        <circle cx="103" cy="75" r="4.5" fill="#f8fafc"/>
+      </svg>
+    </a>
+    <div class="game-main">
+      <h3><a href="{{ "/games/stendhal/" | relative_url }}">Stendhal: Greedy Spiral Leapers</a></h3>
+      <p>Fast interactive explorer for greedy chess-piece placement on the infinite square spiral (OEIS A308885 &amp; A392177). Explore 1&ndash;4 players, 11 named and custom (<em>a</em>,<em>b</em>)-leapers, directed enmity graphs, and emergent half-plane phase separation across 200,000+ cells.</p>
+      <div class="game-play-row">
+        <a class="game-play-btn" href="{{ "/games/stendhal/" | relative_url }}">Launch Stendhal Lab &rarr;</a>
+      </div>
+      <div class="game-resources">
+        <div><a href="https://github.com/AshishBora/stendhal-lean">Lean 4 Formalization</a></div>
+      </div>
+    </div>
+    <div class="game-papers">
+      <ul class="game-papers-list">
+        <li class="game-paper-item">
+          <div class="game-paper-title">Does the greedy knight spiral (OEIS A308885) stay regular forever, or eventually break into chaos?</div>
+          <p class="game-paper-summary">Settling N. J. A. Sloane's Feb 2026 open question unconditionally on all of &#x2124;&sup2;, we proved that A308885 locks at shell <em>k</em> = 7 into an exact 4-quadrant 6&times;6 crystal with period-6 axis seams, box count <em>C</em>(6<em>m</em>) = 48<em>m</em>&sup2; + 5<em>m</em>, and exact jamming density 1/3 (strictly below the bipartite 1/2 density of all orthogonal and diagonal leapers). <span class="game-paper-inline-links">Preprint forthcoming</span></p>
+        </li>
+      </ul>
+    </div>
+  </article>
+
   <!-- Counting Monotonic Subsequences in a Data Stream -->
   <article class="game-card">
     <div class="game-thumb">
