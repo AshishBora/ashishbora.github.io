@@ -164,11 +164,12 @@ permalink: /experiments/
 </p>
 
 <div class="exp-filters" id="expFilters">
-  <button class="exp-filter-btn active" data-filter="all">All (11)</button>
+  <button class="exp-filter-btn active" data-filter="all">All (12)</button>
   <button class="exp-filter-btn" data-filter="biology">Biology &amp; Wetware (1)</button>
   <button class="exp-filter-btn" data-filter="quantum">Quantum Hardware (2)</button>
   <button class="exp-filter-btn" data-filter="astronomy">Astronomy (2)</button>
   <button class="exp-filter-btn" data-filter="materials">Materials (1)</button>
+  <button class="exp-filter-btn" data-filter="neuromorphic">Neuromorphic (1)</button>
   <button class="exp-filter-btn" data-filter="space">Space &amp; Ionosphere (2)</button>
   <button class="exp-filter-btn" data-filter="plasma">Plasma &amp; Fusion (1)</button>
   <button class="exp-filter-btn" data-filter="wireless">Wireless &amp; IoT (1)</button>
@@ -257,7 +258,27 @@ permalink: /experiments/
     </div>
   </div>
 
-  <!-- 5. Space: SatNOGS Thermospheric Drag -->
+  <!-- 5. Neuromorphic: Live Heidelberg BrainScaleS-2 -->
+  <div class="exp-card" data-domain="neuromorphic">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-28-neuromorphic-brainscales2 %}">
+      <img src="{{ "/assets/experiments/neuromorphic-brainscales2/fig.png" | relative_url }}" alt="Controlled 4-way live BrainScaleS-2 operating-point crossover across 6 physical sub-arrays" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Neuromorphic</span>
+        <span class="exp-badge inst">EBRAINS BrainScaleS-2 (512 analog neurons)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-28-neuromorphic-brainscales2 %}">When does firing-rate homeostasis heal a mismatched 65 nm analog brain chip—and when does it destroy selectivity?</a></h3>
+      <p class="exp-desc">Running live on physical Heidelberg BrainScaleS-2 analog silicon (512 neurons across 6 disjoint sub-arrays × 3 trials), we mapped a 25× mismatch jump without calibration and uncovered a clean operating-point crossover: unconditional homeostasis wins decisively in over-driven tonic regimes (75.5%, +19.5 pp), whereas dead-zone gated homeostasis prevents selectivity collapse under severe drift (71.9% vs. 57.0%) while rescuing 100% of silent physical neurons.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-28-neuromorphic-brainscales2 %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/neuromorphic-brainscales2/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Space: SatNOGS Thermospheric Drag -->
   <div class="exp-card" data-domain="space">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-space-thermospheric-drag %}">
       <img src="{{ "/assets/experiments/space-drag/fig.png" | relative_url }}" alt="Two-storm SatNOGS thermospheric drag inversion with bootstrap confidence bands" />
