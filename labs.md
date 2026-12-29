@@ -330,10 +330,14 @@ permalink: /labs/
     <div class="game-papers">
       <ul class="game-papers-list">
         <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/reduce-it/treewidth-rankwidth-mod2-ydelta.pdf" | relative_url }}">Does quantum entanglement (rank-width) or classical treewidth control how many helper qubits are needed to dismantle a graph state?</a></div>
+          <p class="game-paper-summary">Surprisingly, treewidth tightly bounds ancilla cost from above: every graph of treewidth &le; 3 (even non-planar <em>K</em><sub>3,3</sub>) needs zero ancillas before jumping discontinuously to &Theta;(<em>n</em>) at treewidth 4. Meanwhile, a single local-Clifford operation on a tree (preserving rank-width 1!) explodes ancilla cost from 0 to <em>m</em>&sup2;/2 (exact leading constant 1/2 for <em>K</em><sub><em>m</em>,<em>m</em></sub>). <span class="game-paper-inline-links"><a href="{{ "/assets/reduce-it/treewidth-rankwidth-mod2-ydelta.pdf" | relative_url }}">PDF</a></span></p>
+        </li>
+        <li class="game-paper-item">
           <div class="game-paper-title"><a href="{{ "/assets/reduce-it/electroid-planarity-threshold.pdf" | relative_url }}">At what exact size do tangled networks become impossible to untangle with triangle&ndash;star moves?</a></div>
           <p class="game-paper-summary">Every planar network&mdash;and even every 5-vertex non-planar network&mdash;reduces to a single point under electrical series, parallel, and Y&ndash;&Delta; moves. We proved that 6 vertices is the exact threshold: the 6-vertex bipartite graph <em>K</em><sub>3,3</sub> and its higher-genus cousins form permanent obstructions. <span class="game-paper-inline-links"><a href="{{ "/assets/reduce-it/electroid-planarity-threshold.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.04231v2">Hexagon</a></span></p>
         </li>
-        <li class="game-paper-item">
+        <li class="game-paper-item extra-paper">
           <div class="game-paper-title"><a href="{{ "/assets/reduce-it/mod2-ydelta-ancilla.pdf" | relative_url }}">Can a single temporary helper wire unlock a frozen quantum-parity graph?</a></div>
           <p class="game-paper-summary">Under mod-2 (Pauli-Y) quantum-circuit rules, many simple graphs freeze with no legal moves remaining. We proved exact algebraic parity invariants separating permanently frozen graphs from those that a single temporary ancilla vertex immediately unlocks. <span class="game-paper-inline-links"><a href="{{ "/assets/reduce-it/mod2-ydelta-ancilla.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.04601v1">Hexagon</a></span></p>
         </li>
@@ -350,7 +354,7 @@ permalink: /labs/
           <p class="game-paper-summary">While every planar network is reducible, bounding the shortest reduction sequence is subtle. We established sharp links between Y&ndash;&Delta; reduction length and treewidth, including a degree-4 local move guaranteed to decrease edge count strictly. <span class="game-paper-inline-links"><a href="{{ "/assets/reduce-it/ydelta-complexity-treewidth.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.04636v1">Hexagon</a></span></p>
         </li>
       </ul>
-      <button type="button" class="papers-more-btn" data-more-label="Show 3 more papers" data-less-label="Show fewer">Show 3 more papers</button>
+      <button type="button" class="papers-more-btn" data-more-label="Show 4 more papers" data-less-label="Show fewer">Show 4 more papers</button>
     </div>
   </article>
 
