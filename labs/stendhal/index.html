@@ -616,6 +616,80 @@
       color: var(--text-2);
     }
 
+    /* Mode Switcher */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px;
+    }
+
+    .mode-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-2);
+      border-radius: 5px;
+      padding: 6px 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.14s;
+    }
+
+    .mode-tab:hover {
+      color: var(--text-0);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .mode-tab.active {
+      background: var(--accent-dim);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+    }
+
+    .mode-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .status-pill.trapped {
+      background: rgba(244, 63, 94, 0.18);
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      color: #fda4af;
+    }
+
+    .status-pill.escaping {
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    #trappedSparkCanvas {
+      width: 100%;
+      height: 130px;
+      display: block;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
     @media (max-width: 1120px) {
       .app {
         grid-template-columns: 270px 1fr 270px;
@@ -653,6 +727,14 @@
 
   <!-- Left Control Dock -->
   <aside class="left">
+    <!-- Mode Toggle -->
+    <div class="mode-tabs" role="tablist" aria-label="Simulator Mode">
+      <button class="mode-tab active" id="tabStendhal" role="tab" aria-selected="true">Greedy Stendhal</button>
+      <button class="mode-tab" id="tabTrapped" role="tab" aria-selected="false">Trapped Leaper</button>
+    </div>
+
+    <!-- Greedy Stendhal Controls -->
+    <div id="stendhalLeftPanels" class="mode-stack">
     <!-- Presets -->
     <div class="panel">
       <div class="panel-title">
@@ -738,6 +820,86 @@
         </label>
       </div>
     </div>
+    </div><!-- /#stendhalLeftPanels -->
+
+    <!-- Trapped Leaper (A316667) Controls -->
+    <div id="trappedLeftPanels" class="mode-stack" style="display:none;">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Trapped Leaper (A316667)</span>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--accent)">1-indexed spiral</span>
+        </div>
+        <select id="trappedPresetSelect"></select>
+        <div class="preset-desc" id="trappedPresetDesc"></div>
+
+        <div class="player-card" style="margin-top:2px;">
+          <div class="player-row" style="justify-content:space-between;">
+            <span style="font-size:11.5px;font-weight:600;color:var(--text-1);">Leaper Vector (a, b)</span>
+            <div class="ab-inputs">
+              <input type="number" id="trappedA" min="0" max="12" value="2" />
+              <span>,</span>
+              <input type="number" id="trappedB" min="0" max="12" value="1" />
+            </div>
+          </div>
+          <div class="leaper-preview-row">
+            <div class="leaper-preview-box" id="trappedPreviewBox"></div>
+            <div class="leaper-preview-meta">
+              <div class="leaper-preview-label" id="trappedPreviewLabel">(2,1) · 8 leaps</div>
+              <div class="leaper-preview-sub" id="trappedPreviewSub">7×7 · color-alternating</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Walk Limit & Playback</span>
+          <span id="trappedStatusTag" style="font-family:var(--mono);font-size:10px;color:var(--danger)">TRAPPED</span>
+        </div>
+
+        <div class="btn-row">
+          <button class="sm" data-trapped-limit="5000" style="flex:1">5k</button>
+          <button class="sm active" data-trapped-limit="25000" style="flex:1">25k</button>
+          <button class="sm" data-trapped-limit="50000" style="flex:1">50k</button>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-meta">
+            <span>Walk Step</span>
+            <span id="trappedStepLabel">0 / 0</span>
+          </div>
+          <input type="range" id="trappedStepSlider" min="0" max="0" value="0" />
+        </div>
+
+        <div class="btn-row">
+          <button class="primary" id="btnTrappedPlay" style="flex:1">▶ Play</button>
+          <button id="btnTrappedStep" title="Advance 1 step">+1 Step</button>
+          <button id="btnTrappedRestart" title="Replay walk from start">↺</button>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-meta">
+            <span>Replay Speed</span>
+            <span id="trappedSpeedLabel">15 steps/frame</span>
+          </div>
+          <input type="range" id="trappedSpeedSlider" min="1" max="100" value="15" />
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>Walk Display</span></div>
+        <div class="toggle-list">
+          <label class="toggle-item">
+            <span>Coordinate Axes & Grid</span>
+            <input type="checkbox" id="chkTrappedAxes" checked />
+          </label>
+          <label class="toggle-item">
+            <span>Visited Square Dots</span>
+            <input type="checkbox" id="chkTrappedDots" checked />
+          </label>
+        </div>
+      </div>
+    </div><!-- /#trappedLeftPanels -->
   </aside>
 
   <!-- Center Canvas -->
@@ -774,6 +936,7 @@
 
   <!-- Right Live Metrics Panel -->
   <aside class="right">
+    <div id="stendhalRightPanels" class="mode-stack">
     <div class="panel">
       <div class="panel-title">
         <span>Occupancy & Periodicity</span>
@@ -798,6 +961,34 @@
       </div>
       <div id="seqsContainer" style="display:flex;flex-direction:column;gap:6px;"></div>
     </div>
+    </div><!-- /#stendhalRightPanels -->
+
+    <div id="trappedRightPanels" class="mode-stack" style="display:none;">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Walk Telemetry</span>
+          <span class="status-pill trapped" id="trappedStatusPill">TRAPPED</span>
+        </div>
+        <div id="trappedStatsContainer" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Spiral Square a(t)</span>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--text-2)">vs step t</span>
+        </div>
+        <canvas id="trappedSparkCanvas" width="280" height="130"></canvas>
+        <div class="hint">Greedy jumps pull inward toward small spiral numbers until every neighbor is visited.</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Visited Sequence (1-indexed)</span>
+          <button class="sm" id="btnCopyTrappedSeq">Copy</button>
+        </div>
+        <div id="trappedSeqContainer" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+    </div><!-- /#trappedRightPanels -->
   </aside>
 </div>
 
@@ -809,12 +1000,41 @@
   const {
     StendhalSim,
     PRESETS,
+    TRAPPED_PRESETS,
     LEAPER_LIST,
     spiralToXY,
     xyToSpiral,
     cellsUpToShell,
     getLeaperMoves,
+    runTrappedLeaper,
   } = window.StendhalEngine;
+
+  // Plasma-like gradient color helper for Trapped Leaper trajectory (t in [0, 1])
+  function trajectoryColor(t, paperMode) {
+    const stops = paperMode
+      ? [
+          [14, 116, 144],  // deep cyan
+          [37, 99, 235],   // royal blue
+          [147, 51, 234],  // purple
+          [220, 38, 38],   // crimson
+        ]
+      : [
+          [56, 189, 248],  // bright cyan
+          [52, 211, 153],  // emerald
+          [250, 204, 21],  // gold
+          [244, 63, 94],   // crimson-rose
+        ];
+    const clamped = Math.max(0, Math.min(1, t));
+    const scaled = clamped * (stops.length - 1);
+    const idx = Math.min(stops.length - 2, Math.floor(scaled));
+    const f = scaled - idx;
+    const c0 = stops[idx];
+    const c1 = stops[idx + 1];
+    const r = Math.round(c0[0] + (c1[0] - c0[0]) * f);
+    const g = Math.round(c0[1] + (c1[1] - c0[1]) * f);
+    const b = Math.round(c0[2] + (c1[2] - c0[2]) * f);
+    return `rgb(${r},${g},${b})`;
+  }
 
   // Color helpers
   function hexToRgba32(hex) {
@@ -835,6 +1055,7 @@
 
   // Application state
   const state = {
+    mode: 'stendhal', // 'stendhal' | 'trapped'
     presetId: 'knights-2p',
     players: [],
     enmity: [],
@@ -846,6 +1067,18 @@
     playing: false,
     playSpeed: 2,
     paperMode: false,
+
+    // Trapped Leaper (A316667) state
+    trappedPresetId: 'knight',
+    trappedA: 2,
+    trappedB: 1,
+    trappedMaxSteps: 25000,
+    trappedResult: null,
+    trappedVisitMap: null, // Map "x,y" -> 1-indexed visit order
+    trappedDisplayStep: 0,
+    trappedPlaying: false,
+    trappedSpeed: 15,
+    trappedComputeMs: 0,
 
     // Camera (world coords: x right, y up; screen: center + (x - camX)*zoom, center - (y - camY)*zoom)
     camX: 0,
@@ -903,6 +1136,36 @@
     statsContainer: document.getElementById('statsContainer'),
     seqsContainer: document.getElementById('seqsContainer'),
     btnCopySeqs: document.getElementById('btnCopySeqs'),
+
+    // Mode tabs & Trapped Leaper DOM refs
+    tabStendhal: document.getElementById('tabStendhal'),
+    tabTrapped: document.getElementById('tabTrapped'),
+    stendhalLeftPanels: document.getElementById('stendhalLeftPanels'),
+    trappedLeftPanels: document.getElementById('trappedLeftPanels'),
+    stendhalRightPanels: document.getElementById('stendhalRightPanels'),
+    trappedRightPanels: document.getElementById('trappedRightPanels'),
+    trappedPresetSelect: document.getElementById('trappedPresetSelect'),
+    trappedPresetDesc: document.getElementById('trappedPresetDesc'),
+    trappedA: document.getElementById('trappedA'),
+    trappedB: document.getElementById('trappedB'),
+    trappedPreviewBox: document.getElementById('trappedPreviewBox'),
+    trappedPreviewLabel: document.getElementById('trappedPreviewLabel'),
+    trappedPreviewSub: document.getElementById('trappedPreviewSub'),
+    trappedStatusTag: document.getElementById('trappedStatusTag'),
+    trappedStatusPill: document.getElementById('trappedStatusPill'),
+    trappedStepSlider: document.getElementById('trappedStepSlider'),
+    trappedStepLabel: document.getElementById('trappedStepLabel'),
+    btnTrappedPlay: document.getElementById('btnTrappedPlay'),
+    btnTrappedStep: document.getElementById('btnTrappedStep'),
+    btnTrappedRestart: document.getElementById('btnTrappedRestart'),
+    trappedSpeedSlider: document.getElementById('trappedSpeedSlider'),
+    trappedSpeedLabel: document.getElementById('trappedSpeedLabel'),
+    chkTrappedAxes: document.getElementById('chkTrappedAxes'),
+    chkTrappedDots: document.getElementById('chkTrappedDots'),
+    trappedStatsContainer: document.getElementById('trappedStatsContainer'),
+    trappedSparkCanvas: document.getElementById('trappedSparkCanvas'),
+    trappedSeqContainer: document.getElementById('trappedSeqContainer'),
+    btnCopyTrappedSeq: document.getElementById('btnCopyTrappedSeq'),
   };
 
   const ctx = dom.simCanvas.getContext('2d', { alpha: false });
@@ -1304,7 +1567,12 @@
   function fitShellToViewport() {
     const w = dom.simCanvas.width;
     const h = dom.simCanvas.height;
-    const k = Math.max(10, state.displayShell);
+    let k;
+    if (state.mode === 'trapped' && state.trappedResult) {
+      k = Math.max(8, state.trappedResult.maxRadius + 2);
+    } else {
+      k = Math.max(10, state.displayShell);
+    }
     const span = 2 * k + 3;
     state.camX = 0;
     state.camY = 0;
@@ -1338,8 +1606,12 @@
     ];
   }
 
-  // Fast ImageData pixel renderer
+  // Fast ImageData pixel renderer (Stendhal) or vector trajectory renderer (Trapped Leaper)
   function renderCanvas() {
+    if (state.mode === 'trapped') {
+      renderTrappedCanvas();
+      return;
+    }
     if (!state.sim || !imgData) return;
     const W = dom.simCanvas.width;
     const H = dom.simCanvas.height;
@@ -1659,12 +1931,30 @@
 
   // Hover & selection inspector
   function updateInspector(x, y) {
-    const n = xyToSpiral(x, y);
+    const n0 = xyToSpiral(x, y);
     const k = Math.max(Math.abs(x), Math.abs(y));
     dom.inspXY.textContent = `${x}, ${y}`;
-    dom.inspN.textContent = n.toLocaleString();
     dom.inspK.textContent = k;
 
+    if (state.mode === 'trapped') {
+      dom.inspN.textContent = (n0 + 1).toLocaleString() + ' (1-idx)';
+      if (!state.trappedVisitMap) {
+        dom.inspOcc.textContent = '—';
+        return;
+      }
+      const order = state.trappedVisitMap.get(x + ',' + y);
+      if (order !== undefined && order - 1 <= state.trappedDisplayStep) {
+        const isTrap = state.trappedResult.trapped && order === state.trappedResult.visitedCount;
+        dom.inspOcc.innerHTML = isTrap
+          ? `<span style="color:#f43f5e;font-weight:700;">TRAPPED at #${order.toLocaleString()}</span>`
+          : `Visited at #${order.toLocaleString()}`;
+      } else {
+        dom.inspOcc.textContent = 'Unvisited';
+      }
+      return;
+    }
+
+    dom.inspN.textContent = n0.toLocaleString();
     if (!state.sim || k > state.displayShell) {
       dom.inspOcc.textContent = 'Outside shell';
       return;
@@ -1676,6 +1966,444 @@
       const p = state.players[occ];
       dom.inspOcc.innerHTML = `<span class="swatch" style="background:${getPlayerColor(occ)}"></span>${escapeHtml(p.name)} (${p.a},${p.b})`;
     }
+  }
+
+  // ==================== Trapped Leaper (A316667) Mode ====================
+  function initTrappedPresets() {
+    dom.trappedPresetSelect.innerHTML = '';
+    for (const p of TRAPPED_PRESETS) {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name;
+      dom.trappedPresetSelect.appendChild(opt);
+    }
+    const customOpt = document.createElement('option');
+    customOpt.value = 'custom';
+    customOpt.textContent = '★ Custom (a,b)';
+    dom.trappedPresetSelect.appendChild(customOpt);
+    dom.trappedPresetSelect.value = state.trappedPresetId;
+  }
+
+  function updateTrappedPreview() {
+    const col = state.paperMode ? '#0f172a' : '#38bdf8';
+    const { svg, count, gridSize } = buildLeaperPreviewSVG(state.trappedA, state.trappedB, col);
+    dom.trappedPreviewBox.innerHTML = svg;
+    dom.trappedPreviewLabel.textContent = `(${state.trappedA},${state.trappedB}) · ${count} leap${count === 1 ? '' : 's'}`;
+    const parity = ((state.trappedA + state.trappedB) & 1) === 1 ? 'color-alternating' : 'colorbound';
+    dom.trappedPreviewSub.textContent = `${gridSize}×${gridSize} · ${parity}`;
+  }
+
+  function loadTrappedPreset(presetId, resetCamera) {
+    state.trappedPresetId = presetId;
+    dom.trappedPresetSelect.value = presetId;
+    const preset = TRAPPED_PRESETS.find(p => p.id === presetId);
+    if (preset) {
+      state.trappedA = preset.a;
+      state.trappedB = preset.b;
+      dom.trappedA.value = preset.a;
+      dom.trappedB.value = preset.b;
+      dom.trappedPresetDesc.textContent = preset.description;
+    } else {
+      dom.trappedPresetDesc.textContent = 'Custom (a,b) leaper walk on the 1-indexed OEIS square spiral.';
+    }
+    updateTrappedPreview();
+    runTrappedWalk(resetCamera !== false);
+  }
+
+  function runTrappedWalk(resetCamera) {
+    state.trappedPlaying = false;
+    updateTrappedPlayButton();
+
+    const t0 = performance.now();
+    const res = runTrappedLeaper(state.trappedA, state.trappedB, state.trappedMaxSteps, 'square');
+    state.trappedComputeMs = performance.now() - t0;
+    state.trappedResult = res;
+
+    // Build fast coordinate lookup map for hover inspector
+    const vmap = new Map();
+    for (let i = 0; i < res.seq.length; i++) {
+      vmap.set(res.xs[i] + ',' + res.ys[i], i + 1);
+    }
+    state.trappedVisitMap = vmap;
+
+    state.trappedDisplayStep = res.steps;
+    dom.trappedStepSlider.max = res.steps;
+    dom.trappedStepSlider.value = res.steps;
+    dom.trappedStepLabel.textContent = `${res.steps.toLocaleString()} / ${res.steps.toLocaleString()}`;
+
+    if (state.mode === 'trapped') {
+      updateHeaderForMode();
+      if (resetCamera) fitShellToViewport();
+      renderCanvas();
+      renderTrappedMetrics();
+    }
+  }
+
+  function updateHeaderForMode() {
+    if (state.mode === 'trapped') {
+      const res = state.trappedResult;
+      const isKnight = (state.trappedA === 2 && state.trappedB === 1) || (state.trappedA === 1 && state.trappedB === 2);
+      if (isKnight) {
+        dom.oeisBadge.textContent = 'OEIS A316667';
+        dom.oeisBadge.style.display = 'inline-flex';
+      } else {
+        dom.oeisBadge.style.display = 'none';
+      }
+      if (res) {
+        dom.computeBadge.textContent = `${res.visitedCount.toLocaleString()} sq · ${state.trappedComputeMs.toFixed(1)} ms`;
+      }
+    } else {
+      const preset = PRESETS.find(p => p.id === state.presetId);
+      if (preset && preset.oeis) {
+        dom.oeisBadge.textContent = 'OEIS ' + preset.oeis;
+        dom.oeisBadge.style.display = 'inline-flex';
+      } else {
+        dom.oeisBadge.style.display = 'none';
+      }
+      if (state.sim) {
+        dom.computeBadge.textContent = `${cellsUpToShell(state.maxFinalizedShell).toLocaleString()} cells · ${state.lastComputeMs.toFixed(1)} ms`;
+      }
+    }
+  }
+
+  function setMode(newMode) {
+    if (state.mode === newMode) return;
+    state.mode = newMode;
+    state.playing = false;
+    state.trappedPlaying = false;
+    updatePlayButton();
+    updateTrappedPlayButton();
+
+    const isTrapped = (newMode === 'trapped');
+    dom.tabStendhal.classList.toggle('active', !isTrapped);
+    dom.tabTrapped.classList.toggle('active', isTrapped);
+    dom.tabStendhal.setAttribute('aria-selected', String(!isTrapped));
+    dom.tabTrapped.setAttribute('aria-selected', String(isTrapped));
+
+    dom.stendhalLeftPanels.style.display = isTrapped ? 'none' : 'flex';
+    dom.trappedLeftPanels.style.display = isTrapped ? 'flex' : 'none';
+    dom.stendhalRightPanels.style.display = isTrapped ? 'none' : 'flex';
+    dom.trappedRightPanels.style.display = isTrapped ? 'flex' : 'none';
+
+    state.selectedCell = null;
+    dom.selectionHud.style.display = 'none';
+
+    if (isTrapped && !state.trappedResult) {
+      loadTrappedPreset(state.trappedPresetId, true);
+    } else {
+      updateHeaderForMode();
+      fitShellToViewport();
+      renderCanvas();
+      if (isTrapped) renderTrappedMetrics();
+      else renderMetrics();
+    }
+  }
+
+  function renderTrappedCanvas() {
+    const W = dom.simCanvas.width;
+    const H = dom.simCanvas.height;
+    ctx.fillStyle = state.paperMode ? '#f8fafc' : '#07090e';
+    ctx.fillRect(0, 0, W, H);
+
+    const res = state.trappedResult;
+    if (!res) return;
+
+    const zoom = state.zoom;
+    const maxIdx = Math.min(state.trappedDisplayStep, res.steps);
+
+    // 1. Subtle lattice grid & axes
+    if (dom.chkTrappedAxes.checked) {
+      if (zoom >= 8) {
+        ctx.save();
+        ctx.strokeStyle = state.paperMode ? 'rgba(15,23,42,0.08)' : 'rgba(148,163,184,0.08)';
+        ctx.lineWidth = 1;
+        const rect = dom.simCanvas.getBoundingClientRect();
+        const [xMin] = screenToWorld(rect.left, 0);
+        const [xMax] = screenToWorld(rect.right, 0);
+        const [, yMax] = screenToWorld(0, rect.top);
+        const [, yMin] = screenToWorld(0, rect.bottom);
+        ctx.beginPath();
+        for (let x = xMin - 1; x <= xMax + 1; x++) {
+          const [sx] = worldToScreen(x - 0.5, 0);
+          ctx.moveTo(sx, 0);
+          ctx.lineTo(sx, H);
+        }
+        for (let y = yMin - 1; y <= yMax + 1; y++) {
+          const [, sy] = worldToScreen(0, y - 0.5);
+          ctx.moveTo(0, sy);
+          ctx.lineTo(W, sy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.save();
+      const [ox, oy] = worldToScreen(0, 0);
+      ctx.strokeStyle = state.paperMode ? 'rgba(15,23,42,0.20)' : 'rgba(148,163,184,0.22)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, oy);
+      ctx.lineTo(W, oy);
+      ctx.moveTo(ox, 0);
+      ctx.lineTo(ox, H);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. Color-graded trajectory segments (chunked into 48 color buckets for high FPS)
+    const xs = res.xs;
+    const ys = res.ys;
+    if (maxIdx >= 1) {
+      const buckets = Math.min(64, maxIdx);
+      const lineW = Math.max(1.1, Math.min(3.0, zoom * 0.16));
+      ctx.save();
+      ctx.lineWidth = lineW;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (let b = 0; b < buckets; b++) {
+        const i0 = Math.floor((b * maxIdx) / buckets);
+        const i1 = Math.floor(((b + 1) * maxIdx) / buckets);
+        if (i1 <= i0) continue;
+        const t = (b + 0.5) / buckets;
+        ctx.strokeStyle = trajectoryColor(t, state.paperMode);
+        ctx.beginPath();
+        let [sx, sy] = worldToScreen(xs[i0], ys[i0]);
+        ctx.moveTo(sx, sy);
+        for (let i = i0 + 1; i <= i1; i++) {
+          [sx, sy] = worldToScreen(xs[i], ys[i]);
+          ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 3. Visited square dots
+    if (dom.chkTrappedDots.checked && zoom >= 2.2) {
+      const dotR = Math.max(1.1, Math.min(3.2, zoom * 0.16));
+      ctx.save();
+      ctx.fillStyle = state.paperMode ? 'rgba(15,23,42,0.35)' : 'rgba(226,232,240,0.45)';
+      for (let i = 0; i <= maxIdx; i++) {
+        const [sx, sy] = worldToScreen(xs[i], ys[i]);
+        if (sx < -4 || sx > W + 4 || sy < -4 || sy > H + 4) continue;
+        ctx.fillRect(sx - dotR * 0.5, sy - dotR * 0.5, dotR, dotR);
+      }
+      ctx.restore();
+    }
+
+    // 4. Start marker at (0,0)
+    {
+      const [sx, sy] = worldToScreen(0, 0);
+      const r = Math.max(5, Math.min(11, zoom * 0.42));
+      ctx.save();
+      ctx.fillStyle = '#22c55e';
+      ctx.strokeStyle = state.paperMode ? '#052e16' : '#f8fafc';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 5. Current / Trap endpoint marker
+    {
+      const ex = xs[maxIdx];
+      const ey = ys[maxIdx];
+      const [sx, sy] = worldToScreen(ex, ey);
+      const isTrapEnd = res.trapped && maxIdx === res.steps;
+      const r = Math.max(5.5, Math.min(12, zoom * 0.45));
+      ctx.save();
+      if (isTrapEnd) {
+        // Outer glow ring
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r + 5, 0, Math.PI * 2);
+        ctx.stroke();
+        // Inner crimson trap target
+        ctx.fillStyle = '#f43f5e';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#090b10';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function renderTrappedMetrics() {
+    const res = state.trappedResult;
+    if (!res) return;
+    const step = Math.min(state.trappedDisplayStep, res.steps);
+    const curSq = res.seq[step];
+    const curX = res.xs[step];
+    const curY = res.ys[step];
+
+    // Status pill & tag
+    if (res.trapped) {
+      dom.trappedStatusPill.className = 'status-pill trapped';
+      dom.trappedStatusPill.textContent = 'TRAPPED';
+      dom.trappedStatusTag.textContent = 'TRAPPED';
+      dom.trappedStatusTag.style.color = 'var(--danger)';
+    } else {
+      dom.trappedStatusPill.className = 'status-pill escaping';
+      dom.trappedStatusPill.textContent = 'ESCAPING';
+      dom.trappedStatusTag.textContent = 'LIMIT REACHED';
+      dom.trappedStatusTag.style.color = 'var(--success)';
+    }
+
+    const statusDetail = res.trapped
+      ? `Trapped on square ${res.finalSquare.toLocaleString()} at (${res.finalXY[0]}, ${res.finalXY[1]})`
+      : `Escaping (reached ${state.trappedMaxSteps.toLocaleString()}-step limit)`;
+
+    dom.trappedStatsContainer.innerHTML = `
+      <div class="stat-row">
+        <div class="stat-head">
+          <span>Squares Visited (1-idx)</span>
+          <span style="font-family:var(--mono);color:var(--accent);">${(step + 1).toLocaleString()} / ${res.visitedCount.toLocaleString()}</span>
+        </div>
+        <div class="stat-nums">
+          <span>jumps: ${step.toLocaleString()}</span>
+          <span>total jumps: ${res.steps.toLocaleString()}</span>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-head">
+          <span>${step === res.steps && res.trapped ? 'Trap Square' : 'Current Square'}</span>
+          <span style="font-family:var(--mono);color:${step === res.steps && res.trapped ? '#fda4af' : '#facc15'};">${curSq.toLocaleString()}</span>
+        </div>
+        <div class="stat-nums">
+          <span>coords: (${curX}, ${curY})</span>
+          <span>shell k = ${Math.max(Math.abs(curX), Math.abs(curY))}</span>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-head">
+          <span>Peak Spiral Square</span>
+          <span style="font-family:var(--mono);color:var(--text-0);">${res.maxSquare.toLocaleString()}</span>
+        </div>
+        <div class="stat-nums">
+          <span>max shell: ${res.maxRadius}</span>
+          <span>(${res.a},${res.b})-leaper</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-2);margin-top:2px;">${statusDetail}</div>
+      </div>
+    `;
+
+    renderTrappedSparkline(step);
+    renderTrappedSequences();
+  }
+
+  function renderTrappedSparkline(step) {
+    const canvas = dom.trappedSparkCanvas;
+    const sctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+    sctx.clearRect(0, 0, W, H);
+    sctx.fillStyle = '#090b10';
+    sctx.fillRect(0, 0, W, H);
+
+    const res = state.trappedResult;
+    if (!res || step < 1) return;
+
+    const padL = 38, padR = 8, padT = 10, padB = 18;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const maxY = Math.max(10, res.maxSquare);
+
+    sctx.strokeStyle = 'rgba(148,163,184,0.14)';
+    sctx.fillStyle = '#64748b';
+    sctx.font = '10px ui-monospace, monospace';
+    sctx.textAlign = 'right';
+    sctx.textBaseline = 'middle';
+    for (const frac of [0, 0.5, 1.0]) {
+      const y = padT + plotH * (1 - frac);
+      sctx.beginPath();
+      sctx.moveTo(padL, y);
+      sctx.lineTo(W - padR, y);
+      sctx.stroke();
+      sctx.fillText(Math.round(maxY * frac).toLocaleString(), padL - 4, y);
+    }
+
+    // Downsample to at most 240 points
+    const samples = Math.min(240, step);
+    sctx.strokeStyle = '#38bdf8';
+    sctx.lineWidth = 1.4;
+    sctx.beginPath();
+    for (let s = 0; s <= samples; s++) {
+      const idx = Math.floor((s * step) / samples);
+      const x = padL + (s / samples) * plotW;
+      const y = padT + plotH * (1 - res.seq[idx] / maxY);
+      if (s === 0) sctx.moveTo(x, y);
+      else sctx.lineTo(x, y);
+    }
+    sctx.stroke();
+
+    // Mark final trap point if reached
+    if (res.trapped && step === res.steps) {
+      const fx = padL + plotW;
+      const fy = padT + plotH * (1 - res.finalSquare / maxY);
+      sctx.fillStyle = '#f43f5e';
+      sctx.beginPath();
+      sctx.arc(fx, fy, 3.2, 0, Math.PI * 2);
+      sctx.fill();
+    }
+
+    sctx.fillStyle = '#64748b';
+    sctx.textAlign = 'left';
+    sctx.textBaseline = 'top';
+    sctx.fillText('t=1', padL, H - 13);
+    sctx.textAlign = 'right';
+    sctx.fillText('t=' + (step + 1), W - padR, H - 13);
+  }
+
+  function renderTrappedSequences() {
+    const res = state.trappedResult;
+    if (!res) return;
+    const head = res.seq.slice(0, 20).join(', ');
+    const tailStart = Math.max(0, res.seq.length - 10);
+    const tail = res.seq.slice(tailStart).join(', ');
+    dom.trappedSeqContainer.innerHTML = `
+      <div>
+        <div class="seq-label"><span>First 20 squares</span><span style="font-family:var(--mono);font-size:10px;">a(1)..a(20)</span></div>
+        <div class="seq-block">${head}</div>
+      </div>
+      <div>
+        <div class="seq-label"><span>Final 10 squares</span><span style="font-family:var(--mono);font-size:10px;">a(${tailStart + 1})..a(${res.seq.length})</span></div>
+        <div class="seq-block">${tail}</div>
+      </div>
+    `;
+  }
+
+  function updateTrappedPlayButton() {
+    dom.btnTrappedPlay.textContent = state.trappedPlaying ? '⏸ Pause' : '▶ Play';
+  }
+
+  function trappedReplayLoop() {
+    if (!state.trappedPlaying || !state.trappedResult) return;
+    if (state.trappedDisplayStep >= state.trappedResult.steps) {
+      state.trappedPlaying = false;
+      updateTrappedPlayButton();
+      return;
+    }
+    state.trappedDisplayStep = Math.min(state.trappedResult.steps, state.trappedDisplayStep + state.trappedSpeed);
+    dom.trappedStepSlider.value = state.trappedDisplayStep;
+    dom.trappedStepLabel.textContent = `${state.trappedDisplayStep.toLocaleString()} / ${state.trappedResult.steps.toLocaleString()}`;
+    renderCanvas();
+    renderTrappedMetrics();
+    requestAnimationFrame(trappedReplayLoop);
   }
 
   // Replay loop
@@ -1815,8 +2543,106 @@
     dom.btnTheme.textContent = state.paperMode ? 'Dark Studio' : 'Paper Canvas';
     dom.btnTheme.classList.toggle('active', state.paperMode);
     renderSandboxControls();
+    updateTrappedPreview();
     renderCanvas();
-    renderMetrics();
+    if (state.mode === 'trapped') renderTrappedMetrics();
+    else renderMetrics();
+  });
+
+  // Mode toggle & Trapped Leaper event wiring
+  dom.tabStendhal.addEventListener('click', () => setMode('stendhal'));
+  dom.tabTrapped.addEventListener('click', () => setMode('trapped'));
+
+  dom.trappedPresetSelect.addEventListener('change', () => {
+    loadTrappedPreset(dom.trappedPresetSelect.value, true);
+  });
+
+  const applyTrappedAB = () => {
+    let a = Math.max(0, Math.min(12, parseInt(dom.trappedA.value, 10) || 0));
+    let b = Math.max(0, Math.min(12, parseInt(dom.trappedB.value, 10) || 0));
+    if (a === 0 && b === 0) a = 1;
+    state.trappedA = a;
+    state.trappedB = b;
+    dom.trappedA.value = a;
+    dom.trappedB.value = b;
+    state.trappedPresetId = 'custom';
+    dom.trappedPresetSelect.value = 'custom';
+    dom.trappedPresetDesc.textContent = 'Custom (a,b) leaper walk on the 1-indexed OEIS square spiral.';
+    updateTrappedPreview();
+    runTrappedWalk(true);
+  };
+  dom.trappedA.addEventListener('change', applyTrappedAB);
+  dom.trappedB.addEventListener('change', applyTrappedAB);
+
+  document.querySelectorAll('[data-trapped-limit]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.trappedMaxSteps = Number(btn.dataset.trappedLimit);
+      document.querySelectorAll('[data-trapped-limit]').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.trappedLimit) === state.trappedMaxSteps);
+      });
+      runTrappedWalk(true);
+    });
+  });
+
+  dom.trappedStepSlider.addEventListener('input', () => {
+    state.trappedPlaying = false;
+    updateTrappedPlayButton();
+    state.trappedDisplayStep = Number(dom.trappedStepSlider.value);
+    const total = state.trappedResult ? state.trappedResult.steps : 0;
+    dom.trappedStepLabel.textContent = `${state.trappedDisplayStep.toLocaleString()} / ${total.toLocaleString()}`;
+    renderCanvas();
+    renderTrappedMetrics();
+  });
+
+  dom.trappedSpeedSlider.addEventListener('input', () => {
+    state.trappedSpeed = Number(dom.trappedSpeedSlider.value);
+    dom.trappedSpeedLabel.textContent = `${state.trappedSpeed} step${state.trappedSpeed > 1 ? 's' : ''}/frame`;
+  });
+
+  dom.btnTrappedPlay.addEventListener('click', () => {
+    if (!state.trappedResult) return;
+    if (state.trappedDisplayStep >= state.trappedResult.steps) {
+      state.trappedDisplayStep = 0;
+    }
+    state.trappedPlaying = !state.trappedPlaying;
+    updateTrappedPlayButton();
+    if (state.trappedPlaying) requestAnimationFrame(trappedReplayLoop);
+  });
+
+  dom.btnTrappedStep.addEventListener('click', () => {
+    if (!state.trappedResult) return;
+    state.trappedPlaying = false;
+    updateTrappedPlayButton();
+    if (state.trappedDisplayStep < state.trappedResult.steps) {
+      state.trappedDisplayStep++;
+      dom.trappedStepSlider.value = state.trappedDisplayStep;
+      dom.trappedStepLabel.textContent = `${state.trappedDisplayStep.toLocaleString()} / ${state.trappedResult.steps.toLocaleString()}`;
+      renderCanvas();
+      renderTrappedMetrics();
+    }
+  });
+
+  dom.btnTrappedRestart.addEventListener('click', () => {
+    if (!state.trappedResult) return;
+    state.trappedDisplayStep = 0;
+    dom.trappedStepSlider.value = 0;
+    dom.trappedStepLabel.textContent = `0 / ${state.trappedResult.steps.toLocaleString()}`;
+    state.trappedPlaying = true;
+    updateTrappedPlayButton();
+    renderCanvas();
+    renderTrappedMetrics();
+    requestAnimationFrame(trappedReplayLoop);
+  });
+
+  dom.chkTrappedAxes.addEventListener('change', renderCanvas);
+  dom.chkTrappedDots.addEventListener('change', renderCanvas);
+
+  dom.btnCopyTrappedSeq.addEventListener('click', () => {
+    if (!state.trappedResult) return;
+    navigator.clipboard?.writeText(state.trappedResult.seq.join(', ')).then(() => {
+      dom.btnCopyTrappedSeq.textContent = 'Copied!';
+      setTimeout(() => { dom.btnCopyTrappedSeq.textContent = 'Copy'; }, 1200);
+    });
   });
 
   dom.chkAxes.addEventListener('change', renderCanvas);
@@ -1876,7 +2702,7 @@
   });
 
   window.addEventListener('mouseup', (e) => {
-    if (state.dragging && !state.dragMoved) {
+    if (state.dragging && !state.dragMoved && state.mode === 'stendhal') {
       const rect = dom.simCanvas.getBoundingClientRect();
       if (
         e.clientX >= rect.left && e.clientX <= rect.right &&
@@ -1949,7 +2775,8 @@
       renderCanvas();
     } else if (e.key === ' ') {
       e.preventDefault();
-      dom.btnPlay.click();
+      if (state.mode === 'trapped') dom.btnTrappedPlay.click();
+      else dom.btnPlay.click();
     }
   });
 
@@ -1957,6 +2784,8 @@
 
   // Boot
   initPresets();
+  initTrappedPresets();
+  updateTrappedPreview();
   resizeCanvas();
   loadPreset('knights-2p', 100000);
 })();

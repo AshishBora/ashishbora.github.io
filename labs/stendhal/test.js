@@ -4,12 +4,14 @@ const assert = require('assert');
 const {
   StendhalSim,
   PRESETS,
+  TRAPPED_PRESETS,
   LEAPERS,
   spiralToXY,
   xyToSpiral,
   spiralToShell,
   cellsUpToShell,
   getLeaperMoves,
+  runTrappedLeaper,
 } = require('./engine.js');
 
 let passed = 0;
@@ -211,6 +213,58 @@ test('Performance benchmark: 1P Knight N = 200,000 cells finishes in < 1000 ms',
   console.log(`    [Benchmark] 1P Knight N=200,000 finalized in ${elapsed.toFixed(1)} ms (shell=${metrics.shell}, density=${metrics.densities[0].toFixed(5)}, period=${metrics.periodicity[0] ? metrics.periodicity[0].period : 'none'})`);
   assert.ok(sim.getFinalizedIndex() >= 200000);
   assert.ok(elapsed < 1000, `Expected < 1000 ms, got ${elapsed.toFixed(1)} ms`);
+});
+
+// 11. Trapped Knight (OEIS A316667): traps at a(2016) = 2084 (2015 jumps, 2016 squares visited)
+test('Trapped Knight (OEIS A316667) exact sequence & trap at square 2084 (2016 squares visited)', () => {
+  const res = runTrappedLeaper(2, 1, 10000, 'square');
+  assert.strictEqual(res.trapped, true, 'Knight must trap');
+  assert.strictEqual(res.visitedCount, 2016, 'Expected 2016 squares visited (a(2016)=2084)');
+  assert.strictEqual(res.steps, 2015, 'Expected 2015 jumps');
+  assert.strictEqual(res.finalSquare, 2084, 'Expected final trap square 2084');
+  assert.deepStrictEqual(res.finalXY, [10, 23], 'Expected final coords [10, 23]');
+  assert.deepStrictEqual(
+    res.seq.slice(0, 15),
+    [1, 10, 3, 6, 9, 4, 7, 2, 5, 8, 11, 14, 29, 32, 15],
+    'A316667 first 15 terms mismatch'
+  );
+  // Verify no duplicate squares visited
+  assert.strictEqual(new Set(res.seq).size, res.seq.length, 'Visited squares must be unique');
+});
+
+// 12. Trapped Leaper: Vazir (1,0) escapes tracing 1, 2, 3, 4, ...
+test('Trapped Leaper: Vazir (1,0) escapes along exact spiral 1, 2, 3, ...', () => {
+  const res = runTrappedLeaper(1, 0, 1000, 'square');
+  assert.strictEqual(res.trapped, false);
+  assert.strictEqual(res.steps, 1000);
+  assert.strictEqual(res.visitedCount, 1001);
+  assert.deepStrictEqual(res.seq.slice(0, 10), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+});
+
+// 13. Trapped Leaper: Fers (1,1) escapes along odd-numbered diagonal sublattice
+test('Trapped Leaper: Fers (1,1) escapes without trapping', () => {
+  const res = runTrappedLeaper(1, 1, 2000, 'square');
+  assert.strictEqual(res.trapped, false);
+  assert.strictEqual(res.steps, 2000);
+  assert.deepStrictEqual(res.seq.slice(0, 8), [1, 3, 11, 9, 23, 7, 19, 5]);
+});
+
+// 14. Trapped Leaper: Skew leapers Camel (3,1), Zebra (3,2), Antelope (4,3)
+test('Trapped Leaper: Camel (3,1), Zebra (3,2), and Antelope (4,3) trap at exact squares', () => {
+  const camel = runTrappedLeaper(3, 1, 20000, 'square');
+  assert.strictEqual(camel.trapped, true);
+  assert.strictEqual(camel.visitedCount, 3723);
+  assert.strictEqual(camel.finalSquare, 7081);
+
+  const zebra = runTrappedLeaper(3, 2, 20000, 'square');
+  assert.strictEqual(zebra.trapped, true);
+  assert.strictEqual(zebra.visitedCount, 4634);
+  assert.strictEqual(zebra.finalSquare, 4698);
+
+  const antelope = runTrappedLeaper(4, 3, 20000, 'square');
+  assert.strictEqual(antelope.trapped, true);
+  assert.strictEqual(antelope.visitedCount, 1888);
+  assert.strictEqual(antelope.finalSquare, 1164);
 });
 
 console.log(`\nResults: ${passed} passed, ${failed} failed.`);

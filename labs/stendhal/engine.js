@@ -832,16 +832,139 @@
     return null;
   }
 
+  // Trapped Leaper (A316667-family) presets
+  const TRAPPED_PRESETS = [
+    { id: 'knight',   name: 'Knight (2,1) — A316667', a: 2, b: 1, oeis: 'A316667', description: 'The famous Trapped Knight: visits 2,016 squares (2,015 jumps) before getting trapped on square 2084.' },
+    { id: 'camel',    name: 'Camel (3,1)',            a: 3, b: 1, oeis: null,      description: 'Colorbound (3,1)-leaper: traps after visiting 3,723 squares on square 7081.' },
+    { id: 'zebra',    name: 'Zebra (3,2)',            a: 3, b: 2, oeis: null,      description: 'Color-alternating (3,2)-leaper: traps after visiting 4,634 squares on square 4698.' },
+    { id: 'giraffe',  name: 'Giraffe (4,1)',          a: 4, b: 1, oeis: null,      description: 'Long-range (4,1)-leaper: wanders for 13,103 squares before trapping on square 10847.' },
+    { id: 'antelope', name: 'Antelope (4,3)',         a: 4, b: 3, oeis: null,      description: 'Steep (4,3)-leaper: traps after visiting 1,888 squares on square 1164.' },
+    { id: 'vazir',    name: 'Vazir (1,0)',            a: 1, b: 0, oeis: null,      description: 'Orthogonal step-1 leaper: traces the exact spiral 1, 2, 3, 4, … forever without trapping.' },
+    { id: 'fers',     name: 'Fers (1,1)',             a: 1, b: 1, oeis: null,      description: 'Diagonal step-1 leaper: escapes along the even-parity sublattice forever.' },
+  ];
+
+  /**
+   * Simulate a single (a,b)-leaper greedily walking the 1-indexed OEIS square spiral
+   * (1=(0,0), 2=(1,0), 3=(1,1), 4=(0,1), 5=(-1,1), ...).
+   * At each step, jumps to the smallest unvisited 1-indexed spiral square reachable in one (a,b)-leap.
+   * Halts when trapped (no unvisited reachable square) or when `maxSteps` jumps have been taken.
+   *
+   * @param {number} a
+   * @param {number} b
+   * @param {number} [maxSteps=25000]
+   * @param {string} [spiralType='square']
+   */
+  function runTrappedLeaper(a, b, maxSteps, spiralType) {
+    a = Math.abs(Math.trunc(a));
+    b = Math.abs(Math.trunc(b));
+    const limit = Math.max(1, Math.trunc(maxSteps || 25000));
+    const moves = getLeaperMoves(a, b);
+    const moveCount = moves.length;
+    const dxArr = new Int8Array(moveCount);
+    const dyArr = new Int8Array(moveCount);
+    for (let m = 0; m < moveCount; m++) {
+      dxArr[m] = moves[m][0];
+      dyArr[m] = moves[m][1];
+    }
+    const maxReach = Math.max(1, a, b);
+
+    // Dynamic centered flat Uint8Array visited grid for O(1) lookup
+    let R = Math.max(64, maxReach + 16);
+    let S = (R << 1) + 1;
+    let visited = new Uint8Array(S * S);
+
+    function growVisited(reqR) {
+      let newR = R;
+      while (newR < reqR) newR = Math.max(newR * 2, reqR + 16);
+      const newS = (newR << 1) + 1;
+      const newVis = new Uint8Array(newS * newS);
+      const shift = newR - R;
+      for (let row = 0; row < S; row++) {
+        newVis.set(visited.subarray(row * S, row * S + S), (row + shift) * newS + shift);
+      }
+      R = newR;
+      S = newS;
+      visited = newVis;
+    }
+
+    const xs = [0];
+    const ys = [0];
+    const seq = [1]; // 1-indexed OEIS square spiral: xyToSpiral(0,0) + 1 === 1
+    visited[R * S + R] = 1;
+
+    let x = 0;
+    let y = 0;
+    let trapped = false;
+    let maxSquare = 1;
+    let maxRadius = 0;
+
+    for (let step = 0; step < limit; step++) {
+      const needR = Math.max(Math.abs(x), Math.abs(y)) + maxReach + 2;
+      if (needR > R) growVisited(needR);
+
+      let bestVal = Infinity;
+      let bestX = 0;
+      let bestY = 0;
+      let found = false;
+
+      for (let m = 0; m < moveCount; m++) {
+        const nx = x + dxArr[m];
+        const ny = y + dyArr[m];
+        if (visited[(ny + R) * S + (nx + R)] !== 0) continue;
+        const val = xyToSpiral(nx, ny) + 1;
+        if (val < bestVal) {
+          bestVal = val;
+          bestX = nx;
+          bestY = ny;
+          found = true;
+        }
+      }
+
+      if (!found) {
+        trapped = true;
+        break;
+      }
+
+      x = bestX;
+      y = bestY;
+      visited[(y + R) * S + (x + R)] = 1;
+      xs.push(x);
+      ys.push(y);
+      seq.push(bestVal);
+      if (bestVal > maxSquare) maxSquare = bestVal;
+      const rad = Math.max(Math.abs(x), Math.abs(y));
+      if (rad > maxRadius) maxRadius = rad;
+    }
+
+    return {
+      a,
+      b,
+      spiralType: spiralType || 'square',
+      trapped,
+      steps: seq.length - 1,      // number of jumps taken (2015 for Knight)
+      visitedCount: seq.length,   // 1-indexed OEIS term count a(2016) = 2084 for Knight
+      finalSquare: seq[seq.length - 1],
+      finalXY: [x, y],
+      maxSquare,
+      maxRadius,
+      seq,
+      xs,
+      ys,
+    };
+  }
+
   return {
     LEAPERS,
     LEAPER_LIST,
     PRESETS,
+    TRAPPED_PRESETS,
     getLeaperMoves,
     spiralToXY,
     xyToSpiral,
     spiralToShell,
     cellsUpToShell,
     detectShellPeriodicity,
+    runTrappedLeaper,
     StendhalSim,
   };
 }));
