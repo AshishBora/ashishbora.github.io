@@ -247,6 +247,7 @@ permalink: /publications/
           <a class="pub-link" href="https://github.com/AshishBora/ambient-gan">Code</a>
           <a class="pub-link" href="/assets/ambientgan/identifiability_note.pdf">Identifiability Note (2026)</a>
           <a class="pub-link" href="https://hexagonmath.org/2612.08318v3">Hexagon</a>
+          <a class="pub-link" href="/assets/ambientgan/simplicial_coding_radon.pdf">Simplicial, Coding &amp; Radon Note (2026)</a>
         </div>
       </div>
     </article>
