@@ -164,7 +164,7 @@ permalink: /experiments/
 </p>
 
 <div class="exp-filters" id="expFilters">
-  <button class="exp-filter-btn active" data-filter="all">All (22)</button>
+  <button class="exp-filter-btn active" data-filter="all">All (23)</button>
   <button class="exp-filter-btn" data-filter="earth">Earth &amp; Ocean (1)</button>
   <button class="exp-filter-btn" data-filter="quantum">Quantum Hardware (3)</button>
   <button class="exp-filter-btn" data-filter="biology">Biology &amp; Wetware (3)</button>
@@ -174,7 +174,7 @@ permalink: /experiments/
   <button class="exp-filter-btn" data-filter="space">Space &amp; Ionosphere (3)</button>
   <button class="exp-filter-btn" data-filter="robotics">Robotics (2)</button>
   <button class="exp-filter-btn" data-filter="materials">Materials (2)</button>
-  <button class="exp-filter-btn" data-filter="neuromorphic">Neuromorphic (1)</button>
+  <button class="exp-filter-btn" data-filter="neuromorphic">Neuromorphic (2)</button>
 </div>
 
 <div class="exp-list">
@@ -376,6 +376,26 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-materials-musr-altermagnet %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/materials-musr-altermagnet/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 5 — 10. Neuromorphic: Live BrainScaleS-2 Active vs. Passive Dendrites -->
+  <div class="exp-card" data-domain="neuromorphic">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-29-neuromorphic-bss2-dendrites %}">
+      <img src="{{ "/assets/experiments/neuromorphic-bss2-dendrites/fig.png" | relative_url }}" alt="Live BrainScaleS-2 MADC dendritic plateau traces and 192-pair latch-up audit" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Neuromorphic</span>
+        <span class="exp-badge inst">Heidelberg BrainScaleS-2 (384 live 65 nm circuits)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-29-neuromorphic-bss2-dendrites %}">Do artificial 'dendrites' actually help analog brain chips compute better—or does transistor mismatch break them?</a></h3>
+      <p class="exp-desc">Across 384 live analog neuron compartments on Heidelberg's 65 nm BrainScaleS-2 chip, uniform active dendritic plateaus split into 69.8% silent and 5.2% runaway latch-up under real mismatch. Passive 2-compartment diffusion (97.1%) beat baseline point neurons and matched threshold-aligned point neurons (95.7%) with half the synapses and readout channels—yet both 2-compartment designs collapsed under drift (27%–34% vs. 84.9% for matched point neurons).</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-29-neuromorphic-bss2-dendrites %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/neuromorphic-bss2-dendrites/paper.pdf" | relative_url }}">Preprint (PDF)</a>
       </div>
     </div>
   </div>
