@@ -4,7 +4,7 @@ title: Scientific Library Speedups
 permalink: /sci-opt/
 ---
 
-High-impact, verified performance optimizations contributed to actively maintained open-source scientific libraries across **biology, glaucoma/ophthalmology, single-cell genomics, chemistry, materials science, physics, quantum dynamics, convex optimization, neuroscience, and graph algorithms**.
+High-impact, verified performance optimizations contributed to actively maintained open-source scientific libraries across **3D medical imaging, biology, glaucoma/ophthalmology, single-cell genomics, chemistry, materials science, physics, quantum dynamics, convex optimization, neuroscience, and graph algorithms**.
 
 Every optimization follows a strict verification loop: realistic domain workloads (audited independently before profiling), paired single-threaded before/after benchmarks (`OMP_NUM_THREADS=1`) with small-input negative controls, exact / machine-epsilon numerical parity checks, and full upstream unit-test suites.
 
@@ -27,12 +27,15 @@ Every optimization follows a strict verification loop: realistic domain workload
 | **NetworkX** *(Lean 4 Verified)* | Cheminformatics / Graphs | Lean-4-proved (0 `sorry`) block-cut & tree edge-cut decomposition for `wiener_index()` | **2.4× – 1,659×** (**6.3×** PPI, **93×** polymer, **1,659×** tree) | Negligible | Bit-exact (`0.0`) + Lean 4 proof | [PR #9196](https://github.com/networkx/networkx/pull/9196) |
 | **QuTiP 5** *(Cython / BLAS)* | Quantum Dynamics | $O(N^5)$ BLAS mode-by-mode basis transforms, sparse eigenbasis Liouvillian & factored Fock RHS in `brmesolve` | **19.1× – 176.6×** (`25.0 s → 0.14 s` on 6-qubit spin chain) | **140× – 657×** lower RAM (`1.14 GB → 1.9 MB`) | `≤ 4.1e-13` | [PR #3247](https://github.com/qutip/qutip/pull/3247) |
 | **CVXPY** *(Lean 4 Verified)* | Convex Optimization | Zero-copy `CooTensor` preservation, identity/functional fast paths & strided projections in `coo_backend.py` | **1.4× – 23.3×** E2E (**76.4×** COO kernel) | **173.7×** lower peak RAM (`3.2 GB → 18.4 MB`) | Bit-exact (SHA-256) + Lean 4 proof | [PR #3864](https://github.com/cvxpy/cvxpy/pull/3864) |
+| **MONAI** *(Triton GPU)* | 3D Medical Imaging | GPU-native exact 1D/2D/3D `distance_transform_edt` in Triton + host-sync-free batched `HausdorffDTLoss` | **443× – 641.5×** on A100-40GB (`39.7 s → 61.8 ms` on 3D CT) | **+0 MB** extra VRAM | `0.00` fwd / `≤ 4.4e-16` fp64 | [PR #9446](https://github.com/Project-MONAI/MONAI/pull/9446) |
 | **PlasmaPy** | Plasma Physics | Batched companion-matrix `eigvals` replacing nested `np.roots` loop in `hollweg()` | **7.4×** (`1.41 s → 0.19 s` on 316×316 grid) | −11 MB RSS | Bit-exact (`0.0`) | [PR #3515](https://github.com/PlasmaPy/PlasmaPy/pull/3515) |
 | **Astropy** | Astrophysics | Lazy edge-slicing before `represent_as` & `array2string` for large `SkyCoord` printing (`#18963`) | **155× – 11,709×** (`2.16 s → 0.18 ms` on 200M stars) | **4.47 GB → 0 MB** extra RAM | 100% char-exact (405/405) | [Fork branch](https://github.com/astropy/astropy/compare/main...AshishBora:astropy:perf/skycoord-summary-repr) |
 
 ---
 
 ### Highlights by Theme
+
+- **Custom Triton NVIDIA GPU Kernels:** In `Project-MONAI/MONAI`, implementing a zero-new-dependency Triton GPU-native exact 1D/2D/3D Euclidean Distance Transform (associative scan + Felzenszwalb–Huttenlocher parabolic lower envelope) and batching `HausdorffDTLoss` with zero CUDA→CPU host syncs sped up 3D TotalSegmentator CT and BraTS MRI training steps by **443×–641.5×** on NVIDIA A100-40GB (`39.7 s → 61.8 ms`) with **+0 MB** extra VRAM and `0–1 ULP` fp64 parity.
 
 - **Glaucoma & Retinal Imaging (Bay Area Labs):** In UC Berkeley / UCSF's `SpatialRGC` (*Neuron* 2025), replacing $O(C \cdot Z \cdot H \cdot W)$ per-cell volume scans and dense pandas tables with single-pass `bincount` and sparse CSR cut human-retina-scale processing from **~5.5 hours down to ~5 seconds** while fixing two silent data-corrupting bugs. In Stanford Byers Eye Institute's `RGCodePlus_Public`, chunked quadrant binning and vectorized overlays sped up whole-mount retinal quantification **12×–15×** and saved **5.3 GB** of RAM.
 - **Compiled C++ / SIMD & Codegen Kernels:** In `QuTiP 5`, replacing $O(N^6)$ dense Kronecker superoperator transforms with $O(N^5)$ BLAS `zgemm` contractions and an eigenbasis-factored Fock-basis RHS sped up `brmesolve` **19×–177×** and cut memory by **140×–657×** (`1.14 GB → 1.9 MB`). In `MDTraj`, fusing pairwise minimum-image distance calculation and histogramming in portable C++ (`fvec4` ARM NEON + x86 SSE2) eliminated an 828 MB intermediate distance matrix (**−82% RSS, 1.9×–3.6× faster**). In `Brian2`, a 22-line Cython codegen fix eliminated 400M per-iteration Python `range()` iterator calls (**7×–10× faster** cortical network wiring).
