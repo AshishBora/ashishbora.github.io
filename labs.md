@@ -440,10 +440,14 @@ permalink: /labs/
     <div class="game-papers">
       <ul class="game-papers-list">
         <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/pursuit-evasion/hunter-rabbit-bridges.pdf" | relative_url }}">How do zero forcing, Hall's matching surplus, Boolean matrix mortality, and spectral expansion control "Fox in a Hole"?</a></div>
+          <p class="game-paper-summary">Connecting Hunter &amp; Rabbit to four branches of discrete mathematics, we refuted <em>h</em>(<em>G</em>) &le; <em>Z</em>(<em>G</em>) (via <em>P</em><sub>6</sub><sup>2</sup>) and proved the sharp bound <em>h</em>(<em>G</em>) &le; <em>Z</em>(<em>G</em>) + 1 for all <em>k</em> &ge; 2, Hall-surplus lower bounds on bipartite graphs, exact time-reversal duality <em>h</em>(<em>G</em>) = <em>h</em>(<em>G</em><sup>rev</sup>) via mortal Boolean matrix words, and an integer-quadratic Tanner spectral bound. <span class="game-paper-inline-links"><a href="{{ "/assets/pursuit-evasion/hunter-rabbit-bridges.pdf" | relative_url }}">PDF</a></span></p>
+        </li>
+        <li class="game-paper-item">
           <div class="game-paper-title"><a href="{{ "/assets/pursuit-evasion/hunter-rabbit-capture-time.pdf" | relative_url }}">In "Fox in a Hole," how fast can multiple hunters catch an invisible fox that must move every night?</a></div>
           <p class="game-paper-summary">With one hunter on an <em>n</em>-hole path, capture takes 2<em>n</em>&minus;4 rounds and leaf vertices can always be pruned. We proved exact multi-hunter capture-time formulas for paths, cycles (exposing a mod-4 parity gap at <em>k</em>=2), and caterpillars&mdash;and showed that leaf-pruning fails for every <em>k</em> &ge; 2. <span class="game-paper-inline-links"><a href="{{ "/assets/pursuit-evasion/hunter-rabbit-capture-time.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.08726v1">Hexagon</a></span></p>
         </li>
-        <li class="game-paper-item">
+        <li class="game-paper-item extra-paper">
           <div class="game-paper-title"><a href="{{ "/assets/pursuit-evasion/surrounding-planar-6v7.pdf" | relative_url }}">How many cops does it take to completely surround a robber on a planar map&mdash;6 or 7?</a></div>
           <p class="game-paper-summary">In Surrounding Cops &amp; Robbers, cops must occupy every neighbor of the robber simultaneously. We constructed an explicit 24-vertex planar graph requiring 6 cops and analyzed the sharp 6-vs-7 planar threshold. <span class="game-paper-inline-links"><a href="{{ "/assets/pursuit-evasion/surrounding-planar-6v7.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06934v2">Hexagon</a></span></p>
         </li>
@@ -460,7 +464,7 @@ permalink: /labs/
           <p class="game-paper-summary">Double-fan graphs were conjectured to achieve the worst-case damage number on cop-win graphs. We refuted the double-fan conjecture and proved tighter upper and lower damage bounds. <span class="game-paper-inline-links"><a href="{{ "/assets/pursuit-evasion/sharp-damage-bounds.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06933v2">Hexagon</a></span></p>
         </li>
       </ul>
-      <button type="button" class="papers-more-btn" data-more-label="Show 3 more papers" data-less-label="Show fewer">Show 3 more papers</button>
+      <button type="button" class="papers-more-btn" data-more-label="Show 4 more papers" data-less-label="Show fewer">Show 4 more papers</button>
     </div>
   </article>
 
