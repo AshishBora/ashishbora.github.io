@@ -1,19 +1,19 @@
 ---
 layout: post
-title: "Can a continent-wide network of public shortwave radios act as a camera for invisible atmospheric waves?"
+title: "Can public GPS-locked shortwave radios across both hemispheres act as a phased-array camera for Earth's upper atmosphere?"
 date: 2026-12-28 09:00:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instrument: [KiwiSDR Global Network](http://rx.kiwisdr.com/) (Tier A) · [Working Preprint (PDF)]({{ "/assets/experiments/space-es-mstid/paper.pdf" | relative_url }}) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instruments: [KiwiSDR Global Network](http://rx.kiwisdr.com/) (23 de-clustered NH + SH sites, 1.67 GB raw IQ) & [GIRO Digisondes](https://giro.uml.edu/) · [Working Preprint (PDF)]({{ "/assets/experiments/space-es-mstid/paper.pdf" | relative_url }}) · [All Experiments]({{ "/assets/experiments/" | relative_url }})*
 
 ### What Question Was Probed
-Earth's upper atmosphere constantly ripples with invisible acoustic-gravity waves (MSTIDs) and drifting metallic-ion patches (Sporadic-$E$) that distort GPS and radio communications. Can a zero-cost regional grid of volunteer GPS-locked shortwave receivers act as a giant 2D phased-array camera to track the speed, direction, and dispersion of these waves?
+Earth's upper atmosphere constantly ripples with winter gravity waves (MSTIDs) in one hemisphere and thin summer metallic-ion sheets ("Sporadic-$E$") in the other. Can a zero-cost, GPS-locked grid of volunteer public shortwave receivers (KiwiSDRs) suppress spatial aliasing and separate winter F-region wave trains from summer Sporadic-$E$ reflection in real time?
 
 ### What Experiment Was Run
-Building on a dual-frequency (5 & 10 MHz) continental pilot that resolved altitude-separated wave trains and vertical coupling, we executed a **live 16-station dense regional capture** across the US Northeast, Mid-Atlantic, and Midwest listening to atomic-clock WWV 10 MHz (**1.0 GB total raw IQ**, **13 full 20-minute hardware-GPS-locked nodes** with 19.9 min exact common GNSS overlap and 13 mHz co-located receiver agreement) and applied 2D Bartlett $f$–$\mathbf{k}$ and MUSIC beamforming with 1,000-shuffle permutation tests.
+On the same day (2026-12-28), we ran two pre-flight vetted live GPS-locked KiwiSDR phased-array captures (strictly 1 channel per host, **1.67 GB total raw IQ**): a **Northern-Hemisphere winter array** (10 strictly independent de-clustered US sites on WWV 10 MHz) and a **Southern-Hemisphere summer array** (13 strictly independent de-clustered AU/NZ sites on RNZ 15.72 MHz paired with live Australian GIRO Digisondes confirming `foEs = 4.15–4.80 MHz`, 94.4% blanketing), using multi-segment Welch beamforming, $f^{-1.5}$ frequency-normalized $S_4$, and high-resolution (0.05 Hz) baseband IQ diagnostics.
 
-![Dense 13-node KiwiSDR array sidelobe suppression and gravity-wave dispersion]({{ "/assets/experiments/space-es-mstid/fig.png" | relative_url }})
+![De-clustered bi-hemispheric controls, frequency-normalized scintillation, and 0.05 Hz baseband IQ beat diagnostics]({{ "/assets/experiments/space-es-mstid/fig.png" | relative_url }})
 
 ### Headline Discovery
-Tightening the station spacing from `540 km` to `65.5 km` cut spatial aliasing sidelobes by **44%** (`PSLR` improved from `0.04` to `2.59 dB`), producing a razor-sharp single-hotspot 2D sky camera. Both beamforming methods agreed **100% across all 6 wave-period bands** (`1.5–25 min`) and resolved **three statistically significant ($p = 0.005\text{–}0.027$) atmospheric gravity-wave modes** following textbook positive Hines dispersion (**`+17.4 m/s` per minute of wave period**): accelerating from **`102.2 m/s`** at ~2.25 min, to **`162.6 m/s` WSW** at the ~4 min Brunt–Väisälä cutoff ($p = 0.005$), up to a classic **`246.6 m/s` W/WSW F2-layer MSTID** at ~10 min (`coh = 0.668`, $p = 0.027$) — directly tracking the westward-sweeping winter afternoon sunset terminator.
+Tightening station spacing from `540 km` to `66–76 km` cut 2D array sidelobes by **44%** (`PSLR` `0.04 → 2.35–2.59 dB`), resolving a westward winter gravity-wave mode (`152.6 m/s`, $p=0.028$). Normalizing 15.72 MHz $S_4$ for $f^{-1.5}$ Rytov scaling **reversed the raw scintillation sign** (`0.470` SH summer vs. `0.362` NH winter, $p=0.0014$), while oblique SH $Es$ paths stayed cleaner in single-mode splitting (`0.074` vs. `0.175`, $p=0.0085$). High-resolution baseband IQ spectrograms over steep-incidence New Zealand skip-zone paths (`182–378 km`, $N=5$ independent sites) ruled out zero-Doppler groundwave or AM sidebands, proving drifting dual-skywave multipath (`split 0.745` vs. `0.175`, kurtosis `−1.47` vs. `+1.30`, $p=6.7\times 10^{-4}$).

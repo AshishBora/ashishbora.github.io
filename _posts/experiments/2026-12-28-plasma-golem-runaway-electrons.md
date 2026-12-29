@@ -1,21 +1,19 @@
 ---
 layout: post
-title: "Does magnetic turbulence inside a fusion reactor make \"runaway\" electrons worse—or protect against them?"
-date: 2026-12-28 08:10:00 -0800
+title: "Can physics features and online self-calibration keep fusion reactor predictions reliable as the reactor walls drift?"
+date: 2026-12-28 08:30:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instrument: [GOLEM Tokamak (CTU Prague)](http://golem.fjfi.cvut.cz/) (Tier A/B) · [Working Preprint (PDF)]({{ "/assets/experiments/plasma-golem/paper.pdf" | relative_url }}) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instrument: [GOLEM Tokamak (CTU Prague)](http://golem.fjfi.cvut.cz/) (1,541 real discharges across 25 campaigns) · [Working Preprint (PDF)]({{ "/assets/experiments/plasma-golem/paper.pdf" | relative_url }}) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
-Inside a donut-shaped fusion reactor (tokamak), strong electric fields can accelerate electrons to near the speed of light—forming "runaway electron" beams that can damage reactor walls. Scientists want to know how natural magnetic ripples (MHD turbulence) interact with these runaway electrons and whether switching between hydrogen and deuterium fuel changes the risk.
+Inside a fusion tokamak, unmeasured week-to-week wall-conditioning drift causes machine-learning disruption and runaway-electron predictors to lose accuracy and safety coverage on future campaigns. Separating hydrogen, deuterium, and helium plasmas cleanly across 1,541 real discharges, how do magnetic fluctuations, fuel mass, and operating controls govern runaway electrons—and how can strictly causal predictors stay calibrated across unseen future campaigns?
 
 ### What Experiment Was Run
-We harvested **610 real plasma discharges** (**473** with full simultaneous 1-million-samples-per-second hard X-ray scintillator and magnetic-coil recordings) from the remotely accessible **GOLEM Tokamak** at Czech Technical University in Prague, spanning both hydrogen ($\text{H}_2$) and deuterium ($\text{D}_2$) fuel, and paired causal temporal-ordering tests with multi-objective Gaussian-process surrogate modeling.
+We harvested **1,541 consecutive real physical discharges** spanning 57 dates and three gases ($\text{H}_2$, $\text{D}_2$, $\text{He}$) from the remotely accessible **GOLEM Tokamak** at CTU Prague, combining control-matched multi-gas runaway-electron analysis (`n = 473` simultaneous 1 MHz X-ray and Rogowski discharges) with a strictly **forward-chaining chronological benchmark** across **20 unseen future $\text{H}_2$ campaigns** (`n = 757`) using only the first 2 milliseconds of each plasma pulse.
 
-![Causal MHD-to-HXR coupling across 473 GOLEM tokamak discharges]({{ "/assets/experiments/plasma-golem/fig.png" | relative_url }})
+![Forward-chaining disruption forecasting and rolling-window Online ACI coverage across 1,541 GOLEM discharges]({{ "/assets/experiments/plasma-golem/fig.png" | relative_url }})
 
 ### Headline Discovery
-Magnetic turbulence bursts preceded hard X-ray runaway-electron bursts in **99.76% of discharges (424 out of 425)** by a median of **4.36 milliseconds** ($p = 2.26 \times 10^{-71}$) — and stronger magnetic turbulence actually **suppressed runaway X-ray blasts by 4× to 25×** ($\rho = -0.480$, $p = 1.20 \times 10^{-28}$) by shaking loose the seed electrons before they could avalanche. We also measured a sharp isotope effect: deuterium produced **2.25× stronger plasma pulses** but **2.80× more runaway X-rays** than hydrogen, and showed that reactor wall-conditioning drift shifts X-ray behavior significantly from week to week.
-
-[Download Full 4-Page Preprint (PDF)]({{ "/assets/experiments/plasma-golem/paper.pdf" | relative_url }})
+After cleanly separating short-pulse Helium discharges and controlling for working-gas pressure and drive voltages, axisymmetric magnetic fluctuations retain a significant residual anti-correlation with runaway X-rays (partial Spearman $\rho = -0.157$, $p = 1.84\times 10^{-3}$), while control-matched $\text{D}_2/\text{H}_2$ isotope ratios narrow to a modest `1.17×`. On strictly future $\text{H}_2$ campaigns, adding $(B_t, p_{WG})$ lifted premature-disruption AUROC from `0.824 → 0.978` (with physics features slashing worst-case shift RMSE from `24.74 → 6.44 ms`), while **Rolling-Window ($W=60$) Online Adaptive Conformal Inference (ACI)** prevented static coverage collapse (`75.6%–78.3%`) and tracked every nominal safety target within **0.5–2.0 pp** (`93.0%` at 95%, `88.8%` at 90%, `84.3%` at 85%, `79.5%` at 80%).

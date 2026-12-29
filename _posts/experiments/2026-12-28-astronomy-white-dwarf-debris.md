@@ -1,21 +1,19 @@
 ---
 layout: post
 title: "Are dust clouds around dead stars permanent rings—or violent, short-lived asteroid smashups?"
-date: 2026-12-28 08:30:00 -0800
+date: 2026-12-28 08:35:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instruments: NASA TESS (Sectors 100, 108, 109) + ZTF Ground Photometry · [Working Preprint (PDF)]({{ "/assets/experiments/astronomy-wd-debris/paper.pdf" | relative_url }}) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instruments: [NASA TESS (20-s & 120-s SPOC)](https://mast.stsci.edu/) & [Zwicky Transient Facility (ZTF)](https://ztf.snad.space/) · [Working Preprint (PDF)]({{ "/assets/experiments/astronomy-wd-debris/paper.pdf" | relative_url }}) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
-Some dead stars (white dwarfs) are surrounded by the shredded remains of asteroids or minor planets that periodically block the star's light as they orbit. Astronomers have debated whether these dust clouds are long-lived rings shepherded by hidden moons or short-lived debris clouds from violent fresh collisions.
+Some dead stars (white dwarfs) are surrounded by shredded remains of asteroids or minor planets that periodically block the star's light as they orbit. Are these dust clouds long-lived, stable rings or short-lived debris clouds from violent fresh collisions?
 
 ### What Experiment Was Run
-We analyzed **18 real NASA TESS space-telescope FITS datasets** (including late-2026 Sectors 100, 108, and 109 at 20-second and 120-second cadence) combined with **6,182 ground-based multi-color measurements** from the Zwicky Transient Facility (ZTF) across five active debris-transiting white dwarfs, applying sliding-window Lomb–Scargle tomography and transit-shape asymmetry analysis.
+We analyzed **18 real NASA TESS space-telescope FITS light curves** (including brand-new late-2026 Sectors 100, 108, and 109 at **20-second fast cadence**) combined with **6,182 ground-based color epochs** from ZTF across five active debris-transiting white dwarfs, performing **orbit-by-orbit individual transit tracking** across 71 consecutive orbits of `ZTF J0328–1219` and strictly quasi-simultaneous ($\Delta t < 60\text{ min}$) ZTF $(g, r)$ dip chromaticity tests.
 
-![Sliding-window tomography of ZTF J0328-1219 catching real-time planetesimal disruption and shearing]({{ "/assets/experiments/astronomy-wd-debris/fig.png" | relative_url }})
+![20-second orbit-by-orbit transit river plot and bootstrap depth collapse of ZTF J0328-1219 in late-2026 TESS Sectors 108-109]({{ "/assets/experiments/astronomy-wd-debris/fig.png" | relative_url }})
 
 ### Headline Discovery
-In Sept–Nov 2026 TESS data for **`ZTF J0328–1219`**, we caught a **real-time planetesimal disruption and shearing event**: in September 2026, a newly dominant debris cloud on an **11.374-hour orbit** blocked an extraordinary **43.2% of the star's light**; just **27 days later**, the cloud rapidly sheared apart, its dip depth collapsed **43.2% → 11.6%**, and its shape flipped from a sharp leading edge ($\mathcal{A} = -0.136$) to a **comet-like trailing dust tail ($\mathcal{A} = +0.282$)**. In sharp contrast, **`WD 1054–226`** stayed locked to its exact 23.1-minute beat for **7 straight years**, and all four color-measured systems showed gray extinction ($a_{\text{dust}} \gtrsim 1\ \mu\text{m}$), proving the debris consists of large dust grains or opaque boulders rather than fine smoke.
-
-[Download Full 4-Page Preprint (PDF)]({{ "/assets/experiments/astronomy-wd-debris/paper.pdf" | relative_url }})
+In brand-new Sept–Nov 2026 TESS 20-second data for **`ZTF J0328–1219`**, orbit-by-orbit tracking across 71 consecutive orbits caught a **real-time 3.8-fold transit-depth collapse**—from **$34.5\%$ (`[32.6%, 36.1%]`)** in Sector 108 down to **$9.1\%$ (`[9.2%, 10.9%]`)** just 27 days later in Sector 109. In sharp contrast, Feb 2026 Sector 100 confirms that **`WD 1054–226`** has held its exact **23.095–23.097 minute period** to within `<0.04%` for **7.0 straight years** (`FAP = 1.09×10⁻²²`) even as individual cloud phases rearrange from year to year. Strictly quasi-simultaneous ZTF $(g, r)$ dip pairs exclude optically thin sub-micron reddening ($C_{g/r} > 1.3$), pointing to optically thick clumps or large dust grains.
