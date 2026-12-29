@@ -551,10 +551,14 @@ permalink: /labs/
     <div class="game-papers">
       <ul class="game-papers-list">
         <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/steiner-tree/tightspan-gromov-steiner.pdf" | relative_url }}">Does a metric space's Gromov curvature control how much Steiner points can shorten a tree?</a></div>
+          <p class="game-paper-summary">Connecting Steiner minimum trees to Dress&ndash;Isbell tight spans and Gromov &delta;-hyperbolicity, we proved the exact 4-point tight-span length (<em>S</em><sub>1</sub>+<em>S</em><sub>2</sub>)/2 + &delta; (with moduli width 2&delta;) and a doubly sharp surplus bound SMT<sub>ext</sub>/MST &ge; 2/3 + &delta;/MST&mdash;tight at both &delta;=0 (<em>K</em><sub>4</sub>, 2/3) and &delta;&gt;0 (unit 4-cycle <em>C</em><sub>4</sub>, proving no metric extension can shorten <em>C</em><sub>4</sub>). <span class="game-paper-inline-links"><a href="{{ "/assets/steiner-tree/tightspan-gromov-steiner.pdf" | relative_url }}">PDF</a></span></p>
+        </li>
+        <li class="game-paper-item">
           <div class="game-paper-title"><a href="{{ "/assets/steiner-tree/steiner-3d-euclidean.pdf" | relative_url }}">How much shorter can a 3D network get by adding junctions&mdash;and is the tetrahedral "sausage" unbeatable?</a></div>
           <p class="game-paper-summary">The 3D Euclidean Steiner ratio remains open in [0.670, 0.784]. Using a trigonometry-free integer helix recurrence, we proved the exact Boerdijk&ndash;Coxeter 3-sausage upper bound (3&radic;3+&radic;7)/10 &approx; 0.78419, verified it is the unique minimizer across 1.5M 3D helices, and tightened the 4-point lower bound. <span class="game-paper-inline-links"><a href="{{ "/assets/steiner-tree/steiner-3d-euclidean.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.08715v1">Hexagon</a></span></p>
         </li>
-        <li class="game-paper-item">
+        <li class="game-paper-item extra-paper">
           <div class="game-paper-title"><a href="{{ "/assets/steiner-tree/steiner-3d-rectilinear.pdf" | relative_url }}">In 3D and higher-dimensional Manhattan routing, when does the exact Steiner ratio lock to <em>n</em>/(2<em>n</em>&minus;2)?</a></div>
           <p class="game-paper-summary">Under <em>L</em><sub>1</sub> distance, Graham &amp; Hwang's 50-year-old conjecture predicts ratio <em>d</em>/(2<em>d</em>&minus;1) in <em>d</em> dimensions (3/5 in 3D). We formalized the <em>d</em>-dimensional Hanan Grid core and proved the exact fixed-terminal ratio <em>n</em>/(2<em>n</em>&minus;2) for all 2 &le; <em>n</em> &le; 2<em>d</em>. <span class="game-paper-inline-links"><a href="{{ "/assets/steiner-tree/steiner-3d-rectilinear.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.08716v2">Hexagon</a></span></p>
         </li>
@@ -563,7 +567,7 @@ permalink: /labs/
           <p class="game-paper-summary">Every optimal Manhattan tree on <em>n</em> terminals uses at most <em>n</em>&minus;2 Steiner points, but how many can be strictly unavoidable on a bounded grid? We proved universal <em>d</em>-dimensional parity-deficit bounds, exact values <em>S</em>(2,2)=0 and <em>S</em>(3,2)=2, and a star-comb construction forcing at least <em>M</em>&sup2;/6 &minus; <em>O</em>(<em>M</em>) unavoidable Steiner points. <span class="game-paper-inline-links"><a href="{{ "/assets/steiner-tree/necessary-steiner-points-grid.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.08840v1">Hexagon</a></span></p>
         </li>
       </ul>
-      <button type="button" class="papers-more-btn" data-more-label="Show 1 more paper" data-less-label="Show fewer">Show 1 more paper</button>
+      <button type="button" class="papers-more-btn" data-more-label="Show 2 more papers" data-less-label="Show fewer">Show 2 more papers</button>
     </div>
   </article>
 
