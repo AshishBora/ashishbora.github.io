@@ -301,6 +301,52 @@
       gap: 6px;
     }
 
+    .leaper-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .leaper-preview-box {
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+      border-radius: 5px;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      padding: 3px;
+    }
+
+    .leaper-preview-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .leaper-preview-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .leaper-preview-label {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-0);
+    }
+
+    .leaper-preview-sub {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-2);
+    }
+
     .ab-inputs {
       display: flex;
       align-items: center;
@@ -908,6 +954,63 @@
     dom.oeisBadge.style.display = 'none';
   }
 
+  // Build crisp SVG mini-grid showing exact (a,b) leaper attack pattern centered at (0,0)
+  function buildLeaperPreviewSVG(a, b, pieceColor) {
+    const moves = getLeaperMoves(a, b);
+    const maxStep = Math.max(Math.abs(a), Math.abs(b));
+    const R = Math.max(3, maxStep); // 7x7 up to max(a,b)<=3, 9x9 for (4,3), 11x11 for (5,3), etc.
+    const N = 2 * R + 1;
+    const cell = 10;
+    const size = N * cell;
+    const targetSet = new Set(moves.map(m => m[0] + ',' + m[1]));
+
+    const parts = [];
+    parts.push(`<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" aria-label="Leaper (${a},${b}) attack pattern">`);
+
+    // Grid cells
+    for (let gy = R; gy >= -R; gy--) {
+      for (let gx = -R; gx <= R; gx++) {
+        const px = (gx + R) * cell;
+        const py = (R - gy) * cell;
+        const isCenter = (gx === 0 && gy === 0);
+        const isTarget = targetSet.has(gx + ',' + gy);
+        const isLight = ((gx + gy) & 1) === 0;
+
+        let fill = isLight ? '#131926' : '#0b0f17';
+        let stroke = 'rgba(148,163,184,0.10)';
+        let sw = 0.5;
+
+        if (isTarget) {
+          fill = 'rgba(56, 189, 248, 0.30)';
+          stroke = '#38bdf8';
+          sw = 0.9;
+        } else if (isCenter) {
+          fill = pieceColor;
+          stroke = '#facc15';
+          sw = 1.0;
+        }
+
+        parts.push(`<rect x="${px + 0.4}" y="${py + 0.4}" width="${cell - 0.8}" height="${cell - 0.8}" rx="1.2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`);
+      }
+    }
+
+    // Subtle leap vectors from center to each target
+    const cx = R * cell + cell * 0.5;
+    const cy = R * cell + cell * 0.5;
+    for (let i = 0; i < moves.length; i++) {
+      const tx = (moves[i][0] + R) * cell + cell * 0.5;
+      const ty = (R - moves[i][1]) * cell + cell * 0.5;
+      parts.push(`<line x1="${cx}" y1="${cy}" x2="${tx}" y2="${ty}" stroke="rgba(56,189,248,0.45)" stroke-width="0.7" stroke-dasharray="1.4,1.2"/>`);
+      parts.push(`<circle cx="${tx}" cy="${ty}" r="${Math.max(1.3, cell * 0.19)}" fill="#7dd3fc"/>`);
+    }
+
+    // Center piece marker ring & core dot
+    parts.push(`<circle cx="${cx}" cy="${cy}" r="${cell * 0.32}" fill="none" stroke="#090b10" stroke-width="1.2"/>`);
+    parts.push(`<circle cx="${cx}" cy="${cy}" r="${cell * 0.16}" fill="#090b10"/>`);
+    parts.push('</svg>');
+    return { svg: parts.join(''), count: moves.length, gridSize: N };
+  }
+
   // Render Sandbox player cards and enmity matrix
   function renderSandboxControls() {
     dom.playersContainer.innerHTML = '';
@@ -924,12 +1027,6 @@
       colorIn.type = 'color';
       colorIn.value = state.paperMode ? p.paperColor : p.color;
       colorIn.title = 'Piece color';
-      colorIn.addEventListener('input', () => {
-        if (state.paperMode) p.paperColor = colorIn.value;
-        else p.color = colorIn.value;
-        renderCanvas();
-        renderMetrics();
-      });
 
       const nameIn = document.createElement('input');
       nameIn.type = 'text';
@@ -995,6 +1092,41 @@
       inB.max = '12';
       inB.value = p.b;
 
+      // Leaper attack-pattern preview mini-grid
+      const previewRow = document.createElement('div');
+      previewRow.className = 'leaper-preview-row';
+      const previewBox = document.createElement('div');
+      previewBox.className = 'leaper-preview-box';
+      const previewMeta = document.createElement('div');
+      previewMeta.className = 'leaper-preview-meta';
+      const previewLabel = document.createElement('div');
+      previewLabel.className = 'leaper-preview-label';
+      const previewSub = document.createElement('div');
+      previewSub.className = 'leaper-preview-sub';
+      previewMeta.appendChild(previewLabel);
+      previewMeta.appendChild(previewSub);
+      previewRow.appendChild(previewBox);
+      previewRow.appendChild(previewMeta);
+
+      const updatePreview = () => {
+        const col = state.paperMode ? p.paperColor : p.color;
+        const { svg, count, gridSize } = buildLeaperPreviewSVG(p.a, p.b, col);
+        previewBox.innerHTML = svg;
+        previewLabel.textContent = `(${p.a},${p.b}) · ${count} leap${count === 1 ? '' : 's'}`;
+        const parity = ((p.a + p.b) & 1) === 1 ? 'color-alternating' : 'colorbound';
+        previewSub.textContent = `${gridSize}×${gridSize} · ${parity}`;
+      };
+      updatePreview();
+
+      colorIn.addEventListener('input', () => {
+        if (state.paperMode) p.paperColor = colorIn.value;
+        else p.color = colorIn.value;
+        updatePreview();
+        renderEnmityMatrix();
+        renderCanvas();
+        renderMetrics();
+      });
+
       const applyAB = (newA, newB) => {
         newA = Math.max(0, Math.min(12, parseInt(newA, 10) || 0));
         newB = Math.max(0, Math.min(12, parseInt(newB, 10) || 0));
@@ -1003,6 +1135,7 @@
         p.b = newB;
         inA.value = newA;
         inB.value = newB;
+        updatePreview();
         markCustom();
         startSimulation(state.targetCells, false);
       };
@@ -1025,6 +1158,7 @@
 
       card.appendChild(row1);
       card.appendChild(row2);
+      card.appendChild(previewRow);
       dom.playersContainer.appendChild(card);
     });
 
