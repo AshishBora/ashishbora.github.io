@@ -385,10 +385,14 @@ permalink: /labs/
     <div class="game-papers">
       <ul class="game-papers-list">
         <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/sprouts/brussels-misere-quotient.pdf" | relative_url }}">Does playing Brussels Sprouts on a Klein bottle vs. a sphere detect the surface's topology&mdash;and generate a wild algebraic monoid?</a></div>
+          <p class="game-paper-summary">Across every compact surface <em>S</em><sub><em>g</em></sub> and <em>N</em><sub><em>h</em></sub>, Normal-play Surface Brussels Sprouts acts as an exact Euler-characteristic parity detector (&chi;(<em>S</em>) mod 2). Under Mis&egrave;re play, however, the Klein bottle separates from all orientable surfaces and generates an exact order-16 wild Plambeck&ndash;Siegel Mis&egrave;re quotient <em>Q</em><sub>16</sub> inside a strict 5-tier topological hierarchy through Dyck's surface <em>N</em><sub>3</sub>. <span class="game-paper-inline-links"><a href="{{ "/assets/sprouts/brussels-misere-quotient.pdf" | relative_url }}">PDF</a></span></p>
+        </li>
+        <li class="game-paper-item">
           <div class="game-paper-title"><a href="{{ "/assets/sprouts/verified-sprouts-solver.pdf" | relative_url }}">Can a proof assistant verify who wins planar Sprouts without trusting any external search program?</a></div>
           <p class="game-paper-summary">Historically, Sprouts outcomes depended on large unverified C++ search trees. We built a zero-trust certificate checker inside Lean 4's kernel that verifies exact Normal (<em>n</em> &le; 7) and Mis&egrave;re (<em>n</em> &le; 5) Sprouts winners directly from first principles. <span class="game-paper-inline-links"><a href="{{ "/assets/sprouts/verified-sprouts-solver.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06935v1">Hexagon</a></span></p>
         </li>
-        <li class="game-paper-item">
+        <li class="game-paper-item extra-paper">
           <div class="game-paper-title"><a href="{{ "/assets/sprouts/extremal-ksprouts-brussels.pdf" | relative_url }}">How long can a game of Sprouts last if you change the spot degree or play on curved surfaces?</a></div>
           <p class="game-paper-summary">Standard 3-line planar Sprouts always terminates between 2<em>n</em> and 3<em>n</em>&minus;1 moves. We proved exact minimum and maximum move-length formulas for generalized (<em>k</em>,<em>d</em>)-Sprouts and Surface Brussels Sprouts across arbitrary surfaces. <span class="game-paper-inline-links"><a href="{{ "/assets/sprouts/extremal-ksprouts-brussels.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06820v1">Hexagon</a></span></p>
         </li>
@@ -405,7 +409,7 @@ permalink: /labs/
           <p class="game-paper-summary">We proved that determining the winner of Surface (<em>k</em>,1)-Sprouts is PSPACE-complete, placing it in the same complexity class as generalized chess and Go. <span class="game-paper-inline-links"><a href="{{ "/assets/sprouts/surface-sprouts-pspace.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06815v2">Hexagon</a></span></p>
         </li>
       </ul>
-      <button type="button" class="papers-more-btn" data-more-label="Show 3 more papers" data-less-label="Show fewer">Show 3 more papers</button>
+      <button type="button" class="papers-more-btn" data-more-label="Show 4 more papers" data-less-label="Show fewer">Show 4 more papers</button>
     </div>
   </article>
 
