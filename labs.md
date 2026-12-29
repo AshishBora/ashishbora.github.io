@@ -645,8 +645,8 @@ permalink: /labs/
     <div class="game-papers">
       <ul class="game-papers-list">
         <li class="game-paper-item">
-          <div class="game-paper-title">Does the greedy knight spiral (OEIS A308885) stay regular forever, or eventually break into chaos?</div>
-          <p class="game-paper-summary">Settling N. J. A. Sloane's Feb 2026 open question unconditionally on all of &#x2124;&sup2;, we proved that A308885 locks at shell <em>k</em> = 7 into an exact 4-quadrant 6&times;6 crystal with period-6 axis seams, box count <em>C</em>(6<em>m</em>) = 48<em>m</em>&sup2; + 5<em>m</em>, and exact jamming density 1/3 (strictly below the bipartite 1/2 density of all orthogonal and diagonal leapers). <span class="game-paper-inline-links">Preprint forthcoming</span></p>
+          <div class="game-paper-title"><a href="{{ "/assets/stendhal/spiral-leapers-crystal.pdf" | relative_url }}">Does the greedy knight spiral (OEIS A308885) stay regular forever, or eventually break into chaos?</a></div>
+          <p class="game-paper-summary">Settling N. J. A. Sloane's Feb 2026 open question unconditionally on all of &#x2124;&sup2;, we proved that A308885 locks at shell <em>k</em> = 7 into an exact 4-quadrant 6&times;6 crystal with period-6 axis seams, box count <em>C</em>(6<em>m</em>) = 48<em>m</em>&sup2; + 5<em>m</em>, and exact jamming density 1/3 (strictly below the bipartite 1/2 density of all orthogonal and diagonal leapers). <span class="game-paper-inline-links"><a href="{{ "/assets/stendhal/spiral-leapers-crystal.pdf" | relative_url }}">PDF</a></span></p>
         </li>
       </ul>
     </div>
