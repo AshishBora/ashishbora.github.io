@@ -216,6 +216,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-earth-axial-seamount %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/earth-axial-seamount/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000015" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
@@ -236,6 +237,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-quantum-4color-dd %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/quantum-4color-dd/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000016" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
@@ -256,6 +258,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-biology-cryoet-crowding %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/biology-cryoet-crowding/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000017" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
@@ -276,6 +279,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-astronomy-gmn-interstellar %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/astronomy-gmn-interstellar/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000018" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
@@ -296,6 +300,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-plasma-cross-tokamak-aci %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/plasma-cross-tokamak-aci/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000019" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
@@ -316,6 +321,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-wireless-tsch-diurnal %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/wireless-tsch-diurnal/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000020" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
@@ -336,6 +342,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-space-forbush-thermo %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/space-forbush-thermo/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000021" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
@@ -356,6 +363,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-robotics-cloudgripper-cp %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/robotics-cloudgripper-cp/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000022" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
@@ -376,6 +384,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-materials-musr-altermagnet %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/materials-musr-altermagnet/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000023" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
@@ -396,6 +405,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-29-neuromorphic-bss2-dendrites %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/neuromorphic-bss2-dendrites/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000024" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
