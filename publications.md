@@ -532,6 +532,7 @@ permalink: /publications/
           <a class="pub-link" href="/assets/edge_conductance/paper.pdf">Paper</a>
           <a class="pub-link" href="https://github.com/AshishBora/edge-conductance-mcmc">Code</a>
           <a class="pub-link" href="/assets/edge_conductance/curvature_bridge.pdf">Curvature Bridge (2026)</a>
+          <a class="pub-link" href="https://hexagonmath.org/2612.11070v2" target="_blank" rel="noopener">Hexagon</a>
           <a class="pub-link" href="{% post_url research/2015-12-05-edge-conductance-mcmc %}">Blogpost</a>
           <a class="pub-link" href="/assets/edge_conductance/presentation.pdf">Slides</a>
           <a class="pub-link" href="/assets/edge_conductance/poster.pdf">Poster</a>
