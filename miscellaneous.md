@@ -16,6 +16,7 @@ permalink: /miscellaneous/
 
 ### Science &amp; Curated Lists
 
+- **[Scientific Library Speedups](/sci-opt/)** — Verified, bit-exact performance optimizations (2× to 11,700× speedups, up to 5+ GB RAM savings, plus Lean 4 formally verified and C++/SIMD kernels) contributed upstream to `SpatialRGC`, `RGCodePlus`, `openff-toolkit`, `NeuroKit2`, `Biotite`, `Brian2`, `pymatgen-core`, `PyBaMM`, `MDTraj`, `Scanpy`, `NetworkX`, `PlasmaPy`, and `Astropy`.
 - **[Awesome Remote Instruments](https://github.com/AshishBora/awesome-remote-instruments)** — Cross-disciplinary catalog of free remote-access real physical scientific instruments and hardware testbeds (telescopes, quantum computers, tokamaks, synchrotrons, cryo-EM, robotics, wireless/IoT testbeds, and more).
 
 ### Earlier Coursework
