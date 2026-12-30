@@ -32,12 +32,15 @@
           <span>Table</span>
           <select id="tableSelect" aria-label="Billiard table">
             <option value="circle">Circle (Integrable)</option>
-            <option value="ellipse" selected>Ellipse (Foci &amp; Caustics)</option>
+            <option value="ellipse" selected>Ellipse (Foci &amp; Poncelet)</option>
             <option value="rectangle">Rectangle / Square</option>
             <option value="triangle">Triangle Explorer</option>
             <option value="sinai">Sinai Billiard (Chaotic)</option>
             <option value="stadium">Bunimovich Stadium</option>
-            <option value="elliptical_stadium">Elliptical Stadium (a, h)</option>
+            <option value="elliptical_stadium">Generalized Stadium (C_p, Q_p, S_p)</option>
+            <option value="quartic_oval">Quartic Oval E_&gamma;(a)</option>
+            <option value="grid_polygon">45&deg; Grid-Polygon (Multi-Hole)</option>
+            <option value="toric_refraction">Toric Refraction (Snell Torus)</option>
             <option value="mushroom">Mushroom (Mixed Phase)</option>
             <option value="tokarsky">Tokarsky 26-gon Room</option>
             <option value="custom">Custom Polygon</option>
@@ -65,6 +68,89 @@
         <button id="btnChaos" class="toggle-btn" type="button" title="Launch 36 particles with 10⁻⁴ rad spread to visualize Lyapunov chaos">
           Chaos Bundle
         </button>
+
+        <button id="btnNoSlip" class="toggle-btn" type="button" title="Toggle No-Slip (rough / spinning) O(3) wall reflections (Paper 3)">
+          No-Slip
+        </button>
+      </div>
+    </div>
+
+    <!-- Conditional Extra Parameter Strip (only shown for active V3 tables / No-Slip mode) -->
+    <div id="extraParamBar" class="extra-param-bar" hidden>
+      <!-- Paper 4: Generalized Convex Stadia -->
+      <div id="stadiumExtraGroup" class="extra-group" hidden>
+        <label class="inline-select" for="capFamilySelect">
+          <span>Cap Family</span>
+          <select id="capFamilySelect">
+            <option value="E">Elliptical E(a,h)</option>
+            <option value="Cp">C&sup2;-Smooth C_p(a,h)</option>
+            <option value="Qp">Curved-Join Q_p(a,h)</option>
+            <option value="Sp">Superellipse S_p(a,h)</option>
+          </select>
+        </label>
+        <label id="capPWrap" class="inline-slider" for="capPSlider" hidden>
+          <span>Exp p</span>
+          <input id="capPSlider" type="range" min="1.2" max="5.0" step="0.1" value="3.0" />
+          <output id="capPVal">3.0</output>
+        </label>
+        <span id="stadiumStabilityChip" class="info-chip"></span>
+      </div>
+
+      <!-- Papers 5 & 6: Smooth Quartic Ovals -->
+      <div id="quarticExtraGroup" class="extra-group" hidden>
+        <label class="inline-select" for="quarticFamilySelect">
+          <span>Quartic Family</span>
+          <select id="quarticFamilySelect">
+            <option value="cross">Cross-Term E_&gamma;(a)</option>
+            <option value="stadium">Smoothed Stadium Q_{&alpha;,1,0}(a)</option>
+          </select>
+        </label>
+        <button id="btnPolarCaps" class="mini-btn" type="button" title="Highlight the 4 K₄ horseshoe polar caps |x|≤1/8, |y|≤1/8 on E₂(1)">K&#x2084; Polar Caps</button>
+      </div>
+
+      <!-- Paper 2: 45° Grid-Polygon -->
+      <div id="gridPolyExtraGroup" class="extra-group" hidden>
+        <label class="inline-select" for="gridPresetSelect">
+          <span>Grid Polygon</span>
+          <select id="gridPresetSelect">
+            <option value="h1">Single Hole (h=1)</option>
+            <option value="h2">2-Hole Chain (h=2)</option>
+            <option value="h3">3-Hole Extremal Chain (h=3)</option>
+          </select>
+        </label>
+        <span id="gridStatsChip" class="info-chip"></span>
+      </div>
+
+      <!-- Paper 1: Toric Refraction -->
+      <div id="toricExtraGroup" class="extra-group" hidden>
+        <label class="inline-select" for="toricIfaceSelect">
+          <span>Interface</span>
+          <select id="toricIfaceSelect">
+            <option value="vertical">Vertical Strip (x = 0)</option>
+            <option value="diagonal">Diagonal Slab (y &minus; x)</option>
+          </select>
+        </label>
+        <span id="toricStatsChip" class="info-chip"></span>
+      </div>
+
+      <!-- Paper 3: No-Slip (Rough / Spinning) Physics -->
+      <div id="noSlipExtraGroup" class="extra-group" hidden>
+        <label class="inline-slider" for="noSlipGammaSlider" title="Mass-distribution parameter γ (0.5 = uniform disk)">
+          <span>&gamma;</span>
+          <input id="noSlipGammaSlider" type="range" min="0.1" max="3.0" step="0.01" value="0.50" />
+          <output id="noSlipGammaVal">0.50</output>
+        </label>
+        <div id="noSlipGammaBtns" class="mini-btn-group">
+          <button type="button" class="mini-btn" data-gamma="0.3333333333333333" title="Period-6 crystallographic strip (γ = 1/3)">1/3</button>
+          <button type="button" class="mini-btn" data-gamma="0.5" title="Uniform disk (γ = 1/2)">1/2</button>
+          <button type="button" class="mini-btn" data-gamma="1" title="Thin ring / hollow cylinder (γ = 1)">1</button>
+          <button type="button" class="mini-btn" data-gamma="0.3819660112501051" title="Icosahedral A₅ golden value γ = φ⁻² ≈ 0.382">&phi;&supmin;&sup2;</button>
+        </div>
+        <label class="inline-slider" for="noSlipOmegaSlider" title="Initial angular spin ω₀">
+          <span>&omega;&#x2080;</span>
+          <input id="noSlipOmegaSlider" type="range" min="-2.0" max="2.0" step="0.05" value="0.00" />
+          <output id="noSlipOmegaVal">0.00</output>
+        </label>
       </div>
     </div>
 
@@ -111,19 +197,22 @@
 
           <div class="coverage-box">
             <div class="panel-header">
-              <span class="panel-title">Area-Fill <em>U</em>(<em>T</em>, &varepsilon;)</span>
+              <span id="covPanelTitle" class="panel-title">Area-Fill: Filled %</span>
               <div class="panel-actions">
-                <select id="gridResSelect" class="mini-select" aria-label="Grid resolution" title="ε-grid resolution">
-                  <option value="32">32&times;</option>
-                  <option value="48" selected>48&times;</option>
-                  <option value="64">64&times;</option>
-                </select>
+                <button id="btnCovMode" class="mini-btn active" type="button" title="Toggle between Filled % (1 − U) and Uncovered U(T, ε)">Filled %</button>
                 <button id="btnCovScale" class="mini-btn" type="button" title="Toggle Linear vs Log-Log plot">Linear</button>
                 <button id="btnGridOverlay" class="mini-btn" type="button" title="Show ε-grid visited overlay on table">Grid</button>
               </div>
             </div>
+            <div class="eps-slider-row">
+              <label class="inline-slider eps-slider" for="gridResSlider" title="Continuous ε-grid resolution (synced with canvas ε-Grid overlay)">
+                <span>&varepsilon;-Grid</span>
+                <input id="gridResSlider" type="range" min="12" max="96" step="2" value="48" />
+                <output id="gridResVal">48&times; &middot; &varepsilon;=0.06</output>
+              </label>
+            </div>
             <div class="coverage-wrap">
-              <canvas id="coverageCanvas" aria-label="Uncovered Area Fraction U(T, epsilon) Plot"></canvas>
+              <canvas id="coverageCanvas" aria-label="Area-Fill Coverage Plot"></canvas>
             </div>
             <div class="coverage-metrics">
               <span id="covFilled">Filled: 0.0%</span>
@@ -135,6 +224,17 @@
           <div class="presets-box">
             <div class="presets-title">Quick Experiments</div>
             <div id="presetButtons" class="preset-grid"></div>
+          </div>
+
+          <div id="ponceletBox" class="presets-box" hidden>
+            <div class="presets-title">Rational Poncelet (Paper 7)</div>
+            <div id="ponceletButtons" class="preset-grid"></div>
+            <div id="ponceletReadout" class="poncelet-readout" hidden></div>
+          </div>
+
+          <div id="noSlipPresetsBox" class="presets-box" hidden>
+            <div class="presets-title">No-Slip Experiments (Paper 3)</div>
+            <div id="noSlipPresetButtons" class="preset-grid"></div>
           </div>
 
           <div id="tableNote" class="table-note"></div>
@@ -223,8 +323,12 @@
           <li><strong>Integrable Tables (Circle, Ellipse, Rectangle):</strong> Possess conserved quantities (angular momentum, confocal caustics, or reflection-group slopes). The famous <em>Birkhoff Conjecture</em> posits that ellipses are the only smooth convex integrable billiards.</li>
           <li><strong>Fagnano's Orbit &amp; Obtuse Triangles:</strong> Every acute triangle has a unique period-3 orthic orbit connecting its altitude feet. Whether <em>every</em> obtuse triangle has a periodic orbit remains open beyond ~112.3&deg; (Schwartz 2009, Hooper&ndash;Schwartz).</li>
           <li><strong>Sinai Billiard &amp; Bunimovich Stadium:</strong> Sinai (1970) proved convex dispersing scatterers produce full ergodicity and K-mixing. Bunimovich (1974) shocked mathematicians by proving the Stadium achieves chaos using only flat and <em>focusing</em> walls via defocusing!</li>
-          <li><strong>Elliptical Stadium (Donnay&ndash;Markarian):</strong> Replacing semicircular caps with half-ellipses of semi-axes <code>(a, 1)</code> interpolates continuously between the integrable ellipse (<code>h = 0</code>), Bunimovich stadium (<code>a = 1</code>), the Donnay&ndash;Markarian chaotic regime (<code>1 &lt; a &le; &radic;2</code>), and mixed elliptic-island regimes (<code>a &gt; &radic;2</code> or small <code>a, h</code>).</li>
-          <li><strong>Area-Fill Coverage Rate <em>U</em>(<em>T</em>, &varepsilon;):</strong> Tracks the fraction of interior &varepsilon;-grid cells not yet visited by time <em>T</em>. Integrable orbits with caustics plateau at a positive uncovered fraction, while ergodic trajectories drive <code>U(T, &varepsilon;) &rarr; 0</code> with an effective decay exponent <code>&alpha;</code>.</li>
+          <li><strong>Generalized Convex Stadia <em>C<sub>p</sub></em>, <em>Q<sub>p</sub></em>, <em>S<sub>p</sub></em> (Paper 4):</strong> Extends the elliptical stadium to general superellipse caps <code>((|x|&minus;h)/a)<sup>p<sub>x</sub></sup> + |y|<sup>p<sub>y</sub></sup> = 1</code>, tracking apex curvature <code>&kappa;<sub>0</sub></code>, horizontal 2-bounce stability <code>tr H<sub>0</sub></code>, and the <em>C<sub>p</sub></em> ray-admissible pantographic threshold dichotomy (<code>p &le; 3 &rArr; a<sub>crit</sub><sup>adm</sup> = 0</code> vs <code>p &gt; 3 &rArr; a<sub>crit</sub><sup>adm</sup> &gt; 0</code>, e.g. <code>2&middot;3<sup>3/4</sup> &approx; 4.559</code> at <code>p = 4</code>).</li>
+          <li><strong>Smooth Quartic Ovals <em>E<sub>&gamma;</sub></em>(<em>a</em>) &amp; Certified <em>E</em><sub>2</sub>(1) Horseshoe (Papers 5 &amp; 6):</strong> Smooth convex quartic ovals <code>(x/a)&sup2; + y&sup2; + &gamma;(x/a)&sup2;y&sup2; = 1</code> (strictly convex for <code>&gamma; &isin; (&minus;1, 3)</code>) and smoothed-stadium quartics <code>Q<sub>&alpha;,1,0</sub>(a)</code>. At <code>E<sub>2</sub>(1)</code>, a certified uniformly hyperbolic <em>K</em><sub>4</sub> polar-cap horseshoe (<code>h<sub>top</sub> &ge; ln 1.897</code>, <code>&lambda; &ge; ln(5/4)</code>) coexists with a Moser-stable diagonal 2-bounce KAM island.</li>
+          <li><strong>Rational Confocal Billiards &amp; Congruent Numbers (Paper 7):</strong> Exact genus-0 rational Poncelet periodic witnesses (<code>N = 3, 4, 6, 8</code>) and <code>j = 1728</code> congruent-number elliptic curves (<code>D = 6</code> linked to <code>(3, 4, 5)</code>, <code>D = 5</code> linked to <code>(3/2, 20/3, 41/6)</code>), yielding strictly aperiodic infinite-order trajectories!</li>
+          <li><strong>No-Slip (Rough / Spinning) Billiards (Paper 3):</strong> Exact <em>O</em>(3) rough-wall reflection conserving <code>v<sub>n</sub>&sup2; + v<sub>t</sub>&sup2; + &gamma;&omega;&sup2;</code>: rational crystallographic collapse (period-6 strip at <code>&gamma; = 1/3</code>) vs wandering uniform disk (<code>&gamma; = 1/2</code>) and icosahedral <em>A</em><sub>5</sub> symmetry at <code>&gamma; = &phi;<sup>&minus;2</sup></code>.</li>
+          <li><strong>Combinatorial Refraction &amp; 45&deg; Grid-Polygons (Papers 1 &amp; 2):</strong> Multi-hole 45&deg; grid-polygon billiards computing exact closed-loop counts <code>c(P)</code> with universal bounds <code>L &ge; 4c</code> and <code>A &ge; 3c &minus; 2</code>, plus split-index periodic torus refraction obeying Snell's Law, Total Internal Reflection, and winding-number tracking <code>(w<sub>x</sub>, w<sub>y</sub>)</code>.</li>
+          <li><strong>Area-Fill Coverage Rate (Filled % vs <em>U</em>(<em>T</em>, &varepsilon;)):</strong> Continuous &varepsilon;-grid tracker measuring filled fraction <code>1 &minus; U(T, &varepsilon;)</code> and uncovered fraction <code>U(T, &varepsilon;)</code> with effective decay exponent <code>&alpha;</code>.</li>
           <li><strong>Bunimovich Mushroom (2001):</strong> The cleanest example of <em>mixed phase space</em>: a single integrable island (orbits trapped in the semicircular cap) coexisting with a single chaotic sea (orbits entering the stem).</li>
           <li><strong>Tokarsky's Illumination Room (1995):</strong> Built on a 45&deg;&ndash;45&deg;&ndash;90&deg; reflection lattice, demonstrating that polygonal mirrored rooms can have dark points unreachable by any ray from a light source!</li>
         </ul>

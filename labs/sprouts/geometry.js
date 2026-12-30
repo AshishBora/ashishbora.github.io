@@ -1,23 +1,55 @@
 /**
- * Sprouts — Geometry, Planar Topology & Game Engine
+ * Sprouts — Geometry, Planar & Curved-Surface Topology, and Game Engine
  *
- * Represents the game as a planar multigraph with explicit polyline edges:
- *   spots: [{ id, x, y, degree, createdAtMove }]
- *   edges: [{ id, u, v, pts: [{x, y}, ...], player, moveIndex }]
+ * Supports:
+ *  - Variable Spot-Life k-Sprouts (k in {2, 3, 4}, default 3)
+ *  - Brussels Sprouts (crosses with 4n invariant live open arms)
+ *  - Surfaces: Plane (chi=2), Flat-Square Torus (chi=0), Klein Bottle (chi=0)
  *
- * Every move splits the drawn curve at a newly created spot C, so no stored
- * edge is ever a self-loop (though parallel edges between u and C can exist).
+ * Represents the game as an embedded multigraph with explicit polyline edges:
+ *   spots: [{ id, x, y, degree, maxDegree, createdAtMove, isHub?, isArm?, armHubId? }]
+ *   edges: [{ id, u, v, pts: [{x, y}, ...], segments?: [[{x,y},...], ...], player, moveIndex, isStub?, isCrossbar? }]
  */
 (function (global) {
   'use strict';
 
   const WORLD_W = 800;
   const WORLD_H = 600;
+  const SURFACE_BOX = { x0: 80, y0: 40, w: 640, h: 520, x1: 720, y1: 560 };
+
   const SPOT_RADIUS = 11;
   const MIN_SPOT_CLEARANCE = 14;
   const EXIT_RADIUS = 17;
   const MIN_EDGE_CLEARANCE = 3.5;
   const RESAMPLE_STEP = 7;
+
+  const BRUSSELS_STUB_LEN = 22;
+  const BRUSSELS_CROSSBAR_LENS = [18, 14, 10, 7, 5];
+  const BRUSSELS_ARM_CLEARANCE = 8.5;
+  const BRUSSELS_HUB_CLEARANCE = 6.0;
+  const BRUSSELS_EXIT_RADIUS = 10;
+
+  // ---------- Spot & Edge Helpers ----------
+
+  function spotMaxDegree(sp) {
+    return sp && sp.maxDegree != null ? sp.maxDegree : 3;
+  }
+
+  function spotLives(sp) {
+    if (!sp) return 0;
+    return Math.max(0, spotMaxDegree(sp) - sp.degree);
+  }
+
+  function isSpotLive(sp) {
+    return spotLives(sp) > 0;
+  }
+
+  function edgeSegments(edge) {
+    if (edge && edge.segments && edge.segments.length > 0) {
+      return edge.segments;
+    }
+    return edge && edge.pts ? [edge.pts] : [];
+  }
 
   // ---------- Basic Vector & Segment Math ----------
 
@@ -68,7 +100,6 @@
    * or null otherwise.
    */
   function segmentsIntersect(a, b, c, d) {
-    // Fast bounding-box reject
     if (
       Math.max(a.x, b.x) < Math.min(c.x, d.x) - 1e-6 ||
       Math.max(c.x, d.x) < Math.min(a.x, b.x) - 1e-6 ||
@@ -89,7 +120,6 @@
 
     if (Math.abs(rxs) < 1e-9) {
       if (Math.abs(qpxr) < 1e-6) {
-        // Collinear — check overlap
         if (
           onSegment(c, a, b, 1e-6) ||
           onSegment(d, a, b, 1e-6) ||
@@ -119,12 +149,20 @@
     return Math.sqrt(Math.min(d1, d2, d3, d4));
   }
 
-  // ---------- Polyline Utilities ----------
+  // ---------- Polyline & Wrapped-Surface Utilities ----------
 
   function polylineLength(pts) {
     let total = 0;
     for (let i = 1; i < pts.length; i++) {
       total += dist(pts[i - 1], pts[i]);
+    }
+    return total;
+  }
+
+  function segmentsTotalLength(segments) {
+    let total = 0;
+    for (let s = 0; s < segments.length; s++) {
+      total += polylineLength(segments[s]);
     }
     return total;
   }
@@ -177,6 +215,171 @@
     return cur;
   }
 
+  function isInsideSurfaceBox(pt, margin) {
+    const m = margin || 0;
+    return (
+      pt.x >= SURFACE_BOX.x0 + m &&
+      pt.x <= SURFACE_BOX.x1 - m &&
+      pt.y >= SURFACE_BOX.y0 + m &&
+      pt.y <= SURFACE_BOX.y1 - m
+    );
+  }
+
+  function clampToSurfaceBox(pt) {
+    return {
+      x: Math.max(SURFACE_BOX.x0, Math.min(SURFACE_BOX.x1, pt.x)),
+      y: Math.max(SURFACE_BOX.y0, Math.min(SURFACE_BOX.y1, pt.y)),
+    };
+  }
+
+  /**
+   * Maps a continuous unwrapped polyline across SURFACE_BOX boundaries according
+   * to the flat-square identification for Torus or Klein Bottle:
+   *   - Top/Bottom: (x, y0) ~ (x, y1)  [parallel]
+   *   - Left/Right on Torus: (x0, y) ~ (x1, y) [parallel]
+   *   - Left/Right on Klein: (x0, y) ~ (x1, y0 + y1 - y) [vertical flip, dy -> -dy]
+   *
+   * Returns { segments: [[{x,y},...], ...], portals: [{x, y, side}, ...], endTip }.
+   */
+  function clipWrappedPolyline(rawPts, surface) {
+    if (!rawPts || rawPts.length === 0) {
+      return { segments: [], portals: [], endTip: null };
+    }
+    if (!surface || surface === 'plane') {
+      const copy = rawPts.map((p) => ({ x: p.x, y: p.y }));
+      return { segments: [copy], portals: [], endTip: copy[copy.length - 1] };
+    }
+
+    const { x0, y0, x1, y1 } = SURFACE_BOX;
+    const isKlein = surface === 'klein';
+    const EPS = 1e-6;
+
+    const segments = [];
+    const portals = [];
+    let cur = clampToSurfaceBox(rawPts[0]);
+    let curSeg = [{ x: cur.x, y: cur.y }];
+    let flipY = 1;
+    let totalCrossings = 0;
+    const MAX_TOTAL_CROSSINGS = 24;
+
+    for (let i = 1; i < rawPts.length; i++) {
+      const rdx = rawPts[i].x - rawPts[i - 1].x;
+      const rdy = rawPts[i].y - rawPts[i - 1].y;
+      let dx = rdx;
+      let dy = flipY * rdy;
+
+      let stepCrossings = 0;
+      while (stepCrossings < 8 && totalCrossings < MAX_TOTAL_CROSSINGS) {
+        const nx = cur.x + dx;
+        const ny = cur.y + dy;
+
+        let bestT = Infinity;
+        let hitSide = null;
+
+        if (dx < -EPS && nx < x0 - EPS) {
+          const t = (x0 - cur.x) / dx;
+          if (t >= -EPS && t <= 1 + EPS && t < bestT) {
+            bestT = Math.max(0, Math.min(1, t));
+            hitSide = 'left';
+          }
+        }
+        if (dx > EPS && nx > x1 + EPS) {
+          const t = (x1 - cur.x) / dx;
+          if (t >= -EPS && t <= 1 + EPS && t < bestT) {
+            bestT = Math.max(0, Math.min(1, t));
+            hitSide = 'right';
+          }
+        }
+        if (dy < -EPS && ny < y0 - EPS) {
+          const t = (y0 - cur.y) / dy;
+          if (t >= -EPS && t <= 1 + EPS && t < bestT) {
+            bestT = Math.max(0, Math.min(1, t));
+            hitSide = 'top';
+          }
+        }
+        if (dy > EPS && ny > y1 + EPS) {
+          const t = (y1 - cur.y) / dy;
+          if (t >= -EPS && t <= 1 + EPS && t < bestT) {
+            bestT = Math.max(0, Math.min(1, t));
+            hitSide = 'bottom';
+          }
+        }
+
+        if (!hitSide) {
+          const clamped = clampToSurfaceBox({ x: nx, y: ny });
+          if (dist(curSeg[curSeg.length - 1], clamped) > 1e-4) {
+            curSeg.push(clamped);
+          }
+          cur = clamped;
+          break;
+        }
+
+        const hitPt = clampToSurfaceBox({
+          x: hitSide === 'left' ? x0 : hitSide === 'right' ? x1 : cur.x + bestT * dx,
+          y: hitSide === 'top' ? y0 : hitSide === 'bottom' ? y1 : cur.y + bestT * dy,
+        });
+
+        if (dist(curSeg[curSeg.length - 1], hitPt) > 1e-4) {
+          curSeg.push(hitPt);
+        }
+        if (curSeg.length >= 2) {
+          segments.push(curSeg);
+        }
+        portals.push({ x: hitPt.x, y: hitPt.y, side: hitSide });
+
+        let remDx = (1 - bestT) * dx;
+        let remDy = (1 - bestT) * dy;
+        let rx = hitPt.x;
+        let ry = hitPt.y;
+        let oppSide = hitSide;
+
+        if (hitSide === 'left') {
+          rx = x1;
+          oppSide = 'right';
+          if (isKlein) {
+            ry = y0 + y1 - hitPt.y;
+            flipY = -flipY;
+            remDy = -remDy;
+          }
+        } else if (hitSide === 'right') {
+          rx = x0;
+          oppSide = 'left';
+          if (isKlein) {
+            ry = y0 + y1 - hitPt.y;
+            flipY = -flipY;
+            remDy = -remDy;
+          }
+        } else if (hitSide === 'top') {
+          ry = y1;
+          oppSide = 'bottom';
+        } else if (hitSide === 'bottom') {
+          ry = y0;
+          oppSide = 'top';
+        }
+
+        const reEntry = clampToSurfaceBox({ x: rx, y: ry });
+        portals.push({ x: reEntry.x, y: reEntry.y, side: oppSide });
+        curSeg = [{ x: reEntry.x, y: reEntry.y }];
+        cur = reEntry;
+        dx = remDx;
+        dy = remDy;
+        stepCrossings++;
+        totalCrossings++;
+      }
+    }
+
+    if (curSeg.length >= 2 || segments.length === 0) {
+      if (curSeg.length === 1) {
+        curSeg.push({ x: cur.x, y: cur.y });
+      }
+      segments.push(curSeg);
+    }
+
+    const lastSeg = segments[segments.length - 1];
+    const endTip = lastSeg[lastSeg.length - 1];
+    return { segments, portals, endTip };
+  }
+
   function pointAtFraction(pts, frac) {
     const total = polylineLength(pts);
     const target = total * frac;
@@ -185,17 +388,62 @@
       const seg = dist(pts[i - 1], pts[i]);
       if (acc + seg >= target && seg > 1e-9) {
         const t = (target - acc) / seg;
+        const dx = pts[i].x - pts[i - 1].x;
+        const dy = pts[i].y - pts[i - 1].y;
         return {
-          x: pts[i - 1].x + t * (pts[i].x - pts[i - 1].x),
-          y: pts[i - 1].y + t * (pts[i].y - pts[i - 1].y),
+          x: pts[i - 1].x + t * dx,
+          y: pts[i - 1].y + t * dy,
+          segArrayIdx: 0,
           segIndex: i - 1,
           t,
+          tangentAngle: Math.atan2(dy, dx),
         };
       }
       acc += seg;
     }
     const mid = Math.floor(pts.length / 2);
-    return { x: pts[mid].x, y: pts[mid].y, segIndex: Math.max(0, mid - 1), t: 0.5 };
+    const prev = pts[Math.max(0, mid - 1)];
+    const next = pts[Math.min(pts.length - 1, mid)];
+    return {
+      x: pts[mid].x,
+      y: pts[mid].y,
+      segArrayIdx: 0,
+      segIndex: Math.max(0, mid - 1),
+      t: 0.5,
+      tangentAngle: Math.atan2(next.y - prev.y, next.x - prev.x),
+    };
+  }
+
+  function pointAtFractionSegments(segments, frac) {
+    if (segments.length === 1) {
+      return pointAtFraction(segments[0], frac);
+    }
+    const total = segmentsTotalLength(segments);
+    const target = total * frac;
+    let acc = 0;
+    for (let s = 0; s < segments.length; s++) {
+      const pts = segments[s];
+      for (let i = 1; i < pts.length; i++) {
+        const seg = dist(pts[i - 1], pts[i]);
+        if (acc + seg >= target && seg > 1e-9) {
+          const t = (target - acc) / seg;
+          const dx = pts[i].x - pts[i - 1].x;
+          const dy = pts[i].y - pts[i - 1].y;
+          return {
+            x: pts[i - 1].x + t * dx,
+            y: pts[i - 1].y + t * dy,
+            segArrayIdx: s,
+            segIndex: i - 1,
+            t,
+            tangentAngle: Math.atan2(dy, dx),
+          };
+        }
+        acc += seg;
+      }
+    }
+    const loc = pointAtFraction(segments[0], 0.5);
+    loc.segArrayIdx = 0;
+    return loc;
   }
 
   function splitPolylineAt(pts, loc) {
@@ -221,13 +469,31 @@
     return { first, second, splitPt };
   }
 
+  function splitWrappedSegments(segments, loc) {
+    const sIdx = loc.segArrayIdx || 0;
+    const { first, second, splitPt } = splitPolylineAt(segments[sIdx], loc);
+    const firstSegments = segments
+      .slice(0, sIdx)
+      .map((seg) => seg.map((p) => ({ x: p.x, y: p.y })));
+    firstSegments.push(first);
+
+    const secondSegments = [second];
+    for (let s = sIdx + 1; s < segments.length; s++) {
+      secondSegments.push(segments[s].map((p) => ({ x: p.x, y: p.y })));
+    }
+    return { firstSegments, secondSegments, splitPt };
+  }
+
   function minDistPointToEdges(pt, edges) {
     let best = Infinity;
     for (let e = 0; e < edges.length; e++) {
-      const epts = edges[e].pts;
-      for (let i = 1; i < epts.length; i++) {
-        const d2 = pointToSegDist2(pt, epts[i - 1], epts[i]);
-        if (d2 < best) best = d2;
+      const segs = edgeSegments(edges[e]);
+      for (let s = 0; s < segs.length; s++) {
+        const epts = segs[s];
+        for (let i = 1; i < epts.length; i++) {
+          const d2 = pointToSegDist2(pt, epts[i - 1], epts[i]);
+          if (d2 < best) best = d2;
+        }
       }
     }
     return Math.sqrt(best);
@@ -242,24 +508,138 @@
     return Math.sqrt(best);
   }
 
-  function chooseNewSpotLocation(pts, spots, edges) {
-    const fracs = [0.5, 0.45, 0.55, 0.4, 0.6, 0.35, 0.65, 0.3, 0.7, 0.25, 0.75];
+  function distToSurfaceBoxBoundary(pt) {
+    return Math.min(
+      pt.x - SURFACE_BOX.x0,
+      SURFACE_BOX.x1 - pt.x,
+      pt.y - SURFACE_BOX.y0,
+      SURFACE_BOX.y1 - pt.y
+    );
+  }
+
+  function chooseNewSpotLocation(segments, spots, edges, surface) {
+    const fracs = [0.5, 0.45, 0.55, 0.4, 0.6, 0.35, 0.65, 0.3, 0.7, 0.25, 0.75, 0.2, 0.8];
     let bestLoc = null;
     let bestScore = -Infinity;
+    const isCurved = surface && surface !== 'plane';
+
     for (const f of fracs) {
-      const loc = pointAtFraction(pts, f);
+      const loc = pointAtFractionSegments(segments, f);
       const dSpot = minDistPointToSpots(loc, spots);
       const dEdge = minDistPointToEdges(loc, edges);
-      if (dSpot >= 24 && dEdge >= 11) {
+      const dBox = isCurved ? distToSurfaceBoxBoundary(loc) : 100;
+      if (dSpot >= 24 && dEdge >= 11 && dBox >= 18) {
         return loc;
       }
-      const score = Math.min(dSpot, dEdge * 2.2) - Math.abs(f - 0.5) * 12;
+      const score = Math.min(dSpot, dEdge * 2.2, dBox * 1.5) - Math.abs(f - 0.5) * 12;
       if (score > bestScore) {
         bestScore = score;
         bestLoc = loc;
       }
     }
-    return bestLoc || pointAtFraction(pts, 0.5);
+    return bestLoc || pointAtFractionSegments(segments, 0.5);
+  }
+
+  /**
+   * Checks whether a candidate Brussels crossbar stub (C -> tip) is clear of
+   * existing edges, existing spots, the new arc itself (away from C), and box boundary.
+   */
+  function isCrossbarStubClear(C, tip, newSegments, loc, spots, edges, surface) {
+    const isCurved = surface && surface !== 'plane';
+    if (isCurved && !isInsideSurfaceBox(tip, 6)) {
+      return false;
+    }
+
+    // Clearance from existing spots (skip closed arm joints)
+    for (let s = 0; s < spots.length; s++) {
+      const sp = spots[s];
+      if (sp.isArm && sp.degree >= spotMaxDegree(sp)) continue;
+      const req = sp.isHub ? BRUSSELS_HUB_CLEARANCE : BRUSSELS_ARM_CLEARANCE;
+      if (pointToSegDist(sp, C, tip) < req) return false;
+    }
+
+    // Clearance from existing edges
+    for (let e = 0; e < edges.length; e++) {
+      const segs = edgeSegments(edges[e]);
+      for (let si = 0; si < segs.length; si++) {
+        const epts = segs[si];
+        for (let j = 0; j < epts.length - 1; j++) {
+          if (segToSegDist(C, tip, epts[j], epts[j + 1]) < MIN_EDGE_CLEARANCE) {
+            return false;
+          }
+        }
+      }
+    }
+
+    // Clearance from the new arc itself (ignoring segments immediately adjacent to C)
+    const splitSIdx = loc.segArrayIdx || 0;
+    const splitSegIdx = loc.segIndex || 0;
+    for (let si = 0; si < newSegments.length; si++) {
+      const pts = newSegments[si];
+      for (let j = 0; j < pts.length - 1; j++) {
+        if (si === splitSIdx && Math.abs(j - splitSegIdx) <= 2) continue;
+        if (segToSegDist(C, tip, pts[j], pts[j + 1]) < MIN_EDGE_CLEARANCE) {
+          return false;
+        }
+      }
+    }
+
+    return true;
+  }
+
+  /**
+   * Picks the best split location & perpendicular crossbar arm length L in [18, 14, 10, 7, 5]
+   * for a Brussels Sprouts move.
+   */
+  function chooseCrossbarPlacement(segments, spots, edges, surface) {
+    const fracs = [0.5, 0.45, 0.55, 0.4, 0.6, 0.35, 0.65, 0.3, 0.7, 0.25, 0.75];
+    let best = null;
+    let bestScore = -Infinity;
+
+    for (const f of fracs) {
+      const loc = pointAtFractionSegments(segments, f);
+      const nx = -Math.sin(loc.tangentAngle);
+      const ny = Math.cos(loc.tangentAngle);
+      const C = { x: loc.x, y: loc.y };
+
+      for (const L of BRUSSELS_CROSSBAR_LENS) {
+        const tipL = { x: C.x + nx * L, y: C.y + ny * L };
+        const tipR = { x: C.x - nx * L, y: C.y - ny * L };
+        if (
+          isCrossbarStubClear(C, tipL, segments, loc, spots, edges, surface) &&
+          isCrossbarStubClear(C, tipR, segments, loc, spots, edges, surface)
+        ) {
+          if (L === BRUSSELS_CROSSBAR_LENS[0] && Math.abs(f - 0.5) <= 0.1) {
+            return { loc, armLen: L, tipL, tipR };
+          }
+          const score = L * 10 - Math.abs(f - 0.5) * 15;
+          if (score > bestScore) {
+            bestScore = score;
+            best = { loc, armLen: L, tipL, tipR };
+          }
+          break;
+        }
+      }
+    }
+
+    if (best) return best;
+
+    // Last-resort fallback with tiny arms so a geometrically valid move always commits
+    const loc = chooseNewSpotLocation(segments, spots, edges, surface);
+    const nx = -Math.sin(loc.tangentAngle);
+    const ny = Math.cos(loc.tangentAngle);
+    const L = 5;
+    const tipL = clampToSurfaceBoxIfCurved({ x: loc.x + nx * L, y: loc.y + ny * L }, surface);
+    const tipR = clampToSurfaceBoxIfCurved({ x: loc.x - nx * L, y: loc.y - ny * L }, surface);
+    return { loc, armLen: L, tipL, tipR };
+  }
+
+  function clampToSurfaceBoxIfCurved(pt, surface) {
+    if (!surface || surface === 'plane') return pt;
+    return {
+      x: Math.max(SURFACE_BOX.x0 + 4, Math.min(SURFACE_BOX.x1 - 4, pt.x)),
+      y: Math.max(SURFACE_BOX.y0 + 4, Math.min(SURFACE_BOX.y1 - 4, pt.y)),
+    };
   }
 
   // ---------- Move Validation ----------
@@ -268,14 +648,14 @@
     if (fromStart) {
       const p0 = pts[0];
       for (let i = 1; i < pts.length; i++) {
-        if (dist(p0, pts[i]) >= 5 || i === pts.length - 1) {
+        if (dist(p0, pts[i]) >= 4 || i === pts.length - 1) {
           return Math.atan2(pts[i].y - p0.y, pts[i].x - p0.x);
         }
       }
     } else {
       const p0 = pts[pts.length - 1];
       for (let i = pts.length - 2; i >= 0; i--) {
-        if (dist(p0, pts[i]) >= 5 || i === 0) {
+        if (dist(p0, pts[i]) >= 4 || i === 0) {
           return Math.atan2(pts[i].y - p0.y, pts[i].x - p0.x);
         }
       }
@@ -291,26 +671,32 @@
 
   /**
    * Validates a partial stroke (while drawing) or a complete move from spot uId to vId.
-   * Returns { valid, reason, hitPoint, pts, newSpotLoc }.
+   * Returns { valid, reason, hitPoint, pts, segments, portals, newSpotLoc, crossbar }.
    */
   function validateStroke(state, uId, vId, rawPts, isComplete) {
     const spots = state.spots;
     const edges = state.edges;
+    const isBrussels = state.variant === 'brussels';
+    const surface = state.surface || 'plane';
+    const isCurved = surface !== 'plane';
+
     const spotU = spots[uId];
-    if (!spotU || spotU.degree >= 3) {
+    if (!spotU || !isSpotLive(spotU)) {
       return { valid: false, reason: 'Start spot has no lives left', hitPoint: spotU || null };
     }
 
     let spotV = null;
     if (isComplete) {
       spotV = spots[vId];
-      if (!spotV || spotV.degree >= 3) {
+      if (!spotV || !isSpotLive(spotV)) {
         return { valid: false, reason: 'End spot has no lives left', hitPoint: spotV || null };
       }
-      if (uId === vId && spotU.degree > 1) {
+      if (uId === vId && spotLives(spotU) < 2) {
         return {
           valid: false,
-          reason: 'Self-loop requires at least 2 lives on that spot',
+          reason: isBrussels
+            ? 'Cannot loop an arm back to itself in Brussels Sprouts'
+            : 'Self-loop requires at least 2 lives on that spot',
           hitPoint: spotU,
         };
       }
@@ -320,115 +706,233 @@
       return { valid: false, reason: 'Curve too short', hitPoint: null };
     }
 
-    // Build clean polyline snapped to endpoints
-    let pts = rawPts.map((p) => ({ x: p.x, y: p.y }));
-    pts[0] = { x: spotU.x, y: spotU.y };
-    if (isComplete) {
-      pts[pts.length - 1] = { x: spotV.x, y: spotV.y };
-    }
-    pts = resamplePolyline(pts, RESAMPLE_STEP);
-    if (pts.length < 2) {
-      return { valid: false, reason: 'Curve too short', hitPoint: null };
+    // Prepare snapped & (if curved) clipped segments
+    let segments;
+    let portals = [];
+    if (!isCurved) {
+      let pts = rawPts.map((p) => ({ x: p.x, y: p.y }));
+      pts[0] = { x: spotU.x, y: spotU.y };
+      if (isComplete) {
+        pts[pts.length - 1] = { x: spotV.x, y: spotV.y };
+      }
+      pts = resamplePolyline(pts, RESAMPLE_STEP);
+      if (pts.length < 2) {
+        return { valid: false, reason: 'Curve too short', hitPoint: null };
+      }
+      segments = [pts];
+    } else {
+      const pre = rawPts.map((p) => ({ x: p.x, y: p.y }));
+      pre[0] = { x: spotU.x, y: spotU.y };
+      const clipped = clipWrappedPolyline(pre, surface);
+      if (!clipped.segments || clipped.segments.length === 0) {
+        return { valid: false, reason: 'Curve too short', hitPoint: null };
+      }
+      portals = clipped.portals;
+      segments = clipped.segments.map((seg) => seg.map((p) => ({ x: p.x, y: p.y })));
+      segments[0][0] = { x: spotU.x, y: spotU.y };
+      if (isComplete) {
+        const lastSeg = segments[segments.length - 1];
+        const tipDist = dist(lastSeg[lastSeg.length - 1], spotV);
+        if (segments.length === 1 || tipDist <= 42) {
+          lastSeg[lastSeg.length - 1] = { x: spotV.x, y: spotV.y };
+        } else {
+          return { valid: false, reason: 'Stroke did not reach target spot', hitPoint: spotV };
+        }
+      }
+      segments = segments
+        .map((seg) => resamplePolyline(seg, RESAMPLE_STEP))
+        .filter((seg) => seg.length >= 2);
+      if (segments.length === 0) {
+        return { valid: false, reason: 'Curve too short', hitPoint: null };
+      }
     }
 
-    const totalLen = polylineLength(pts);
+    const totalLen = segmentsTotalLength(segments);
     if (isComplete) {
       if (uId === vId) {
         if (totalLen < 52) {
           return { valid: false, reason: 'Loop is too small', hitPoint: spotU };
         }
-        let maxR = 0;
-        for (let i = 0; i < pts.length; i++) {
-          const r = dist(pts[i], spotU);
-          if (r > maxR) maxR = r;
+        if (segments.length === 1) {
+          let maxR = 0;
+          const pts0 = segments[0];
+          for (let i = 0; i < pts0.length; i++) {
+            const r = dist(pts0[i], spotU);
+            if (r > maxR) maxR = r;
+          }
+          if (maxR < 22) {
+            return { valid: false, reason: 'Loop is too tight', hitPoint: spotU };
+          }
         }
-        if (maxR < 22) {
-          return { valid: false, reason: 'Loop is too tight', hitPoint: spotU };
-        }
-      } else if (totalLen < 20) {
+      } else if (totalLen < (isBrussels ? 12 : 20)) {
         return { valid: false, reason: 'Line is too short', hitPoint: null };
       }
     }
 
-    const n = pts.length;
-    const segCount = n - 1;
+    const exitR = isBrussels ? BRUSSELS_EXIT_RADIUS : EXIT_RADIUS;
+    const numSub = segments.length;
 
-    // 1. Check exit from U and entry to V (must not revisit U or V, nor pass through any other spot)
+    // 1. Check exit from U (in segments[0]) and entry to V (in segments[numSub - 1])
+    const firstPts = segments[0];
     let firstExit = -1;
-    for (let i = 1; i < n; i++) {
-      if (dist(pts[i], spotU) >= EXIT_RADIUS) {
+    for (let i = 1; i < firstPts.length; i++) {
+      if (dist(firstPts[i], spotU) >= exitR) {
         firstExit = i;
         break;
       }
     }
 
-    let lastEntry = n - 1;
+    const lastPts = segments[numSub - 1];
+    let lastEntry = lastPts.length - 1;
     if (isComplete) {
       lastEntry = -1;
-      for (let i = n - 2; i >= 0; i--) {
-        if (dist(pts[i], spotV) >= EXIT_RADIUS) {
+      for (let i = lastPts.length - 2; i >= 0; i--) {
+        if (dist(lastPts[i], spotV) >= exitR) {
           lastEntry = i;
           break;
         }
       }
-      if (firstExit === -1 || lastEntry === -1 || firstExit > lastEntry) {
-        // Allow short straight segment between two close distinct spots if no obstacles
-        if (uId === vId || dist(spotU, spotV) > EXIT_RADIUS * 2.1) {
+      if (numSub === 1 && (firstExit === -1 || lastEntry === -1 || firstExit > lastEntry)) {
+        if (uId === vId || dist(spotU, spotV) > exitR * 2.1) {
           return { valid: false, reason: 'Curve must leave the spot cleanly', hitPoint: spotU };
         }
       }
     }
 
+    // Check clearance from all spots
     for (let s = 0; s < spots.length; s++) {
       const sp = spots[s];
-      for (let i = 0; i < segCount; i++) {
-        if (s === uId && (firstExit === -1 || i < firstExit)) continue;
-        if (isComplete && s === vId && (lastEntry === -1 || i >= lastEntry)) continue;
-        if (!isComplete && s === vId && i >= segCount - 2) continue;
-        const d = pointToSegDist(sp, pts[i], pts[i + 1]);
-        if (d < MIN_SPOT_CLEARANCE) {
-          return {
-            valid: false,
-            reason:
-              s === uId || s === vId
-                ? 'Cannot touch a spot twice with one line'
-                : 'Line cannot pass through another spot',
-            hitPoint: { x: sp.x, y: sp.y },
-          };
+      // Closed arm joints in Brussels Sprouts are smooth curve joints, not dots
+      if (isBrussels && sp.isArm && !isSpotLive(sp)) continue;
+
+      let reqClear = MIN_SPOT_CLEARANCE;
+      if (isBrussels) {
+        reqClear = sp.isHub ? BRUSSELS_HUB_CLEARANCE : BRUSSELS_ARM_CLEARANCE;
+      }
+
+      for (let si = 0; si < numSub; si++) {
+        const pts = segments[si];
+        const segCount = pts.length - 1;
+        for (let i = 0; i < segCount; i++) {
+          if (si === 0 && s === uId && (firstExit === -1 || i < firstExit)) continue;
+          if (isComplete && si === numSub - 1 && s === vId && (lastEntry === -1 || i >= lastEntry)) {
+            continue;
+          }
+          if (!isComplete && si === numSub - 1 && s === vId && i >= segCount - 2) continue;
+
+          // For a Brussels arm tip exiting/entering near its own parent hub, avoid false block on the very first/last segment
+          let localClear = reqClear;
+          if (isBrussels && sp.isHub) {
+            if (si === 0 && i <= 1 && spotU.armHubId === s) {
+              localClear = Math.min(localClear, Math.max(2.5, dist(spotU, sp) - 2.0));
+            }
+            if (isComplete && si === numSub - 1 && i >= segCount - 2 && spotV.armHubId === s) {
+              localClear = Math.min(localClear, Math.max(2.5, dist(spotV, sp) - 2.0));
+            }
+          }
+
+          const d = pointToSegDist(sp, pts[i], pts[i + 1]);
+          if (d < localClear) {
+            return {
+              valid: false,
+              reason:
+                s === uId || s === vId
+                  ? 'Cannot touch a spot twice with one line'
+                  : 'Line cannot pass through another spot',
+              hitPoint: { x: sp.x, y: sp.y },
+            };
+          }
         }
       }
     }
 
-    // 2. Check self-intersection
-    for (let i = 0; i < segCount; i++) {
-      for (let j = i + 2; j < segCount; j++) {
-        const isClosedEndpoints = isComplete && uId === vId && i === 0 && j === segCount - 1;
-        if (isClosedEndpoints) {
-          // Check departure angles of the self-loop don't collapse on top of each other
-          const a1 = departureAngle(pts, true);
-          const a2 = departureAngle(pts, false);
-          if (angleDiff(a1, a2) < 0.12) {
-            return { valid: false, reason: 'Self-loop overlaps itself at the spot', hitPoint: spotU };
+    // 2. Check self-intersection within and across sub-polylines
+    for (let si = 0; si < numSub; si++) {
+      const pts = segments[si];
+      const segCount = pts.length - 1;
+      for (let i = 0; i < segCount; i++) {
+        for (let j = i + 2; j < segCount; j++) {
+          const isClosedEndpoints =
+            isComplete && numSub === 1 && uId === vId && i === 0 && j === segCount - 1;
+          if (isClosedEndpoints) {
+            const a1 = departureAngle(pts, true);
+            const a2 = departureAngle(pts, false);
+            if (angleDiff(a1, a2) < 0.12) {
+              return { valid: false, reason: 'Self-loop overlaps itself at the spot', hitPoint: spotU };
+            }
+            continue;
           }
-          continue;
+          const hit = segmentsIntersect(pts[i], pts[i + 1], pts[j], pts[j + 1]);
+          if (hit) {
+            return { valid: false, reason: 'Line cannot cross itself', hitPoint: hit };
+          }
+          const nearLoopEnd =
+            isComplete && numSub === 1 && uId === vId && i <= 1 && j >= segCount - 2;
+          if (!nearLoopEnd && j >= i + 4) {
+            const d = segToSegDist(pts[i], pts[i + 1], pts[j], pts[j + 1]);
+            if (d < 3.0) {
+              return {
+                valid: false,
+                reason: 'Line cannot touch itself',
+                hitPoint: {
+                  x: (pts[i].x + pts[j].x) * 0.5,
+                  y: (pts[i].y + pts[j].y) * 0.5,
+                },
+              };
+            }
+          }
         }
-        const hit = segmentsIntersect(pts[i], pts[i + 1], pts[j], pts[j + 1]);
-        if (hit) {
-          return { valid: false, reason: 'Line cannot cross itself', hitPoint: hit };
-        }
-        // Clearance check for non-neighboring segments
-        const nearLoopEnd = isComplete && uId === vId && i <= 1 && j >= segCount - 2;
-        if (!nearLoopEnd && j >= i + 4) {
-          const d = segToSegDist(pts[i], pts[i + 1], pts[j], pts[j + 1]);
-          if (d < 3.0) {
-            return {
-              valid: false,
-              reason: 'Line cannot touch itself',
-              hitPoint: {
-                x: (pts[i].x + pts[j].x) * 0.5,
-                y: (pts[i].y + pts[j].y) * 0.5,
-              },
-            };
+      }
+    }
+
+    // Cross-sub-polyline self-intersections (for wrapped strokes on Torus/Klein)
+    for (let sa = 0; sa < numSub; sa++) {
+      const ptsA = segments[sa];
+      const countA = ptsA.length - 1;
+      for (let sb = sa + 1; sb < numSub; sb++) {
+        const ptsB = segments[sb];
+        const countB = ptsB.length - 1;
+        for (let i = 0; i < countA; i++) {
+          for (let j = 0; j < countB; j++) {
+            const isWrappedSelfLoopEndpoints =
+              isComplete &&
+              uId === vId &&
+              sa === 0 &&
+              sb === numSub - 1 &&
+              i === 0 &&
+              j === countB - 1;
+            if (isWrappedSelfLoopEndpoints) {
+              const a1 = departureAngle(ptsA, true);
+              const a2 = departureAngle(ptsB, false);
+              if (angleDiff(a1, a2) < 0.12) {
+                return { valid: false, reason: 'Self-loop overlaps itself at the spot', hitPoint: spotU };
+              }
+              continue;
+            }
+            const nearWrappedSelfLoop =
+              isComplete &&
+              uId === vId &&
+              sa === 0 &&
+              sb === numSub - 1 &&
+              i <= 1 &&
+              j >= countB - 2;
+            const hit = segmentsIntersect(ptsA[i], ptsA[i + 1], ptsB[j], ptsB[j + 1]);
+            if (hit) {
+              return { valid: false, reason: 'Line cannot cross itself', hitPoint: hit };
+            }
+            if (!nearWrappedSelfLoop) {
+              const d = segToSegDist(ptsA[i], ptsA[i + 1], ptsB[j], ptsB[j + 1]);
+              if (d < 3.0) {
+                return {
+                  valid: false,
+                  reason: 'Line cannot touch itself',
+                  hitPoint: {
+                    x: (ptsA[i].x + ptsB[j].x) * 0.5,
+                    y: (ptsA[i].y + ptsB[j].y) * 0.5,
+                  },
+                };
+              }
+            }
           }
         }
       }
@@ -437,75 +941,117 @@
     // 3. Check intersection & clearance with existing edges
     for (let e = 0; e < edges.length; e++) {
       const edge = edges[e];
-      const epts = edge.pts;
-      const eSegCount = epts.length - 1;
+      const eSegs = edgeSegments(edge);
+      const eNumSub = eSegs.length;
 
-      for (let i = 0; i < segCount; i++) {
-        const a = pts[i];
-        const b = pts[i + 1];
-        for (let j = 0; j < eSegCount; j++) {
-          const c = epts[j];
-          const d = epts[j + 1];
+      for (let si = 0; si < numSub; si++) {
+        const pts = segments[si];
+        const segCount = pts.length - 1;
 
-          // Check if these two segments legitimately share an endpoint at U or V
-          const shareStartU = i === 0 && ((j === 0 && edge.u === uId) || (j === eSegCount - 1 && edge.v === uId));
-          const shareEndV =
-            isComplete &&
-            i === segCount - 1 &&
-            ((j === 0 && edge.u === vId) || (j === eSegCount - 1 && edge.v === vId));
+        for (let esi = 0; esi < eNumSub; esi++) {
+          const epts = eSegs[esi];
+          const eSegCount = epts.length - 1;
 
-          if (shareStartU || shareEndV) {
-            // Check they don't overlap or leave at nearly identical angle
-            const sharedSpot = shareStartU ? spotU : spotV;
-            const otherNew = shareStartU ? b : a;
-            const otherOld = (j === 0 && ((shareStartU && edge.u === uId) || (shareEndV && edge.u === vId))) ? d : c;
-            const angNew = Math.atan2(otherNew.y - sharedSpot.y, otherNew.x - sharedSpot.x);
-            const angOld = Math.atan2(otherOld.y - sharedSpot.y, otherOld.x - sharedSpot.x);
-            if (angleDiff(angNew, angOld) < 0.09) {
-              return {
-                valid: false,
-                reason: 'Line overlaps an existing line',
-                hitPoint: {
-                  x: (otherNew.x + sharedSpot.x) * 0.5,
-                  y: (otherNew.y + sharedSpot.y) * 0.5,
-                },
-              };
-            }
-            continue;
-          }
+          for (let i = 0; i < segCount; i++) {
+            const a = pts[i];
+            const b = pts[i + 1];
 
-          // Also ignore tiny clearance right next to shared endpoint (segment 1 vs segment 0 at same spot)
-          const nearSharedU =
-            i <= 1 &&
-            ((j <= 1 && edge.u === uId) || (j >= eSegCount - 2 && edge.v === uId));
-          const nearSharedV =
-            isComplete &&
-            i >= segCount - 2 &&
-            ((j <= 1 && edge.u === vId) || (j >= eSegCount - 2 && edge.v === vId));
+            for (let j = 0; j < eSegCount; j++) {
+              const c = epts[j];
+              const d = epts[j + 1];
 
-          const hit = segmentsIntersect(a, b, c, d);
-          if (hit) {
-            return { valid: false, reason: 'Line cannot cross an existing line', hitPoint: hit };
-          }
-          if (!nearSharedU && !nearSharedV) {
-            const sd = segToSegDist(a, b, c, d);
-            if (sd < MIN_EDGE_CLEARANCE) {
-              return {
-                valid: false,
-                reason: 'Line cannot touch an existing line',
-                hitPoint: {
-                  x: (a.x + b.x + c.x + d.x) * 0.25,
-                  y: (a.y + b.y + c.y + d.y) * 0.25,
-                },
-              };
+              const shareStartU =
+                si === 0 &&
+                i === 0 &&
+                ((esi === 0 && j === 0 && edge.u === uId) ||
+                  (esi === eNumSub - 1 && j === eSegCount - 1 && edge.v === uId));
+
+              const shareEndV =
+                isComplete &&
+                si === numSub - 1 &&
+                i === segCount - 1 &&
+                ((esi === 0 && j === 0 && edge.u === vId) ||
+                  (esi === eNumSub - 1 && j === eSegCount - 1 && edge.v === vId));
+
+              if (shareStartU || shareEndV) {
+                const sharedSpot = shareStartU ? spotU : spotV;
+                const otherNew = shareStartU ? b : a;
+                const isOldFromU =
+                  esi === 0 &&
+                  j === 0 &&
+                  ((shareStartU && edge.u === uId) || (shareEndV && edge.u === vId));
+                const otherOld = isOldFromU ? d : c;
+                const angNew = Math.atan2(otherNew.y - sharedSpot.y, otherNew.x - sharedSpot.x);
+                const angOld = Math.atan2(otherOld.y - sharedSpot.y, otherOld.x - sharedSpot.x);
+                if (angleDiff(angNew, angOld) < 0.09) {
+                  return {
+                    valid: false,
+                    reason: 'Line overlaps an existing line',
+                    hitPoint: {
+                      x: (otherNew.x + sharedSpot.x) * 0.5,
+                      y: (otherNew.y + sharedSpot.y) * 0.5,
+                    },
+                  };
+                }
+                continue;
+              }
+
+              const nearSharedU =
+                si === 0 &&
+                i <= 1 &&
+                ((esi === 0 && j <= 1 && edge.u === uId) ||
+                  (esi === eNumSub - 1 && j >= eSegCount - 2 && edge.v === uId));
+              const nearSharedV =
+                isComplete &&
+                si === numSub - 1 &&
+                i >= segCount - 2 &&
+                ((esi === 0 && j <= 1 && edge.u === vId) ||
+                  (esi === eNumSub - 1 && j >= eSegCount - 2 && edge.v === vId));
+
+              const hit = segmentsIntersect(a, b, c, d);
+              if (hit) {
+                return { valid: false, reason: 'Line cannot cross an existing line', hitPoint: hit };
+              }
+              if (!nearSharedU && !nearSharedV) {
+                const sd = segToSegDist(a, b, c, d);
+                if (sd < MIN_EDGE_CLEARANCE) {
+                  return {
+                    valid: false,
+                    reason: 'Line cannot touch an existing line',
+                    hitPoint: {
+                      x: (a.x + b.x + c.x + d.x) * 0.25,
+                      y: (a.y + b.y + c.y + d.y) * 0.25,
+                    },
+                  };
+                }
+              }
             }
           }
         }
       }
     }
 
-    const newSpotLoc = isComplete ? chooseNewSpotLocation(pts, spots, edges) : null;
-    return { valid: true, reason: null, hitPoint: null, pts, newSpotLoc };
+    let newSpotLoc = null;
+    let crossbar = null;
+    if (isComplete) {
+      if (isBrussels) {
+        crossbar = chooseCrossbarPlacement(segments, spots, edges, surface);
+        newSpotLoc = crossbar.loc;
+      } else {
+        newSpotLoc = chooseNewSpotLocation(segments, spots, edges, surface);
+      }
+    }
+
+    return {
+      valid: true,
+      reason: null,
+      hitPoint: null,
+      pts: segments[0],
+      segments,
+      portals,
+      newSpotLoc,
+      crossbar,
+    };
   }
 
   // ---------- Exact Planar Face Extraction ----------
@@ -524,7 +1070,7 @@
   function pointInPolygon(pt, poly) {
     let inside = false;
     const px = pt.x;
-    const py = pt.y + 1e-5; // slight nudge avoids horizontal ray hitting exact vertex
+    const py = pt.y + 1e-5;
     const n = poly.length;
     for (let i = 0, j = n - 1; i < n; j = i++) {
       const xi = poly[i].x;
@@ -539,18 +1085,13 @@
 
   /**
    * Computes exact planar faces of the current game state using half-edge cyclic ordering
-   * and polygon nesting.
-   *
-   * Returns:
-   *   faces: [{ id, isOuter, boundaryPoly, area, spots: Set<spotId>, liveSpots: [spotId] }]
-   *   spotFaces: Map/Array spotId -> [faceId, ...]
+   * and polygon nesting. Works for both Sprouts (any k) and Brussels Sprouts on Plane.
    */
   function computePlanarFaces(state) {
     const spots = state.spots;
     const edges = state.edges;
     const numSpots = spots.length;
 
-    // Build half-edges: 2*e is u->v, 2*e+1 is v->u
     const halfEdges = [];
     const outgoing = Array.from({ length: numSpots }, () => []);
 
@@ -579,7 +1120,6 @@
       outgoing[edge.v].push(he1.id);
     }
 
-    // Sort outgoing half-edges around each vertex by angle (increasing = CW in Y-down canvas)
     const nextHE = new Int32Array(halfEdges.length);
     for (let v = 0; v < numSpots; v++) {
       const list = outgoing[v];
@@ -587,14 +1127,11 @@
       const deg = list.length;
       for (let i = 0; i < deg; i++) {
         const heId = list[i];
-        // Arriving along twin(heId), next half-edge keeping interior face on our right (Y-down CW)
-        // is the previous outgoing half-edge in sorted angle order.
         const prevOut = list[(i - 1 + deg) % deg];
         nextHE[halfEdges[heId].twin] = prevOut;
       }
     }
 
-    // Trace all half-edge cycles
     const visited = new Uint8Array(halfEdges.length);
     const boundedFaces = [];
     const holeCycles = [];
@@ -609,7 +1146,6 @@
         cur = nextHE[cur];
       }
 
-      // Build cycle polygon and collect incident vertices
       const poly = [];
       const cycleSpots = new Set();
       for (const hid of cycleHEs) {
@@ -643,7 +1179,6 @@
       }
     }
 
-    // Create final faces array: face 0 is the unbounded outer face
     const outerFace = {
       id: 0,
       isOuter: true,
@@ -652,7 +1187,6 @@
       spots: new Set(),
     };
 
-    // Sort bounded faces by ascending area so smallest enclosing face is found first
     boundedFaces.sort((a, b) => a.area - b.area);
     const faces = [outerFace];
     for (let i = 0; i < boundedFaces.length; i++) {
@@ -663,7 +1197,6 @@
     function findEnclosingFace(pt, excludeSpots) {
       for (let i = 1; i < faces.length; i++) {
         const f = faces[i];
-        // A component's outer cycle cannot be strictly inside a face of the SAME component
         if (excludeSpots) {
           let shares = false;
           for (const s of excludeSpots) {
@@ -681,7 +1214,6 @@
       return outerFace;
     }
 
-    // Assign each hole cycle (outer boundary of a connected component) to its enclosing face
     for (const hole of holeCycles) {
       const parent = findEnclosingFace(hole.samplePt, hole.spots);
       for (const s of hole.spots) {
@@ -689,20 +1221,19 @@
       }
     }
 
-    // Assign each isolated spot (degree 0) to its enclosing face
+    // Assign each truly isolated spot (no incident edges) to its enclosing face
     for (let s = 0; s < numSpots; s++) {
-      if (spots[s].degree === 0) {
+      if (outgoing[s].length === 0) {
         const parent = findEnclosingFace(spots[s], null);
         parent.spots.add(s);
       }
     }
 
-    // Compute liveSpots per face and spotFaces map
     const spotFaces = Array.from({ length: numSpots }, () => []);
     for (const f of faces) {
       f.liveSpots = [];
       for (const s of f.spots) {
-        if (spots[s].degree < 3) {
+        if (isSpotLive(spots[s])) {
           f.liveSpots.push(s);
           spotFaces[s].push(f.id);
         }
@@ -712,21 +1243,240 @@
     return { faces, spotFaces };
   }
 
+  // ---------- Curved Surface Connectivity (Torus & Klein Bottle) ----------
+
+  function runSurfaceGridConnectivity(state, GW, GH) {
+    const spots = state.spots;
+    const edges = state.edges;
+    const surface = state.surface || 'torus';
+    const isKlein = surface === 'klein';
+    const isBrussels = state.variant === 'brussels';
+
+    const { x0, y0, w, h } = SURFACE_BOX;
+    const cellW = w / GW;
+    const cellH = h / GH;
+    const cellSize = Math.max(cellW, cellH);
+
+    const blocked = new Uint8Array(GW * GH);
+
+    function toGX(x) {
+      return Math.max(0, Math.min(GW - 1, Math.floor((x - x0) / cellW)));
+    }
+    function toGY(y) {
+      return Math.max(0, Math.min(GH - 1, Math.floor((y - y0) / cellH)));
+    }
+    function toWorld(gx, gy) {
+      return { x: x0 + (gx + 0.5) * cellW, y: y0 + (gy + 0.5) * cellH };
+    }
+
+    // Rasterize all edge segments tightly so narrow valid corridors stay open
+    const edgeRad = Math.max(2.5, cellSize * 0.36);
+    for (let e = 0; e < edges.length; e++) {
+      const segs = edgeSegments(edges[e]);
+      for (let si = 0; si < segs.length; si++) {
+        const pts = segs[si];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i];
+          const b = pts[i + 1];
+          const segLen = dist(a, b);
+          const steps = Math.max(1, Math.ceil(segLen / (cellSize * 0.35)));
+          for (let k = 0; k <= steps; k++) {
+            const t = k / steps;
+            const px = a.x + t * (b.x - a.x);
+            const py = a.y + t * (b.y - a.y);
+            const gx = toGX(px);
+            const gy = toGY(py);
+            blocked[gy * GW + gx] = 1;
+            if (edgeRad > cellSize * 0.5) {
+              const wp = toWorld(gx, gy);
+              if (dist(wp, { x: px, y: py }) <= edgeRad) blocked[gy * GW + gx] = 1;
+            }
+          }
+        }
+      }
+    }
+
+    // Rasterize dead spots / hubs as obstacles (skip closed Brussels arm joints)
+    for (let s = 0; s < spots.length; s++) {
+      const sp = spots[s];
+      if (isBrussels && sp.isArm && !isSpotLive(sp)) continue;
+      if (!isSpotLive(sp)) {
+        const gx = toGX(sp.x);
+        const gy = toGY(sp.y);
+        blocked[gy * GW + gx] = 1;
+      }
+    }
+
+    // Flood-fill connected components with periodic (Torus) or twisted (Klein) boundaries
+    const comp = new Int32Array(GW * GH);
+    comp.fill(-1);
+    const queue = new Int32Array(GW * GH);
+    const compSizes = [];
+    let numComps = 0;
+
+    function neighborCell(gx, gy, dx, dy) {
+      let nx = gx + dx;
+      let ny = gy + dy;
+      if (nx < 0) {
+        nx = GW - 1;
+        if (isKlein) ny = GH - 1 - ny;
+      } else if (nx >= GW) {
+        nx = 0;
+        if (isKlein) ny = GH - 1 - ny;
+      }
+      if (ny < 0) {
+        ny = GH - 1;
+      } else if (ny >= GH) {
+        ny = 0;
+      }
+      return ny * GW + nx;
+    }
+
+    for (let idx = 0; idx < GW * GH; idx++) {
+      if (blocked[idx] || comp[idx] !== -1) continue;
+      const cid = numComps++;
+      let qHead = 0;
+      let qTail = 0;
+      comp[idx] = cid;
+      queue[qTail++] = idx;
+      let count = 0;
+      while (qHead < qTail) {
+        const cur = queue[qHead++];
+        count++;
+        const gx = cur % GW;
+        const gy = (cur - gx) / GW;
+        const n1 = neighborCell(gx, gy, -1, 0);
+        if (!blocked[n1] && comp[n1] === -1) { comp[n1] = cid; queue[qTail++] = n1; }
+        const n2 = neighborCell(gx, gy, 1, 0);
+        if (!blocked[n2] && comp[n2] === -1) { comp[n2] = cid; queue[qTail++] = n2; }
+        const n3 = neighborCell(gx, gy, 0, -1);
+        if (!blocked[n3] && comp[n3] === -1) { comp[n3] = cid; queue[qTail++] = n3; }
+        const n4 = neighborCell(gx, gy, 0, 1);
+        if (!blocked[n4] && comp[n4] === -1) { comp[n4] = cid; queue[qTail++] = n4; }
+      }
+      compSizes.push(count);
+    }
+
+    // Check which components each live spot can reach via unobstructed short exit rays
+    function rayClear(sp, target, spotId) {
+      for (let e = 0; e < edges.length; e++) {
+        const edge = edges[e];
+        const eSegs = edgeSegments(edge);
+        for (let esi = 0; esi < eSegs.length; esi++) {
+          const epts = eSegs[esi];
+          const eSegCount = epts.length - 1;
+          for (let j = 0; j < eSegCount; j++) {
+            const share =
+              (esi === 0 && j === 0 && edge.u === spotId) ||
+              (esi === eSegs.length - 1 && j === eSegCount - 1 && edge.v === spotId);
+            if (share) continue;
+            if (segmentsIntersect(sp, target, epts[j], epts[j + 1])) return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    const faces = Array.from({ length: numComps }, (_, id) => ({
+      id,
+      isOuter: false,
+      boundaryPoly: null,
+      area: compSizes[id] * cellW * cellH,
+      spots: new Set(),
+      liveSpots: [],
+    }));
+    const spotFaces = Array.from({ length: spots.length }, () => []);
+
+    const probeRadii = [cellSize * 0.85, cellSize * 1.4, cellSize * 2.0];
+    for (let s = 0; s < spots.length; s++) {
+      const sp = spots[s];
+      if (!isSpotLive(sp)) continue;
+      const touched = new Set();
+
+      const cIdx = toGY(sp.y) * GW + toGX(sp.x);
+      if (comp[cIdx] !== -1) touched.add(comp[cIdx]);
+
+      for (const rad of probeRadii) {
+        for (let k = 0; k < 24; k++) {
+          const ang = (2 * Math.PI * k) / 24;
+          const pt = { x: sp.x + rad * Math.cos(ang), y: sp.y + rad * Math.sin(ang) };
+          if (!isInsideSurfaceBox(pt, 1)) continue;
+          const gx = toGX(pt.x);
+          const gy = toGY(pt.y);
+          const cid = comp[gy * GW + gx];
+          if (cid === -1 || touched.has(cid)) continue;
+          const wp = toWorld(gx, gy);
+          if (rayClear(sp, wp, s)) {
+            touched.add(cid);
+          }
+        }
+      }
+
+      for (const cid of touched) {
+        faces[cid].spots.add(s);
+        faces[cid].liveSpots.push(s);
+        spotFaces[s].push(cid);
+      }
+    }
+
+    // Build legal move list from shared components
+    const seen = new Set();
+    const moves = [];
+    for (const f of faces) {
+      const live = f.liveSpots;
+      for (let i = 0; i < live.length; i++) {
+        const u = live[i];
+        if (spotLives(spots[u]) >= 2) {
+          const key = `${u},${u},${f.id}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            moves.push({ u, v: u, faceId: f.id });
+          }
+        }
+      }
+      for (let i = 0; i < live.length; i++) {
+        for (let j = i + 1; j < live.length; j++) {
+          const a = Math.min(live[i], live[j]);
+          const b = Math.max(live[i], live[j]);
+          const key = `${a},${b},${f.id}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            moves.push({ u: a, v: b, faceId: f.id });
+          }
+        }
+      }
+    }
+
+    return { moves, topo: { faces, spotFaces } };
+  }
+
+  function computeSurfaceLegalMoves(state) {
+    const res = runSurfaceGridConnectivity(state, 48, 38);
+    if (res.moves.length === 0 && getTotalLives(state) >= 2) {
+      // Finer fallback grid to avoid false termination in tight corridors
+      return runSurfaceGridConnectivity(state, 76, 62);
+    }
+    return res;
+  }
+
   /**
    * Lists all topologically legal move pairs (u, v, faceId) where u <= v.
-   * Exact by the Jordan Curve Theorem.
    */
   function getLegalMovePairs(state) {
+    if (state.surface && state.surface !== 'plane') {
+      return computeSurfaceLegalMoves(state);
+    }
+
     const topo = computePlanarFaces(state);
     const seen = new Set();
     const moves = [];
 
     for (const f of topo.faces) {
       const live = f.liveSpots;
-      // Self-loops for any spot with degree <= 1
+      // Self-loops for any spot with at least 2 lives left
       for (let i = 0; i < live.length; i++) {
         const u = live[i];
-        if (state.spots[u].degree <= 1) {
+        if (spotLives(state.spots[u]) >= 2) {
           const key = `${u},${u},${f.id}`;
           if (!seen.has(key)) {
             seen.add(key);
@@ -753,38 +1503,110 @@
 
   // ---------- Game State Management ----------
 
-  function createInitialState(numSpots, options) {
-    const opts = options || {};
-    const spots = [];
+  function computeInitialCenters(numSpots) {
+    const centers = [];
     const cx = WORLD_W * 0.5;
     const cy = WORLD_H * 0.5;
 
     if (numSpots === 1) {
-      spots.push({ id: 0, x: cx, y: cy, degree: 0, createdAtMove: 0 });
+      centers.push({ x: cx, y: cy });
     } else if (numSpots === 2) {
-      spots.push({ id: 0, x: cx - 135, y: cy, degree: 0, createdAtMove: 0 });
-      spots.push({ id: 1, x: cx + 135, y: cy, degree: 0, createdAtMove: 0 });
+      centers.push({ x: cx - 135, y: cy });
+      centers.push({ x: cx + 135, y: cy });
     } else {
       const rx = numSpots <= 4 ? 155 : 185;
       const ry = numSpots <= 4 ? 135 : 155;
       const startAngle = -Math.PI / 2;
       for (let i = 0; i < numSpots; i++) {
         const a = startAngle + (2 * Math.PI * i) / numSpots;
-        spots.push({
-          id: i,
+        centers.push({
           x: cx + rx * Math.cos(a),
           y: cy + ry * Math.sin(a),
+        });
+      }
+    }
+    return centers;
+  }
+
+  function createInitialState(numSpots, options) {
+    const opts = options || {};
+    const variant = opts.variant === 'brussels' ? 'brussels' : 'sprouts';
+    const lifeK = opts.lifeK === 2 || opts.lifeK === 4 ? opts.lifeK : 3;
+    const surface = opts.surface === 'torus' || opts.surface === 'klein' ? opts.surface : 'plane';
+
+    const centers = computeInitialCenters(numSpots);
+    const spots = [];
+    const edges = [];
+
+    if (variant === 'brussels') {
+      const armAngles = [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5];
+      for (let i = 0; i < centers.length; i++) {
+        const c = centers[i];
+        const hubId = spots.length;
+        spots.push({
+          id: hubId,
+          x: c.x,
+          y: c.y,
+          degree: 4,
+          maxDegree: 4,
+          createdAtMove: 0,
+          isHub: true,
+        });
+        for (let a = 0; a < 4; a++) {
+          const ang = armAngles[a];
+          const ax = c.x + BRUSSELS_STUB_LEN * Math.cos(ang);
+          const ay = c.y + BRUSSELS_STUB_LEN * Math.sin(ang);
+          const armId = spots.length;
+          spots.push({
+            id: armId,
+            x: ax,
+            y: ay,
+            degree: 0,
+            maxDegree: 1,
+            createdAtMove: 0,
+            isArm: true,
+            armHubId: hubId,
+          });
+          const pts = resamplePolyline(
+            [
+              { x: c.x, y: c.y },
+              { x: ax, y: ay },
+            ],
+            RESAMPLE_STEP
+          );
+          edges.push({
+            id: edges.length,
+            u: hubId,
+            v: armId,
+            pts,
+            segments: [pts],
+            player: 0,
+            moveIndex: 0,
+            isStub: true,
+          });
+        }
+      }
+    } else {
+      for (let i = 0; i < centers.length; i++) {
+        spots.push({
+          id: i,
+          x: centers[i].x,
+          y: centers[i].y,
           degree: 0,
+          maxDegree: lifeK,
           createdAtMove: 0,
         });
       }
     }
 
     return {
+      variant,
+      lifeK,
+      surface,
       initialSpots: numSpots,
       spots,
-      edges: [],
-      currentPlayer: 1, // 1 or 2
+      edges,
+      currentPlayer: 1,
       moveCount: 0,
       misere: !!opts.misere,
       gameOver: false,
@@ -795,11 +1617,17 @@
 
   function cloneState(state) {
     return {
+      variant: state.variant || 'sprouts',
+      lifeK: state.lifeK || 3,
+      surface: state.surface || 'plane',
       initialSpots: state.initialSpots,
       spots: state.spots.map((s) => ({ ...s })),
       edges: state.edges.map((e) => ({
         ...e,
         pts: e.pts.map((p) => ({ x: p.x, y: p.y })),
+        segments: e.segments
+          ? e.segments.map((seg) => seg.map((p) => ({ x: p.x, y: p.y })))
+          : undefined,
       })),
       currentPlayer: state.currentPlayer,
       moveCount: state.moveCount,
@@ -813,75 +1641,168 @@
   function getTotalLives(state) {
     let lives = 0;
     for (let i = 0; i < state.spots.length; i++) {
-      lives += Math.max(0, 3 - state.spots[i].degree);
+      lives += spotLives(state.spots[i]);
     }
     return lives;
   }
 
   /**
    * Applies a validated move (from uId to vId along rawPts).
-   * Returns { ok, state, newSpot, newEdges, reason, hitPoint }.
+   * Returns { ok, state, newSpot, newEdges, fullPts, fullSegments, reason, hitPoint }.
    */
   function applyMove(state, uId, vId, rawPts) {
     if (state.gameOver) {
       return { ok: false, reason: 'Game is already over' };
     }
 
-    // Try lightly smoothed polyline first; fall back to unsmoothed if smoothing caused a violation
     let res = validateStroke(state, uId, vId, rawPts, true);
     if (!res.valid) {
       return { ok: false, reason: res.reason, hitPoint: res.hitPoint };
     }
 
-    const smoothed = smoothPolyline(res.pts, 2);
-    const smoothRes = validateStroke(state, uId, vId, smoothed, true);
-    if (smoothRes.valid) {
-      res = smoothRes;
+    // Lightly smooth planar curves (keep wrapped curved-surface strokes exact so portals don't shift)
+    if (!state.surface || state.surface === 'plane') {
+      const smoothed = smoothPolyline(res.pts, 2);
+      const smoothRes = validateStroke(state, uId, vId, smoothed, true);
+      if (smoothRes.valid) {
+        res = smoothRes;
+      }
     }
 
     const next = cloneState(state);
-    const { first, second, splitPt } = splitPolylineAt(res.pts, res.newSpotLoc);
-    const newSpotId = next.spots.length;
+    const isBrussels = next.variant === 'brussels';
+    const isCurved = next.surface && next.surface !== 'plane';
     const moveIndex = next.moveCount + 1;
     const player = next.currentPlayer;
 
-    const newSpot = {
-      id: newSpotId,
-      x: splitPt.x,
-      y: splitPt.y,
-      degree: 2,
-      createdAtMove: moveIndex,
-    };
-    next.spots.push(newSpot);
-    next.spots[uId].degree += 1;
-    next.spots[vId].degree += 1;
+    const { firstSegments, secondSegments, splitPt } = splitWrappedSegments(
+      res.segments,
+      res.newSpotLoc
+    );
 
-    const edge1 = {
-      id: next.edges.length,
-      u: uId,
-      v: newSpotId,
-      pts: first,
-      player,
-      moveIndex,
-    };
-    const edge2 = {
-      id: next.edges.length + 1,
-      u: newSpotId,
-      v: vId,
-      pts: second,
-      player,
-      moveIndex,
-    };
-    next.edges.push(edge1, edge2);
+    const newSpotId = next.spots.length;
+    let newSpot;
+    const addedEdges = [];
+
+    if (isBrussels) {
+      // Crossbar hub C (dead, degree 4 / maxDegree 4)
+      newSpot = {
+        id: newSpotId,
+        x: splitPt.x,
+        y: splitPt.y,
+        degree: 4,
+        maxDegree: 4,
+        createdAtMove: moveIndex,
+        isHub: true,
+      };
+      next.spots.push(newSpot);
+      next.spots[uId].degree += 1;
+      next.spots[vId].degree += 1;
+
+      const edge1 = {
+        id: next.edges.length,
+        u: uId,
+        v: newSpotId,
+        pts: firstSegments[0],
+        segments: isCurved ? firstSegments : undefined,
+        player,
+        moveIndex,
+      };
+      const edge2 = {
+        id: next.edges.length + 1,
+        u: newSpotId,
+        v: vId,
+        pts: secondSegments[0],
+        segments: isCurved ? secondSegments : undefined,
+        player,
+        moveIndex,
+      };
+      next.edges.push(edge1, edge2);
+      addedEdges.push(edge1, edge2);
+
+      // Add 2 perpendicular crossbar arms aL, aR
+      const cb = res.crossbar;
+      const tips = [cb.tipL, cb.tipR];
+      for (let t = 0; t < 2; t++) {
+        const tip = tips[t];
+        const armId = next.spots.length;
+        next.spots.push({
+          id: armId,
+          x: tip.x,
+          y: tip.y,
+          degree: 0,
+          maxDegree: 1,
+          createdAtMove: moveIndex,
+          isArm: true,
+          armHubId: newSpotId,
+        });
+        const armPts = resamplePolyline(
+          [
+            { x: splitPt.x, y: splitPt.y },
+            { x: tip.x, y: tip.y },
+          ],
+          RESAMPLE_STEP
+        );
+        const armEdge = {
+          id: next.edges.length,
+          u: newSpotId,
+          v: armId,
+          pts: armPts,
+          segments: isCurved ? [armPts] : undefined,
+          player,
+          moveIndex,
+          isCrossbar: true,
+        };
+        next.edges.push(armEdge);
+        addedEdges.push(armEdge);
+      }
+    } else {
+      // Standard k-Sprouts:
+      // k=2 -> maxDegree=2, degree=2 (0 lives left)
+      // k=3 -> maxDegree=3, degree=2 (1 life left)
+      // k=4 -> maxDegree=3, degree=2 (1 life left, exact (4,1)-Sprouts)
+      const newMaxDeg = next.lifeK === 2 ? 2 : 3;
+      newSpot = {
+        id: newSpotId,
+        x: splitPt.x,
+        y: splitPt.y,
+        degree: 2,
+        maxDegree: newMaxDeg,
+        createdAtMove: moveIndex,
+      };
+      next.spots.push(newSpot);
+      next.spots[uId].degree += 1;
+      next.spots[vId].degree += 1;
+
+      const edge1 = {
+        id: next.edges.length,
+        u: uId,
+        v: newSpotId,
+        pts: firstSegments[0],
+        segments: isCurved ? firstSegments : undefined,
+        player,
+        moveIndex,
+      };
+      const edge2 = {
+        id: next.edges.length + 1,
+        u: newSpotId,
+        v: vId,
+        pts: secondSegments[0],
+        segments: isCurved ? secondSegments : undefined,
+        player,
+        moveIndex,
+      };
+      next.edges.push(edge1, edge2);
+      addedEdges.push(edge1, edge2);
+    }
+
     next.moveCount = moveIndex;
 
     const { moves } = getLegalMovePairs(next);
     if (moves.length === 0) {
       next.gameOver = true;
-      // Normal play: player who made the last move wins.
-      // Misere play: player who made the last move loses.
       next.winner = next.misere ? (player === 1 ? 2 : 1) : player;
-      next.survivors = next.spots.filter((s) => s.degree < 3).map((s) => s.id);
+      next.survivors = next.spots.filter((s) => isSpotLive(s)).map((s) => s.id);
     } else {
       next.currentPlayer = player === 1 ? 2 : 1;
     }
@@ -890,28 +1811,40 @@
       ok: true,
       state: next,
       newSpot,
-      newEdges: [edge1, edge2],
+      newEdges: addedEdges,
       fullPts: res.pts,
+      fullSegments: res.segments,
     };
   }
 
   global.SproutsEngine = {
     WORLD_W,
     WORLD_H,
+    SURFACE_BOX,
     SPOT_RADIUS,
     MIN_SPOT_CLEARANCE,
     MIN_EDGE_CLEARANCE,
+    BRUSSELS_STUB_LEN,
+    spotMaxDegree,
+    spotLives,
+    isSpotLive,
+    edgeSegments,
     dist,
     dist2,
     pointToSegDist,
     segmentsIntersect,
     segToSegDist,
     polylineLength,
+    segmentsTotalLength,
     resamplePolyline,
     smoothPolyline,
+    isInsideSurfaceBox,
+    clipWrappedPolyline,
+    splitWrappedSegments,
     pointInPolygon,
     validateStroke,
     computePlanarFaces,
+    computeSurfaceLegalMoves,
     getLegalMovePairs,
     createInitialState,
     cloneState,

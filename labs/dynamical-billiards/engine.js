@@ -16,6 +16,189 @@ export const EPS_T = 1e-9;
 export const EPS_DOT = 1e-12;
 export const TWO_PI = Math.PI * 2;
 
+/**
+ * Exact O(3) no-slip (rough / spinning) wall reflection law (Cox–Feres / Paper 3).
+ * In local wall frame (n = inward unit normal, t = (-ny, nx)):
+ *   v_n' = -v_n
+ *   v_t' = ((1 - gamma)/(1 + gamma)) v_t + (2 gamma / (1 + gamma)) omega
+ *   omega' = (2 / (1 + gamma)) v_t - ((1 - gamma)/(1 + gamma)) omega
+ * Strictly conserves E = v_n^2 + v_t^2 + gamma * omega^2 and satisfies R^2 = I.
+ */
+export function applyNoSlipReflection(vx, vy, omega, nx, ny, gamma = 0.5) {
+  const tx = -ny;
+  const ty = nx;
+  const vn = vx * nx + vy * ny;
+  const vt = vx * tx + vy * ty;
+  const inv = 1 / (1 + gamma);
+  const c = (1 - gamma) * inv;
+  const vnNew = -vn;
+  const vtNew = c * vt + (2 * gamma * inv) * omega;
+  const omegaNew = (2 * inv) * vt - c * omega;
+  return {
+    vx: vnNew * nx + vtNew * tx,
+    vy: vnNew * ny + vtNew * ty,
+    omega: omegaNew,
+  };
+}
+
+/**
+ * Evaluate supercap implicit function F(x, y) = |(x-cx)/a|^px + |(y-cy)/b|^py - 1
+ * and its analytic gradient (dF/dx, dF/dy).
+ */
+export function evalSupercap(el, x, y) {
+  const dx = x - el.cx;
+  const dy = y - (el.cy ?? 0);
+  const ax = Math.abs(dx) / el.a;
+  const ay = Math.abs(dy) / el.b;
+  const px = el.px;
+  const py = el.py;
+  const F = Math.pow(ax, px) + Math.pow(ay, py) - 1;
+  const gx = ax > 0 ? (px / el.a) * Math.sign(dx) * Math.pow(ax, px - 1) : 0;
+  const gy = ay > 0 ? (py / el.b) * Math.sign(dy) * Math.pow(ay, py - 1) : 0;
+  return { F, gx, gy };
+}
+
+/**
+ * Evaluate quartic oval implicit function F(x, y) and analytic gradient (dF/dx, dF/dy).
+ * Supports:
+ * - family === 'cross': E_gamma(a): (x/a)^2 + y^2 + gamma*(x/a)^2*y^2 - 1 = 0
+ * - family === 'stadium': Q_{alpha,1,0}(a): alpha*(x/a)^2 + (1-alpha)*(x/a)^4 + y^2 - 1 = 0
+ */
+export function evalQuarticOval(el, x, y) {
+  const a = el.a;
+  const invA2 = 1 / (a * a);
+  const u = x / a;
+  const u2 = u * u;
+  const y2 = y * y;
+  if (el.family === 'stadium') {
+    const alpha = el.alpha ?? 0.5;
+    const F = alpha * u2 + (1 - alpha) * u2 * u2 + y2 - 1;
+    const gx = (2 * alpha * x) * invA2 + (4 * (1 - alpha) * u2 * x) * invA2;
+    const gy = 2 * y;
+    return { F, gx, gy };
+  }
+  const gamma = el.gamma ?? 2.0;
+  const F = u2 + y2 + gamma * u2 * y2 - 1;
+  const gx = 2 * x * invA2 * (1 + gamma * y2);
+  const gy = 2 * y * (1 + gamma * u2);
+  return { F, gx, gy };
+}
+
+/**
+ * Sample boundary point on a supercap at parameter angle phi.
+ */
+export function sampleSupercapPoint(el, phi) {
+  const c = Math.cos(phi);
+  const s = Math.sin(phi);
+  const x = el.cx + el.a * Math.sign(c) * Math.pow(Math.abs(c), 2 / el.px);
+  const y = (el.cy ?? 0) + el.b * Math.sign(s) * Math.pow(Math.abs(s), 2 / el.py);
+  return { x, y };
+}
+
+/**
+ * Sample boundary point on a quartic oval at polar angle phi.
+ */
+export function sampleQuarticOvalPoint(el, phi) {
+  const c = Math.cos(phi);
+  const s = Math.sin(phi);
+  const c2 = c * c;
+  const s2 = s * s;
+  let r2;
+  if (el.family === 'stadium') {
+    const alpha = el.alpha ?? 0.5;
+    const A = (1 - alpha) * c2 * c2;
+    const B = alpha * c2 + s2;
+    r2 = 2 / (B + Math.sqrt(Math.max(0, B * B + 4 * A)));
+  } else {
+    const gamma = el.gamma ?? 2.0;
+    const term = 4 * gamma * c2 * s2;
+    r2 = 2 / (1 + Math.sqrt(Math.max(0, 1 + term)));
+  }
+  const r = Math.sqrt(Math.max(0, r2));
+  return { x: el.a * r * c, y: r * s };
+}
+
+/**
+ * Precompute arclength lookup table for a parametric curve sampler(phi).
+ */
+export function buildParametricArcTable(sampler, samples = 512, startAngle = 0, sweep = TWO_PI) {
+  const table = new Float64Array(samples + 1);
+  const dphi = sweep / samples;
+  let cum = 0;
+  table[0] = 0;
+  let prev = sampler(startAngle);
+  for (let i = 1; i <= samples; i++) {
+    const curr = sampler(startAngle + i * dphi);
+    cum += Math.hypot(curr.x - prev.x, curr.y - prev.y);
+    table[i] = cum;
+    prev = curr;
+  }
+  return { table, totalLength: cum, samples, startAngle, sweep };
+}
+
+/**
+ * Safeguarded Newton-bisection root finder for convex implicit curve F(x0 + t*vx, y0 + t*vy) = 0
+ * on bracket [lo, hi] where f(lo) and f(hi) have opposite signs.
+ */
+function refineRootNewtonBisection(evalFn, x0, y0, vx, vy, lo, hi, flo) {
+  let a = lo;
+  let b = hi;
+  let fa = flo;
+  let t = 0.5 * (a + b);
+  for (let iter = 0; iter < 60; iter++) {
+    const x = x0 + t * vx;
+    const y = y0 + t * vy;
+    const { F, gx, gy } = evalFn(x, y);
+    if (Math.abs(F) < 1e-13 || b - a < 1e-14) {
+      return t;
+    }
+    if (fa * F <= 0) {
+      b = t;
+    } else {
+      a = t;
+      fa = F;
+    }
+    const df = gx * vx + gy * vy;
+    if (Math.abs(df) > 1e-14) {
+      const tNew = t - F / df;
+      if (tNew > a && tNew < b) {
+        t = tNew;
+        continue;
+      }
+    }
+    t = 0.5 * (a + b);
+  }
+  return 0.5 * (a + b);
+}
+
+/**
+ * Ray-AABB intersection returning [tMin, tMax] or null.
+ */
+function rayBoxInterval(x0, y0, vx, vy, minX, maxX, minY, maxY) {
+  let tMin = -Infinity;
+  let tMax = Infinity;
+  if (Math.abs(vx) > 1e-15) {
+    let tx1 = (minX - x0) / vx;
+    let tx2 = (maxX - x0) / vx;
+    if (tx1 > tx2) { const tmp = tx1; tx1 = tx2; tx2 = tmp; }
+    tMin = Math.max(tMin, tx1);
+    tMax = Math.min(tMax, tx2);
+  } else if (x0 < minX - 1e-9 || x0 > maxX + 1e-9) {
+    return null;
+  }
+  if (Math.abs(vy) > 1e-15) {
+    let ty1 = (minY - y0) / vy;
+    let ty2 = (maxY - y0) / vy;
+    if (ty1 > ty2) { const tmp = ty1; ty1 = ty2; ty2 = tmp; }
+    tMin = Math.max(tMin, ty1);
+    tMax = Math.min(tMax, ty2);
+  } else if (y0 < minY - 1e-9 || y0 > maxY + 1e-9) {
+    return null;
+  }
+  if (tMax < tMin) return null;
+  return [tMin, tMax];
+}
+
 export function normAngle(a) {
   let r = a % TWO_PI;
   if (r < 0) r += TWO_PI;
@@ -125,6 +308,27 @@ export function finalizeTable(table) {
       }
       copy.arcTable = buildEllipseArcTable(copy.a, copy.b, 1024, copy.startAngle, copy.sweep);
       copy.length = copy.arcTable.totalLength;
+    } else if (copy.type === 'supercap') {
+      copy.cy = copy.cy ?? 0;
+      copy.startAngle = normAngle(copy.startAngle ?? 0);
+      if (copy.full === undefined) copy.full = copy.side === 'full';
+      if (copy.full) {
+        copy.sweep = TWO_PI;
+      } else {
+        const rawEnd = copy.endAngle ?? TWO_PI;
+        let sw = rawEnd - copy.startAngle;
+        while (sw <= 0) sw += TWO_PI;
+        if (sw > TWO_PI) sw = TWO_PI;
+        copy.sweep = sw;
+      }
+      copy.arcTable = buildParametricArcTable((phi) => sampleSupercapPoint(copy, phi), 512, copy.startAngle, copy.sweep);
+      copy.length = copy.arcTable.totalLength;
+    } else if (copy.type === 'quartic_oval') {
+      copy.startAngle = 0;
+      copy.sweep = TWO_PI;
+      copy.full = true;
+      copy.arcTable = buildParametricArcTable((phi) => sampleQuarticOvalPoint(copy, phi), 768, 0, TWO_PI);
+      copy.length = copy.arcTable.totalLength;
     }
     s += copy.length;
     return copy;
@@ -172,6 +376,29 @@ export function elementHitInfo(el, x, y) {
     const s = el.sStart + ellipseArcLengthAt(el.arcTable, phi);
     return { nx, ny, s, phi };
   }
+  if (el.type === 'supercap') {
+    const { gx, gy } = evalSupercap(el, x, y);
+    const gLen = Math.hypot(gx, gy) || 1;
+    const nx = -gx / gLen;
+    const ny = -gy / gLen;
+    const dx = (x - el.cx) / el.a;
+    const dy = (y - (el.cy ?? 0)) / el.b;
+    const phi = normAngle(Math.atan2(
+      Math.sign(dy) * Math.pow(Math.abs(dy), el.py / 2),
+      Math.sign(dx) * Math.pow(Math.abs(dx), el.px / 2)
+    ));
+    const s = el.sStart + ellipseArcLengthAt(el.arcTable, phi);
+    return { nx, ny, s, phi };
+  }
+  if (el.type === 'quartic_oval') {
+    const { gx, gy } = evalQuarticOval(el, x, y);
+    const gLen = Math.hypot(gx, gy) || 1;
+    const nx = -gx / gLen;
+    const ny = -gy / gLen;
+    const phi = normAngle(Math.atan2(y, x / el.a));
+    const s = el.sStart + ellipseArcLengthAt(el.arcTable, phi);
+    return { nx, ny, s, phi };
+  }
   throw new Error(`Unknown element type: ${el.type}`);
 }
 
@@ -182,8 +409,20 @@ export function elementHitInfo(el, x, y) {
 function intersectRayElement(el, x0, y0, vx, vy) {
   if (el.type === 'segment') {
     // Only collide if approaching the inward-facing side: v · n < 0
-    const vn = vx * el.nx + vy * el.ny;
-    if (vn >= -EPS_DOT) return null;
+    // (unless twoSided internal refractive interface, where either side can be hit)
+    let nx = el.nx;
+    let ny = el.ny;
+    let vn = vx * nx + vy * ny;
+    if (el.twoSided) {
+      if (Math.abs(vn) < EPS_DOT) return null;
+      if (vn > 0) {
+        nx = -nx;
+        ny = -ny;
+        vn = -vn;
+      }
+    } else if (vn >= -EPS_DOT) {
+      return null;
+    }
 
     // Solve (x0, y0) + t*(vx, vy) = (x1, y1) + u*(dx, dy)
     const denom = vx * el.dy - vy * el.dx;
@@ -198,7 +437,7 @@ function intersectRayElement(el, x0, y0, vx, vy) {
     const x = el.x1 + uc * el.dx;
     const y = el.y1 + uc * el.dy;
     const s = el.sStart + uc * el.length;
-    return { t, x, y, nx: el.nx, ny: el.ny, s, el };
+    return { t, x, y, nx, ny, s, el };
   }
 
   if (el.type === 'arc') {
@@ -259,18 +498,106 @@ function intersectRayElement(el, x0, y0, vx, vy) {
     return best;
   }
 
+  if (el.type === 'supercap') {
+    const cy = el.cy ?? 0;
+    const minX = el.side === 'right' ? el.cx - 1e-6 : el.cx - el.a - 1e-4;
+    const maxX = el.side === 'left' ? el.cx + 1e-6 : el.cx + el.a + 1e-4;
+    const minY = cy - el.b - 1e-4;
+    const maxY = cy + el.b + 1e-4;
+    const iv = rayBoxInterval(x0, y0, vx, vy, minX, maxX, minY, maxY);
+    if (!iv) return null;
+    const tLo = Math.max(EPS_T, iv[0]);
+    const tHi = iv[1];
+    if (tHi <= tLo) return null;
+
+    const evalFn = (x, y) => evalSupercap(el, x, y);
+    const N = 28;
+    const dt = (tHi - tLo) / N;
+    let tPrev = tLo;
+    let fPrev = evalFn(x0 + tPrev * vx, y0 + tPrev * vy).F;
+    let best = null;
+
+    for (let i = 1; i <= N; i++) {
+      const tCurr = i === N ? tHi : tLo + i * dt;
+      const fCurr = evalFn(x0 + tCurr * vx, y0 + tCurr * vy).F;
+      if (fPrev * fCurr <= 0) {
+        const tRoot = refineRootNewtonBisection(evalFn, x0, y0, vx, vy, tPrev, tCurr, fPrev);
+        if (tRoot > EPS_T) {
+          const x = x0 + tRoot * vx;
+          const y = y0 + tRoot * vy;
+          const sideOk = el.side === 'full'
+            || (el.side === 'right' && x >= el.cx - 1e-7)
+            || (el.side === 'left' && x <= el.cx + 1e-7);
+          if (sideOk) {
+            const info = elementHitInfo(el, x, y);
+            const vn = vx * info.nx + vy * info.ny;
+            if (vn < -EPS_DOT && (!best || tRoot < best.t)) {
+              best = { t: tRoot, x, y, nx: info.nx, ny: info.ny, s: info.s, el };
+            }
+          }
+        }
+      }
+      tPrev = tCurr;
+      fPrev = fCurr;
+    }
+    return best;
+  }
+
+  if (el.type === 'quartic_oval') {
+    const padX = el.a * 1.65;
+    const padY = 1.65;
+    const iv = rayBoxInterval(x0, y0, vx, vy, -padX, padX, -padY, padY);
+    if (!iv) return null;
+    const tLo = Math.max(EPS_T, iv[0]);
+    const tHi = iv[1];
+    if (tHi <= tLo) return null;
+
+    const evalFn = (x, y) => evalQuarticOval(el, x, y);
+    const N = 36;
+    const dt = (tHi - tLo) / N;
+    let tPrev = tLo;
+    let fPrev = evalFn(x0 + tPrev * vx, y0 + tPrev * vy).F;
+    let best = null;
+
+    for (let i = 1; i <= N; i++) {
+      const tCurr = i === N ? tHi : tLo + i * dt;
+      const fCurr = evalFn(x0 + tCurr * vx, y0 + tCurr * vy).F;
+      if (fPrev * fCurr <= 0) {
+        const tRoot = refineRootNewtonBisection(evalFn, x0, y0, vx, vy, tPrev, tCurr, fPrev);
+        if (tRoot > EPS_T) {
+          const x = x0 + tRoot * vx;
+          const y = y0 + tRoot * vy;
+          const info = elementHitInfo(el, x, y);
+          const vn = vx * info.nx + vy * info.ny;
+          if (vn < -EPS_DOT && (!best || tRoot < best.t)) {
+            best = { t: tRoot, x, y, nx: info.nx, ny: info.ny, s: info.s, el };
+          }
+        }
+      }
+      tPrev = tCurr;
+      fPrev = fCurr;
+    }
+    return best;
+  }
+
   return null;
 }
 
 /**
  * Find next straight-line collision (B = 0) with the table.
+ * Optional `physics` object supports `{ noSlip, gamma, omega }`.
  */
-export function nextStraightCollision(table, x0, y0, vx, vy) {
+export function nextStraightCollision(table, x0, y0, vx, vy, physics = null) {
+  const speed = Math.hypot(vx, vy);
+  if (speed < 1e-14) return null;
+  const ux = vx / speed;
+  const uy = vy / speed;
+
   let best = null;
   let hitsAtBest = [];
 
   for (const el of table.elements) {
-    const hit = intersectRayElement(el, x0, y0, vx, vy);
+    const hit = intersectRayElement(el, x0, y0, ux, uy);
     if (!hit) continue;
     if (!best || hit.t < best.t - 1e-9) {
       best = hit;
@@ -281,6 +608,73 @@ export function nextStraightCollision(table, x0, y0, vx, vy) {
   }
 
   if (!best) return null;
+
+  const flightTime = best.t / speed;
+  const el = best.el;
+
+  // Toric Refraction mode: Snell's law, Total Internal Reflection, & periodic wraparound
+  if (table.toricRefraction && (el.role === 'interface' || el.role === 'portal')) {
+    const nx = best.nx;
+    const ny = best.ny;
+    const mx = -nx; // unit normal from incoming side to outgoing side
+    const my = -ny;
+    const tx = -my; // unit tangent
+    const ty = mx;
+
+    const nIn = table.refractiveIndexAt(best.x + 1e-4 * nx, best.y + 1e-4 * ny);
+    const nOut = table.refractiveIndexAt(best.x + 1e-4 * mx, best.y + 1e-4 * my);
+    const sinI = ux * tx + uy * ty;
+    const sinT = (nIn / nOut) * sinI;
+
+    let nvx, nvy, nextX = best.x, nextY = best.y, dwx = 0, dwy = 0, eventType = 'refract';
+
+    if (Math.abs(sinT) > 1 - 1e-12) {
+      // Total Internal Reflection (stays in incoming medium, no wrap)
+      const vn = vx * nx + vy * ny;
+      nvx = vx - 2 * vn * nx;
+      nvy = vy - 2 * vn * ny;
+      eventType = 'tir';
+    } else {
+      // Snell Refraction (or straight wrap if nIn === nOut)
+      const cosT = Math.sqrt(Math.max(0, 1 - sinT * sinT));
+      nvx = speed * (cosT * mx + sinT * tx);
+      nvy = speed * (cosT * my + sinT * ty);
+      eventType = Math.abs(nIn - nOut) > 1e-9 ? 'refract' : 'wrap';
+      if (el.role === 'portal') {
+        nextX = best.x + (el.wrapDx || 0);
+        nextY = best.y + (el.wrapDy || 0);
+        dwx = el.dwx || 0;
+        dwy = el.dwy || 0;
+      }
+    }
+
+    const vLen = Math.hypot(nvx, nvy) || 1;
+    const sinTheta = Math.max(-1, Math.min(1, (nvx / vLen) * (-ny) + (nvy / vLen) * nx));
+
+    return {
+      type: 'bounce',
+      eventType,
+      t: flightTime,
+      x: best.x,
+      y: best.y,
+      nextX,
+      nextY,
+      dwx,
+      dwy,
+      vxIn: vx,
+      vyIn: vy,
+      vx: nvx,
+      vy: nvy,
+      omega: physics?.omega ?? 0,
+      nx,
+      ny,
+      s: best.s,
+      sNorm: table.perimeter > 0 ? best.s / table.perimeter : 0,
+      sinTheta,
+      elementId: el.id,
+      corner: false,
+    };
+  }
 
   // Handle exact corner hit (multiple elements met simultaneously)
   let nx = best.nx;
@@ -301,28 +695,38 @@ export function nextStraightCollision(table, x0, y0, vx, vy) {
     }
   }
 
-  // Specular reflection: v' = v - 2 (v · n) n
-  const vn = vx * nx + vy * ny;
-  let nvx = vx - 2 * vn * nx;
-  let nvy = vy - 2 * vn * ny;
-  const vLen = Math.hypot(nvx, nvy) || 1;
-  nvx /= vLen;
-  nvy /= vLen;
+  let nvx, nvy, omegaNew = physics?.omega ?? 0;
+  if (physics && physics.noSlip) {
+    const res = applyNoSlipReflection(vx, vy, physics.omega ?? 0, nx, ny, physics.gamma ?? 0.5);
+    nvx = res.vx;
+    nvy = res.vy;
+    omegaNew = res.omega;
+  } else {
+    // Specular reflection: v' = v - 2 (v · n) n
+    const vn = vx * nx + vy * ny;
+    nvx = vx - 2 * vn * nx;
+    nvy = vy - 2 * vn * ny;
+    const vLen = Math.hypot(nvx, nvy) || 1;
+    nvx /= vLen;
+    nvy /= vLen;
+  }
 
-  // Birkhoff coordinate: sin(theta) = v' · T where T = (-ny, nx)
+  // Birkhoff coordinate: sin(theta) = (v'/|v'|) · T where T = (-ny, nx)
   const tx = -ny;
   const ty = nx;
-  const sinTheta = Math.max(-1, Math.min(1, nvx * tx + nvy * ty));
+  const nvLen = Math.hypot(nvx, nvy) || 1;
+  const sinTheta = Math.max(-1, Math.min(1, (nvx / nvLen) * tx + (nvy / nvLen) * ty));
 
   return {
     type: 'bounce',
-    t: best.t,
+    t: flightTime,
     x: best.x,
     y: best.y,
     vxIn: vx,
     vyIn: vy,
     vx: nvx,
     vy: nvy,
+    omega: omegaNew,
     nx,
     ny,
     s: best.s,
@@ -466,6 +870,43 @@ function intersectCircleElement(el, cx, cy, R, alpha0, omega) {
       aPrev = aCurr;
       fPrev = fCurr;
     }
+  } else if (el.type === 'supercap' || el.type === 'quartic_oval') {
+    const evalFn = el.type === 'supercap'
+      ? (x, y) => evalSupercap(el, x, y).F
+      : (x, y) => evalQuarticOval(el, x, y).F;
+    const f = (a) => evalFn(cx + R * Math.cos(a), cy + R * Math.sin(a));
+    const N = 128;
+    const da = TWO_PI / N;
+    let aPrev = 0;
+    let fPrev = f(0);
+    for (let i = 1; i <= N; i++) {
+      const aCurr = i * da;
+      const fCurr = f(aCurr);
+      if (fPrev * fCurr <= 0) {
+        let lo = aPrev;
+        let hi = aCurr;
+        let flo = fPrev;
+        for (let iter = 0; iter < 60; iter++) {
+          const mid = 0.5 * (lo + hi);
+          const fm = f(mid);
+          if (Math.abs(fm) < 1e-14 || hi - lo < 1e-14) { lo = hi = mid; break; }
+          if (flo * fm <= 0) hi = mid;
+          else { lo = mid; flo = fm; }
+        }
+        const root = 0.5 * (lo + hi);
+        const rx = cx + R * Math.cos(root);
+        const ry = cy + R * Math.sin(root);
+        if (el.type === 'supercap') {
+          const sideOk = el.side === 'full'
+            || (el.side === 'right' && rx >= el.cx - 1e-7)
+            || (el.side === 'left' && rx <= el.cx + 1e-7);
+          if (!sideOk) { aPrev = aCurr; fPrev = fCurr; continue; }
+        }
+        candidates.push({ alpha: root, x: rx, y: ry });
+      }
+      aPrev = aCurr;
+      fPrev = fCurr;
+    }
   }
 
   let best = null;
@@ -498,9 +939,9 @@ function intersectCircleElement(el, cx, cy, R, alpha0, omega) {
  * Find next collision under perpendicular magnetic field B.
  * If |B| < 1e-7, falls back to exact straight-line collision.
  */
-export function nextCollision(table, x0, y0, vx, vy, B = 0) {
-  if (Math.abs(B) < 1e-7) {
-    return nextStraightCollision(table, x0, y0, vx, vy);
+export function nextCollision(table, x0, y0, vx, vy, B = 0, physics = null) {
+  if (Math.abs(B) < 1e-7 || table.toricRefraction || (physics && physics.noSlip)) {
+    return nextStraightCollision(table, x0, y0, vx, vy, physics);
   }
 
   const omega = B;
@@ -629,10 +1070,15 @@ export function sampleFlight(x0, y0, vx0, vy0, dt, B = 0) {
  * Stateful Billiard Trajectory / Particle Simulator.
  */
 export class BilliardParticle {
-  constructor(table, x, y, angle, B = 0, color = '#2563eb') {
+  constructor(table, x, y, angle, B = 0, color = '#2563eb', physics = null) {
     this.table = table;
-    this.B = B;
+    this.B = (physics && physics.noSlip) || table.toricRefraction ? 0 : B;
     this.color = color;
+    this.noSlip = Boolean(physics && physics.noSlip);
+    this.gamma = physics?.gamma ?? 0.5;
+    this.omega0 = physics?.omega0 ?? physics?.omega ?? 0;
+    this.omega = this.noSlip ? this.omega0 : 0;
+
     this.x0 = x;
     this.y0 = y;
     this.vx0 = Math.cos(angle);
@@ -656,16 +1102,30 @@ export class BilliardParticle {
     this.isLoop = false;
     this.loopInfo = null;
 
+    // Toric refraction counters
+    this.windingX = 0;
+    this.windingY = 0;
+    this.refractCount = 0;
+    this.tirCount = 0;
+
     // Recorded history for rendering, Poincaré section, and periodic orbit detection
     this.segments = []; // completed flight segments: { x1, y1, x2, y2, arc? }
-    this.bounceHistory = []; // { x, y, vx, vy, nx, ny, s, sNorm, sinTheta, totalTime, elementId }
+    this.bounceHistory = []; // { x, y, vx, vy, omega, nx, ny, s, sNorm, sinTheta, totalTime, elementId }
     this.periodicOrbit = null;
 
-    this.nextHit = nextCollision(this.table, this.segX, this.segY, this.segVx, this.segVy, this.B);
+    this.nextHit = nextCollision(this.table, this.segX, this.segY, this.segVx, this.segVy, this.B, this._physicsState());
     if (this.nextHit && this.nextHit.type === 'loop') {
       this.isLoop = true;
       this.loopInfo = this.nextHit;
     }
+  }
+
+  _physicsState() {
+    return this.noSlip ? { noSlip: true, gamma: this.gamma, omega: this.omega } : null;
+  }
+
+  getEnergy() {
+    return this.vx * this.vx + this.vy * this.vy + (this.noSlip ? this.gamma * this.omega * this.omega : 0);
   }
 
   /**
@@ -695,12 +1155,18 @@ export class BilliardParticle {
       this.segments.shift();
     }
 
+    if (hit.dwx) this.windingX += hit.dwx;
+    if (hit.dwy) this.windingY += hit.dwy;
+    if (hit.eventType === 'refract') this.refractCount += 1;
+    if (hit.eventType === 'tir') this.tirCount += 1;
+
     this.bounces += 1;
     const rec = {
       x: hit.x,
       y: hit.y,
       vx: hit.vx,
       vy: hit.vy,
+      omega: hit.omega ?? 0,
       nx: hit.nx,
       ny: hit.ny,
       s: hit.s,
@@ -709,27 +1175,31 @@ export class BilliardParticle {
       totalTime: this.totalTime,
       elementId: hit.elementId,
       bounceIndex: this.bounces,
+      eventType: hit.eventType || 'bounce',
     };
     this.bounceHistory.push(rec);
 
     // Check periodic orbit
     if (!this.periodicOrbit) {
-      const det = detectPeriodicOrbit(this.bounceHistory, 1e-3, 1e-3);
+      const det = detectPeriodicOrbit(this.bounceHistory, 1e-3, 1e-3, this.noSlip);
       if (det) this.periodicOrbit = det;
     }
 
-    // Move to post-bounce state
-    this.segX = hit.x;
-    this.segY = hit.y;
+    // Move to post-bounce state (with optional periodic portal wraparound)
+    const nextX = hit.nextX !== undefined ? hit.nextX : hit.x;
+    const nextY = hit.nextY !== undefined ? hit.nextY : hit.y;
+    this.segX = nextX;
+    this.segY = nextY;
     this.segVx = hit.vx;
     this.segVy = hit.vy;
     this.segElapsed = 0;
-    this.x = hit.x;
-    this.y = hit.y;
+    this.x = nextX;
+    this.y = nextY;
     this.vx = hit.vx;
     this.vy = hit.vy;
+    this.omega = hit.omega ?? 0;
 
-    this.nextHit = nextCollision(this.table, this.segX, this.segY, this.segVx, this.segVy, this.B);
+    this.nextHit = nextCollision(this.table, this.segX, this.segY, this.segVx, this.segVy, this.B, this._physicsState());
     if (this.nextHit && this.nextHit.type === 'loop') {
       this.isLoop = true;
       this.loopInfo = this.nextHit;
@@ -779,7 +1249,7 @@ export class BilliardParticle {
 /**
  * Detect if the latest bounce closes a periodic orbit with an earlier bounce.
  */
-export function detectPeriodicOrbit(bounceHistory, posTol = 1e-3, velTol = 1e-3) {
+export function detectPeriodicOrbit(bounceHistory, posTol = 1e-3, velTol = 1e-3, checkSpin = false) {
   const n = bounceHistory.length;
   if (n < 2) return null;
   const last = bounceHistory[n - 1];
@@ -788,18 +1258,18 @@ export function detectPeriodicOrbit(bounceHistory, posTol = 1e-3, velTol = 1e-3)
     const dp = Math.hypot(last.x - prev.x, last.y - prev.y);
     if (dp > posTol) continue;
     const dv = Math.hypot(last.vx - prev.vx, last.vy - prev.vy);
-    if (dv <= velTol) {
-      const period = n - 1 - i;
-      const length = last.totalTime - prev.totalTime;
-      return {
-        period,
-        length,
-        startIndex: i,
-        endIndex: n - 1,
-        posError: dp,
-        velError: dv,
-      };
-    }
+    if (dv > velTol) continue;
+    if (checkSpin && Math.abs((last.omega ?? 0) - (prev.omega ?? 0)) > velTol) continue;
+    const period = n - 1 - i;
+    const length = last.totalTime - prev.totalTime;
+    return {
+      period,
+      length,
+      startIndex: i,
+      endIndex: n - 1,
+      posError: dp,
+      velError: dv,
+    };
   }
   return null;
 }
@@ -807,8 +1277,8 @@ export function detectPeriodicOrbit(bounceHistory, posTol = 1e-3, velTol = 1e-3)
 /**
  * Run a batch trace of N bounces without continuous interpolation (useful for previews & tests).
  */
-export function traceBounces(table, x, y, angle, numBounces, B = 0) {
-  const p = new BilliardParticle(table, x, y, angle, B);
+export function traceBounces(table, x, y, angle, numBounces, B = 0, physics = null) {
+  const p = new BilliardParticle(table, x, y, angle, B, '#2563eb', physics);
   for (let i = 0; i < numBounces; i++) {
     const res = p.stepBounce(numBounces + 10);
     if (!res || res.type === 'loop') break;
@@ -820,7 +1290,7 @@ export function traceBounces(table, x, y, angle, numBounces, B = 0) {
  * Chaos Sensitivity Bundle: N particles launched from (x, y) with angular spread `deltaTheta`.
  */
 export class ChaosBundle {
-  constructor(table, x, y, centerAngle, count = 36, deltaTheta = 1e-4, B = 0) {
+  constructor(table, x, y, centerAngle, count = 36, deltaTheta = 1e-4, B = 0, physics = null) {
     this.table = table;
     this.count = count;
     this.deltaTheta = deltaTheta;
@@ -835,7 +1305,7 @@ export class ChaosBundle {
       const ang = centerAngle + frac * deltaTheta;
       const hue = Math.round((i / Math.max(1, count - 1)) * 270); // blue -> magenta -> orange -> red
       const color = `hsl(${(210 + hue) % 360}, 85%, 50%)`;
-      this.particles.push(new BilliardParticle(table, x, y, ang, B, color));
+      this.particles.push(new BilliardParticle(table, x, y, ang, B, color, physics));
     }
   }
 
@@ -919,6 +1389,20 @@ function computeTightTableBounds(table) {
           const a = el.startAngle + (el.sweep * i) / steps;
           expand(el.cx + el.a * Math.cos(a), el.cy + el.b * Math.sin(a));
         }
+      }
+    } else if (el.type === 'supercap') {
+      const steps = 48;
+      for (let i = 0; i <= steps; i++) {
+        const phi = el.startAngle + (el.sweep * i) / steps;
+        const pt = sampleSupercapPoint(el, phi);
+        expand(pt.x, pt.y);
+      }
+    } else if (el.type === 'quartic_oval') {
+      const steps = 64;
+      for (let i = 0; i <= steps; i++) {
+        const phi = (TWO_PI * i) / steps;
+        const pt = sampleQuarticOvalPoint(el, phi);
+        expand(pt.x, pt.y);
       }
     }
   }

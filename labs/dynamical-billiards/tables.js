@@ -5,7 +5,7 @@
  * and finalized with exact arclengths, inward normals, containment tests, and metadata.
  */
 
-import { finalizeTable, TWO_PI } from './engine.js';
+import { finalizeTable, TWO_PI, evalSupercap, evalQuarticOval } from './engine.js';
 
 /**
  * Compute signed area of a polygon (positive if CCW, negative if CW).
@@ -108,26 +108,126 @@ export function createCircleTable(radius = 1.0) {
 }
 
 /**
- * 2. ELLIPSE BILLIARD
+ * 2. ELLIPSE BILLIARD & RATIONAL PONCELET WITNESSES (Paper 7)
  */
-export function createEllipseTable(eccentricity = 0.72, a = 1.35) {
-  const e = Math.max(0.05, Math.min(0.92, eccentricity));
-  const b = a * Math.sqrt(1 - e * e);
-  const c = a * e;
+export const RATIONAL_PONCELET_PRESETS = [
+  {
+    id: 'n3_ell',
+    label: 'N=3 [ELL]',
+    a2: 8 / 5,
+    a2Str: '8/5',
+    lambda: 8 / 9,
+    lambdaStr: '8/9',
+    causticType: 'elliptic',
+    period: 3,
+    congruent: false,
+    note: 'Exact N=3 elliptic Poncelet witness on E_{√(8/5)}',
+  },
+  {
+    id: 'n4_ell',
+    label: 'N=4 [ELL] (E_√2)',
+    a2: 2,
+    a2Str: '2',
+    lambda: 2 / 3,
+    lambdaStr: '2/3',
+    causticType: 'elliptic',
+    period: 4,
+    congruent: false,
+    note: 'Unique periodic rational caustic on E_√2!',
+  },
+  {
+    id: 'n6_ell',
+    label: 'N=6 [ELL]',
+    a2: 4,
+    a2Str: '4',
+    lambda: 4 / 9,
+    lambdaStr: '4/9',
+    causticType: 'elliptic',
+    period: 6,
+    congruent: false,
+    note: 'Exact N=6 elliptic Poncelet witness on E_2',
+  },
+  {
+    id: 'n6_hyp',
+    label: 'N=6 [HYP]',
+    a2: 9 / 5,
+    a2Str: '9/5',
+    lambda: 9 / 8,
+    lambdaStr: '9/8',
+    causticType: 'hyperbolic',
+    period: 6,
+    congruent: false,
+    note: 'Exact N=6 hyperbolic Poncelet witness on E_{3/√5}',
+  },
+  {
+    id: 'n8_ell',
+    label: 'N=8 [ELL]',
+    a2: 8 / 3,
+    a2Str: '8/3',
+    lambda: 8 / 35,
+    lambdaStr: '8/35',
+    causticType: 'elliptic',
+    period: 8,
+    congruent: false,
+    note: 'Exact N=8 elliptic Poncelet witness on E_{√(8/3)}',
+  },
+  {
+    id: 'cong_d6',
+    label: 'j=1728 D=6',
+    a2: 2,
+    a2Str: '2',
+    lambda: 3 / 2,
+    lambdaStr: '3/2',
+    causticType: 'hyperbolic',
+    period: null,
+    congruent: true,
+    D: 6,
+    dual: '(4/3, 2/3)',
+    triangle: '(3, 4, 5)',
+    note: 'Hyperbolic midpoint caustic on E_√2, Φ-dual (4/3, 2/3) — Strictly Aperiodic (E_6 infinite order)',
+  },
+  {
+    id: 'cong_d5',
+    label: 'j=1728 D=5',
+    a2: 2401 / 1681,
+    a2Str: '2401/1681',
+    lambda: 961 / 1681,
+    lambdaStr: '961/1681',
+    causticType: 'elliptic',
+    period: null,
+    congruent: true,
+    D: 5,
+    triangle: '(3/2, 20/3, 41/6)',
+    note: 'Congruent number D=5 elliptic caustic — Strictly Aperiodic (E_5 infinite order)',
+  },
+];
+
+export function createEllipseTable(eccentricity = 0.72, a = 1.35, exactA2 = null) {
+  let effA, effB, effE;
+  if (exactA2 && exactA2 > 1) {
+    effA = Math.sqrt(exactA2);
+    effB = 1.0;
+    effE = Math.sqrt(1 - 1 / exactA2);
+  } else {
+    effE = Math.max(0.05, Math.min(0.95, eccentricity));
+    effA = a;
+    effB = effA * Math.sqrt(1 - effE * effE);
+  }
+  const c = Math.sqrt(Math.max(0, effA * effA - effB * effB));
   return finalizeTable({
     id: 'ellipse',
     name: 'Ellipse',
     regime: 'Integrable',
     regimeClass: 'integrable',
-    description: 'Integrable billiard (Birkhoff conjecture). Trajectories either wrap outside both foci (confocal ellipse caustic) or pass between them (confocal hyperbola caustic). Rays through one focus always reflect through the other!',
+    description: 'Integrable billiard (Birkhoff conjecture & Paper 7 Rational Poncelet / Congruent Numbers). Trajectories wrap outside both foci (confocal ellipse caustic) or pass between them (confocal hyperbola caustic). Rays through one focus always reflect through the other!',
     elements: [
-      { type: 'ellipse', cx: 0, cy: 0, a, b },
+      { type: 'ellipse', cx: 0, cy: 0, a: effA, b: effB },
     ],
-    bounds: { minX: -a - 0.18, maxX: a + 0.18, minY: -a * 0.9 - 0.15, maxY: a * 0.9 + 0.15 },
+    bounds: { minX: -effA - 0.18, maxX: effA + 0.18, minY: -Math.max(effB, effA * 0.75) - 0.18, maxY: Math.max(effB, effA * 0.75) + 0.18 },
     foci: [{ x: -c, y: 0 }, { x: c, y: 0 }],
     defaultLaunch: { x: -c, y: 0, angle: 0.72 },
-    containsPoint: (x, y, tol = 1e-6) => (x * x) / (a * a) + (y * y) / (b * b) <= 1 + tol,
-    params: { eccentricity: e, a, b, c },
+    containsPoint: (x, y, tol = 1e-6) => (x * x) / (effA * effA) + (y * y) / (effB * effB) <= 1 + tol,
+    params: { eccentricity: effE, a: effA, b: effB, c, exactA2 },
   });
 }
 
@@ -481,46 +581,529 @@ export function classifyEllipticalStadium(a, h) {
   };
 }
 
-export function createEllipticalStadiumTable(aRaw = 1.2, hRaw = 0.6) {
-  const a = Math.max(0.5, Math.min(2.2, aRaw));
+/**
+ * 6b. GENERALIZED CONVEX STADIA (E, C_p, Q_p, S_p) — Paper 4
+ *
+ * Cap families:
+ * - 'E'  (S_{2,2}): ((|x|-h)/a)^2 + y^2 = 1   (Elliptical stadium, Donnay-Markarian)
+ * - 'Cp' (S_{p,2}): ((|x|-h)/a)^p + y^2 = 1   (C^2-smooth join for p > 2)
+ * - 'Qp' (S_{2,p}): ((|x|-h)/a)^2 + |y|^p = 1 (Curved-join)
+ * - 'Sp' (S_{p,p}): ((|x|-h)/a)^p + |y|^p = 1 (Superellipse)
+ */
+export function analyzeGeneralizedStadium(capFamily = 'E', a = 1.2, h = 0.6, p = 2.0) {
+  const px = (capFamily === 'Cp' || capFamily === 'Sp') ? p : 2.0;
+  const py = (capFamily === 'Qp' || capFamily === 'Sp') ? p : 2.0;
+  const L0 = 2 * (h + a); // Horizontal 2-bounce flight length
+
+  let kappa0, kappa0Str, trH0, trH0Str, A0;
+  if (Math.abs(py - 2) < 1e-9) {
+    // Finite nonzero apex curvature: kappa_0 = 2a / p_x
+    kappa0 = (2 * a) / px;
+    kappa0Str = kappa0.toFixed(3);
+    trH0 = 2 - 2 * kappa0 * L0;
+    trH0Str = trH0.toFixed(3);
+    if (Math.abs(Math.abs(trH0) - 2) < 1e-6) A0 = 'Parabolic';
+    else if (Math.abs(trH0) < 2) A0 = 'Elliptic';
+    else A0 = 'Hyperbolic';
+  } else if (py > 2) {
+    // Flat apex: kappa_0 = 0 -> tr H_0 = +2 (Parabolic)
+    kappa0 = 0;
+    kappa0Str = '0 (flat)';
+    trH0 = 2;
+    trH0Str = '2.000';
+    A0 = 'Parabolic';
+  } else {
+    // Sharp apex (1 < py < 2): kappa_0 = +infinity -> Hyperbolic
+    kappa0 = Infinity;
+    kappa0Str = '∞';
+    trH0 = -Infinity;
+    trH0Str = '−∞';
+    A0 = 'Hyperbolic';
+  }
+
+  // Paper 4 ray-admissible pantographic threshold dichotomy for C_p (p > 2)
+  let pantographicNote = null;
+  let aCritAdm = null;
+  if (capFamily === 'Cp' && p > 2 + 1e-6) {
+    if (p <= 3 + 1e-9) {
+      aCritAdm = 0;
+      pantographicNote = 'p ≤ 3: a_crit^adm(C_p) = 0 (pantographic regime accessible for all a > 0)';
+    } else {
+      const a4 = 2 * Math.pow(3, 0.75); // ~4.559014 at p = 4
+      aCritAdm = Math.abs(p - 4) < 0.05 ? a4 : 1; // strictly positive for p > 3
+      pantographicNote = Math.abs(p - 4) < 0.05
+        ? `p = 4 > 3: a_crit^adm(C_4) = 2·3^(3/4) ≈ ${a4.toFixed(3)} (${a > a4 ? 'above' : 'below'} threshold)`
+        : `p > 3: a_crit^adm(C_p) > 0 (e.g. 2·3^(3/4) ≈ ${a4.toFixed(3)} at p = 4)`;
+    }
+  }
+
+  return {
+    capFamily,
+    px,
+    py,
+    kappa0,
+    kappa0Str,
+    trH0,
+    trH0Str,
+    A0,
+    aCritAdm,
+    pantographicNote,
+  };
+}
+
+export function createEllipticalStadiumTable(aRaw = 1.2, hRaw = 0.6, capFamily = 'E', pRaw = 2.0) {
+  const fam = ['E', 'Cp', 'Qp', 'Sp'].includes(capFamily) ? capFamily : 'E';
+  const aMax = fam === 'Cp' ? 5.0 : 2.2;
+  const a = Math.max(0.5, Math.min(aMax, aRaw));
   const h = Math.max(0.0, Math.min(2.5, hRaw));
-  const status = classifyEllipticalStadium(a, h);
+  const p = fam === 'E' ? 2.0 : Math.max(1.2, Math.min(5.0, pRaw));
+  const px = (fam === 'Cp' || fam === 'Sp') ? p : 2.0;
+  const py = (fam === 'Qp' || fam === 'Sp') ? p : 2.0;
+
+  const stability = analyzeGeneralizedStadium(fam, a, h, p);
+  const status = fam === 'E'
+    ? classifyEllipticalStadium(a, h)
+    : {
+        regime: `${fam}(p=${p.toFixed(1)}) · ${stability.A0} H₀`,
+        regimeClass: stability.A0 === 'Hyperbolic' ? 'chaotic' : 'mixed',
+        shortBadge: `${fam}(a=${a.toFixed(2)}, h=${h.toFixed(2)}, p=${p.toFixed(1)}) · κ₀=${stability.kappa0Str} · ${stability.A0}`,
+        horizontalOrbit: `${stability.A0} (tr H₀ = ${stability.trH0Str})`,
+        inDonnayMarkarianRange: false,
+        hasEllipticIsland: stability.A0 === 'Elliptic',
+      };
 
   let elements;
-  if (h <= 1e-9) {
-    // Exact recovery of the integrable ellipse x^2/a^2 + y^2 = 1
-    elements = [
-      { type: 'ellipse', cx: 0, cy: 0, a, b: 1, full: true },
-    ];
+  if (fam === 'E' || (Math.abs(px - 2) < 1e-9 && Math.abs(py - 2) < 1e-9)) {
+    if (h <= 1e-9) {
+      elements = [
+        { type: 'ellipse', cx: 0, cy: 0, a, b: 1, full: true },
+      ];
+    } else {
+      elements = [
+        { type: 'segment', x1: -h, y1: -1, x2: h, y2: -1, nx: 0, ny: 1 },
+        { type: 'ellipse', cx: h, cy: 0, a, b: 1, startAngle: -Math.PI / 2, endAngle: Math.PI / 2, full: false },
+        { type: 'segment', x1: h, y1: 1, x2: -h, y2: 1, nx: 0, ny: -1 },
+        { type: 'ellipse', cx: -h, cy: 0, a, b: 1, startAngle: Math.PI / 2, endAngle: (3 * Math.PI) / 2, full: false },
+      ];
+    }
   } else {
-    elements = [
-      // Bottom straight segment: (-h, -1) -> (h, -1), inward normal (0, +1)
-      { type: 'segment', x1: -h, y1: -1, x2: h, y2: -1, nx: 0, ny: 1 },
-      // Right half-ellipse: centered at (h, 0), semi-axes (a, 1), phi in [-pi/2, pi/2]
-      { type: 'ellipse', cx: h, cy: 0, a, b: 1, startAngle: -Math.PI / 2, endAngle: Math.PI / 2, full: false },
-      // Top straight segment: (h, 1) -> (-h, 1), inward normal (0, -1)
-      { type: 'segment', x1: h, y1: 1, x2: -h, y2: 1, nx: 0, ny: -1 },
-      // Left half-ellipse: centered at (-h, 0), semi-axes (a, 1), phi in [pi/2, 3pi/2]
-      { type: 'ellipse', cx: -h, cy: 0, a, b: 1, startAngle: Math.PI / 2, endAngle: (3 * Math.PI) / 2, full: false },
-    ];
+    if (h <= 1e-9) {
+      elements = [
+        { type: 'supercap', cx: 0, cy: 0, a, b: 1, px, py, side: 'full', full: true, startAngle: 0, endAngle: TWO_PI },
+      ];
+    } else {
+      elements = [
+        { type: 'segment', x1: -h, y1: -1, x2: h, y2: -1, nx: 0, ny: 1 },
+        { type: 'supercap', cx: h, cy: 0, a, b: 1, px, py, side: 'right', full: false, startAngle: -Math.PI / 2, endAngle: Math.PI / 2 },
+        { type: 'segment', x1: h, y1: 1, x2: -h, y2: 1, nx: 0, ny: -1 },
+        { type: 'supercap', cx: -h, cy: 0, a, b: 1, px, py, side: 'left', full: false, startAngle: Math.PI / 2, endAngle: (3 * Math.PI) / 2 },
+      ];
+    }
   }
+
+  const famNames = {
+    E: 'Elliptical E(a,h)',
+    Cp: `C²-Smooth C_${p.toFixed(1)}(a,h)`,
+    Qp: `Curved-Join Q_${p.toFixed(1)}(a,h)`,
+    Sp: `Superellipse S_${p.toFixed(1)}(a,h)`,
+  };
 
   return finalizeTable({
     id: 'elliptical_stadium',
-    name: 'Elliptical Stadium',
+    name: `Generalized Stadium — ${famNames[fam]}`,
     regime: status.regime,
     regimeClass: status.regimeClass,
-    description: `Parameterized C¹ elliptical stadium (a = ${a.toFixed(2)}, h = ${h.toFixed(2)}): flat walls of length 2h joined to half-ellipses of semi-axes (a, 1). Horizontal 2-bounce orbit: ${status.horizontalOrbit}. ${h > 1e-6 ? 'Neutral vertical bouncing-ball orbits exist along x ∈ [−h, h]. ' : ''}a = 1 recovers the Bunimovich stadium; a = √2 ≈ 1.414 is the Donnay–Markarian threshold; h = 0 recovers the integrable ellipse.`,
+    description: `Paper 4 Generalized Convex Stadium ${famNames[fam]} (a = ${a.toFixed(2)}, h = ${h.toFixed(2)}): apex curvature κ₀ = ${stability.kappa0Str}, horizontal 2-bounce orbit ${stability.A0} (tr H₀ = ${stability.trH0Str}).${stability.pantographicNote ? ' ' + stability.pantographicNote + '.' : ''}`,
     elements,
     ellipticalStatus: status,
+    stadiumStability: stability,
     bounds: { minX: -(h + a) - 0.2, maxX: h + a + 0.2, minY: -1.25, maxY: 1.25 },
     defaultLaunch: { x: 0, y: 0.18, angle: 0.58 },
     containsPoint: (x, y, tol = 1e-6) => {
       if (Math.abs(x) <= h) return Math.abs(y) <= 1 + tol;
-      const dx = x > h ? x - h : x + h;
-      return (dx * dx) / (a * a) + y * y <= 1 + tol;
+      const cx = x > h ? h : -h;
+      if (fam === 'E') {
+        const dx = x - cx;
+        return (dx * dx) / (a * a) + y * y <= 1 + tol;
+      }
+      return evalSupercap({ cx, cy: 0, a, b: 1, px, py }, x, y).F <= tol;
     },
-    params: { capA: a, halfH: h, a, h },
+    params: { capA: a, halfH: h, a, h, capFamily: fam, capP: p, px, py },
+  });
+}
+
+/**
+ * 6c. SMOOTH QUARTIC OVALS E_gamma(a) & Q_{alpha,1,0}(a) — Papers 5 & 6
+ */
+export const E2_DIAGONAL_W0 = (Math.sqrt(3) - 1) / 2; // ~0.3660254
+
+export function createQuarticOvalTable({ family = 'cross', gamma = 2.0, alpha = 0.5, a = 1.0 } = {}) {
+  const fam = family === 'stadium' ? 'stadium' : 'cross';
+  const effA = Math.max(0.5, Math.min(2.0, a));
+  const effGamma = Math.max(-0.9, Math.min(2.9, gamma));
+  const effAlpha = Math.max(0.05, Math.min(1.0, alpha));
+
+  const ovalEl = {
+    type: 'quartic_oval',
+    family: fam,
+    gamma: effGamma,
+    alpha: effAlpha,
+    a: effA,
+  };
+
+  const isE2 = fam === 'cross' && Math.abs(effGamma - 2.0) < 0.03 && Math.abs(effA - 1.0) < 0.03;
+  const maxR = fam === 'cross' && effGamma < 0
+    ? Math.sqrt(2 / (1 + Math.sqrt(Math.max(0.05, 1 + effGamma))))
+    : 1.0;
+
+  return finalizeTable({
+    id: 'quartic_oval',
+    name: fam === 'cross' ? `Quartic Oval E_${effGamma.toFixed(2)}(${effA.toFixed(2)})` : `Smoothed Stadium Q_${effAlpha.toFixed(2)}(${effA.toFixed(2)})`,
+    regime: isE2 ? 'Certified Horseshoe + KAM Island' : 'Smooth Quartic Oval',
+    regimeClass: isE2 ? 'chaotic' : 'mixed',
+    description: fam === 'cross'
+      ? `Paper 5/6 Smooth Quartic Oval E_γ(a): (x/a)² + y² + γ(x/a)²y² = 1 (strictly convex for γ ∈ (−1, 3)). At E₂(1), a certified uniformly hyperbolic K₄ polar-cap horseshoe (h_top ≥ ln 1.897, λ ≥ ln(5/4)) coexists with a Moser-stable diagonal 2-bounce KAM island at (±√w₀, ±√w₀), w₀ = (√3−1)/2!`
+      : `Paper 5 Smoothed-Stadium Quartic Q_{α,1,0}(a): α(x/a)² + (1−α)(x/a)⁴ + y² = 1 (α ∈ [0.05, 1]). Smoothly deforms an ellipse (α = 1) into a flat-sided stadium-like quartic oval.`,
+    elements: [ovalEl],
+    isE2,
+    bounds: {
+      minX: -effA * maxR - 0.18,
+      maxX: effA * maxR + 0.18,
+      minY: -maxR - 0.18,
+      maxY: maxR + 0.18,
+    },
+    defaultLaunch: { x: 0.03, y: -0.02, angle: 1.51 },
+    containsPoint: (x, y, tol = 1e-6) => evalQuarticOval(ovalEl, x, y).F <= tol,
+    params: { quarticFamily: fam, quarticGamma: effGamma, quarticAlpha: effAlpha, quarticA: effA, a: effA, gamma: effGamma, alpha: effAlpha },
+  });
+}
+
+/**
+ * 6d. 45° GRID-POLYGON BILLIARDS (MULTI-HOLE) — Paper 2
+ */
+export function countGridPolygonLoops(cells) {
+  const cellSet = new Set(cells.map(([x, y]) => `${x},${y}`));
+  const hasCell = (x, y) => cellSet.has(`${x},${y}`);
+
+  // Extract all unit boundary panes in doubled integer coordinates (X=2x, Y=2y)
+  const panes = [];
+  const paneMap = new Map();
+  const addPane = (x1, y1, x2, y2, nx, ny) => {
+    const mx2 = x1 + x2; // 2 * midpoint_x
+    const my2 = y1 + y2; // 2 * midpoint_y
+    const key = `${mx2},${my2}`;
+    const idx = panes.length;
+    const p = { idx, key, x1, y1, x2, y2, mx: mx2 * 0.5, my: my2 * 0.5, mx2, my2, nx, ny };
+    panes.push(p);
+    paneMap.set(key, p);
+  };
+
+  for (const [gx, gy] of cells) {
+    if (!hasCell(gx, gy - 1)) addPane(gx, gy, gx + 1, gy, 0, 1);
+    if (!hasCell(gx + 1, gy)) addPane(gx + 1, gy, gx + 1, gy + 1, -1, 0);
+    if (!hasCell(gx, gy + 1)) addPane(gx + 1, gy + 1, gx, gy + 1, 0, -1);
+    if (!hasCell(gx - 1, gy)) addPane(gx, gy + 1, gx, gy, 1, 0);
+  }
+
+  const visited = new Set();
+  const loops = [];
+
+  for (const startPane of panes) {
+    if (visited.has(startPane.key)) continue;
+    // Pick one of the two inward 45° directions (dx, dy) in {±1}^2 with dx*nx + dy*ny > 0
+    let dx, dy;
+    if (startPane.nx === 0) {
+      dx = 1;
+      dy = startPane.ny;
+    } else {
+      dx = startPane.nx;
+      dy = 1;
+    }
+
+    let X = startPane.mx2;
+    let Y = startPane.my2;
+    const startState = `${X},${Y},${dx},${dy}`;
+    const loopPanes = [startPane];
+    visited.add(startPane.key);
+
+    const maxSteps = panes.length * 20 + 100;
+    for (let step = 0; step < maxSteps; step++) {
+      // Advance by 1 in doubled coords (= 0.5 in unit grid) to next edge midpoint
+      X += dx;
+      Y += dy;
+
+      // Determine whether this edge is vertical (X even, Y odd) or horizontal (X odd, Y even)
+      let hitWall = false;
+      if ((X & 1) === 0) {
+        // Vertical edge at x = X/2, y in [(Y-1)/2, (Y+1)/2]
+        const gxNext = dx > 0 ? X / 2 : X / 2 - 1;
+        const gyNext = (Y - 1) / 2;
+        if (!hasCell(gxNext, gyNext)) {
+          hitWall = true;
+          dx = -dx;
+        }
+      } else {
+        // Horizontal edge at y = Y/2, x in [(X-1)/2, (X+1)/2]
+        const gxNext = (X - 1) / 2;
+        const gyNext = dy > 0 ? Y / 2 : Y / 2 - 1;
+        if (!hasCell(gxNext, gyNext)) {
+          hitWall = true;
+          dy = -dy;
+        }
+      }
+
+      if (hitWall) {
+        const key = `${X},${Y}`;
+        const p = paneMap.get(key);
+        if (p) {
+          visited.add(key);
+          loopPanes.push(p);
+        }
+        if (`${X},${Y},${dx},${dy}` === startState) {
+          break;
+        }
+      }
+    }
+
+    loops.push({
+      startPane,
+      bounces: Math.max(1, loopPanes.length - 1),
+      launchAngle: Math.atan2(
+        startPane.nx === 0 ? startPane.ny : 1,
+        startPane.nx === 0 ? 1 : startPane.nx
+      ),
+    });
+  }
+
+  return {
+    area: cells.length,
+    perimeter: panes.length,
+    loopCount: loops.length,
+    loops,
+    panes,
+  };
+}
+
+function buildGridLoopsPolygons(cells) {
+  const cellSet = new Set(cells.map(([x, y]) => `${x},${y}`));
+  const hasCell = (x, y) => cellSet.has(`${x},${y}`);
+  // Collect directed unit boundary edges (interior on left)
+  const edgesByStart = new Map();
+  const addEdge = (x1, y1, x2, y2) => {
+    const k = `${x1},${y1}`;
+    if (!edgesByStart.has(k)) edgesByStart.set(k, []);
+    edgesByStart.get(k).push({ x1, y1, x2, y2, used: false });
+  };
+  for (const [gx, gy] of cells) {
+    if (!hasCell(gx, gy - 1)) addEdge(gx, gy, gx + 1, gy);
+    if (!hasCell(gx + 1, gy)) addEdge(gx + 1, gy, gx + 1, gy + 1);
+    if (!hasCell(gx, gy + 1)) addEdge(gx + 1, gy + 1, gx, gy + 1);
+    if (!hasCell(gx - 1, gy)) addEdge(gx, gy + 1, gx, gy);
+  }
+  const contours = [];
+  for (const list of edgesByStart.values()) {
+    for (const e of list) {
+      if (e.used) continue;
+      const poly = [];
+      let curr = e;
+      while (curr && !curr.used) {
+        curr.used = true;
+        poly.push({ x: curr.x1, y: curr.y1 });
+        const nextList = edgesByStart.get(`${curr.x2},${curr.y2}`) || [];
+        curr = nextList.find(ne => !ne.used) || null;
+      }
+      if (poly.length >= 3) contours.push(poly);
+    }
+  }
+  return contours;
+}
+
+export const GRID_POLYGON_PRESETS = {
+  h1: {
+    id: 'h1',
+    label: 'Single Hole (h=1)',
+    holes: 1,
+    width: 3,
+    height: 3,
+    holeCoords: [[1, 1]],
+  },
+  h2: {
+    id: 'h2',
+    label: '2-Hole Chain (h=2)',
+    holes: 2,
+    width: 5,
+    height: 3,
+    holeCoords: [[1, 1], [3, 1]],
+  },
+  h3: {
+    id: 'h3',
+    label: '3-Hole Extremal Chain (h=3)',
+    holes: 3,
+    width: 7,
+    height: 3,
+    holeCoords: [[1, 1], [3, 1], [5, 1]],
+  },
+};
+
+export function createGridPolygonTable(presetId = 'h1') {
+  const preset = GRID_POLYGON_PRESETS[presetId] || GRID_POLYGON_PRESETS.h1;
+  const holeSet = new Set(preset.holeCoords.map(([x, y]) => `${x},${y}`));
+  const cells = [];
+  for (let gx = 0; gx < preset.width; gx++) {
+    for (let gy = 0; gy < preset.height; gy++) {
+      if (!holeSet.has(`${gx},${gy}`)) cells.push([gx, gy]);
+    }
+  }
+
+  const analysis = countGridPolygonLoops(cells);
+  const contours = buildGridLoopsPolygons(cells);
+
+  // Center & scale into world coordinates ~[-1.3, 1.3]
+  const scale = 2.4 / Math.max(preset.width, preset.height);
+  const cx = preset.width * 0.5;
+  const cy = preset.height * 0.5;
+  const toWorld = (gx, gy) => ({ x: (gx - cx) * scale, y: (gy - cy) * scale });
+
+  // Build segment elements from all contours (outer CCW, holes CW -> left normal always points into table!)
+  const elements = [];
+  const worldContours = contours.map(poly => poly.map(p => toWorld(p.x, p.y)));
+  for (const wPoly of worldContours) {
+    for (let i = 0; i < wPoly.length; i++) {
+      const a = wPoly[i];
+      const b = wPoly[(i + 1) % wPoly.length];
+      elements.push({ type: 'segment', x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+    }
+  }
+
+  const worldLoops = analysis.loops.map(lp => {
+    const wp = toWorld(lp.startPane.mx, lp.startPane.my);
+    return {
+      x: wp.x + 1e-4 * lp.startPane.nx * scale,
+      y: wp.y + 1e-4 * lp.startPane.ny * scale,
+      angle: lp.launchAngle,
+      bounces: lp.bounces,
+    };
+  });
+
+  const cellSet = new Set(cells.map(([x, y]) => `${x},${y}`));
+  const hw = preset.width * 0.5 * scale;
+  const hh = preset.height * 0.5 * scale;
+
+  return finalizeTable({
+    id: 'grid_polygon',
+    name: `45° Grid-Polygon — ${preset.label}`,
+    regime: `c(P) = ${analysis.loopCount} Closed 45° Loops`,
+    regimeClass: 'integrable',
+    description: `Paper 2 45° Grid-Polygon (${preset.label}): Area A = ${analysis.area}, Holes h = ${preset.holes}, Perimeter L = ${analysis.perimeter}, Exact 45° Closed Loop Count c(P) = ${analysis.loopCount}. Universal bounds: L = ${analysis.perimeter} ≥ 4c = ${4 * analysis.loopCount}, A = ${analysis.area} ≥ 3c − 2 = ${3 * analysis.loopCount - 2}.`,
+    elements,
+    gridContours: worldContours,
+    gridInfo: {
+      presetId: preset.id,
+      label: preset.label,
+      area: analysis.area,
+      holes: preset.holes,
+      perimeter: analysis.perimeter,
+      loopCount: analysis.loopCount,
+      loops: worldLoops,
+      width: preset.width,
+      height: preset.height,
+      scale,
+      cx,
+      cy,
+      cells,
+      holeCoords: preset.holeCoords,
+    },
+    enforce45Deg: true,
+    bounds: { minX: -hw - 0.18, maxX: hw + 0.18, minY: -hh - 0.18, maxY: hh + 0.18 },
+    defaultLaunch: worldLoops[0] || { x: 0, y: 0, angle: Math.PI / 4 },
+    containsPoint: (x, y, tol = 1e-6) => {
+      const gx = x / scale + cx;
+      const gy = y / scale + cy;
+      if (gx < -tol || gx > preset.width + tol || gy < -tol || gy > preset.height + tol) return false;
+      const ix = Math.max(0, Math.min(preset.width - 1, Math.floor(gx)));
+      const iy = Math.max(0, Math.min(preset.height - 1, Math.floor(gy)));
+      return cellSet.has(`${ix},${iy}`);
+    },
+    params: { gridPreset: preset.id },
+  });
+}
+
+/**
+ * 6e. TORIC REFRACTION BILLIARD (SPLIT-INDEX PERIODIC TORUS) — Paper 1
+ *
+ * Periodic square torus [-0.5, 0.5]^2 / Z^2 with two refractive-index media:
+ * - n1 = 1.0, n2 = nRatio in [0.5, 2.5].
+ * - interfaceType === 'vertical': left half x < 0 has n1, right half x > 0 has n2.
+ * - interfaceType === 'diagonal': diagonal slab 0 < (y - x) mod 1 < 0.5 has n2, else n1.
+ */
+export function createToricRefractionTable({ nRatio = 1.6, interfaceType = 'vertical' } = {}) {
+  const n1 = 1.0;
+  const n2 = Math.max(0.5, Math.min(2.5, nRatio));
+  const iface = interfaceType === 'diagonal' ? 'diagonal' : 'vertical';
+  const H = 0.5;
+
+  const wrapCoord = (v) => {
+    let r = ((v + 0.5) % 1 + 1) % 1 - 0.5;
+    return r;
+  };
+
+  const refractiveIndexAt = (x, y) => {
+    const wx = wrapCoord(x);
+    const wy = wrapCoord(y);
+    if (iface === 'diagonal') {
+      const d = ((wy - wx) % 1 + 1) % 1;
+      return d < 0.5 ? n2 : n1;
+    }
+    return wx >= 0 ? n2 : n1;
+  };
+
+  const elements = [
+    // Periodic boundary portals of [-0.5, 0.5]^2
+    { type: 'segment', x1: -H, y1: -H, x2: H, y2: -H, nx: 0, ny: 1, role: 'portal', wrapDx: 0, wrapDy: 1, dwx: 0, dwy: -1 },
+    { type: 'segment', x1: H, y1: -H, x2: H, y2: H, nx: -1, ny: 0, role: 'portal', wrapDx: -1, wrapDy: 0, dwx: 1, dwy: 0 },
+    { type: 'segment', x1: H, y1: H, x2: -H, y2: H, nx: 0, ny: -1, role: 'portal', wrapDx: 0, wrapDy: -1, dwx: 0, dwy: 1 },
+    { type: 'segment', x1: -H, y1: H, x2: -H, y2: -H, nx: 1, ny: 0, role: 'portal', wrapDx: 1, wrapDy: 0, dwx: -1, dwy: 0 },
+  ];
+
+  if (iface === 'vertical') {
+    elements.push({
+      type: 'segment',
+      x1: 0,
+      y1: -H,
+      x2: 0,
+      y2: H,
+      nx: -1,
+      ny: 0,
+      role: 'interface',
+      twoSided: true,
+    });
+  } else {
+    // Diagonal interfaces: y = x, y = x + 0.5, y = x - 0.5 inside [-0.5, 0.5]^2
+    const invS2 = Math.SQRT1_2;
+    elements.push(
+      { type: 'segment', x1: -H, y1: -H, x2: H, y2: H, nx: -invS2, ny: invS2, role: 'interface', twoSided: true },
+      { type: 'segment', x1: -H, y1: 0, x2: 0, y2: H, nx: -invS2, ny: invS2, role: 'interface', twoSided: true },
+      { type: 'segment', x1: 0, y1: -H, x2: H, y2: 0, nx: -invS2, ny: invS2, role: 'interface', twoSided: true }
+    );
+  }
+
+  const ratioMin = Math.min(n1, n2) / Math.max(n1, n2);
+  const criticalAngleDeg = (Math.asin(Math.min(1, ratioMin)) * 180) / Math.PI;
+
+  return finalizeTable({
+    id: 'toric_refraction',
+    name: `Toric Refraction (n₂/n₁ = ${n2.toFixed(2)})`,
+    regime: 'Snell Torus',
+    regimeClass: 'mixed',
+    description: `Paper 1 Split-Index Periodic Torus [0,1]²/ℤ² (${iface === 'vertical' ? 'vertical strip' : 'diagonal slab'}, n₂/n₁ = ${n2.toFixed(2)}). Rays obey exact Snell's Law (n_in sin θ_i = n_out sin θ_t), Total Internal Reflection above θ_c = ${criticalAngleDeg.toFixed(1)}°, and periodic torus wraparound tracking winding numbers (w_x, w_y).`,
+    elements,
+    toricRefraction: true,
+    refractiveIndexAt,
+    toricInfo: { n1, n2, nRatio: n2, interfaceType: iface, criticalAngleDeg },
+    bounds: { minX: -H - 0.14, maxX: H + 0.14, minY: -H - 0.14, maxY: H + 0.14 },
+    defaultLaunch: { x: -0.26, y: -0.18, angle: 0.48 },
+    containsPoint: (x, y, tol = 1e-6) => Math.abs(x) <= H + tol && Math.abs(y) <= H + tol,
+    params: { nRatio: n2, interfaceType: iface },
   });
 }
 
@@ -681,7 +1264,7 @@ export function buildTable(id, param = {}) {
     case 'circle':
       return createCircleTable(param.radius ?? 1.0);
     case 'ellipse':
-      return createEllipseTable(param.eccentricity ?? 0.72);
+      return createEllipseTable(param.eccentricity ?? 0.72, 1.35, param.exactA2 ?? null);
     case 'rectangle':
       return createRectangleTable(param.aspect ?? 1.5);
     case 'triangle':
@@ -692,7 +1275,26 @@ export function buildTable(id, param = {}) {
     case 'stadium':
       return createStadiumTable(param.straightRatio ?? 1.6);
     case 'elliptical_stadium':
-      return createEllipticalStadiumTable(param.capA ?? param.a ?? 1.2, param.halfH ?? param.h ?? 0.6);
+      return createEllipticalStadiumTable(
+        param.capA ?? param.a ?? 1.2,
+        param.halfH ?? param.h ?? 0.6,
+        param.capFamily ?? 'E',
+        param.capP ?? param.p ?? 2.0
+      );
+    case 'quartic_oval':
+      return createQuarticOvalTable({
+        family: param.quarticFamily ?? param.family ?? 'cross',
+        gamma: param.quarticGamma ?? param.gamma ?? 2.0,
+        alpha: param.quarticAlpha ?? param.alpha ?? 0.5,
+        a: param.quarticA ?? param.a ?? 1.0,
+      });
+    case 'grid_polygon':
+      return createGridPolygonTable(param.gridPreset ?? 'h1');
+    case 'toric_refraction':
+      return createToricRefractionTable({
+        nRatio: param.nRatio ?? 1.6,
+        interfaceType: param.interfaceType ?? 'vertical',
+      });
     case 'mushroom':
       return createMushroomTable(param.stemWidthRatio ?? 0.7);
     case 'tokarsky':
@@ -706,12 +1308,15 @@ export function buildTable(id, param = {}) {
 
 export const TABLE_CATALOG = [
   { id: 'circle', label: 'Circle (Integrable)', paramLabel: 'Radius R', paramKey: 'radius', min: 0.6, max: 1.25, step: 0.05, defaultVal: 1.0 },
-  { id: 'ellipse', label: 'Ellipse (Foci & Caustics)', paramLabel: 'Eccentricity e', paramKey: 'eccentricity', min: 0.1, max: 0.9, step: 0.02, defaultVal: 0.72 },
+  { id: 'ellipse', label: 'Ellipse (Foci & Poncelet)', paramLabel: 'Eccentricity e', paramKey: 'eccentricity', min: 0.1, max: 0.9, step: 0.02, defaultVal: 0.72 },
   { id: 'rectangle', label: 'Rectangle / Square', paramLabel: 'Aspect w/h', paramKey: 'aspect', min: 0.7, max: 2.2, step: 0.05, defaultVal: 1.5 },
   { id: 'triangle', label: 'Triangle Explorer', paramLabel: 'Angle α (°)', paramKey: 'alpha', min: 25, max: 120, step: 1, defaultVal: 60 },
   { id: 'sinai', label: 'Sinai Billiard (Chaotic)', paramLabel: 'Scatterer r', paramKey: 'scattererRadius', min: 0.15, max: 0.72, step: 0.02, defaultVal: 0.42 },
   { id: 'stadium', label: 'Bunimovich Stadium', paramLabel: 'Straight a/R', paramKey: 'straightRatio', min: 0.2, max: 2.8, step: 0.1, defaultVal: 1.6 },
-  { id: 'elliptical_stadium', label: 'Elliptical Stadium (a, h)', paramLabel: 'Cap a', paramKey: 'capA', min: 0.5, max: 2.2, step: 0.05, defaultVal: 1.2 },
+  { id: 'elliptical_stadium', label: 'Generalized Stadium (C_p, Q_p, S_p)', paramLabel: 'Cap a', paramKey: 'capA', min: 0.5, max: 2.2, step: 0.05, defaultVal: 1.2 },
+  { id: 'quartic_oval', label: 'Quartic Oval E_γ(a)', paramLabel: 'Cross γ', paramKey: 'quarticGamma', min: -0.9, max: 2.9, step: 0.05, defaultVal: 2.0 },
+  { id: 'grid_polygon', label: '45° Grid-Polygon (Multi-Hole)', paramLabel: null },
+  { id: 'toric_refraction', label: 'Toric Refraction (Snell Torus)', paramLabel: 'Index n₂/n₁', paramKey: 'nRatio', min: 0.5, max: 2.5, step: 0.05, defaultVal: 1.6 },
   { id: 'mushroom', label: 'Mushroom (Mixed Phase)', paramLabel: 'Stem Width w/R', paramKey: 'stemWidthRatio', min: 0.25, max: 1.4, step: 0.05, defaultVal: 0.7 },
   { id: 'tokarsky', label: 'Tokarsky 26-gon Room', paramLabel: null },
   { id: 'custom', label: 'Custom Polygon Builder', paramLabel: null },

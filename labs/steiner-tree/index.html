@@ -186,6 +186,20 @@
       border-radius: 10px;
       border: 1px solid var(--border);
     }
+    .grid-size-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 5px;
+      background: #0e152b;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      margin-top: 2px;
+    }
+    .grid-size-switch .mode-btn {
+      padding: 5px 4px;
+      font-size: 11px;
+    }
     .mode-btn {
       border: none;
       background: transparent;
@@ -475,6 +489,15 @@
             <span>Show Hanan Grid</span>
             <input type="checkbox" id="chkHanan" checked />
           </label>
+          <label class="toggle-row" id="rowGridMode">
+            <span>Snap to M&times;M Integer Grid</span>
+            <input type="checkbox" id="chkGridMode" />
+          </label>
+          <div class="grid-size-switch" id="gridSizeRow" style="display: none;">
+            <button class="mode-btn" data-gridm="3">3&times;3</button>
+            <button class="mode-btn" data-gridm="4">4&times;4</button>
+            <button class="mode-btn active rect" data-gridm="5">5&times;5</button>
+          </div>
           <label class="toggle-row" id="rowAxes3D" style="display: none;">
             <span>Show 3D Axes &amp; Reference Box</span>
             <input type="checkbox" id="chkAxes3D" checked />
@@ -526,6 +549,9 @@
           <button class="preset-btn" data-preset="cross">L&#8321; Cross<small>5 terminals</small></button>
           <button class="preset-btn" data-preset="rand6">Random 6<small>Exact solver</small></button>
           <button class="preset-btn" data-preset="rand10">Random 10<small>Heuristic solver</small></button>
+          <button class="preset-btn" data-preset="grid3x3">3&times;3 Grid Extremal<small>S<sub>grid</sub>(3,2)=2 &middot; n=5</small></button>
+          <button class="preset-btn" data-preset="grid4x4">4&times;4 Grid Extremal<small>s<sub>min</sub>=3 &middot; n=8</small></button>
+          <button class="preset-btn" data-preset="grid5x5" style="grid-column: 1 / -1;">5&times;5 Double Hwang Comb<small>Paper 3 witness: forces &ge;6 Steiner pts (n=9, L*=14)</small></button>
         </div>
         <div class="presets-grid" id="presets3D" style="display: none;">
           <button class="preset-btn" data-preset3d="tetrahedron">Regular Tetrahedron<small>L&#8322; &approx; 0.8131 (n=4)</small></button>
@@ -974,16 +1000,20 @@
       const termVertex = points.map(p => yMap.get(p.y) * C + xMap.get(p.x));
 
       const K = n - 1, numMasks = 1 << K;
+      const isTermVertex = new Uint8Array(V);
+      for (let i = 0; i < n; i++) isTermVertex[termVertex[i]] = 1;
       const dp = Array.from({ length: numMasks }, () => new Float64Array(V).fill(Infinity));
+      const dpS = Array.from({ length: numMasks }, () => new Int32Array(V).fill(1e9));
       const backMode = Array.from({ length: numMasks }, () => new Uint8Array(V));
       const backData = Array.from({ length: numMasks }, () => new Int32Array(V).fill(-1));
 
       for (let i = 0; i < K; i++) {
-        const mask = 1 << i, v0 = termVertex[i], arr = dp[mask];
+        const mask = 1 << i, v0 = termVertex[i], arr = dp[mask], arrS = dpS[mask];
         const px = xs[v0 % C], py = ys[Math.floor(v0 / C)];
         for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
           const v = r * C + c;
           arr[v] = Math.abs(xs[c] - px) + Math.abs(ys[r] - py);
+          arrS[v] = 0;
           backMode[mask][v] = v === v0 ? 0 : 3;
           backData[mask][v] = v0;
         }
@@ -991,35 +1021,46 @@
 
       for (let mask = 1; mask < numMasks; mask++) {
         if ((mask & (mask - 1)) === 0) continue;
-        const arr = dp[mask], bMode = backMode[mask], bData = backData[mask];
+        const arr = dp[mask], arrS = dpS[mask], bMode = backMode[mask], bData = backData[mask];
         for (let sub = (mask - 1) & mask; sub > 0; sub = (sub - 1) & mask) {
           const other = mask ^ sub;
           if (sub > other) continue;
-          const a1 = dp[sub], a2 = dp[other];
+          const a1 = dp[sub], a2 = dp[other], s1 = dpS[sub], s2 = dpS[other];
           for (let v = 0; v < V; v++) {
             const cand = a1[v] + a2[v];
-            if (cand < arr[v] - 1e-12) { arr[v] = cand; bMode[v] = 1; bData[v] = sub; }
+            const candS = s1[v] + s2[v] + (isTermVertex[v] ? 0 : 1);
+            if (cand < arr[v] - 1e-9 || (Math.abs(cand - arr[v]) <= 1e-9 && candS < arrS[v])) {
+              arr[v] = cand; arrS[v] = candS; bMode[v] = 1; bData[v] = sub;
+            }
           }
         }
         for (let r = 0; r < R; r++) {
           const row = r * C;
           for (let c = 1; c < C; c++) {
-            const v = row + c, cand = arr[v - 1] + (xs[c] - xs[c - 1]);
-            if (cand < arr[v] - 1e-12) { arr[v] = cand; bMode[v] = 2; bData[v] = v - 1; }
+            const v = row + c, cand = arr[v - 1] + (xs[c] - xs[c - 1]), candS = arrS[v - 1];
+            if (cand < arr[v] - 1e-9 || (Math.abs(cand - arr[v]) <= 1e-9 && candS < arrS[v])) {
+              arr[v] = cand; arrS[v] = candS; bMode[v] = 2; bData[v] = v - 1;
+            }
           }
           for (let c = C - 2; c >= 0; c--) {
-            const v = row + c, cand = arr[v + 1] + (xs[c + 1] - xs[c]);
-            if (cand < arr[v] - 1e-12) { arr[v] = cand; bMode[v] = 2; bData[v] = v + 1; }
+            const v = row + c, cand = arr[v + 1] + (xs[c + 1] - xs[c]), candS = arrS[v + 1];
+            if (cand < arr[v] - 1e-9 || (Math.abs(cand - arr[v]) <= 1e-9 && candS < arrS[v])) {
+              arr[v] = cand; arrS[v] = candS; bMode[v] = 2; bData[v] = v + 1;
+            }
           }
         }
         for (let c = 0; c < C; c++) {
           for (let r = 1; r < R; r++) {
-            const v = r * C + c, u = (r - 1) * C + c, cand = arr[u] + (ys[r] - ys[r - 1]);
-            if (cand < arr[v] - 1e-12) { arr[v] = cand; bMode[v] = 2; bData[v] = u; }
+            const v = r * C + c, u = (r - 1) * C + c, cand = arr[u] + (ys[r] - ys[r - 1]), candS = arrS[u];
+            if (cand < arr[v] - 1e-9 || (Math.abs(cand - arr[v]) <= 1e-9 && candS < arrS[v])) {
+              arr[v] = cand; arrS[v] = candS; bMode[v] = 2; bData[v] = u;
+            }
           }
           for (let r = R - 2; r >= 0; r--) {
-            const v = r * C + c, u = (r + 1) * C + c, cand = arr[u] + (ys[r + 1] - ys[r]);
-            if (cand < arr[v] - 1e-12) { arr[v] = cand; bMode[v] = 2; bData[v] = u; }
+            const v = r * C + c, u = (r + 1) * C + c, cand = arr[u] + (ys[r + 1] - ys[r]), candS = arrS[u];
+            if (cand < arr[v] - 1e-9 || (Math.abs(cand - arr[v]) <= 1e-9 && candS < arrS[v])) {
+              arr[v] = cand; arrS[v] = candS; bMode[v] = 2; bData[v] = u;
+            }
           }
         }
       }
@@ -1152,7 +1193,37 @@
     }
 
     function solveRectilinear(points) {
-      return points.length <= 8 ? solveRectilinearExact(points) : solveRectilinearHeuristic(points);
+      if (points.length <= 8) return solveRectilinearExact(points);
+      if (points.length <= 10) {
+        const h = buildHananGrid(points);
+        if (h.xs.length * h.ys.length <= 36) return solveRectilinearExact(points);
+      }
+      return solveRectilinearHeuristic(points);
+    }
+
+    const GRID_EXTREMAL_PRESETS = {
+      grid3x3: {
+        M: 3,
+        expectedL: 6,
+        expectedSmin: 2,
+        points: [{ x: 0, y: 0 }, { x: 0, y: 2 }, { x: 1, y: 1 }, { x: 2, y: 0 }, { x: 2, y: 2 }]
+      },
+      grid4x4: {
+        M: 4,
+        expectedL: 10,
+        expectedSmin: 3,
+        points: [{ x: 0, y: 0 }, { x: 0, y: 2 }, { x: 1, y: 1 }, { x: 1, y: 3 }, { x: 2, y: 0 }, { x: 2, y: 2 }, { x: 3, y: 1 }, { x: 3, y: 3 }]
+      },
+      grid5x5: {
+        M: 5,
+        expectedL: 14,
+        expectedSmin: 6,
+        points: [{ x: 0, y: 1 }, { x: 1, y: 0 }, { x: 2, y: 2 }, { x: 3, y: 0 }, { x: 4, y: 1 }, { x: 0, y: 3 }, { x: 1, y: 4 }, { x: 3, y: 4 }, { x: 4, y: 3 }]
+      }
+    };
+
+    function gridPackingUpperBound(M, d = 2) {
+      return Math.floor((Math.pow(M, d) - 2) / 2);
     }
 
     function count120Junctions(terminals, steinerPoints, edges, tolDeg = 2.0) {
@@ -1751,7 +1822,8 @@
       solveSteiner, count120Junctions, buildHananGrid,
       computeMST3D, fermatPoint3D,
       solveEuclidean3D, solveRectilinear3D, solveRectilinear3DExact, solveRectilinear3DHeuristic,
-      solveSteiner3D, count120Junctions3D, buildHananGrid3D, makeBoerdijkCoxeter3D
+      solveSteiner3D, count120Junctions3D, buildHananGrid3D, makeBoerdijkCoxeter3D,
+      GRID_EXTREMAL_PRESETS, gridPackingUpperBound
     };
   })(typeof window !== 'undefined' ? window : globalThis);
   </script>
@@ -1789,10 +1861,13 @@
     const chkMst = document.getElementById('chkMst');
     const chkAngles = document.getElementById('chkAngles');
     const chkHanan = document.getElementById('chkHanan');
+    const chkGridMode = document.getElementById('chkGridMode');
     const chkAxes3D = document.getElementById('chkAxes3D');
     const chkLabels = document.getElementById('chkLabels');
     const rowAngles = document.getElementById('rowAngles');
     const rowHanan = document.getElementById('rowHanan');
+    const rowGridMode = document.getElementById('rowGridMode');
+    const gridSizeRow = document.getElementById('gridSizeRow');
     const rowAxes3D = document.getElementById('rowAxes3D');
     const tools3D = document.getElementById('tools3D');
 
@@ -1815,6 +1890,8 @@
     let state = {
       dim: 2,              // 2 | 3
       metric: 'euclidean', // 'euclidean' | 'rectilinear'
+      gridMode: false,     // 2D Bounded Integer Grid Mode {0, ..., M-1}^2
+      gridM: 5,            // M in {3, 4, 5}
       points2D: [],
       points3D: [],
       deleteMode: false,
@@ -1853,6 +1930,49 @@
       return { x: sx, y: sy, depth, persp };
     }
 
+    function getGridGeom() {
+      const M = state.gridM;
+      const availW = Math.max(180, state.width - 150);
+      const availH = Math.max(180, state.height - 190);
+      const side = Math.min(availW, availH, 420);
+      const step = side / Math.max(1, M - 1);
+      const originX = (state.width - side) / 2;
+      const originY = (state.height - side) / 2 + 12;
+      return { M, step, side, originX, originY };
+    }
+
+    function gridToScreen(gx, gy) {
+      const g = getGridGeom();
+      return {
+        x: g.originX + gx * g.step,
+        y: g.originY + (g.M - 1 - gy) * g.step
+      };
+    }
+
+    function screenToGrid(pos) {
+      const g = getGridGeom();
+      const gx = Math.max(0, Math.min(g.M - 1, Math.round((pos.x - g.originX) / g.step)));
+      const gy = Math.max(0, Math.min(g.M - 1, g.M - 1 - Math.round((pos.y - g.originY) / g.step)));
+      return { gx, gy, ...gridToScreen(gx, gy) };
+    }
+
+    function snapAllPoints2DToGrid() {
+      const seen = new Set();
+      const snapped = [];
+      for (const p of state.points2D) {
+        const s = (typeof p.gx === 'number' && typeof p.gy === 'number')
+          ? { gx: Math.max(0, Math.min(state.gridM - 1, p.gx)), gy: Math.max(0, Math.min(state.gridM - 1, p.gy)) }
+          : screenToGrid(p);
+        const key = `${s.gx},${s.gy}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          const sc = gridToScreen(s.gx, s.gy);
+          snapped.push({ x: sc.x, y: sc.y, gx: s.gx, gy: s.gy });
+        }
+      }
+      state.points2D = snapped;
+    }
+
     function resize() {
       const rect = canvas.parentElement.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
@@ -1861,7 +1981,17 @@
       canvas.width = Math.round(rect.width * dpr);
       canvas.height = Math.round(rect.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      draw();
+      if (state.dim === 2 && state.gridMode) {
+        for (const p of state.points2D) {
+          if (typeof p.gx === 'number' && typeof p.gy === 'number') {
+            const sc = gridToScreen(p.gx, p.gy);
+            p.x = sc.x; p.y = sc.y;
+          }
+        }
+        recomputeAndDraw();
+      } else {
+        draw();
+      }
     }
 
     function recomputeAndDraw() {
@@ -1897,21 +2027,30 @@
       const res = state.result;
       const pts = state.dim === 2 ? state.points2D : state.points3D;
       const n = pts.length;
-      const scale = state.dim === 2 ? 200 : 1;
+      const scale = state.dim === 2 ? (state.gridMode ? getGridGeom().step : 200) : 1;
       const smtLen = res.smt.length / scale;
       const mstLen = res.mst.length / scale;
       const ratio = res.ratio;
       const savings = Math.max(0, (1 - ratio) * 100);
 
-      valSmt.textContent = smtLen.toFixed(4);
-      valMst.textContent = mstLen.toFixed(4);
+      valSmt.textContent = (state.dim === 2 && state.gridMode && state.metric === 'rectilinear') ? smtLen.toFixed(2) : smtLen.toFixed(4);
+      valMst.textContent = (state.dim === 2 && state.gridMode && state.metric === 'rectilinear') ? mstLen.toFixed(2) : mstLen.toFixed(4);
       valRatio.textContent = n >= 2 ? ratio.toFixed(4) : '—';
       valSavings.textContent = n >= 2 ? `${savings.toFixed(2)}% saved` : '0.00% saved';
       valTerminals.textContent = String(n);
       valSteiner.textContent = String(res.smt.steinerPoints.length);
 
       if (state.dim === 2) {
-        if (state.metric === 'euclidean') {
+        if (state.gridMode) {
+          const M = state.gridM;
+          const packCap = window.SteinerEngine.gridPackingUpperBound(M, 2);
+          extraMetricLabel.innerHTML = `Necessary Steiner Points (${M}&times;${M})`;
+          valExtra.textContent = `${res.smt.steinerPoints.length}  (pack cap ≤ ${packCap})`;
+          ratioRef.innerHTML = `Paper 3: S<sub>grid</sub>(3,2)=2 &middot; S<sub>grid</sub>(5,2)&ge;6 &middot; M&sup2;/6 &le; S<sub>grid</sub> &le; &lfloor;(M&sup2;&minus;2)/2&rfloor;`;
+          modeSubtitle.innerHTML = state.metric === 'rectilinear'
+            ? `2D ${M}&times;${M} Integer Grid (L&#8321;) &middot; Exact Lexicographic Dreyfus–Wagner`
+            : `2D ${M}&times;${M} Integer Grid (L&#8322;) &middot; Snapped Lattice Terminals`;
+        } else if (state.metric === 'euclidean') {
           extraMetricLabel.innerHTML = '120&deg; Junctions';
           valExtra.textContent = `${res.junctions120} / ${res.smt.steinerPoints.length}`;
           ratioRef.innerHTML = 'Gilbert–Pollak lower bound: &radic;3/2 &approx; 0.8660';
@@ -1993,8 +2132,46 @@
       ctx.restore();
     }
 
+    function drawBoundedGrid2D() {
+      const g = getGridGeom();
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let i = 0; i < g.M; i++) {
+        const x = g.originX + i * g.step;
+        const y = g.originY + i * g.step;
+        ctx.moveTo(x, g.originY); ctx.lineTo(x, g.originY + g.side);
+        ctx.moveTo(g.originX, y); ctx.lineTo(g.originX + g.side, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.48)';
+      for (let gx = 0; gx < g.M; gx++) {
+        for (let gy = 0; gy < g.M; gy++) {
+          const pt = gridToScreen(gx, gy);
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.78)';
+      ctx.textAlign = 'center';
+      for (let gx = 0; gx < g.M; gx++) {
+        const pt = gridToScreen(gx, 0);
+        ctx.fillText(String(gx), pt.x, g.originY + g.side + 22);
+      }
+      ctx.textAlign = 'right';
+      for (let gy = 0; gy < g.M; gy++) {
+        const pt = gridToScreen(0, gy);
+        ctx.fillText(String(gy), g.originX - 14, pt.y + 4);
+      }
+      ctx.restore();
+    }
+
     function draw2D() {
       drawBackgroundGrid2D();
+      if (state.gridMode) drawBoundedGrid2D();
       const res = state.result;
       if (!res) return;
       const pts = state.points2D, n = pts.length, steiner = res.smt.steinerPoints;
@@ -2068,7 +2245,8 @@
         if (chkLabels.checked) {
           ctx.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif';
           ctx.fillStyle = '#cbd5e1';
-          ctx.fillText(`T${i + 1}`, p.x + 11, p.y - 9);
+          const lbl = (state.gridMode && typeof p.gx === 'number') ? `T${i + 1} (${p.gx},${p.gy})` : `T${i + 1}`;
+          ctx.fillText(lbl, p.x + 11, p.y - 9);
         }
         ctx.restore();
       }
@@ -2307,7 +2485,20 @@
           canvas.style.cursor = 'grabbing';
           draw();
         } else {
-          state.points2D.push({ x: pos.x, y: pos.y });
+          if (state.gridMode) {
+            const s = screenToGrid(pos);
+            const dup = state.points2D.findIndex(p => p.gx === s.gx && p.gy === s.gy);
+            if (dup !== -1) {
+              state.draggingIdx = dup;
+              canvas.setPointerCapture(e.pointerId);
+              canvas.style.cursor = 'grabbing';
+              draw();
+              return;
+            }
+            state.points2D.push({ x: s.x, y: s.y, gx: s.gx, gy: s.gy });
+          } else {
+            state.points2D.push({ x: pos.x, y: pos.y });
+          }
           state.draggingIdx = state.points2D.length - 1;
           canvas.setPointerCapture(e.pointerId);
           recomputeAndDraw();
@@ -2358,12 +2549,24 @@
 
       if (state.dim === 2) {
         if (state.draggingIdx !== -1) {
-          const margin = 12;
-          state.points2D[state.draggingIdx] = {
-            x: Math.max(margin, Math.min(state.width - margin, pos.x)),
-            y: Math.max(margin, Math.min(state.height - margin, pos.y))
-          };
-          recomputeAndDraw();
+          if (state.gridMode) {
+            const s = screenToGrid(pos);
+            const occupied = state.points2D.some((p, idx) => idx !== state.draggingIdx && p.gx === s.gx && p.gy === s.gy);
+            if (!occupied) {
+              const cur = state.points2D[state.draggingIdx];
+              if (cur.gx !== s.gx || cur.gy !== s.gy) {
+                state.points2D[state.draggingIdx] = { x: s.x, y: s.y, gx: s.gx, gy: s.gy };
+                recomputeAndDraw();
+              }
+            }
+          } else {
+            const margin = 12;
+            state.points2D[state.draggingIdx] = {
+              x: Math.max(margin, Math.min(state.width - margin, pos.x)),
+              y: Math.max(margin, Math.min(state.height - margin, pos.y))
+            };
+            recomputeAndDraw();
+          }
         } else {
           const hit = findTerminal2D(pos);
           if (hit !== state.hoverIdx) {
@@ -2455,6 +2658,8 @@
       presetsTitle.textContent = dim === 2 ? 'Classic 2D Presets' : '3D Lab Presets';
       rowAxes3D.style.display = dim === 3 ? 'flex' : 'none';
       tools3D.style.display = dim === 3 ? 'grid' : 'none';
+      rowGridMode.style.display = dim === 2 ? 'flex' : 'none';
+      gridSizeRow.style.display = (dim === 2 && state.gridMode) ? 'grid' : 'none';
       rowAngles.style.display = (dim === 2 && state.metric === 'euclidean') ? 'flex' : 'none';
 
       hudHints.innerHTML = dim === 2
@@ -2484,6 +2689,25 @@
     btnEuclidean.addEventListener('click', () => setMetric('euclidean'));
     btnRectilinear.addEventListener('click', () => setMetric('rectilinear'));
 
+    function setGridMode(enabled, newM) {
+      state.gridMode = enabled;
+      if (typeof newM === 'number') state.gridM = newM;
+      chkGridMode.checked = enabled;
+      gridSizeRow.style.display = (state.dim === 2 && enabled) ? 'grid' : 'none';
+      document.querySelectorAll('[data-gridm]').forEach(b => {
+        const active = Number(b.dataset.gridm) === state.gridM;
+        b.classList.toggle('active', active);
+        b.classList.toggle('rect', active);
+      });
+      if (enabled) snapAllPoints2DToGrid();
+      recomputeAndDraw();
+    }
+
+    chkGridMode.addEventListener('change', () => setGridMode(chkGridMode.checked));
+    document.querySelectorAll('[data-gridm]').forEach(btn => {
+      btn.addEventListener('click', () => setGridMode(true, Number(btn.dataset.gridm)));
+    });
+
     [chkMst, chkAngles, chkHanan, chkAxes3D, chkLabels].forEach(el => el.addEventListener('change', draw));
 
     btnDeleteMode.addEventListener('click', () => {
@@ -2499,6 +2723,31 @@
 
     // ---- 2D Presets ----
     function loadPreset2D(name) {
+      const gridPresets = window.SteinerEngine.GRID_EXTREMAL_PRESETS;
+      if (gridPresets && gridPresets[name]) {
+        const gp = gridPresets[name];
+        state.gridMode = true;
+        state.gridM = gp.M;
+        chkGridMode.checked = true;
+        gridSizeRow.style.display = 'grid';
+        document.querySelectorAll('[data-gridm]').forEach(b => {
+          const active = Number(b.dataset.gridm) === state.gridM;
+          b.classList.toggle('active', active);
+          b.classList.toggle('rect', active);
+        });
+        state.points2D = gp.points.map(p => {
+          const sc = gridToScreen(p.x, p.y);
+          return { x: sc.x, y: sc.y, gx: p.x, gy: p.y };
+        });
+        setMetric('rectilinear');
+        return;
+      }
+
+      if (state.gridMode) {
+        state.gridMode = false;
+        chkGridMode.checked = false;
+        gridSizeRow.style.display = 'none';
+      }
       const cx = state.width / 2, cy = state.height / 2 + 12, s = 200;
       const pts = [];
       if (name === 'equilateral') {

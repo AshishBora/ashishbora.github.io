@@ -8,6 +8,8 @@ import {
 import {
   solveGame,
   computeCopNumber,
+  computeZeroForcingNumber,
+  isRobberSurrounded,
   getRobberReachable,
   getHelicopterRobberEscapes,
   initFogBelief,
@@ -58,6 +60,10 @@ const state = {
   foxAutoPlay: false,
   foxAutoTimer: null,
 
+  // Damage & Zero Forcing tracking
+  damaged: new Set(), // vertices vandalized by robber in 'damage' mode
+  zeroForcingResult: null, // { exact, zeroForcing, forcingSet } for 'fox' mode
+
   // Solver & Theory cache
   solverResult: null,
   exactCopNumber: null,
@@ -104,6 +110,7 @@ const els = {
   editorBar: document.getElementById('editorBar'),
   edToolConnect: document.getElementById('edToolConnect'),
   edToolDelete: document.getElementById('edToolDelete'),
+  edToggleDirected: document.getElementById('edToggleDirected'),
   edClear: document.getElementById('edClear'),
   edDone: document.getElementById('edDone'),
   toast: document.getElementById('toast'),
@@ -175,12 +182,28 @@ function recomputeSolver() {
   }
 
   // Solve for current (k, variant)
-  const solveVariant = state.variant === 'fog' ? 'classic' : state.variant;
+  const solveVariant =
+    state.variant === 'fog' || state.variant === 'damage' ? 'classic' : state.variant;
   state.solverResult = solveGame(g, state.k, solveVariant);
+
+  // Zero Forcing Z(G) for Fox / Hunter-Rabbit mode (Paper 6)
+  if (state.variant === 'fox') {
+    if (g.zeroForcing != null) {
+      state.zeroForcingResult = { exact: true, zeroForcing: g.zeroForcing, forcingSet: null };
+    } else if (g.nodes.length <= 12) {
+      state.zeroForcingResult = computeZeroForcingNumber(g, 12);
+    } else {
+      state.zeroForcingResult = null;
+    }
+  } else {
+    state.zeroForcingResult = null;
+  }
 
   // Determine graph cop number (use known copNumber for curated classic, else compute if small)
   if (state.variant === 'fox') {
-    if (g.nodes.length <= 10) {
+    if (g.hunterNumber != null) {
+      state.exactCopNumber = g.hunterNumber;
+    } else if (g.nodes.length <= 10) {
       const cn = computeCopNumber(g, 'fox', 3);
       state.exactCopNumber = cn.exact ? cn.copNumber : null;
     } else if (state.solverResult && state.solverResult.solved && state.solverResult.copWin && state.k === 1) {
@@ -188,7 +211,16 @@ function recomputeSolver() {
     } else {
       state.exactCopNumber = null;
     }
-  } else if (state.variant === 'classic' && g.copNumber != null) {
+  } else if (state.variant === 'surrounding') {
+    if (g.surroundingNumber != null) {
+      state.exactCopNumber = g.surroundingNumber;
+    } else if (g.nodes.length <= 10) {
+      const cn = computeCopNumber(g, 'surrounding', 5);
+      state.exactCopNumber = cn.exact ? cn.copNumber : null;
+    } else {
+      state.exactCopNumber = null;
+    }
+  } else if ((state.variant === 'classic' || state.variant === 'damage') && g.copNumber != null) {
     state.exactCopNumber = g.copNumber;
   } else if (state.variant === 'helicopter' && g.treewidth != null) {
     state.exactCopNumber = g.treewidth + 1;
@@ -207,26 +239,37 @@ function updateTheoryPill() {
   pill.classList.remove('cop-win', 'robber-win');
 
   if (state.variant === 'fox') {
+    const zVal = state.zeroForcingResult?.zeroForcing ?? g.zeroForcing;
+    const hVal = state.exactCopNumber ?? g.hunterNumber;
+    const zhPrefix = zVal != null && hVal != null ? `Z=${zVal}, h=${hVal} · ` : zVal != null ? `Z=${zVal} · ` : '';
     if (sr && sr.solved) {
       const bInfo = state.foxBelief ? sr.lookupBelief(state.foxBelief) : null;
       if (bInfo && bInfo.catchable) {
-        pill.textContent = `Fox · Opt: ${bInfo.moves} ${bInfo.moves === 1 ? 'probe' : 'probes'}`;
+        pill.textContent = `${zhPrefix}Opt: ${bInfo.moves} ${bInfo.moves === 1 ? 'probe' : 'probes'}`;
         pill.classList.add('cop-win');
       } else if (sr.copWin) {
-        pill.textContent = `Fox · Opt: ${sr.optimalCaptureMoves} probes`;
+        pill.textContent = `${zhPrefix}Opt: ${sr.optimalCaptureMoves} probes`;
         pill.classList.add('cop-win');
       } else {
-        pill.textContent = `Fox · Uncatchable (k=${state.k})`;
+        pill.textContent = `${zhPrefix}Uncatchable (k=${state.k})`;
         pill.classList.add('robber-win');
       }
     } else {
-      pill.textContent = `Fox · Heuristic AI (${g.nodes.length}V)`;
+      pill.textContent = `${zhPrefix}Heuristic AI (${g.nodes.length}V)`;
     }
     return;
   }
 
   const paramLabel =
-    state.variant === 'helicopter' ? 'h(G)' : state.variant === 'fastInf' ? 'c∞(G)' : 'c(G)';
+    state.variant === 'helicopter'
+      ? 'h(G)'
+      : state.variant === 'fastInf'
+        ? 'c∞(G)'
+        : state.variant === 'surrounding'
+          ? 's(G)'
+          : g.directed
+            ? 'c⃗(D)'
+            : 'c(G)';
   const cStr = state.exactCopNumber != null ? `${paramLabel} = ${state.exactCopNumber}` : `${g.nodes.length}V`;
 
   if (state.variant === 'fog') {
@@ -311,15 +354,38 @@ function loadGraph(id, autoDefaultK = true) {
   }
 
   if (autoDefaultK) {
+    // Auto-select matching paper variant when picking specialized research presets
+    if (id === 'double-fan7' || id === 'double-fan5' || id === 'strong-p5p3') {
+      if (state.variant === 'classic' || state.variant === 'surrounding' || state.variant === 'fox') {
+        state.variant = 'damage';
+        els.variantSelect.value = 'damage';
+      }
+    } else if (id === 'icosahedron' || id === 'octahedron') {
+      if (state.variant === 'classic' || state.variant === 'damage' || state.variant === 'fox') {
+        state.variant = 'surrounding';
+        els.variantSelect.value = 'surrounding';
+      }
+    } else if (id === 'crown4' || id === 'path-power-p6-2' || id === 'clique-corona-k4') {
+      state.variant = 'fox';
+      els.variantSelect.value = 'fox';
+    } else if (id.startsWith('digraph-') && state.variant === 'fox') {
+      state.variant = 'classic';
+      els.variantSelect.value = 'classic';
+    }
+
     if (state.variant === 'fox') {
-      state.k = 1;
-      els.kSelect.value = '1';
+      const defH = state.graph.hunterNumber != null ? state.graph.hunterNumber : 1;
+      state.k = Math.max(1, Math.min(6, defH));
+      els.kSelect.value = String(state.k);
+    } else if (state.variant === 'surrounding' && state.graph.surroundingNumber != null) {
+      state.k = Math.max(1, Math.min(6, state.graph.surroundingNumber));
+      els.kSelect.value = String(state.k);
     } else if (state.graph.copNumber != null) {
       let defaultK = state.graph.copNumber;
       if (state.variant === 'helicopter' && state.graph.treewidth != null) {
-        defaultK = Math.min(4, state.graph.treewidth + 1);
+        defaultK = Math.min(6, state.graph.treewidth + 1);
       }
-      state.k = Math.max(1, Math.min(4, defaultK));
+      state.k = Math.max(1, Math.min(6, defaultK));
       els.kSelect.value = String(state.k);
     }
   }
@@ -341,6 +407,7 @@ function resetGame() {
   state.fogBelief = null;
   state.fogSpotted = false;
   state.foxPendingProbes = [];
+  state.damaged = new Set();
   state.hint = null;
   state.history = [];
   state.log = [];
@@ -377,6 +444,7 @@ function pushUndoSnapshot() {
     fogSpotted: state.fogSpotted,
     foxBelief: state.foxBelief ? new Set(state.foxBelief) : null,
     foxPendingProbes: state.foxPendingProbes.slice(),
+    damaged: new Set(state.damaged),
     log: state.log.slice(),
     winner: state.winner,
     winReason: state.winReason,
@@ -406,6 +474,7 @@ function undoMove() {
   state.fogSpotted = snap.fogSpotted;
   state.foxBelief = snap.foxBelief;
   state.foxPendingProbes = snap.foxPendingProbes || [];
+  state.damaged = snap.damaged ? new Set(snap.damaged) : new Set();
   state.log = snap.log;
   state.winner = snap.winner;
   state.winReason = snap.winReason;
@@ -491,7 +560,13 @@ function getLegalVerticesForHuman() {
     if (state.variant === 'fox') {
       return new Set(getFoxRobberMoves(state.graph, state.robber));
     }
-    const reach = getRobberReachable(state.graph, state.robber, state.cops, getCurrentRobberSpeed());
+    const reach = getRobberReachable(
+      state.graph,
+      state.robber,
+      state.cops,
+      getCurrentRobberSpeed(),
+      state.variant === 'surrounding'
+    );
     return new Set(reach);
   }
   if (state.phase === 'heli-robber-dash') {
@@ -581,11 +656,25 @@ function handleVertexClick(v) {
     state.cops[idx] = v;
     state.copMoved[idx] = true;
 
-    // Immediate capture check in non-helicopter variants
-    if (state.variant !== 'helicopter' && v === state.robber) {
+    // Immediate capture / surround check in non-helicopter variants
+    if (state.variant === 'surrounding') {
+      if (isRobberSurrounded(state.graph, state.cops, state.robber)) {
+        state.turn++;
+        addLog(`T${state.turn}: Cop ${idx + 1} → v${v} (Surrounded!)`, 'cops');
+        endGame(
+          'cops',
+          `Surrounded all ${state.graph.adj[state.robber].length} neighbors of v${state.robber} in ${state.turn} ${state.turn === 1 ? 'turn' : 'turns'}!`
+        );
+        return;
+      }
+    } else if (state.variant !== 'helicopter' && v === state.robber) {
       state.turn++;
       addLog(`T${state.turn}: Cop ${idx + 1} → v${v} (Captured!)`, 'cops');
-      endGame('cops', `Captured the robber on vertex v${v} in ${state.turn} ${state.turn === 1 ? 'turn' : 'turns'}!`);
+      const dmgNote =
+        state.variant === 'damage'
+          ? ` Total damage: ${state.damaged.size} ${state.damaged.size === 1 ? 'vertex' : 'vertices'}${state.graph.damageNumber != null ? ` (opt dmg = ${state.graph.damageNumber})` : ''}.`
+          : '';
+      endGame('cops', `Captured the robber on vertex v${v} in ${state.turn} ${state.turn === 1 ? 'turn' : 'turns'}!${dmgNote}`);
       return;
     }
 
@@ -686,10 +775,27 @@ function finishCopsTurn() {
     return;
   }
 
-  // Non-helicopter capture check
-  if (state.cops.includes(state.robber)) {
-    endGame('cops', `Captured the robber on v${state.robber} in ${state.turn} ${state.turn === 1 ? 'turn' : 'turns'}!`);
+  // Non-helicopter capture / surround check
+  if (state.variant === 'surrounding') {
+    if (isRobberSurrounded(state.graph, state.cops, state.robber)) {
+      endGame(
+        'cops',
+        `Surrounded all ${state.graph.adj[state.robber].length} neighbors of v${state.robber} in ${state.turn} ${state.turn === 1 ? 'turn' : 'turns'}!`
+      );
+      return;
+    }
+  } else if (state.cops.includes(state.robber)) {
+    const dmgNote =
+      state.variant === 'damage'
+        ? ` Total damage: ${state.damaged.size} ${state.damaged.size === 1 ? 'vertex' : 'vertices'}${state.graph.damageNumber != null ? ` (opt dmg = ${state.graph.damageNumber})` : ''}.`
+        : '';
+    endGame('cops', `Captured the robber on v${state.robber} in ${state.turn} ${state.turn === 1 ? 'turn' : 'turns'}!${dmgNote}`);
     return;
+  }
+
+  // Damage Number mode: robber survives the cop's turn on state.robber => vandalizes it!
+  if (state.variant === 'damage' && state.robber !== null) {
+    state.damaged.add(state.robber);
   }
 
   if (state.variant === 'fog') {
@@ -1062,12 +1168,23 @@ function toggleEditor(force) {
     state.graph = normalizeGraph({
       id: 'custom',
       name: 'Custom Graph',
+      directed: Boolean(state.graph.directed),
       nodes: state.graph.nodes.map((nd) => ({ x: nd.x, y: nd.y, label: nd.label })),
       edges: state.graph.edges.map((e) => [e[0], e[1]]),
     });
     state.graphId = 'custom';
     els.graphSelect.value = 'custom';
-    showToast('Click empty space to add a node; click two nodes to toggle an edge.', false, 3200);
+    if (els.edToggleDirected) {
+      els.edToggleDirected.textContent = state.graph.directed ? 'Directed' : 'Undirected';
+      els.edToggleDirected.classList.toggle('active', state.graph.directed);
+    }
+    showToast(
+      state.graph.directed
+        ? 'Directed mode: click empty space to add a node; click u then v to toggle arc u → v.'
+        : 'Click empty space to add a node; click two nodes to toggle an edge.',
+      false,
+      3200
+    );
     renderAll();
   } else {
     if (state.graph.nodes.length < 2) {
@@ -1101,7 +1218,13 @@ function handleEditorBoardClick(evt) {
     newEdges.push([state.editSelectedNode, newNodes.length - 1]);
     state.editSelectedNode = null;
   }
-  state.graph = normalizeGraph({ id: 'custom', name: 'Custom Graph', nodes: newNodes, edges: newEdges });
+  state.graph = normalizeGraph({
+    id: 'custom',
+    name: 'Custom Graph',
+    directed: Boolean(state.graph.directed),
+    nodes: newNodes,
+    edges: newEdges,
+  });
   renderAll();
 }
 
@@ -1115,7 +1238,13 @@ function handleEditorNodeClick(v) {
       .filter(([a, b]) => a !== v && b !== v)
       .map(([a, b]) => [remap(a), remap(b)]);
     state.editSelectedNode = null;
-    state.graph = normalizeGraph({ id: 'custom', name: 'Custom Graph', nodes: keepNodes, edges: keepEdges });
+    state.graph = normalizeGraph({
+      id: 'custom',
+      name: 'Custom Graph',
+      directed: Boolean(state.graph.directed),
+      nodes: keepNodes,
+      edges: keepEdges,
+    });
     renderAll();
     return;
   }
@@ -1132,19 +1261,29 @@ function handleEditorNodeClick(v) {
     return;
   }
   const u = state.editSelectedNode;
-  const a = Math.min(u, v);
-  const b = Math.max(u, v);
-  const exists = state.graph.edges.some(([x, y]) => x === a && y === b);
   let newEdges = state.graph.edges.map((e) => [e[0], e[1]]);
-  if (exists) {
-    newEdges = newEdges.filter(([x, y]) => !(x === a && y === b));
+  if (state.graph.directed) {
+    const exists = state.graph.edges.some(([x, y]) => x === u && y === v);
+    if (exists) {
+      newEdges = newEdges.filter(([x, y]) => !(x === u && y === v));
+    } else {
+      newEdges.push([u, v]);
+    }
   } else {
-    newEdges.push([a, b]);
+    const a = Math.min(u, v);
+    const b = Math.max(u, v);
+    const exists = state.graph.edges.some(([x, y]) => x === a && y === b);
+    if (exists) {
+      newEdges = newEdges.filter(([x, y]) => !(x === a && y === b));
+    } else {
+      newEdges.push([a, b]);
+    }
   }
   state.editSelectedNode = null;
   state.graph = normalizeGraph({
     id: 'custom',
     name: 'Custom Graph',
+    directed: Boolean(state.graph.directed),
     nodes: state.graph.nodes.map((nd) => ({ x: nd.x, y: nd.y, label: nd.label })),
     edges: newEdges,
   });
@@ -1180,7 +1319,57 @@ function renderEdges() {
   for (const [u, v, meta] of g.edges) {
     const p1 = nodeToSvg(g.nodes[u]);
     const p2 = nodeToSvg(g.nodes[v]);
-    if (meta && meta.wrap) {
+    if (g.directed) {
+      const a = Math.min(u, v);
+      const b = Math.max(u, v);
+      const isBidir = g.bidirSet && g.bidirSet.has(`${a},${b}`);
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len;
+      const uy = dy / len;
+      const startOff = 17;
+      const endOff = 20;
+      const curveAmt = meta && meta.curve ? meta.curve : isBidir ? 0.14 : 0;
+      const cls = isBidir ? 'edge-line directed bidir' : 'edge-line directed';
+      const marker = isBidir ? 'url(#dirArrowBidir)' : 'url(#dirArrow)';
+
+      if (curveAmt !== 0) {
+        const nx = -uy;
+        const ny = ux;
+        const mx = (p1.x + p2.x) / 2 + nx * len * curveAmt;
+        const my = (p1.y + p2.y) / 2 + ny * len * curveAmt;
+        // Shorten endpoints along tangent toward control point
+        const t1x = mx - p1.x;
+        const t1y = my - p1.y;
+        const t1l = Math.hypot(t1x, t1y) || 1;
+        const t2x = p2.x - mx;
+        const t2y = p2.y - my;
+        const t2l = Math.hypot(t2x, t2y) || 1;
+        const sx = p1.x + (t1x / t1l) * startOff;
+        const sy = p1.y + (t1y / t1l) * startOff;
+        const ex = p2.x - (t2x / t2l) * endOff;
+        const ey = p2.y - (t2y / t2l) * endOff;
+        els.layerEdges.appendChild(
+          createSvgEl('path', {
+            d: `M ${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}`,
+            class: cls,
+            'marker-end': marker,
+          })
+        );
+      } else {
+        els.layerEdges.appendChild(
+          createSvgEl('line', {
+            x1: p1.x + ux * startOff,
+            y1: p1.y + uy * startOff,
+            x2: p2.x - ux * endOff,
+            y2: p2.y - uy * endOff,
+            class: cls,
+            'marker-end': marker,
+          })
+        );
+      }
+    } else if (meta && meta.wrap) {
       const mx = (p1.x + p2.x) / 2 + (meta.bendX || 0) * VIEW_W;
       const my = (p1.y + p2.y) / 2 + (meta.bendY || 0) * VIEW_H;
       const path = createSvgEl('path', {
@@ -1204,10 +1393,40 @@ function renderEdges() {
 function renderFog() {
   els.layerFog.innerHTML = '';
   if (state.editing) return;
+  const g = state.graph;
+
+  // Damage mode: highlight every vandalized vertex with a dashed crimson ring
+  if (state.variant === 'damage' && state.damaged.size > 0) {
+    for (const v of state.damaged) {
+      if (!g.nodes[v]) continue;
+      const p = nodeToSvg(g.nodes[v]);
+      els.layerFog.appendChild(
+        createSvgEl('circle', { cx: p.x, cy: p.y, r: 24, class: 'damage-ring' })
+      );
+    }
+    return;
+  }
+
+  // Surrounding mode: highlight robber's neighbors (green = occupied by cop, amber = open escape)
+  if (state.variant === 'surrounding' && state.robber !== null && g.nodes[state.robber]) {
+    const copSet = new Set(state.cops);
+    for (const u of g.adj[state.robber]) {
+      const p = nodeToSvg(g.nodes[u]);
+      els.layerFog.appendChild(
+        createSvgEl('circle', {
+          cx: p.x,
+          cy: p.y,
+          r: 25,
+          class: `surr-ring ${copSet.has(u) ? 'covered' : 'open'}`,
+        })
+      );
+    }
+    return;
+  }
+
   const activeBelief =
     state.variant === 'fog' ? state.fogBelief : state.variant === 'fox' ? state.foxBelief : null;
   if (!activeBelief) return;
-  const g = state.graph;
 
   for (const v of activeBelief) {
     const p = nodeToSvg(g.nodes[v]);
@@ -1251,6 +1470,8 @@ function renderNodes() {
       }
     } else if (!state.editing && isLegal) {
       cls += isCopPhase ? ' legal-cop' : ' legal-robber';
+    } else if (!state.editing && state.variant === 'damage' && state.damaged.has(nd.id)) {
+      cls += ' damaged';
     } else if (!state.editing && activeBelief && !activeBelief.has(nd.id)) {
       cls += ' cleared';
     }
@@ -1532,20 +1753,41 @@ function updateStatusAndHud() {
     els.hudTurn.textContent = `Probes: ${state.turn}`;
     els.hudSub.textContent = `Possible holes: ${bSize}`;
     const sr = state.solverResult;
+    const zVal = state.zeroForcingResult?.zeroForcing ?? state.graph?.zeroForcing;
+    const hVal = state.exactCopNumber ?? state.graph?.hunterNumber;
+    const zhTag = zVal != null && hVal != null ? ` · Z=${zVal}, h=${hVal}` : '';
     if (sr && sr.solved && state.foxBelief) {
       const bInfo = sr.lookupBelief(state.foxBelief);
       els.hudOpt.hidden = false;
       els.hudOpt.classList.toggle('uncatchable', !bInfo.catchable);
       els.hudOpt.textContent = bInfo.catchable
-        ? `Optimal left: ${bInfo.moves}`
-        : `Uncatchable (k=${state.k})`;
+        ? `Optimal left: ${bInfo.moves}${zhTag}`
+        : `Uncatchable (k=${state.k})${zhTag}`;
+    } else if (zhTag) {
+      els.hudOpt.hidden = false;
+      els.hudOpt.classList.remove('uncatchable');
+      els.hudOpt.textContent = `Z(G) = ${zVal} · h(G) = ${hVal}`;
     } else {
       els.hudOpt.hidden = true;
     }
   } else {
     els.hudTurn.textContent = `Turn ${state.turn}`;
     els.hudSub.textContent = state.graph ? state.graph.name : '';
-    els.hudOpt.hidden = true;
+    if (state.variant === 'damage') {
+      els.hudOpt.hidden = false;
+      els.hudOpt.classList.remove('uncatchable');
+      const optDmg = state.graph?.damageNumber != null ? ` (opt ${state.graph.damageNumber})` : '';
+      els.hudOpt.textContent = `Damaged: ${state.damaged.size}/${state.graph ? state.graph.nodes.length : 0}${optDmg}`;
+    } else if (state.variant === 'surrounding' && state.robber !== null && state.graph) {
+      const nbrs = state.graph.adj[state.robber];
+      const copSet = new Set(state.cops);
+      const cov = nbrs.filter((u) => copSet.has(u)).length;
+      els.hudOpt.hidden = false;
+      els.hudOpt.classList.remove('uncatchable');
+      els.hudOpt.textContent = `Surrounded: ${cov}/${nbrs.length}`;
+    } else {
+      els.hudOpt.hidden = true;
+    }
   }
 
   els.btnAutoFox.hidden =
@@ -1594,8 +1836,20 @@ function openTheoryModal() {
       : `<strong>AI Mode:</strong> Strong minimax heuristic (state space exceeds exact browser budget).`;
   }
 
+  const zVal = state.zeroForcingResult?.zeroForcing ?? g.zeroForcing;
+  const hVal = state.exactCopNumber ?? g.hunterNumber;
+  const extraMeta = [
+    g.directed ? (g.stronglyConnected ? 'Strongly Connected Digraph' : 'Directed Graph') : null,
+    g.copNumber != null ? `${g.directed ? 'c⃗(D)' : 'c(G)'} = ${g.copNumber}` : null,
+    g.damageNumber != null ? `dmg(G) = ${g.damageNumber}` : null,
+    g.surroundingNumber != null ? `s(G) = ${g.surroundingNumber}` : null,
+    state.variant === 'fox' && zVal != null ? `Z(G) = ${zVal}` : null,
+    state.variant === 'fox' && hVal != null ? `h(G) = ${hVal}` : null,
+    g.treewidth != null ? `tw(G) = ${g.treewidth}` : null,
+  ].filter(Boolean).join(' &middot; ');
+
   els.modalGraphSummary.innerHTML = `
-    <div><strong>${g.name}</strong> &middot; ${g.nodes.length} vertices, ${g.edges.length} edges${g.copNumber != null ? ` &middot; Classic c(G) = ${g.copNumber}` : ''}${g.treewidth != null ? ` &middot; tw(G) = ${g.treewidth}` : ''}</div>
+    <div><strong>${g.name}</strong> &middot; ${g.nodes.length} vertices, ${g.edges.length} ${g.directed ? 'arcs' : 'edges'}${extraMeta ? ` &middot; ${extraMeta}` : ''}</div>
     ${g.description ? `<div style="margin-top:4px;color:#475569;">${g.description}</div>` : ''}
     <div style="margin-top:6px;">${solveLabel}</div>
   `;
@@ -1632,10 +1886,17 @@ els.kSelect.addEventListener('change', (e) => {
 els.variantSelect.addEventListener('change', (e) => {
   state.variant = e.target.value;
   if (state.variant === 'fox') {
-    state.k = 1;
-    els.kSelect.value = '1';
+    const defH = state.graph?.hunterNumber != null ? state.graph.hunterNumber : 1;
+    state.k = Math.max(1, Math.min(6, defH));
+    els.kSelect.value = String(state.k);
+  } else if (state.variant === 'surrounding' && state.graph?.surroundingNumber != null) {
+    state.k = Math.max(1, Math.min(6, state.graph.surroundingNumber));
+    els.kSelect.value = String(state.k);
   } else if (state.variant === 'helicopter' && state.graph?.treewidth != null) {
-    state.k = Math.min(4, state.graph.treewidth + 1);
+    state.k = Math.min(6, state.graph.treewidth + 1);
+    els.kSelect.value = String(state.k);
+  } else if (state.variant === 'damage' && state.graph?.copNumber != null) {
+    state.k = Math.max(1, Math.min(6, state.graph.copNumber));
     els.kSelect.value = String(state.k);
   }
   recomputeSolver();
@@ -1689,9 +1950,36 @@ els.edToolDelete.addEventListener('click', () => {
   els.edToolConnect.classList.remove('active');
   renderAll();
 });
+els.edToggleDirected.addEventListener('click', () => {
+  const nextDir = !state.graph.directed;
+  state.editSelectedNode = null;
+  state.graph = normalizeGraph({
+    id: 'custom',
+    name: 'Custom Graph',
+    directed: nextDir,
+    nodes: state.graph.nodes.map((nd) => ({ x: nd.x, y: nd.y, label: nd.label })),
+    edges: state.graph.edges.map((e) => [e[0], e[1]]),
+  });
+  els.edToggleDirected.textContent = nextDir ? 'Directed' : 'Undirected';
+  els.edToggleDirected.classList.toggle('active', nextDir);
+  showToast(
+    nextDir
+      ? 'Switched to Directed mode: click u then v to toggle arc u → v.'
+      : 'Switched to Undirected mode.',
+    false,
+    2400
+  );
+  renderAll();
+});
 els.edClear.addEventListener('click', () => {
   state.editSelectedNode = null;
-  state.graph = normalizeGraph({ id: 'custom', name: 'Custom Graph', nodes: [], edges: [] });
+  state.graph = normalizeGraph({
+    id: 'custom',
+    name: 'Custom Graph',
+    directed: Boolean(state.graph.directed),
+    nodes: [],
+    edges: [],
+  });
   renderAll();
 });
 els.edDone.addEventListener('click', () => toggleEditor(false));

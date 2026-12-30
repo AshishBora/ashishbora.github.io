@@ -1,16 +1,31 @@
 // solver.js — Exact Retrograde Minimax Solver + Heuristic Fallback + Fog-of-War Belief Engine
 
 /**
+ * Check if the robber at `robber` is open-surrounded by `cops`:
+ * every out-neighbor u of `robber` is occupied by a cop (or isolated vertex occupied).
+ */
+export function isRobberSurrounded(graph, cops, robber) {
+  if (robber === null || robber === undefined) return false;
+  const nbrs = graph.adj[robber];
+  if (nbrs.length === 0) return cops.includes(robber);
+  const copSet = new Set(cops);
+  for (let i = 0; i < nbrs.length; i++) {
+    if (!copSet.has(nbrs[i])) return false;
+  }
+  return true;
+}
+
+/**
  * Compute all vertices reachable by the robber from `r` in `G \ blockedSet`
  * within `speed` steps (1, 2, or Infinity). Always includes `r` if `r` is not blocked.
  */
-export function getRobberReachable(graph, r, blockedCops, speed = 1) {
+export function getRobberReachable(graph, r, blockedCops, speed = 1, allowStayOnBlocked = false) {
   const n = graph.nodes.length;
   const blocked = new Uint8Array(n);
   for (let i = 0; i < blockedCops.length; i++) {
     blocked[blockedCops[i]] = 1;
   }
-  if (blocked[r]) return [];
+  if (blocked[r] && !allowStayOnBlocked) return [];
 
   if (speed === 1) {
     const res = [r];
@@ -106,9 +121,10 @@ function normalizeTuple(cops) {
   return cops.slice().sort((a, b) => a - b);
 }
 
-function buildCopAdjacency(graph, tuples, keyToIdx) {
+function buildCopAdjacency(graph, tuples, keyToIdx, useInAdj = false) {
   const k = tuples[0].length;
-  const closedAdj = graph.adj.map((nbrs, u) => [u, ...nbrs]);
+  const baseAdj = useInAdj && graph.inAdj ? graph.inAdj : graph.adj;
+  const closedAdj = baseAdj.map((nbrs, u) => [u, ...nbrs]);
   const copMoves = new Array(tuples.length);
 
   for (let idx = 0; idx < tuples.length; idx++) {
@@ -138,7 +154,7 @@ function buildCopAdjacency(graph, tuples, keyToIdx) {
 // ---------- Exact Retrograde Solver (Classic & Fast Robber) ----------
 
 const MAX_EXACT_STATES = 5200;
-const MAX_EXACT_WORK = 450000;
+const MAX_EXACT_WORK = 650000;
 
 /**
  * Solve a graph for `k` cops under `variant`:
@@ -174,6 +190,7 @@ export function solveGame(graph, k, variant = 'classic') {
     return solveFoxGame(graph, k);
   }
 
+  const isSurrounding = variant === 'surrounding';
   const robberSpeed =
     variant === 'fast2' ? 2 : variant === 'fastInf' ? Infinity : 1;
 
@@ -201,10 +218,17 @@ export function solveGame(graph, k, variant = 'classic') {
   for (let i = 0; i < tuples.length; i++) {
     keyToIdx.set(tupleKey(tuples[i]), i);
   }
-  const copMoves = buildCopAdjacency(graph, tuples, keyToIdx);
+  const copMoves = buildCopAdjacency(graph, tuples, keyToIdx, false);
+  const revCopMoves = graph.directed
+    ? buildCopAdjacency(graph, tuples, keyToIdx, true)
+    : copMoves;
 
   // Precompute robber moves per (cIdx, r)
   const robberMovesCache = new Array(totalStates);
+  const needRevRobber = graph.directed || isSurrounding;
+  const revRobberMoves = needRevRobber
+    ? Array.from({ length: totalStates }, () => [])
+    : null;
   const outDegreeR = new Int16Array(totalStates);
   const distC = new Int16Array(totalStates).fill(-1);
   const distR = new Int16Array(totalStates).fill(-1);
@@ -217,16 +241,24 @@ export function solveGame(graph, k, variant = 'classic') {
 
     for (let r = 0; r < n; r++) {
       const s = cIdx * n + r;
-      if (copSet[r]) {
+      const isWin = isSurrounding
+        ? (graph.adj[r].length === 0 ? copSet[r] === 1 : graph.adj[r].every((u) => copSet[u] === 1))
+        : copSet[r] === 1;
+      if (isWin) {
         distC[s] = 0;
         distR[s] = 0;
         frontierR.push(s);
         robberMovesCache[s] = [];
         outDegreeR[s] = 0;
       } else {
-        const moves = getRobberReachable(graph, r, cops, robberSpeed);
+        const moves = getRobberReachable(graph, r, cops, robberSpeed, isSurrounding);
         robberMovesCache[s] = moves;
         outDegreeR[s] = moves.length;
+        if (needRevRobber) {
+          for (let j = 0; j < moves.length; j++) {
+            revRobberMoves[cIdx * n + moves[j]].push(r);
+          }
+        }
       }
     }
   }
@@ -241,7 +273,7 @@ export function solveGame(graph, k, variant = 'classic') {
       const s = frontierR[i];
       const cIdxNext = (s / n) | 0;
       const r = s - cIdxNext * n;
-      const prevCops = copMoves[cIdxNext]; // symmetric
+      const prevCops = revCopMoves[cIdxNext];
       for (let j = 0; j < prevCops.length; j++) {
         const cIdx = prevCops[j];
         const prevS = cIdx * n + r;
@@ -257,8 +289,7 @@ export function solveGame(graph, k, variant = 'classic') {
     for (let i = 0; i < frontierC.length; i++) {
       const s = frontierC[i];
       const cIdx = (s / n) | 0;
-      const rNext = s - cIdx * n;
-      const prevRobbers = robberMovesCache[s]; // symmetric in G \ C
+      const prevRobbers = needRevRobber ? revRobberMoves[s] : robberMovesCache[s];
       for (let j = 0; j < prevRobbers.length; j++) {
         const r = prevRobbers[j];
         const prevS = cIdx * n + r;
@@ -285,6 +316,7 @@ export function solveGame(graph, k, variant = 'classic') {
     let worstForCops = 0;
     let robberEscapes = false;
     for (let r = 0; r < n; r++) {
+      if (isSurrounding && tuples[cIdx].includes(r)) continue;
       const d = distC[cIdx * n + r];
       if (d === -1) {
         robberEscapes = true;
@@ -810,9 +842,56 @@ export function chooseCopsMove(
   if (variant === 'helicopter') {
     return chooseHelicopterHeuristicCopsMove(graph, cops, robber);
   }
+  if (variant === 'surrounding') {
+    return chooseSurroundingHeuristicCopsMove(graph, cops, robber);
+  }
   const robberSpeed =
     variant === 'fast2' ? 2 : variant === 'fastInf' ? Infinity : 1;
   return chooseHeuristicCopsMove(graph, cops, robber, robberSpeed);
+}
+
+function chooseSurroundingHeuristicCopsMove(graph, cops, robber) {
+  const k = cops.length;
+  const nbrs = graph.adj[robber];
+  const current = cops.slice();
+  const baseOpts = cops.map((c) => [c, ...graph.adj[c]]);
+
+  function evalSurr(pos) {
+    if (isRobberSurrounded(graph, pos, robber)) return 1e9;
+    const posSet = new Set(pos);
+    let covered = 0;
+    for (const u of nbrs) {
+      if (posSet.has(u)) covered++;
+    }
+    let distSum = 0;
+    for (const c of pos) {
+      let bestD = 999;
+      for (const u of nbrs) {
+        const d = graph.dist[c][u];
+        if (d >= 0 && d < bestD) bestD = d;
+      }
+      distSum += bestD === 999 ? 20 : bestD;
+    }
+    return covered * 500 + posSet.size * 40 - distSum * 30;
+  }
+
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < k; i++) {
+      let bestV = current[i];
+      let bestScore = -Infinity;
+      for (const cand of baseOpts[i]) {
+        const trial = current.slice();
+        trial[i] = cand;
+        const sc = evalSurr(trial);
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestV = cand;
+        }
+      }
+      current[i] = bestV;
+    }
+  }
+  return current;
 }
 
 /**
@@ -872,9 +951,10 @@ export function chooseRobberMove(
     return bestR;
   }
 
+  const isSurrounding = variant === 'surrounding';
   const robberSpeed =
     variant === 'fast2' ? 2 : variant === 'fastInf' ? Infinity : 1;
-  const legal = getRobberReachable(graph, robber, cops, robberSpeed);
+  const legal = getRobberReachable(graph, robber, cops, robberSpeed, isSurrounding);
   if (legal.length === 0) return robber;
 
   // Exact lookup (not used in fog unless we want robber to still play smartly; in fog robber sees cops!)
@@ -1415,4 +1495,65 @@ export function chooseFoxProbe(graph, beliefSet, k = 1, solverResult = null) {
     chosen.push(bestV);
   }
   return chosen;
+}
+
+// ---------- Exact Zero Forcing Number Z(G) Solver (Paper 6) ----------
+
+/**
+ * Compute exact Zero Forcing number Z(G) via bitmask color-change closure for n <= maxN.
+ * A blue vertex u forces its unique white neighbor w into the blue set.
+ */
+export function computeZeroForcingNumber(graph, maxN = 14) {
+  const n = graph.nodes.length;
+  if (n === 0) return { exact: true, zeroForcing: 0, forcingSet: [] };
+  if (n > maxN) {
+    return {
+      exact: graph.zeroForcing != null,
+      zeroForcing: graph.zeroForcing ?? null,
+      forcingSet: null,
+    };
+  }
+
+  const fullMask = (1 << n) - 1;
+  const adjMask = new Int32Array(n);
+  for (let u = 0; u < n; u++) {
+    let m = 0;
+    for (const v of graph.adj[u]) m |= 1 << v;
+    adjMask[u] = m;
+  }
+
+  function closesToAll(initMask) {
+    let blue = initMask;
+    let changed = true;
+    while (changed && blue !== fullMask) {
+      changed = false;
+      let cur = blue;
+      while (cur !== 0) {
+        const lsb = cur & -cur;
+        const u = 31 - Math.clz32(lsb);
+        cur ^= lsb;
+        const whiteNbrs = adjMask[u] & ~blue;
+        // Check if whiteNbrs has popcount === 1 (power of 2)
+        if (whiteNbrs !== 0 && (whiteNbrs & (whiteNbrs - 1)) === 0) {
+          blue |= whiteNbrs;
+          changed = true;
+        }
+      }
+    }
+    return blue === fullMask;
+  }
+
+  for (let z = 1; z <= n; z++) {
+    const subsets = enumerateKSubsetsMasks(n, z);
+    for (let i = 0; i < subsets.length; i++) {
+      if (closesToAll(subsets[i])) {
+        return {
+          exact: true,
+          zeroForcing: z,
+          forcingSet: maskToArray(subsets[i], n),
+        };
+      }
+    }
+  }
+  return { exact: true, zeroForcing: n, forcingSet: Array.from({ length: n }, (_, i) => i) };
 }

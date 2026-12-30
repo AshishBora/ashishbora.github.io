@@ -733,6 +733,12 @@
       <button class="mode-tab" id="tabTrapped" role="tab" aria-selected="false">Trapped Leaper</button>
     </div>
 
+    <!-- Lattice Toggle (shared across both modes) -->
+    <div class="mode-tabs" role="group" aria-label="Board Lattice">
+      <button class="mode-tab active" id="btnLatZ2" title="Full-plane counterclockwise square spiral (ℤ²)">Full Plane ℤ²</button>
+      <button class="mode-tab" id="btnLatN2" title="First-quadrant boustrophedon square spiral (ℕ², A319290)">First Quadrant ℕ²</button>
+    </div>
+
     <!-- Greedy Stendhal Controls -->
     <div id="stendhalLeftPanels" class="mode-stack">
     <!-- Presets -->
@@ -757,6 +763,14 @@
         <button class="sm" data-target="100000">10⁵</button>
         <button class="sm" data-target="500000">5×10⁵</button>
         <button class="sm" data-target="1000000">10⁶</button>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-meta">
+          <span>Tolerance Threshold r</span>
+          <span id="tolLabel" style="color:var(--accent)">r = 1 (classic)</span>
+        </div>
+        <input type="range" id="tolSlider" min="1" max="5" value="1" step="1" />
       </div>
 
       <div class="slider-row">
@@ -947,7 +961,7 @@
 
     <div class="panel">
       <div class="panel-title">
-        <span>Shell Density c(k) / (8k)</span>
+        <span id="sparkTitle">Shell Density c(k) / (8k)</span>
         <span style="font-family:var(--mono);font-size:10px;color:var(--text-2)">vs shell k</span>
       </div>
       <canvas id="sparkCanvas" width="280" height="130"></canvas>
@@ -1005,6 +1019,9 @@
     spiralToXY,
     xyToSpiral,
     cellsUpToShell,
+    fqToXY,
+    xyToFq,
+    fqCellsUpToShell,
     getLeaperMoves,
     runTrappedLeaper,
   } = window.StendhalEngine;
@@ -1056,6 +1073,8 @@
   // Application state
   const state = {
     mode: 'stendhal', // 'stendhal' | 'trapped'
+    lattice: 'z2',    // 'z2' | 'n2'
+    tolerance: 1,     // r in 1..5
     presetId: 'knights-2p',
     players: [],
     enmity: [],
@@ -1140,6 +1159,11 @@
     // Mode tabs & Trapped Leaper DOM refs
     tabStendhal: document.getElementById('tabStendhal'),
     tabTrapped: document.getElementById('tabTrapped'),
+    btnLatZ2: document.getElementById('btnLatZ2'),
+    btnLatN2: document.getElementById('btnLatN2'),
+    tolSlider: document.getElementById('tolSlider'),
+    tolLabel: document.getElementById('tolLabel'),
+    sparkTitle: document.getElementById('sparkTitle'),
     stendhalLeftPanels: document.getElementById('stendhalLeftPanels'),
     trappedLeftPanels: document.getElementById('trappedLeftPanels'),
     stendhalRightPanels: document.getElementById('stendhalRightPanels'),
@@ -1499,10 +1523,15 @@
       b.classList.toggle('active', Number(b.dataset.target) === targetN);
     });
 
-    const estRadius = Math.min(1000, Math.ceil(Math.sqrt(targetN) / 2) + 20);
+    const isN2 = state.lattice === 'n2';
+    const estRadius = isN2
+      ? Math.min(1000, Math.ceil(Math.sqrt(targetN)) + 20)
+      : Math.min(1000, Math.ceil(Math.sqrt(targetN) / 2) + 20);
     state.sim = new StendhalSim({
       players: state.players,
       enmity: state.enmity,
+      lattice: state.lattice,
+      tolerance: state.tolerance,
       initialRadius: Math.max(64, estRadius),
       maxRadius: 1200,
     });
@@ -1535,7 +1564,7 @@
         state.lastComputeMs = performance.now() - tStart;
         dom.statusTag.textContent = 'READY';
         dom.statusTag.style.color = 'var(--success)';
-        dom.computeBadge.textContent = `${cellsUpToShell(finShell).toLocaleString()} cells · ${state.lastComputeMs.toFixed(1)} ms`;
+        updateHeaderForMode();
         if (resetCamera) fitShellToViewport();
         renderCanvas();
         renderMetrics();
@@ -1573,10 +1602,17 @@
     } else {
       k = Math.max(10, state.displayShell);
     }
-    const span = 2 * k + 3;
-    state.camX = 0;
-    state.camY = 0;
-    state.zoom = Math.max(0.5, Math.min(48, (Math.min(w, h) * 0.90) / span));
+    if (state.lattice === 'n2') {
+      const span = k + 3;
+      state.camX = k * 0.5;
+      state.camY = k * 0.5;
+      state.zoom = Math.max(0.5, Math.min(48, (Math.min(w, h) * 0.88) / span));
+    } else {
+      const span = 2 * k + 3;
+      state.camX = 0;
+      state.camY = 0;
+      state.zoom = Math.max(0.5, Math.min(48, (Math.min(w, h) * 0.90) / span));
+    }
     updateZoomLabel();
   }
 
@@ -1641,12 +1677,13 @@
     }
 
     const buf = imgBuf32;
+    const isN2 = state.lattice === 'n2';
     for (let py = 0; py < H; py++) {
       const wy = Math.floor(camY - (py - cy) * invZoom + 0.5);
       const rowOff = py * W;
       const ay = wy < 0 ? -wy : wy;
 
-      if (ay > dispK || ay > R) {
+      if ((isN2 && wy < 0) || ay > dispK || ay > R) {
         buf.fill(out32, rowOff, rowOff + W);
         continue;
       }
@@ -1655,7 +1692,7 @@
       for (let px = 0; px < W; px++) {
         const wx = colX[px];
         const ax = wx < 0 ? -wx : wx;
-        if (ax > dispK || ax > R) {
+        if ((isN2 && wx < 0) || ax > dispK || ax > R) {
           buf[rowOff + px] = out32;
         } else {
           const occ = board[boardRow + (wx + R)];
@@ -1700,8 +1737,8 @@
       ctx.lineWidth = 1;
       const step = zoom >= 8 ? 1 : (zoom >= 5 ? 2 : 5);
       for (let k = step; k <= dispK; k += step) {
-        const [x0, y0] = worldToScreen(-k - 0.5, k + 0.5);
-        const [x1, y1] = worldToScreen(k + 0.5, -k - 0.5);
+        const [x0, y0] = isN2 ? worldToScreen(-0.5, k + 0.5) : worldToScreen(-k - 0.5, k + 0.5);
+        const [x1, y1] = isN2 ? worldToScreen(k + 0.5, -0.5) : worldToScreen(k + 0.5, -k - 0.5);
         ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
       }
       ctx.restore();
@@ -1866,6 +1903,8 @@
     if (!state.sim || K < 2) return;
 
     const sim = state.sim;
+    const isN2 = sim.lattice === 'n2';
+    dom.sparkTitle.textContent = isN2 ? 'Shell Density c(k) / (2k+1)' : 'Shell Density c(k) / (8k)';
     // Show last 80 shells (or all if K <= 80) so periodicity stands out sharply
     const startK = Math.max(1, K - 79);
     const span = Math.max(1, K - startK);
@@ -1876,7 +1915,8 @@
       sctx.lineWidth = 1.6;
       sctx.beginPath();
       for (let k = startK; k <= K; k++) {
-        const val = Math.min(1, (series[k] || 0) / (8 * k));
+        const denom = isN2 ? (2 * k + 1) : (8 * k);
+        const val = Math.min(1, (series[k] || 0) / denom);
         const x = padL + ((k - startK) / span) * plotW;
         const y = padT + plotH * (1 - val);
         if (k === startK) sctx.moveTo(x, y);
@@ -1931,9 +1971,16 @@
 
   // Hover & selection inspector
   function updateInspector(x, y) {
-    const n0 = xyToSpiral(x, y);
-    const k = Math.max(Math.abs(x), Math.abs(y));
+    const isN2 = state.lattice === 'n2';
     dom.inspXY.textContent = `${x}, ${y}`;
+    if (isN2 && (x < 0 || y < 0)) {
+      dom.inspN.textContent = '—';
+      dom.inspK.textContent = '—';
+      dom.inspOcc.textContent = 'Outside ℕ²';
+      return;
+    }
+    const n0 = isN2 ? xyToFq(x, y) : xyToSpiral(x, y);
+    const k = isN2 ? Math.max(x, y) : Math.max(Math.abs(x), Math.abs(y));
     dom.inspK.textContent = k;
 
     if (state.mode === 'trapped') {
@@ -2015,7 +2062,7 @@
     updateTrappedPlayButton();
 
     const t0 = performance.now();
-    const res = runTrappedLeaper(state.trappedA, state.trappedB, state.trappedMaxSteps, 'square');
+    const res = runTrappedLeaper(state.trappedA, state.trappedB, state.trappedMaxSteps, state.lattice);
     state.trappedComputeMs = performance.now() - t0;
     state.trappedResult = res;
 
@@ -2040,11 +2087,12 @@
   }
 
   function updateHeaderForMode() {
+    const isN2 = state.lattice === 'n2';
     if (state.mode === 'trapped') {
       const res = state.trappedResult;
       const isKnight = (state.trappedA === 2 && state.trappedB === 1) || (state.trappedA === 1 && state.trappedB === 2);
       if (isKnight) {
-        dom.oeisBadge.textContent = 'OEIS A316667';
+        dom.oeisBadge.textContent = isN2 ? 'OEIS A393433 (ℕ²)' : 'OEIS A316667 (ℤ²)';
         dom.oeisBadge.style.display = 'inline-flex';
       } else {
         dom.oeisBadge.style.display = 'none';
@@ -2054,15 +2102,38 @@
       }
     } else {
       const preset = PRESETS.find(p => p.id === state.presetId);
-      if (preset && preset.oeis) {
+      if (state.tolerance > 1) {
+        dom.oeisBadge.textContent = `r=${state.tolerance} Threshold (${isN2 ? 'ℕ²' : 'ℤ²'})`;
+        dom.oeisBadge.style.display = 'inline-flex';
+      } else if (isN2 && state.presetId === 'knight-1p') {
+        dom.oeisBadge.textContent = 'OEIS A392181 (ℕ²)';
+        dom.oeisBadge.style.display = 'inline-flex';
+      } else if (!isN2 && preset && preset.oeis) {
         dom.oeisBadge.textContent = 'OEIS ' + preset.oeis;
+        dom.oeisBadge.style.display = 'inline-flex';
+      } else if (isN2) {
+        dom.oeisBadge.textContent = 'First Quadrant ℕ²';
         dom.oeisBadge.style.display = 'inline-flex';
       } else {
         dom.oeisBadge.style.display = 'none';
       }
       if (state.sim) {
-        dom.computeBadge.textContent = `${cellsUpToShell(state.maxFinalizedShell).toLocaleString()} cells · ${state.lastComputeMs.toFixed(1)} ms`;
+        const total = isN2 ? fqCellsUpToShell(state.maxFinalizedShell) : cellsUpToShell(state.maxFinalizedShell);
+        dom.computeBadge.textContent = `${total.toLocaleString()} cells · ${state.lastComputeMs.toFixed(1)} ms`;
       }
+    }
+  }
+
+  function setLattice(newLattice) {
+    if (state.lattice === newLattice) return;
+    state.lattice = newLattice;
+    const isN2 = newLattice === 'n2';
+    dom.btnLatZ2.classList.toggle('active', !isN2);
+    dom.btnLatN2.classList.toggle('active', isN2);
+    if (state.mode === 'trapped') {
+      runTrappedWalk(true);
+    } else {
+      startSimulation(state.targetCells, true);
     }
   }
 
@@ -2549,9 +2620,18 @@
     else renderMetrics();
   });
 
-  // Mode toggle & Trapped Leaper event wiring
+  // Mode toggle, Lattice toggle, Tolerance slider & Trapped Leaper event wiring
   dom.tabStendhal.addEventListener('click', () => setMode('stendhal'));
   dom.tabTrapped.addEventListener('click', () => setMode('trapped'));
+  dom.btnLatZ2.addEventListener('click', () => setLattice('z2'));
+  dom.btnLatN2.addEventListener('click', () => setLattice('n2'));
+
+  dom.tolSlider.addEventListener('input', () => {
+    const r = Math.max(1, Math.min(5, Number(dom.tolSlider.value) || 1));
+    state.tolerance = r;
+    dom.tolLabel.textContent = r === 1 ? 'r = 1 (classic)' : `r = ${r} (< ${r} attackers)`;
+    startSimulation(state.targetCells, false);
+  });
 
   dom.trappedPresetSelect.addEventListener('change', () => {
     loadTrappedPreset(dom.trappedPresetSelect.value, true);

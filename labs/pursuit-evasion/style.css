@@ -409,6 +409,45 @@ html, body {
   opacity: 0.7;
 }
 
+.edge-line.directed {
+  stroke: #64748b;
+  stroke-width: 2.2;
+}
+
+.edge-line.bidir {
+  stroke: #e11d48;
+  stroke-width: 2.5;
+}
+
+.node-circle.damaged {
+  fill: #fef2f2;
+  stroke: #dc2626;
+  stroke-width: 3;
+}
+
+.damage-ring {
+  fill: rgba(220, 38, 38, 0.14);
+  stroke: #dc2626;
+  stroke-width: 1.8;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+
+.surr-ring.covered {
+  fill: rgba(16, 185, 129, 0.16);
+  stroke: #10b981;
+  stroke-width: 2.4;
+  pointer-events: none;
+}
+
+.surr-ring.open {
+  fill: rgba(245, 158, 11, 0.18);
+  stroke: #f59e0b;
+  stroke-width: 2.2;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+
 .node-group {
   cursor: pointer;
 }

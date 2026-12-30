@@ -10,6 +10,10 @@ const {
   xyToSpiral,
   spiralToShell,
   cellsUpToShell,
+  fqToXY,
+  xyToFq,
+  fqToShell,
+  fqCellsUpToShell,
   getLeaperMoves,
   runTrappedLeaper,
 } = require('./engine.js');
@@ -265,6 +269,127 @@ test('Trapped Leaper: Camel (3,1), Zebra (3,2), and Antelope (4,3) trap at exact
   assert.strictEqual(antelope.trapped, true);
   assert.strictEqual(antelope.visitedCount, 1888);
   assert.strictEqual(antelope.finalSquare, 1164);
+});
+
+// 15. First-Quadrant Boustrophedon Spiral (OEIS A319290) bijection
+test('First-Quadrant N^2 boustrophedon spiral bijection for n = 0..5000', () => {
+  const expected = [
+    [0, 0], [1, 0], [1, 1], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0],
+  ];
+  for (let n = 0; n < expected.length; n++) {
+    assert.deepStrictEqual(fqToXY(n), expected[n], `fqToXY(${n})`);
+    assert.strictEqual(xyToFq(expected[n][0], expected[n][1]), n, `xyToFq(${expected[n]})`);
+  }
+  for (let n = 0; n <= 5000; n++) {
+    const [x, y] = fqToXY(n);
+    assert.ok(x >= 0 && y >= 0, `fqToXY(${n}) must be in N^2`);
+    assert.strictEqual(xyToFq(x, y), n, `N^2 bijection failed at n=${n}`);
+    assert.strictEqual(fqToShell(n), Math.max(x, y), `N^2 shell failed at n=${n}`);
+  }
+});
+
+// 16. First-Quadrant 1P Knight (OEIS A392181, Paper 3): self-heals for k >= 10, exact density 1/2
+test('First-Quadrant 1P Knight (A392181) self-heals for k >= 10 with exact box count and density 1/2', () => {
+  const sim = new StendhalSim({
+    players: [{ name: 'Knight', a: 2, b: 1 }],
+    enmity: [[true]],
+    lattice: 'n2',
+    tolerance: 1,
+  });
+  sim.advanceToShell(30);
+  // Check exact self-healing into even checkerboard for max(x,y) >= 10
+  for (let x = 0; x <= 30; x++) {
+    for (let y = 0; y <= 30; y++) {
+      if (Math.max(x, y) >= 10) {
+        const expected = ((x + y) % 2 === 0) ? 0 : -1;
+        assert.strictEqual(sim.getCellXY(x, y), expected, `A392181 self-healing failed at (${x},${y})`);
+      }
+    }
+  }
+  const metrics = sim.getMetrics(30);
+  // Exact formula from Paper 3: 2 * C_FQ(k) + 20 = (k+1)^2 + ((k+1) % 2)
+  assert.strictEqual(2 * metrics.counts[0] + 20, 31 * 31 + (31 % 2));
+  assert.ok(metrics.periodicity[0], 'A392181 periodicity should be detected');
+  assert.strictEqual(metrics.periodicity[0].exactDensity, 0.5);
+});
+
+// 17. First-Quadrant Trapped Diagonal (a,a)-leapers (Paper 4): exact 6-step (odd a) & 8-step (even a) traps
+test('First-Quadrant Trapped Diagonal (a,a)-leapers: N=6 (odd a) and N=8 (even a)', () => {
+  for (const a of [1, 3, 5]) {
+    const res = runTrappedLeaper(a, a, 1000, 'n2');
+    assert.strictEqual(res.trapped, true, `odd diagonal (${a},${a}) must trap on N^2`);
+    assert.strictEqual(res.steps, 6, `odd diagonal (${a},${a}) traps at step 6`);
+    assert.deepStrictEqual(res.finalXY, [2 * a, 0]);
+    assert.strictEqual(res.finalSquare, (2 * a + 1) * (2 * a + 1));
+  }
+  for (const a of [2, 4]) {
+    const res = runTrappedLeaper(a, a, 1000, 'n2');
+    assert.strictEqual(res.trapped, true, `even diagonal (${a},${a}) must trap on N^2`);
+    assert.strictEqual(res.steps, 8, `even diagonal (${a},${a}) traps at step 8`);
+    assert.deepStrictEqual(res.finalXY, [0, 4 * a]);
+    assert.strictEqual(res.finalSquare, 16 * a * a + 1);
+  }
+});
+
+// 18. First-Quadrant Trapped Knight (OEIS A393433, Paper 4): exact 52-jump trap on square 25 at (4,0)
+test('First-Quadrant Trapped Knight (OEIS A393433) traps at step 52 on (4,0), square 25', () => {
+  const res = runTrappedLeaper(2, 1, 10000, 'n2');
+  assert.strictEqual(res.trapped, true);
+  assert.strictEqual(res.steps, 52);
+  assert.strictEqual(res.visitedCount, 53);
+  assert.deepStrictEqual(res.finalXY, [4, 0]);
+  assert.strictEqual(res.finalSquare, 25);
+});
+
+// 19. r-Tolerance Stendhal (Paper 5): Knight r=5 saturation, Z^2 Vazir r=2 domain wall, N^2 Knight r=2 parity-inverted self-healing
+test('r-Tolerance Stendhal (Paper 5): r=5 saturation, Vazir r=2 domain wall, and N^2 Knight r=2 odd-bulk self-healing', () => {
+  // Knight r=5 saturates to density 1 on both Z^2 and N^2
+  for (const lattice of ['z2', 'n2']) {
+    const sat = new StendhalSim({
+      players: [{ name: 'Knight', a: 2, b: 1 }],
+      enmity: [[true]],
+      lattice,
+      tolerance: 5,
+    });
+    sat.advanceToShell(20);
+    const m = sat.getMetrics(20);
+    assert.strictEqual(m.counts[0], m.totalCells, `Knight r=5 must saturate ${lattice}`);
+    assert.strictEqual(m.densities[0], 1);
+  }
+
+  // Z^2 Vazir (1,0) at r=2: East quadrant x > |y| has odd parity, rest has even parity
+  const vaz = new StendhalSim({
+    players: [{ name: 'Vazir', a: 1, b: 0 }],
+    enmity: [[true]],
+    lattice: 'z2',
+    tolerance: 2,
+  });
+  vaz.advanceToShell(20);
+  for (let x = -20; x <= 20; x++) {
+    for (let y = -20; y <= 20; y++) {
+      const wantOcc = x > Math.abs(y) ? (((x + y) & 1) !== 0) : (((x + y) & 1) === 0);
+      assert.strictEqual(vaz.getCellXY(x, y), wantOcc ? 0 : -1, `Z^2 Vazir r=2 mismatch at (${x},${y})`);
+    }
+  }
+
+  // N^2 Knight (2,1) at r=2: self-heals for k >= 7 into ODD checkerboard, exact box count 2*B2(k) + ((k+1)%2) = (k+1)^2 + 8
+  const k2 = new StendhalSim({
+    players: [{ name: 'Knight', a: 2, b: 1 }],
+    enmity: [[true]],
+    lattice: 'n2',
+    tolerance: 2,
+  });
+  k2.advanceToShell(25);
+  for (let x = 0; x <= 25; x++) {
+    for (let y = 0; y <= 25; y++) {
+      if (Math.max(x, y) >= 7) {
+        const expected = ((x + y) % 2 === 1) ? 0 : -1;
+        assert.strictEqual(k2.getCellXY(x, y), expected, `N^2 Knight r=2 odd self-healing failed at (${x},${y})`);
+      }
+    }
+  }
+  const mk2 = k2.getMetrics(25);
+  assert.strictEqual(2 * mk2.counts[0] + (26 % 2), 26 * 26 + 8);
 });
 
 console.log(`\nResults: ${passed} passed, ${failed} failed.`);

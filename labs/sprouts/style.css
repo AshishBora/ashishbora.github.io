@@ -102,6 +102,13 @@ html, body {
   padding: 6px 8px;
 }
 
+.config-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
 .seg-group {
   display: inline-flex;
   background: #f1f5f9;
@@ -315,7 +322,7 @@ html, body {
 .modal-card {
   background: #ffffff;
   border-radius: 12px;
-  max-width: 500px;
+  max-width: 520px;
   width: 100%;
   max-height: 85dvh;
   overflow-y: auto;
@@ -351,13 +358,21 @@ html, body {
   color: #334155;
 }
 
-.help-body ol {
+.help-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 12px 0 4px;
+}
+
+.help-body ol,
+.help-body ul {
   padding-left: 20px;
-  margin: 10px 0;
+  margin: 6px 0 10px;
 }
 
 .help-body li {
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 
 .help-note {
@@ -382,8 +397,12 @@ html, body {
   text-decoration: underline;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .config-bar {
+    justify-content: center;
+  }
+  .config-left,
+  .config-right {
     justify-content: center;
   }
   .btn {

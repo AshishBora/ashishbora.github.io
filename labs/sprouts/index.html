@@ -11,27 +11,53 @@
     <header class="top-bar">
       <a class="back-link" href="/labs/" title="Back to Labs">&larr; Labs</a>
       <div class="title-block">
-        <div class="game-title">Sprouts</div>
+        <div id="gameTitle" class="game-title">Sprouts</div>
         <div id="statusText" class="status-text">Player 1's turn</div>
       </div>
-      <div class="meta-pill" id="livesPill" title="Remaining lives across all spots">9 lives</div>
+      <div class="meta-pill" id="livesPill" title="Remaining lives and moves">9 lives</div>
     </header>
 
     <div class="config-bar" role="toolbar" aria-label="Game settings">
-      <div class="seg-group" role="group" aria-label="Player mode">
-        <button id="mode1P" class="seg-btn active" type="button">1 Player (vs AI)</button>
-        <button id="mode2P" class="seg-btn" type="button">2 Players</button>
+      <div class="config-left">
+        <div class="seg-group" role="group" aria-label="Player mode">
+          <button id="mode1P" class="seg-btn active" type="button">1P (vs AI)</button>
+          <button id="mode2P" class="seg-btn" type="button">2P</button>
+        </div>
+
+        <div class="seg-group" role="group" aria-label="Game variant">
+          <button id="variantSprouts" class="seg-btn active" type="button">Sprouts</button>
+          <button id="variantBrussels" class="seg-btn" type="button">Brussels</button>
+        </div>
       </div>
 
       <div class="config-right">
         <label class="inline-select" for="spotsSelect">
-          <span>Spots</span>
+          <span id="spotsLabel">Spots</span>
           <select id="spotsSelect" aria-label="Starting spots">
+            <option value="1">1</option>
             <option value="2">2</option>
             <option value="3" selected>3</option>
             <option value="4">4</option>
             <option value="5">5</option>
             <option value="6">6</option>
+          </select>
+        </label>
+
+        <label class="inline-select" id="lifeWrap" for="lifeSelect" title="Initial spot lives k (k=2: 2-Sprouts; k=3: standard 3-Sprouts; k=4: (4,1)-Sprouts)">
+          <span>Life k</span>
+          <select id="lifeSelect" aria-label="Spot life k">
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
+          </select>
+        </label>
+
+        <label class="inline-select" for="surfaceSelect" title="Topological surface: Plane, Flat-Square Torus, or Klein Bottle">
+          <span>Surface</span>
+          <select id="surfaceSelect" aria-label="Surface topology">
+            <option value="plane" selected>Plane</option>
+            <option value="torus">Torus</option>
+            <option value="klein">Klein Bottle</option>
           </select>
         </label>
 
@@ -81,9 +107,11 @@
       </div>
       <div class="help-body">
         <p>
-          <strong>Sprouts</strong> is a topological paper-and-pencil game invented by
-          John Horton Conway and Michael S. Paterson.
+          <strong>Sprouts</strong> and <strong>Brussels Sprouts</strong> are topological
+          paper-and-pencil games invented by John Horton Conway and Michael S. Paterson.
         </p>
+
+        <h3 class="help-section-title">k-Sprouts (k &isin; {2, 3, 4})</h3>
         <ol>
           <li>
             <strong>Draw a line:</strong> Drag from any live spot (green ring) to another
@@ -98,11 +126,34 @@
             touch themselves, any existing line, or pass through another spot.
           </li>
           <li>
-            <strong>3-line limit:</strong> Every spot starts with <strong>3 lives</strong>
-            (shown as dots around it). A spot with 3 attached lines is <strong>dead</strong> (gray).
-            A self-loop uses 2 lives; a newly created spot starts with 1 life left.
+            <strong>Spot lives (k):</strong> Initial spots start with <strong>k lives</strong>
+            (shown as dots inside). For <strong>k = 2</strong>, new spots start dead (0 lives).
+            For <strong>k = 3</strong> (classic Sprouts) and <strong>k = 4</strong>
+            ((4,1)-Sprouts), new spots start with 1 life left.
           </li>
         </ol>
+
+        <h3 class="help-section-title">Brussels Sprouts</h3>
+        <p>
+          Start with <strong>n crosses</strong>, each having 4 live open arm tips (bright teal dots).
+          Drag to connect any two <strong>distinct</strong> open arm tips without crossing existing
+          lines. Both tips close smoothly and a perpendicular <strong>crossbar</strong> adds 2 new
+          open arms — keeping the total live arms invariant at <strong>4n</strong>. On the Plane
+          (&chi; = 2), every game lasts exactly <strong>5n &minus; 2</strong> moves!
+        </p>
+
+        <h3 class="help-section-title">Curved Surfaces: Torus &amp; Klein Bottle</h3>
+        <p>
+          On the <strong>Torus</strong> (T&sup2;, &chi; = 0) and <strong>Klein Bottle</strong>
+          (K&sup2;, &chi; = 0), drag your line across the colored square frame to wrap around to
+          the identified opposite edge:
+        </p>
+        <ul>
+          <li><strong>Top &amp; Bottom (Teal &rarr; / &rarr;):</strong> Parallel wrap straight across.</li>
+          <li><strong>Left &amp; Right on Torus (Indigo &uarr;&uarr; / &uarr;&uarr;):</strong> Parallel wrap straight across.</li>
+          <li><strong>Left &amp; Right on Klein Bottle (Amber &uarr;&uarr; / &darr;&darr;):</strong> Orientation-reversing vertical flip!</li>
+        </ul>
+
         <p class="help-note">
           <strong>Normal play:</strong> The player who makes the last legal move <strong>wins</strong>.<br />
           <strong>Misère play:</strong> The player who makes the last legal move <strong>loses</strong>.

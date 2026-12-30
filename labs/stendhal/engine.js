@@ -116,11 +116,98 @@
   }
 
   /**
-   * Number of cells in shells 0..k inclusive: (2k + 1)^2.
+   * Number of cells in shells 0..k inclusive on Z^2: (2k + 1)^2.
    */
   function cellsUpToShell(k) {
     const s = (k << 1) + 1;
     return s * s;
+  }
+
+  /**
+   * First-quadrant boustrophedon square spiral (OEIS A319290 / A392181 / A393433) on N^2.
+   * 0=(0,0), 1=(1,0), 2=(1,1), 3=(0,1), 4=(0,2), 5=(1,2), 6=(2,2), 7=(2,1), 8=(2,0), ...
+   * Shell k = max(x, y) has 2k + 1 cells; shells 0..k have (k + 1)^2 cells.
+   */
+  function fqToXY(n) {
+    if (n <= 0) return [0, 0];
+    let k = Math.floor(Math.sqrt(n));
+    while ((k + 1) * (k + 1) <= n) k++;
+    while (k * k > n) k--;
+    const r = n - k * k;
+    if ((k & 1) === 1) {
+      return r <= k ? [k, r] : [2 * k - r, k];
+    } else {
+      return r <= k ? [r, k] : [k, 2 * k - r];
+    }
+  }
+
+  function xyToFq(x, y) {
+    if (x < 0 || y < 0) return -1;
+    if (x === 0 && y === 0) return 0;
+    const k = x > y ? x : y;
+    const base = k * k;
+    if ((k & 1) === 1) {
+      return x === k ? base + y : base + 2 * k - x;
+    } else {
+      return y === k ? base + x : base + 2 * k - y;
+    }
+  }
+
+  function fqToShell(n) {
+    if (n <= 0) return 0;
+    let k = Math.floor(Math.sqrt(n));
+    while ((k + 1) * (k + 1) <= n) k++;
+    while (k * k > n) k--;
+    return k;
+  }
+
+  function fqCellsUpToShell(k) {
+    const s = k + 1;
+    return s * s;
+  }
+
+  function createFqWalker() {
+    return { n: 0, x: 0, y: 0, k: 0, r: 0 };
+  }
+
+  function advanceFqWalker(w) {
+    w.n++;
+    if (w.k === 0) {
+      w.k = 1;
+      w.r = 0;
+      w.x = 1;
+      w.y = 0;
+      return;
+    }
+    w.r++;
+    const shellLen = (w.k << 1) + 1;
+    if (w.r >= shellLen) {
+      w.k++;
+      w.r = 0;
+      if ((w.k & 1) === 1) {
+        w.x = w.k;
+        w.y = 0;
+      } else {
+        w.x = 0;
+        w.y = w.k;
+      }
+    } else if ((w.k & 1) === 1) {
+      if (w.r <= w.k) {
+        w.x = w.k;
+        w.y = w.r;
+      } else {
+        w.x = (w.k << 1) - w.r;
+        w.y = w.k;
+      }
+    } else {
+      if (w.r <= w.k) {
+        w.x = w.r;
+        w.y = w.k;
+      } else {
+        w.x = w.k;
+        w.y = (w.k << 1) - w.r;
+      }
+    }
   }
 
   /**
@@ -395,6 +482,9 @@
         this.needsReverseCheck[i] = need ? 1 : 0;
       }
 
+      this.lattice = (config.lattice === 'n2') ? 'n2' : 'z2';
+      this.tolerance = Math.max(1, Math.trunc(config.tolerance || 1));
+
       this.maxRadius = config.maxRadius || 1200;
       const initR = Math.max(32, config.initialRadius || 64, this.maxReach + 8);
       this._allocGrid(initR);
@@ -403,7 +493,7 @@
       this.counts = new Int32Array(this.numPlayers);
       this.firstTerms = [];
       for (let i = 0; i < this.numPlayers; i++) {
-        this.walkers.push(createWalker());
+        this.walkers.push(this.lattice === 'n2' ? createFqWalker() : createWalker());
         this.firstTerms.push([]);
       }
       this.maxFirstTerms = 25;
@@ -492,12 +582,18 @@
     }
 
     /**
-     * Highest shell k whose cells 0..(2k+1)^2-1 are ALL finalized.
+     * Highest shell k whose cells are ALL finalized.
      */
     getFinalizedShell() {
       const fin = this.getFinalizedIndex();
       if (fin <= 0) return -1;
-      // We need (2k+1)^2 <= fin
+      if (this.lattice === 'n2') {
+        let s = Math.floor(Math.sqrt(fin));
+        while ((s + 1) * (s + 1) <= fin) s++;
+        while (s * s > fin) s--;
+        return s - 1;
+      }
+      // Z^2: we need (2k+1)^2 <= fin
       let m = Math.floor(Math.sqrt(fin));
       if ((m & 1) === 0) m--;
       while ((m + 2) * (m + 2) <= fin) m += 2;
@@ -519,6 +615,9 @@
       const needRev = this.needsReverseCheck[i];
       const moveCount = p.moveCount;
       const bitI = 1 << i;
+      const isN2 = this.lattice === 'n2';
+      const tol = this.tolerance;
+      const adv = isN2 ? advanceFqWalker : advanceWalker;
 
       let board = this.board;
       let mask = this.attackedMask;
@@ -547,25 +646,49 @@
 
         const cellIdx = (y + R) * S + (x + R);
 
-        // 1. Must be empty and not attacked by any enemy j (enmity[j][i])
-        if (board[cellIdx] === -1 && (mask[cellIdx] & tByMask) === 0) {
-          // 2. If asymmetric/heterogeneous, verify placing i here doesn't attack an existing j (enmity[i][j])
-          let legal = true;
-          if (needRev) {
-            for (let m = 0; m < moveCount; m++) {
-              const occ = board[cellIdx + offsets[m]];
-              if (occ !== -1 && (tMask & (1 << occ)) !== 0) {
-                legal = false;
-                break;
+        if (board[cellIdx] === -1) {
+          let legal = false;
+          if (tol === 1) {
+            // Fast bitmask path for classic r = 1 Stendhal
+            if ((mask[cellIdx] & tByMask) === 0) {
+              legal = true;
+              if (needRev) {
+                for (let m = 0; m < moveCount; m++) {
+                  const occ = board[cellIdx + offsets[m]];
+                  if (occ !== -1 && (tMask & (1 << occ)) !== 0) {
+                    legal = false;
+                    break;
+                  }
+                }
               }
             }
+          } else {
+            // r-Tolerance (threshold) path: accept iff strictly fewer than r earlier enemy attackers
+            let attackers = 0;
+            for (let j = 0; j < this.numPlayers; j++) {
+              if ((tByMask & (1 << j)) === 0) continue;
+              const pj = this.players[j];
+              const pjOff = pj.offsets;
+              const pjCnt = pj.moveCount;
+              for (let m = 0; m < pjCnt; m++) {
+                // Since all leaper move sets are symmetric (-d in L_j), u - d === u + d
+                if (board[cellIdx + pjOff[m]] === j) {
+                  attackers++;
+                  if (attackers >= tol) break;
+                }
+              }
+              if (attackers >= tol) break;
+            }
+            legal = attackers < tol;
           }
 
           if (legal) {
             // Place piece!
             board[cellIdx] = i;
-            for (let m = 0; m < moveCount; m++) {
-              mask[cellIdx + offsets[m]] |= bitI;
+            if (tol === 1) {
+              for (let m = 0; m < moveCount; m++) {
+                mask[cellIdx + offsets[m]] |= bitI;
+              }
             }
             const placedN = w.n;
             this.counts[i]++;
@@ -575,14 +698,14 @@
             if (placedN > this.maxPlacedIndex) this.maxPlacedIndex = placedN;
             if (shell > this.maxPlacedShell) this.maxPlacedShell = shell;
 
-            advanceWalker(w);
+            adv(w);
             this.turn++;
             this.nextPlayer = (i + 1) % this.numPlayers;
             return placedN;
           }
         }
 
-        advanceWalker(w);
+        adv(w);
       }
     }
 
@@ -606,13 +729,15 @@
      * Advance until shell `targetShell` (inclusive) is completely finalized.
      */
     advanceToShell(targetShell, maxTurns) {
-      return this.advanceToCells(cellsUpToShell(targetShell), maxTurns);
+      const cells = this.lattice === 'n2' ? fqCellsUpToShell(targetShell) : cellsUpToShell(targetShell);
+      return this.advanceToCells(cells, maxTurns);
     }
 
     /**
      * Query occupant at (x, y): returns player id 0..k-1, or -1 if empty/out-of-bounds.
      */
     getCellXY(x, y) {
+      if (this.lattice === 'n2' && (x < 0 || y < 0)) return -1;
       const R = this.radius;
       if (x < -R || x > R || y < -R || y > R) return -1;
       return this.board[(y + R) * this.stride + (x + R)];
@@ -622,7 +747,7 @@
      * Query occupant at spiral index n.
      */
     getCellSpiral(n) {
-      const xy = spiralToXY(n);
+      const xy = this.lattice === 'n2' ? fqToXY(n) : spiralToXY(n);
       return this.getCellXY(xy[0], xy[1]);
     }
 
@@ -632,7 +757,9 @@
     getSequence(playerId, maxN, limitCount) {
       const res = [];
       const limit = limitCount || Infinity;
-      const w = createWalker();
+      const isN2 = this.lattice === 'n2';
+      const w = isN2 ? createFqWalker() : createWalker();
+      const adv = isN2 ? advanceFqWalker : advanceWalker;
       const R = this.radius;
       const S = this.stride;
       const board = this.board;
@@ -645,7 +772,7 @@
         if (occ === playerId) {
           res.push(w.n);
         }
-        advanceWalker(w);
+        adv(w);
       }
       return res;
     }
@@ -661,6 +788,7 @@
       const S = this.stride;
       const board = this.board;
       const kCount = this.numPlayers;
+      const isN2 = this.lattice === 'n2';
 
       for (let k = this._statsComputedShell + 1; k <= finShell; k++) {
         const counts = new Int32Array(kCount);
@@ -670,6 +798,17 @@
           const occ = board[R * S + R];
           if (occ === -1) empty++;
           else counts[occ]++;
+        } else if (isN2) {
+          // N^2 shell k: (k, 0..k) and (0..k-1, k) — total 2k + 1 cells
+          for (let y = 0; y <= k; y++) {
+            const occ = board[(y + R) * S + (k + R)];
+            if (occ === -1) empty++; else counts[occ]++;
+          }
+          const rowN = (k + R) * S;
+          for (let x = 0; x < k; x++) {
+            const occ = board[rowN + (x + R)];
+            if (occ === -1) empty++; else counts[occ]++;
+          }
         } else {
           // East: x = k, y = -(k-1) .. k
           for (let y = -(k - 1); y <= k; y++) {
@@ -722,7 +861,7 @@
           periodicity: new Array(this.numPlayers).fill(null),
         };
       }
-      const totalCells = cellsUpToShell(K);
+      const totalCells = this.lattice === 'n2' ? fqCellsUpToShell(K) : cellsUpToShell(K);
       const counts = new Array(this.numPlayers).fill(0);
       let emptyCount = 0;
       for (let k = 0; k <= K; k++) {
@@ -734,7 +873,7 @@
       const densities = counts.map(c => c / totalCells);
       const periodicity = [];
       for (let i = 0; i < this.numPlayers; i++) {
-        periodicity.push(detectShellPeriodicity(this.shellCounts[i], K));
+        periodicity.push(detectShellPeriodicity(this.shellCounts[i], K, this.lattice));
       }
       return {
         shell: K,
@@ -794,9 +933,10 @@
    *   exactDensity = (sum_{r=0}^{p-1} delta_r) / (8 * p^2).
    * Returns { period, deltas, totalDelta, onsetShell, exactDensity } or null.
    */
-  function detectShellPeriodicity(series, maxShell) {
+  function detectShellPeriodicity(series, maxShell, lattice) {
     const K = maxShell !== undefined ? Math.min(maxShell, series.length - 1) : series.length - 1;
     if (K < 12) return null;
+    const shellSlope = (lattice === 'n2') ? 2 : 8;
 
     const maxP = Math.min(24, Math.floor(K / 3));
     for (let p = 1; p <= maxP; p++) {
@@ -825,7 +965,7 @@
           deltas,
           delta: totalDelta,
           onsetShell: k + 1,
-          exactDensity: totalDelta / (8 * p * p),
+          exactDensity: totalDelta / (shellSlope * p * p),
         };
       }
     }
@@ -854,9 +994,11 @@
    * @param {number} [maxSteps=25000]
    * @param {string} [spiralType='square']
    */
-  function runTrappedLeaper(a, b, maxSteps, spiralType) {
+  function runTrappedLeaper(a, b, maxSteps, latticeOrSpiral) {
     a = Math.abs(Math.trunc(a));
     b = Math.abs(Math.trunc(b));
+    const isN2 = (latticeOrSpiral === 'n2');
+    const lattice = isN2 ? 'n2' : 'z2';
     const limit = Math.max(1, Math.trunc(maxSteps || 25000));
     const moves = getLeaperMoves(a, b);
     const moveCount = moves.length;
@@ -889,7 +1031,7 @@
 
     const xs = [0];
     const ys = [0];
-    const seq = [1]; // 1-indexed OEIS square spiral: xyToSpiral(0,0) + 1 === 1
+    const seq = [1]; // 1-indexed spiral label: index(0,0) + 1 === 1
     visited[R * S + R] = 1;
 
     let x = 0;
@@ -910,8 +1052,9 @@
       for (let m = 0; m < moveCount; m++) {
         const nx = x + dxArr[m];
         const ny = y + dyArr[m];
+        if (isN2 && (nx < 0 || ny < 0)) continue;
         if (visited[(ny + R) * S + (nx + R)] !== 0) continue;
-        const val = xyToSpiral(nx, ny) + 1;
+        const val = (isN2 ? xyToFq(nx, ny) : xyToSpiral(nx, ny)) + 1;
         if (val < bestVal) {
           bestVal = val;
           bestX = nx;
@@ -939,10 +1082,11 @@
     return {
       a,
       b,
-      spiralType: spiralType || 'square',
+      lattice,
+      spiralType: isN2 ? 'n2' : 'square',
       trapped,
-      steps: seq.length - 1,      // number of jumps taken (2015 for Knight)
-      visitedCount: seq.length,   // 1-indexed OEIS term count a(2016) = 2084 for Knight
+      steps: seq.length - 1,      // number of jumps taken (2015 for Z^2 Knight, 52 for N^2 Knight)
+      visitedCount: seq.length,   // 1-indexed OEIS term count (2016 for Z^2 Knight, 53 for N^2 Knight)
       finalSquare: seq[seq.length - 1],
       finalXY: [x, y],
       maxSquare,
@@ -963,6 +1107,10 @@
     xyToSpiral,
     spiralToShell,
     cellsUpToShell,
+    fqToXY,
+    xyToFq,
+    fqToShell,
+    fqCellsUpToShell,
     detectShellPeriodicity,
     runTrappedLeaper,
     StendhalSim,

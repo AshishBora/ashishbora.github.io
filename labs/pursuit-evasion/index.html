@@ -40,7 +40,19 @@
               <option value="dodecahedron">Dodecahedron &mdash; c = 3</option>
               <option value="torus4x4">Torus 4&times;4 &mdash; c = 3</option>
             </optgroup>
-            <optgroup label="Fox in a Hole Presets">
+            <optgroup label="Directed Graphs (Paper 1)">
+              <option value="digraph-g34">Oriented G(3,4) &mdash; c&#x20D7; = 1, capt = 8</option>
+              <option value="digraph-sc34">SC*(3,4) &mdash; 1 Bidir, capt = 7</option>
+              <option value="digraph-sc44">SC*(4,4) &mdash; 1 Bidir, capt = 10</option>
+            </optgroup>
+            <optgroup label="Damage &amp; Surrounding (Papers 2&ndash;4)">
+              <option value="double-fan7">Double-Fan F&#x2087; &mdash; dmg = 3 &gt; rad</option>
+              <option value="double-fan5">Double-Fan F&#x2085; &mdash; rad = 2, dmg = 2</option>
+              <option value="strong-p5p3">Strong Product P&#x2085; &#x22A0; P&#x2083; &mdash; Helly</option>
+              <option value="icosahedron">Icosahedron (12) &mdash; s = 5, &sigma;&plus; = 6</option>
+              <option value="octahedron">Octahedron (6) &mdash; s = 4</option>
+            </optgroup>
+            <optgroup label="Fox in a Hole / Hunter&ndash;Rabbit (Papers 5&ndash;6)">
               <option value="p5">Path P&#x2085; (5-Hole Fox)</option>
               <option value="p7">Path P&#x2087; (7-Hole Fox)</option>
               <option value="caterpillar">Caterpillar Tree (9)</option>
@@ -48,6 +60,9 @@
               <option value="spider222">Spider S&#x2082;,&#x2082;,&#x2082; (7)</option>
               <option value="c4">Cycle C&#x2084; &mdash; c = 2</option>
               <option value="c5">Cycle C&#x2085; &mdash; c = 2</option>
+              <option value="crown4">Crown K&#x2084;,&#x2084;&minus;M &mdash; Z = 4, h = 3</option>
+              <option value="path-power-p6-2">Path Power P&#x2086;&sup2; &mdash; Z = 2 &lt; h = 3</option>
+              <option value="clique-corona-k4">Clique Corona K&#x2084; &compfn; K&#x2081; &mdash; Z = 3, h = 3</option>
             </optgroup>
             <optgroup label="Generators &amp; Custom">
               <option value="random-planar">Random Planar</option>
@@ -64,6 +79,8 @@
             <option value="2" selected>2</option>
             <option value="3">3</option>
             <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
           </select>
         </label>
 
@@ -71,6 +88,8 @@
           <span>Variant</span>
           <select id="variantSelect" aria-label="Game variant">
             <option value="classic" selected>Classic (s = 1)</option>
+            <option value="damage">Robber Damage (Papers 2&ndash;3)</option>
+            <option value="surrounding">Surrounding Win (Paper 4)</option>
             <option value="fast2">Fast Robber (s = 2)</option>
             <option value="fastInf">Infinite Speed (s = &infin;)</option>
             <option value="helicopter">Helicopter Cops</option>
@@ -99,6 +118,7 @@
         <span class="editor-label">Graph Editor:</span>
         <button id="edToolConnect" class="ed-btn active" type="button">Add / Edge</button>
         <button id="edToolDelete" class="ed-btn" type="button">Delete Node</button>
+        <button id="edToggleDirected" class="ed-btn" type="button" title="Toggle one-way directed arcs">Undirected</button>
         <button id="edClear" class="ed-btn" type="button">Clear</button>
         <button id="edDone" class="ed-btn primary" type="button">Done &amp; Play</button>
       </div>
@@ -111,6 +131,12 @@
           </filter>
           <marker id="hintArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
+          </marker>
+          <marker id="dirArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#64748b" />
+          </marker>
+          <marker id="dirArrowBidir" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#e11d48" />
           </marker>
         </defs>
         <g id="layerEdges"></g>
@@ -167,11 +193,13 @@
 
         <h3>Variants &amp; Graph Parameters</h3>
         <ul class="theory-list">
-          <li><strong>Classic (Cop Number <em>c</em>(<em>G</em>)):</strong> Cop-win graphs (<em>c</em> = 1) are exactly <em>dismantlable</em> graphs (trees, chordal graphs). Aigner &amp; Fromme (1984) proved every planar graph has <em>c</em>(<em>G</em>) &le; 3 (attained by the Dodecahedron) and every graph of girth &ge; 5 has <em>c</em>(<em>G</em>) &ge; &delta;(<em>G</em>) (so Petersen has <em>c</em> = 3).</li>
+          <li><strong>Classic (Cop Number <em>c</em>(<em>G</em>)) &amp; Directed Graphs (Paper 1):</strong> Cop-win graphs (<em>c</em> = 1) are exactly <em>dismantlable</em> graphs. On directed graphs, both cops and robbers follow one-way arcs; strongly connected 1-cop-win digraphs require at least 1 bidirected edge (attained by SC*(<em>a</em>, <em>b</em>) with quadratic capture time ~<em>n</em>&sup2;/4).</li>
+          <li><strong>Robber Damage (Papers 2&ndash;3):</strong> Every vertex where the robber survives a cop turn is <em>vandalized</em> (highlighted in amber/crimson). The damage number dmg(<em>G</em>) is the minimum damaged vertices a cop can guarantee. The planar Double-Fan <em>F</em><sub>7</sub> achieves dmg(<em>F</em><sub>7</sub>) = 3 &gt; 2 = rad(<em>F</em><sub>7</sub>).</li>
+          <li><strong>Surrounding Win (Paper 4):</strong> Cops win only when <em>every neighbor</em> of the robber is occupied (open-surrounding number <em>s</em>(<em>G</em>)). On planar graphs, the 12-vertex Icosahedron achieves <em>s</em>(<em>I</em>) = 5 and closed-surrounding &sigma;<sup>+</sup>(<em>I</em>) = 6.</li>
           <li><strong>Fast Robber (<em>s</em> = 2 or &infin;):</strong> The Robber can traverse up to <em>s</em> edges along a cop-free path per turn. Infinite speed links pursuit&ndash;evasion to brambles and <em>treewidth</em>.</li>
           <li><strong>Helicopter Cops (Seymour&ndash;Thomas):</strong> Cops can fly to any vertex! While helicopters are airborne, the Robber can dash at infinite speed through any path not blocked by stationary cops. The minimum helicopter cops needed is exactly <strong>treewidth(<em>G</em>) + 1</strong>.</li>
           <li><strong>Fog of War (Invisible Robber):</strong> The Robber is hidden unless adjacent to a Cop. Green vertices are <em>cleared</em>; amber halos mark the exact <em>possible robber region</em>. Zero-visibility graph searching characterizes <strong>pathwidth</strong>.</li>
-          <li><strong>Fox in a Hole (Hunter &amp; Rabbit):</strong> Zero-visibility pursuit with an <em>active</em> (forced-move) Fox and a <em>teleporting</em> Hunter! Each day the Hunter probes any <em>k</em> vertices; if missed, the Fox <em>must</em> move to an adjacent vertex (no staying put). The belief set updates via <em>B</em>&prime; = <em>N</em>(<em>B</em> \ <em>P</em>), shown as amber halos. In 1P Hunter mode, the Fox is <em>adversarial</em>: you win only when <em>B</em> becomes empty (guaranteeing capture!). On paths <em>P</em><sub><em>n</em></sub> (<em>n</em> &ge; 3), 1 hunter needs exactly 2<em>n</em> &minus; 4 probes (e.g., 2, 3, 4, 2, 3, 4 on <em>P</em><sub>5</sub> in 6 probes). By the Britnell&ndash;Wildon theorem, 1 hunter wins on a connected graph iff it is a tree whose non-leaf vertices form a <em>caterpillar</em> (equivalently, a tree with no <em>S</em><sub>3,3,3</sub> spider and no cycles).</li>
+          <li><strong>Fox in a Hole / Hunter &amp; Rabbit (Papers 5&ndash;6):</strong> Zero-visibility pursuit with an <em>active</em> (forced-move) Fox and <em>k</em> teleporting Hunters! Belief sets update via <em>B</em>&prime; = <em>N</em>(<em>B</em> \ <em>P</em>). Always satisfies <em>h</em>(<em>G</em>) &le; <em>Z</em>(<em>G</em>) + 1 (Zero Forcing number), with <em>P</em><sub>6</sub>&sup2; achieving <em>Z</em> = 2 &lt; <em>h</em> = 3 and Crown<sub>4</sub> matching the Hall-surplus bound <em>h</em> = <em>t</em> + 1 = 3.</li>
         </ul>
 
         <p class="help-tip">

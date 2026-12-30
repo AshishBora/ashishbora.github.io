@@ -6,6 +6,7 @@
  */
 export function normalizeGraph(raw) {
   const n = raw.nodes.length;
+  const directed = Boolean(raw.directed);
   const nodes = raw.nodes.map((nd, idx) => ({
     id: idx,
     x: nd.x,
@@ -14,6 +15,7 @@ export function normalizeGraph(raw) {
   }));
 
   const adjSet = Array.from({ length: n }, () => new Set());
+  const inAdjSet = Array.from({ length: n }, () => new Set());
   const edges = [];
   const seen = new Set();
 
@@ -21,32 +23,82 @@ export function normalizeGraph(raw) {
     const u = e[0];
     const v = e[1];
     if (u === v || u < 0 || v < 0 || u >= n || v >= n) continue;
-    const a = Math.min(u, v);
-    const b = Math.max(u, v);
-    const key = `${a},${b}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    adjSet[a].add(b);
-    adjSet[b].add(a);
-    edges.push([a, b, e[2] || null]); // optional curve metadata for torus wrap-around
+    if (directed) {
+      const key = `${u}->${v}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      adjSet[u].add(v);
+      inAdjSet[v].add(u);
+      edges.push([u, v, e[2] || null]);
+    } else {
+      const a = Math.min(u, v);
+      const b = Math.max(u, v);
+      const key = `${a},${b}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      adjSet[a].add(b);
+      adjSet[b].add(a);
+      inAdjSet[a].add(b);
+      inAdjSet[b].add(a);
+      edges.push([a, b, e[2] || null]); // optional curve metadata for torus wrap-around
+    }
   }
 
   const adj = adjSet.map((s) => Array.from(s).sort((a, b) => a - b));
+  const inAdj = directed
+    ? inAdjSet.map((s) => Array.from(s).sort((a, b) => a - b))
+    : adj;
   const dist = computeAllPairsDistances(n, adj);
-  const connected = n <= 1 || dist[0].every((d) => d >= 0);
+
+  let connected = true;
+  let stronglyConnected = true;
+  if (n > 1) {
+    stronglyConnected = dist.every((row) => row.every((d) => d >= 0));
+    if (directed) {
+      // Weak connectivity via underlying undirected adjacency
+      const weakAdj = Array.from({ length: n }, (_, u) => {
+        const s = new Set([...adj[u], ...inAdj[u]]);
+        return Array.from(s);
+      });
+      const weakDist = computeAllPairsDistances(n, weakAdj);
+      connected = weakDist[0].every((d) => d >= 0);
+    } else {
+      connected = dist[0].every((d) => d >= 0);
+      stronglyConnected = connected;
+    }
+  }
+
+  const bidirSet = new Set();
+  if (directed) {
+    for (let u = 0; u < n; u++) {
+      for (const v of adj[u]) {
+        if (u < v && adjSet[v].has(u)) {
+          bidirSet.add(`${u},${v}`);
+        }
+      }
+    }
+  }
 
   return {
     id: raw.id || 'custom',
     name: raw.name || 'Custom Graph',
-    subtitle: raw.subtitle || `${n} vertices, ${edges.length} edges`,
+    subtitle: raw.subtitle || `${n} vertices, ${edges.length} ${directed ? 'arcs' : 'edges'}`,
+    directed,
     copNumber: raw.copNumber ?? null,
+    surroundingNumber: raw.surroundingNumber ?? null,
+    damageNumber: raw.damageNumber ?? null,
+    zeroForcing: raw.zeroForcing ?? null,
+    hunterNumber: raw.hunterNumber ?? null,
     treewidth: raw.treewidth ?? null,
     description: raw.description || '',
     nodes,
     edges,
     adj,
+    inAdj,
+    bidirSet,
     dist,
     connected,
+    stronglyConnected,
   };
 }
 
@@ -619,6 +671,444 @@ export function buildRandomERGraph(n = 10, p = 0.34) {
   });
 }
 
+// ---------- Research Paper Presets (Papers 1–6) ----------
+
+/**
+ * Paper 1 (Def. 4.1): Guarded-Escape Clock-and-Ratchet Oriented Graph G(a, b)
+ * Purely oriented (0 bidirected edges), 1-cop-win, exact capture time (a-1)(b-1) + 2.
+ */
+export function buildDigraphGab(a = 3, b = 4) {
+  // Vertices: p_0..p_{a-1} (0..a-1), e (a), q_0..q_{b-1} (a+1..a+b), h (a+b+1)
+  const nodes = [];
+  const edges = [];
+  const eIdx = a;
+  const qBase = a + 1;
+  const hIdx = a + b + 1;
+
+  for (let i = 0; i < a; i++) {
+    nodes.push({
+      x: 0.14 + (i / a) * 0.64,
+      y: 0.78,
+      label: `p${i}`,
+    });
+  }
+  nodes.push({ x: 0.86, y: 0.78, label: 'e' });
+
+  for (let j = 0; j < b; j++) {
+    nodes.push({
+      x: 0.16 + (j / (b - 1)) * 0.66,
+      y: 0.44,
+      label: `q${j}`,
+    });
+  }
+  nodes.push({ x: 0.50, y: 0.12, label: 'h' });
+
+  // (i) Ratchet-escape cycle C_{a+1}
+  for (let i = 0; i < a - 1; i++) edges.push([i, i + 1]);
+  edges.push([a - 1, eIdx]);
+  edges.push([eIdx, 0, { curve: 0.15 }]);
+
+  // (ii) Clock cycle C_b
+  for (let j = 0; j < b - 1; j++) edges.push([qBase + j, qBase + j + 1]);
+  edges.push([qBase + b - 1, qBase, { curve: -0.14 }]);
+
+  // (iii) Guard arcs q_j -> e
+  for (let j = 0; j < b; j++) edges.push([qBase + j, eIdx]);
+
+  // (iv) Attack arcs q_{(-i) mod b} -> p_i
+  for (let i = 0; i < a; i++) {
+    const qj = (((-i) % b) + b) % b;
+    edges.push([qBase + qj, i]);
+  }
+
+  // (v) Source hub h -> q_j and h -> e
+  for (let j = 0; j < b; j++) edges.push([hIdx, qBase + j]);
+  edges.push([hIdx, eIdx, { curve: -0.22 }]);
+
+  const exactCapt = (a - 1) * (b - 1) + 2;
+  return normalizeGraph({
+    id: `digraph-g${a}${b}`,
+    name: `Oriented G(${a},${b}) (${a + b + 2}V)`,
+    subtitle: `Purely oriented · c⃗ = 1 · capt = ${exactCapt}`,
+    directed: true,
+    copNumber: 1,
+    description: `Paper 1 Clock-and-Ratchet oriented graph G(${a},${b}) with 0 bidirected edges: 1-cop-win with exact capture time (a−1)(b−1)+2 = ${exactCapt} (quadratic family achieving n²/4).`,
+    nodes,
+    edges,
+  });
+}
+
+/**
+ * Paper 1 (Def. 5.1): Minimal Bidirected-Edge Strongly Connected Digraph SC*(a, b)
+ * Strongly connected with unique bidirected edge {e, h}, 1-cop-win, exact capture time (a-2)(b-1) + 4.
+ */
+export function buildDigraphSCStar(a = 3, b = 4) {
+  // Vertices: p_0..p_{a-1} (0..a-1), e (a), e2 (a+1), q_0..q_{b-1} (a+2..a+b+1), h (a+b+2)
+  const nodes = [];
+  const edges = [];
+  const eIdx = a;
+  const e2Idx = a + 1;
+  const qBase = a + 2;
+  const hIdx = a + b + 2;
+
+  for (let i = 0; i < a; i++) {
+    nodes.push({
+      x: 0.14 + (i / a) * 0.64,
+      y: 0.70,
+      label: `p${i}`,
+    });
+  }
+  nodes.push({ x: 0.86, y: 0.70, label: 'e' });
+  nodes.push({ x: 0.50, y: 0.90, label: 'e₂' });
+
+  for (let j = 0; j < b; j++) {
+    nodes.push({
+      x: 0.16 + (j / (b - 1)) * 0.66,
+      y: 0.40,
+      label: `q${j}`,
+    });
+  }
+  nodes.push({ x: 0.50, y: 0.10, label: 'h' });
+
+  // Ratchet-escape cycle
+  for (let i = 0; i < a - 1; i++) edges.push([i, i + 1]);
+  edges.push([a - 1, eIdx]);
+  edges.push([eIdx, 0, { curve: 0.12 }]);
+
+  // Clock cycle
+  for (let j = 0; j < b - 1; j++) edges.push([qBase + j, qBase + j + 1]);
+  edges.push([qBase + b - 1, qBase, { curve: -0.14 }]);
+
+  // Guard arcs q_j -> e
+  for (let j = 0; j < b; j++) edges.push([qBase + j, eIdx]);
+
+  // Attack arcs q_{(-i) mod b} -> p_i
+  for (let i = 0; i < a; i++) {
+    const qj = (((-i) % b) + b) % b;
+    edges.push([qBase + qj, i]);
+  }
+
+  // Hub h -> q_j, h <-> e (unique bidirected edge!)
+  for (let j = 0; j < b; j++) edges.push([hIdx, qBase + j]);
+  edges.push([hIdx, eIdx, { curve: -0.22 }]);
+  edges.push([eIdx, hIdx, { curve: 0.22 }]);
+
+  // Anti-shortcut vertex e2: p_i -> e2 (i>=1), e2 -> p_0, q_j -> e2, h -> e2
+  for (let i = 1; i < a; i++) edges.push([i, e2Idx]);
+  edges.push([e2Idx, 0]);
+  for (let j = 0; j < b; j++) edges.push([qBase + j, e2Idx]);
+  edges.push([hIdx, e2Idx, { curve: 0.28 }]);
+
+  const exactCapt = (a - 2) * (b - 1) + 4;
+  return normalizeGraph({
+    id: `digraph-sc${a}${b}`,
+    name: `SC*(${a},${b}) (${a + b + 3}V)`,
+    subtitle: `Strongly connected · 1 bidir edge · capt = ${exactCapt}`,
+    directed: true,
+    copNumber: 1,
+    description: `Paper 1 strongly connected 1-cop-win digraph SC*(${a},${b}) with a single bidirected edge {e, h} (provably minimal!) and exact capture time (a−2)(b−1)+4 = ${exactCapt}.`,
+    nodes,
+    edges,
+  });
+}
+
+/**
+ * Paper 3 (Def. 6.1): Planar 2-connected cop-win Double-Fan F_m (2m+1 vertices)
+ * rad(F_m) = 2, diam(F_m) = 4 (m>=5), dmg(F_m) = 3 > rad(F_m) for m>=7!
+ */
+export function buildDoubleFan(m = 7) {
+  const nodes = [{ x: 0.50, y: 0.86, label: '0' }];
+  const edges = [];
+  const startAng = Math.PI * 0.88;
+  const endAng = Math.PI * 0.12;
+  const rInner = 0.34;
+  const rOuter = 0.62;
+
+  // a_1..a_m (indices 1..m)
+  for (let i = 1; i <= m; i++) {
+    const ang = startAng + ((i - 1) / (m - 1)) * (endAng - startAng);
+    nodes.push({
+      x: 0.50 + rInner * Math.cos(ang),
+      y: 0.84 - rInner * Math.sin(ang),
+      label: `a${i}`,
+    });
+    edges.push([0, i]);
+  }
+  // b_1..b_m (indices m+1..2m)
+  for (let i = 1; i <= m; i++) {
+    const ang = startAng + ((i - 1) / (m - 1)) * (endAng - startAng);
+    nodes.push({
+      x: 0.50 + rOuter * Math.cos(ang) * 0.72,
+      y: 0.84 - rOuter * Math.sin(ang) * 1.15,
+      label: `b${i}`,
+    });
+  }
+  for (let i = 1; i < m; i++) {
+    edges.push([i, i + 1]); // inner path
+    edges.push([m + i, m + i + 1]); // outer path
+    edges.push([i, m + i + 1]); // diagonal
+  }
+  for (let i = 1; i <= m; i++) {
+    edges.push([i, m + i]); // radial
+  }
+
+  const dmg = m >= 7 ? 3 : 2;
+  return normalizeGraph({
+    id: `double-fan${m}`,
+    name: `Double-Fan F${m} (${2 * m + 1}V)`,
+    subtitle: `Planar cop-win · rad = 2 · dmg = ${dmg}`,
+    copNumber: 1,
+    damageNumber: dmg,
+    treewidth: 3,
+    description:
+      m >= 7
+        ? `Paper 3 Double-Fan F${m}: planar, 2-connected, cop-win (c = 1) with rad = 2 but dmg(F${m}) = 3 > rad(F${m}), refuting dmg ≤ rad! Static guarding fails (dmg_stat = ${m - 2}).`
+        : `Paper 3 Double-Fan F${m}: compact planar 2-connected cop-win benchmark (rad = 2, diam = 4, dmg = ${dmg}).`,
+    nodes,
+    edges,
+  });
+}
+
+/**
+ * Paper 3 (Thm 4.1): Strong Product P_5 ⊠ P_3 (15V, Helly cop-win, dmg = 2)
+ */
+export function buildStrongProductP5P3() {
+  const rows = 3;
+  const cols = 5;
+  const nodes = [];
+  const edges = [];
+  const padX = 0.12;
+  const padY = 0.20;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const id = r * cols + c;
+      nodes.push({
+        x: padX + (c / (cols - 1)) * (1 - 2 * padX),
+        y: padY + (r / (rows - 1)) * (1 - 2 * padY),
+        label: String(id),
+      });
+    }
+  }
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const u = r * cols + c;
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+            const v = nr * cols + nc;
+            if (u < v) edges.push([u, v]);
+          }
+        }
+      }
+    }
+  }
+  return normalizeGraph({
+    id: 'strong-p5p3',
+    name: 'Strong Product P₅ ⊠ P₃ (15V)',
+    subtitle: 'Helly cop-win · c = 1 · dmg = 1',
+    copNumber: 1,
+    damageNumber: 1,
+    treewidth: 5,
+    description:
+      'Paper 3 Helly / Strong Product cop-win benchmark P₅ ⊠ P₃: coordinatewise parallel pursuit yields capt = max(2, 1) = 2 and dmg(P₅ ⊠ P₃) ≤ capt − 1 = 1 (beating static damage = 6).',
+    nodes,
+    edges,
+  });
+}
+
+/**
+ * Paper 4 (Thm 4.1): 12-vertex 5-regular Planar Icosahedron I
+ * Classic c(I) = 3; open-surrounding s(I) = 5; closed-surrounding σ⁺(I) = 6 (1 move from {0,1,2} ∪ {8,9,11}).
+ */
+export function buildIcosahedron() {
+  const nodes = [
+    { x: 0.50, y: 0.50, label: '0' },  // north pole
+    { x: 0.38, y: 0.36, label: '1' },  // upper pentagon
+    { x: 0.62, y: 0.36, label: '2' },
+    { x: 0.68, y: 0.56, label: '3' },
+    { x: 0.50, y: 0.68, label: '4' },
+    { x: 0.32, y: 0.56, label: '5' },
+    { x: 0.50, y: 0.12, label: '6' },  // lower pentagon
+    { x: 0.84, y: 0.38, label: '7' },
+    { x: 0.72, y: 0.84, label: '8' },
+    { x: 0.28, y: 0.84, label: '9' },
+    { x: 0.16, y: 0.38, label: '10' },
+    { x: 0.90, y: 0.86, label: '11' }, // south pole (outer face)
+  ];
+  const edges = [
+    [0, 1], [0, 2], [0, 3], [0, 4], [0, 5],
+    [1, 2], [2, 3], [3, 4], [4, 5], [5, 1],
+    [1, 6], [2, 6], [2, 7], [3, 7], [3, 8],
+    [4, 8], [4, 9], [5, 9], [5, 10], [1, 10],
+    [6, 7], [7, 8], [8, 9], [9, 10], [10, 6],
+    [11, 7], [11, 8],
+    [11, 6, { wrap: true, bendX: 0.24, bendY: -0.18 }],
+    [11, 9, { wrap: true, bendX: 0.0, bendY: 0.12 }],
+    [11, 10, { wrap: true, bendX: -0.26, bendY: 0.24 }],
+  ];
+  return normalizeGraph({
+    id: 'icosahedron',
+    name: 'Icosahedron I (12V)',
+    subtitle: 'Planar 5-regular · c = 3 · s(I) = 5 · σ⁺ = 6',
+    copNumber: 3,
+    surroundingNumber: 5,
+    treewidth: 6,
+    description:
+      'Paper 4 planar triangulation benchmark: 5-regular icosahedron with c(I) = 3, open-surrounding s(I) = 5, and closed-surrounding σ⁺(I) = 6 (antipodal triangles {0,1,2} & {8,9,11} surround any robber in 1 move).',
+    nodes,
+    edges,
+  });
+}
+
+/**
+ * Paper 4: 6-vertex 4-regular Planar Octahedron K_{2,2,2} (s = 4, fast exact solver!)
+ */
+export function buildOctahedron() {
+  const nodes = [
+    { x: 0.50, y: 0.14, label: '0' }, // outer triangle
+    { x: 0.16, y: 0.80, label: '1' },
+    { x: 0.84, y: 0.80, label: '2' },
+    { x: 0.50, y: 0.64, label: '3' }, // inner inverted triangle
+    { x: 0.64, y: 0.42, label: '4' },
+    { x: 0.36, y: 0.42, label: '5' },
+  ];
+  const edges = [
+    [0, 1], [1, 2], [2, 0],
+    [3, 4], [4, 5], [5, 3],
+    [0, 4], [0, 5],
+    [1, 3], [1, 5],
+    [2, 3], [2, 4],
+  ];
+  return normalizeGraph({
+    id: 'octahedron',
+    name: 'Octahedron K₂,₂,₂ (6V)',
+    subtitle: 'Planar 4-regular · c = 2 · s = 4',
+    copNumber: 2,
+    surroundingNumber: 4,
+    treewidth: 4,
+    description:
+      'Compact 4-regular planar triangulation (Octahedron): classic c = 2, but surrounding a robber requires s = 4 cops (exact retrograde solver runs instantly!).',
+    nodes,
+    edges,
+  });
+}
+
+/**
+ * Paper 6 (Thm 4.2): Crown Graph Crown_m = K_{m,m} - M (Hall surplus t = m - 2)
+ * For m = 4: 8V, t = 2, Z(Crown_4) = 5, h(Crown_4) = 3, ℓ_3(Crown_4) = 4.
+ */
+export function buildCrownGraph(m = 4) {
+  const nodes = [];
+  const edges = [];
+  for (let i = 0; i < m; i++) {
+    const y = 0.16 + (i / (m - 1)) * 0.68;
+    nodes.push({ x: 0.24, y, label: `a${i + 1}` });
+  }
+  for (let i = 0; i < m; i++) {
+    const y = 0.16 + (i / (m - 1)) * 0.68;
+    nodes.push({ x: 0.76, y, label: `b${i + 1}` });
+  }
+  for (let i = 0; i < m; i++) {
+    for (let j = 0; j < m; j++) {
+      if (i !== j) edges.push([i, m + j]);
+    }
+  }
+  return normalizeGraph({
+    id: `crown${m}`,
+    name: `Crown Graph K${m},${m}−M (${2 * m}V)`,
+    subtitle: `Hall surplus t = ${m - 2} · Z = ${m} · h = ${m - 1}`,
+    copNumber: 2,
+    zeroForcing: m,
+    hunterNumber: m - 1,
+    treewidth: m,
+    description: `Paper 6 Bridge 2 (Hall Surplus): Crown_${m} = K_{${m},${m}} − M has non-saturating Hall surplus t = ${m - 2}, achieving exact equality h = t + 1 = ${m - 1} and ℓ_${m - 1} = 4 probes.`,
+    nodes,
+    edges,
+  });
+}
+
+/**
+ * Paper 6 (Thm 3.2): Path Power P_6^2 (6V)
+ * Refutes h(G) ≤ Z(G): Zero Forcing Z(P_6^2) = 2 < 3 = h(P_6^2) = Z(P_6^2) + 1!
+ */
+export function buildPathPowerP62() {
+  const n = 6;
+  const nodes = [];
+  const edges = [];
+  for (let i = 0; i < n; i++) {
+    nodes.push({
+      x: 0.10 + (i / (n - 1)) * 0.80,
+      y: i % 2 === 0 ? 0.36 : 0.64,
+      label: String(i + 1),
+    });
+  }
+  for (let i = 0; i < n; i++) {
+    if (i + 1 < n) edges.push([i, i + 1]);
+    if (i + 2 < n) edges.push([i, i + 2]);
+  }
+  return normalizeGraph({
+    id: 'path-power-p6-2',
+    name: 'Path Power P₆² (6V)',
+    subtitle: 'Refutes h ≤ Z · Z = 2 < h = 3',
+    copNumber: 1,
+    zeroForcing: 2,
+    hunterNumber: 3,
+    treewidth: 2,
+    description:
+      'Paper 6 Bridge 1 (Zero Forcing): P₆² has Zero Forcing number Z(P₆²) = 2 (vertices {1, 2} force the whole graph), yet 2 hunters can NEVER catch the fox — h(P₆²) = 3 = Z + 1!',
+    nodes,
+    edges,
+  });
+}
+
+/**
+ * Paper 6 (Thm 3.4): Clique Corona K_4 ○ K_1 (8V)
+ * Demonstrates unbounded separation Z(G) - h(G): Z(K_4 ○ K_1) = 3, h(K_4 ○ K_1) = 2.
+ */
+export function buildCliqueCoronaK4() {
+  const m = 4;
+  const nodes = [];
+  const edges = [];
+  const rIn = 0.20;
+  const rOut = 0.40;
+  for (let i = 0; i < m; i++) {
+    const a = -Math.PI / 4 + (2 * Math.PI * i) / m;
+    nodes.push({
+      x: 0.50 + rIn * Math.cos(a),
+      y: 0.50 + rIn * Math.sin(a),
+      label: `c${i + 1}`,
+    });
+  }
+  for (let i = 0; i < m; i++) {
+    const a = -Math.PI / 4 + (2 * Math.PI * i) / m;
+    nodes.push({
+      x: 0.50 + rOut * Math.cos(a),
+      y: 0.50 + rOut * Math.sin(a),
+      label: `ℓ${i + 1}`,
+    });
+  }
+  for (let i = 0; i < m; i++) {
+    for (let j = i + 1; j < m; j++) edges.push([i, j]);
+    edges.push([i, m + i]);
+  }
+  return normalizeGraph({
+    id: 'clique-corona-k4',
+    name: 'Clique Corona K₄ ○ K₁ (8V)',
+    subtitle: 'Z = 3, h = 3, Z₋ = 0 (unbounded h − Z₋)',
+    copNumber: 1,
+    zeroForcing: 3,
+    hunterNumber: 3,
+    treewidth: 3,
+    description:
+      'Paper 6 Bridge 1: Clique Corona K₄ ○ K₁ attaches a pendant leaf to each clique vertex, giving Z = 3 and h = 3 while skew zero forcing Z₋ = 0 (unbounded gap h − Z₋ = m − 1 → ∞).',
+    nodes,
+    edges,
+  });
+}
+
 export const CURATED_GRAPHS = [
   { id: 'tree10', label: 'Tree (10) — c = 1', build: buildTree10 },
   { id: 'chordal', label: 'Chordal (8) — c = 1', build: buildChordalGraph },
@@ -628,6 +1118,17 @@ export const CURATED_GRAPHS = [
   { id: 'petersen', label: 'Petersen — c = 3', build: buildPetersenGraph },
   { id: 'dodecahedron', label: 'Dodecahedron — c = 3', build: buildDodecahedron },
   { id: 'torus4x4', label: 'Torus 4×4 — c = 3', build: () => buildTorusGraph(4, 4) },
+  // Directed Graphs (Paper 1)
+  { id: 'digraph-g34', label: 'Oriented G(3,4) — c⃗ = 1, capt = 8', build: () => buildDigraphGab(3, 4) },
+  { id: 'digraph-sc34', label: 'SC*(3,4) — 1 Bidir, capt = 7', build: () => buildDigraphSCStar(3, 4) },
+  { id: 'digraph-sc44', label: 'SC*(4,4) — 1 Bidir, capt = 10', build: () => buildDigraphSCStar(4, 4) },
+  // Damage & Surrounding (Papers 2–4)
+  { id: 'double-fan7', label: 'Double-Fan F₇ — dmg = 3 > rad', build: () => buildDoubleFan(7) },
+  { id: 'double-fan5', label: 'Double-Fan F₅ — rad = 2, dmg = 2', build: () => buildDoubleFan(5) },
+  { id: 'strong-p5p3', label: 'Strong Product P₅ ⊠ P₃ — Helly', build: buildStrongProductP5P3 },
+  { id: 'icosahedron', label: 'Icosahedron (12) — s = 5, σ⁺ = 6', build: buildIcosahedron },
+  { id: 'octahedron', label: 'Octahedron (6) — s = 4', build: buildOctahedron },
+  // Fox in a Hole / Hunter–Rabbit (Papers 5–6)
   { id: 'p5', label: 'Path P₅ (5-Hole Fox)', build: () => buildPathGraph(5) },
   { id: 'p7', label: 'Path P₇ (7-Hole Fox)', build: () => buildPathGraph(7) },
   { id: 'caterpillar', label: 'Caterpillar Tree (9)', build: buildCaterpillarGraph },
@@ -635,6 +1136,9 @@ export const CURATED_GRAPHS = [
   { id: 'spider222', label: 'Spider S₂,₂,₂ (7)', build: buildSpiderS222 },
   { id: 'c4', label: 'Cycle C₄ — c = 2', build: () => buildCycleGraph(4) },
   { id: 'c5', label: 'Cycle C₅ — c = 2', build: () => buildCycleGraph(5) },
+  { id: 'crown4', label: 'Crown K₄,₄−M — Z = 4, h = 3', build: () => buildCrownGraph(4) },
+  { id: 'path-power-p6-2', label: 'Path Power P₆² — Z = 2 < h = 3', build: buildPathPowerP62 },
+  { id: 'clique-corona-k4', label: 'Clique Corona K₄ ○ K₁ — Z = 3, h = 3', build: buildCliqueCoronaK4 },
 ];
 
 export function getGraphById(id) {
