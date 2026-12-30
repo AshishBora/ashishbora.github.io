@@ -498,9 +498,17 @@ html, body {
 
 .fog-halo {
   fill: rgba(251, 191, 36, 0.24);
-  stroke: rgba(245, 158, 11, 0.55);
-  stroke-width: 1.5;
+  stroke: rgba(245, 158, 11, 0.6);
+  stroke-width: 1.6;
   stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+
+.fox-before-ring {
+  fill: none;
+  stroke: rgba(220, 38, 38, 0.78);
+  stroke-width: 2;
+  stroke-dasharray: 3 2.5;
   pointer-events: none;
 }
 
@@ -570,6 +578,19 @@ html, body {
   background: rgba(251, 191, 36, 0.32);
   border: 1.8px dashed #d97706;
   flex-shrink: 0;
+}
+
+.fox-swatch-red {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: transparent;
+  border: 1.8px dashed #dc2626;
+  flex-shrink: 0;
+}
+
+.fox-sep {
+  color: #94a3b8;
 }
 
 .piece-cop-bg {

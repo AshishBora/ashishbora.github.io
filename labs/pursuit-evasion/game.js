@@ -55,7 +55,8 @@ const state = {
   // Fog of War & Fox in a Hole
   fogBelief: null, // Set of possible robber vertices
   fogSpotted: false,
-  foxBelief: null, // Set of possible fox vertices
+  foxBelief: null, // Set of possible fox vertices (after forced overnight move)
+  foxSurvivingBeforeMove: null, // Set of possible fox vertices right after last probe, before overnight move (B_prev \ P)
   foxPendingProbes: [], // vertices selected so far on a multi-probe day (k > 1)
   foxAutoPlay: false,
   foxAutoTimer: null,
@@ -419,9 +420,11 @@ function resetGame() {
   if (state.variant === 'fox') {
     const n = state.graph ? state.graph.nodes.length : 0;
     state.foxBelief = new Set(Array.from({ length: n }, (_, i) => i));
+    state.foxSurvivingBeforeMove = new Set();
     state.phase = state.role === 'cops' ? 'fox-probe' : 'place-robber';
   } else {
     state.foxBelief = null;
+    state.foxSurvivingBeforeMove = null;
     state.phase = 'place-cops';
   }
 
@@ -444,6 +447,7 @@ function pushUndoSnapshot() {
     fogBelief: state.fogBelief ? new Set(state.fogBelief) : null,
     fogSpotted: state.fogSpotted,
     foxBelief: state.foxBelief ? new Set(state.foxBelief) : null,
+    foxSurvivingBeforeMove: state.foxSurvivingBeforeMove ? new Set(state.foxSurvivingBeforeMove) : null,
     foxPendingProbes: state.foxPendingProbes.slice(),
     damaged: new Set(state.damaged),
     log: state.log.slice(),
@@ -474,6 +478,11 @@ function undoMove() {
   state.fogBelief = snap.fogBelief;
   state.fogSpotted = snap.fogSpotted;
   state.foxBelief = snap.foxBelief;
+  state.foxSurvivingBeforeMove = snap.foxSurvivingBeforeMove
+    ? new Set(snap.foxSurvivingBeforeMove)
+    : state.variant === 'fox'
+      ? new Set()
+      : null;
   state.foxPendingProbes = snap.foxPendingProbes || [];
   state.damaged = snap.damaged ? new Set(snap.damaged) : new Set();
   state.log = snap.log;
@@ -822,6 +831,13 @@ function finishCopsTurn() {
 function resolveFoxProbe(probes) {
   const prevCops = state.cops.slice();
   const reProbed = probes.some((v) => prevCops.includes(v));
+  const probeSet = new Set(probes);
+  const survivingBeforeMove = new Set();
+  if (state.foxBelief) {
+    for (const v of state.foxBelief) {
+      if (!probeSet.has(v)) survivingBeforeMove.add(v);
+    }
+  }
   state.turn++;
   state.cops = probes.slice();
   state.foxPendingProbes = [];
@@ -832,6 +848,7 @@ function resolveFoxProbe(probes) {
     const res = foxStepBelief(state.graph, state.foxBelief, probes);
     state.foxBelief = res.belief;
     if (res.caught) {
+      state.foxSurvivingBeforeMove = new Set();
       addLog(`Day ${state.turn}: Probe ${label} → Caught! (B = ∅)`, 'cops');
       const opt = state.solverResult?.solved && state.solverResult.copWin
         ? state.solverResult.optimalCaptureMoves
@@ -847,6 +864,7 @@ function resolveFoxProbe(probes) {
       );
       return;
     }
+    state.foxSurvivingBeforeMove = survivingBeforeMove;
     addLog(`Day ${state.turn}: Probe ${label} → Miss (${res.belief.size} possible)`, 'cops');
     if (reProbed && !state.foxAutoPlay) {
       showToast(`Day ${state.turn}: Re-probed ${label} → ${res.belief.size} possible`, false, 1600);
@@ -861,6 +879,7 @@ function resolveFoxProbe(probes) {
   // 1P Fox or 2P mode: concrete fox at state.robber
   if (probes.includes(state.robber)) {
     state.foxBelief = new Set();
+    state.foxSurvivingBeforeMove = new Set();
     addLog(`Day ${state.turn}: Hunter probed ${label} → Caught!`, 'cops');
     endGame(
       'cops',
@@ -871,6 +890,7 @@ function resolveFoxProbe(probes) {
 
   const res = foxStepBelief(state.graph, state.foxBelief, probes);
   state.foxBelief = res.belief;
+  state.foxSurvivingBeforeMove = survivingBeforeMove;
   addLog(`Day ${state.turn}: Hunter probed ${label} → Miss (${res.belief.size} possible)`, 'cops');
   state.phase = 'robber-turn';
   renderAll();
@@ -1438,17 +1458,34 @@ function renderFog() {
 
   const activeBelief =
     state.variant === 'fog' ? state.fogBelief : state.variant === 'fox' ? state.foxBelief : null;
-  if (!activeBelief) return;
+  if (activeBelief) {
+    const outerR = state.variant === 'fox' ? 28 : 27;
+    for (const v of activeBelief) {
+      const p = nodeToSvg(g.nodes[v]);
+      const halo = createSvgEl('circle', {
+        cx: p.x,
+        cy: p.y,
+        r: outerR,
+        class: 'fog-halo',
+      });
+      els.layerFog.appendChild(halo);
+    }
+  }
 
-  for (const v of activeBelief) {
-    const p = nodeToSvg(g.nodes[v]);
-    const halo = createSvgEl('circle', {
-      cx: p.x,
-      cy: p.y,
-      r: 27,
-      class: 'fog-halo',
-    });
-    els.layerFog.appendChild(halo);
+  // Fox in a Hole: draw crisp inner red ring (r = 22.5) for surviving holes BEFORE the forced overnight move (B_prev \ P)
+  if (state.variant === 'fox' && state.foxSurvivingBeforeMove && state.foxSurvivingBeforeMove.size > 0) {
+    for (const v of state.foxSurvivingBeforeMove) {
+      if (!g.nodes[v]) continue;
+      const p = nodeToSvg(g.nodes[v]);
+      els.layerFog.appendChild(
+        createSvgEl('circle', {
+          cx: p.x,
+          cy: p.y,
+          r: 22.5,
+          class: 'fox-before-ring',
+        })
+      );
+    }
   }
 }
 
