@@ -1570,14 +1570,20 @@ function drawTableBoundary(ctx, table) {
   }
 
   // 3. Confocal caustic overlay (Circle / Ellipse)
-  if (state.showCaustic && state.particles.length > 0 && Math.abs(state.magneticB) < 1e-6) {
-    const p = state.particles[0];
+  const causticParticle = state.particles.length > 0
+    ? state.particles[0]
+    : (state.chaosMode && state.bundle && state.bundle.particles.length > 0)
+      ? state.bundle.particles[Math.floor(state.bundle.particles.length / 2)]
+      : null;
+  if (state.showCaustic && causticParticle && Math.abs(state.magneticB) < 1e-6) {
+    const p = causticParticle;
     ctx.save();
     ctx.strokeStyle = 'rgba(79, 70, 229, 0.35)';
     ctx.lineWidth = 1.5;
     ctx.setLineDash([6, 4]);
     if (table.id === 'circle') {
-      const distToOrigin = Math.abs(p.x * p.vy - p.y * p.vx);
+      const spd = Math.hypot(p.vx, p.vy);
+      const distToOrigin = spd > 1e-12 ? Math.abs(p.x * p.vy - p.y * p.vx) / spd : 0;
       if (distToOrigin > 0.02 && distToOrigin < table.params.radius - 0.01) {
         const c = worldToScreen(0, 0);
         ctx.beginPath();
@@ -2414,9 +2420,12 @@ if (els.btnNoSlip) {
     syncNoSlipBtn();
     syncExtraParamBar();
     renderNoSlipPresets();
-    if (state.particles.length > 0) {
+    if (state.chaosMode && state.bundle && state.bundle.particles.length > 0) {
+      const ref = state.bundle.particles[Math.floor(state.bundle.particles.length / 2)];
+      launchAt(ref.x0, ref.y0, Math.atan2(ref.vy0, ref.vx0));
+    } else if (state.particles.length > 0) {
       const p = state.particles[0];
-      launchAt(p.x, p.y, Math.atan2(p.vy, p.vx));
+      launchAt(p.x0, p.y0, Math.atan2(p.vy0, p.vx0));
     } else if (state.table.defaultLaunch) {
       const def = state.table.defaultLaunch;
       launchAt(def.x, def.y, def.angle);
@@ -2472,7 +2481,10 @@ if (els.toricIfaceSelect) {
 
 function relaunchForNoSlip() {
   syncExtraParamBar();
-  if (state.particles.length > 0) {
+  if (state.chaosMode && state.bundle && state.bundle.particles.length > 0) {
+    const ref = state.bundle.particles[Math.floor(state.bundle.particles.length / 2)];
+    launchAt(ref.x0, ref.y0, Math.atan2(ref.vy0, ref.vx0));
+  } else if (state.particles.length > 0) {
     const p = state.particles[0];
     launchAt(p.x0, p.y0, Math.atan2(p.vy0, p.vx0));
   }
@@ -2572,9 +2584,12 @@ if (els.gridResSlider) {
   els.gridResSlider.addEventListener('input', () => {
     state.coverageResolution = parseInt(els.gridResSlider.value, 10) || 48;
     resetCoverageGrid();
-    // Re-mark existing trajectory segments on the new grid
-    if (state.particles.length > 0 && state.coverageGrid) {
-      for (const p of state.particles) {
+    // Re-mark existing trajectory segments on the new grid (normal or bundle mode)
+    const active = state.chaosMode && state.bundle && state.bundle.particles.length > 0
+      ? [state.bundle.particles[Math.floor(state.bundle.particles.length / 2)]]
+      : state.particles;
+    if (active.length > 0 && state.coverageGrid) {
+      for (const p of active) {
         for (const seg of p.segments) state.coverageGrid.markFlightSegment(seg);
         state.coverageGrid.markSegment(p.segX, p.segY, p.x, p.y);
         state.coverageGrid.recordSample(p.totalTime);
