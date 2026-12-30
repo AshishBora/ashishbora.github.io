@@ -102,6 +102,7 @@ const els = {
   hudTurn: document.getElementById('hudTurn'),
   hudSub: document.getElementById('hudSub'),
   hudOpt: document.getElementById('hudOpt'),
+  foxLegend: document.getElementById('foxLegend'),
   btnAutoFox: document.getElementById('btnAutoFox'),
   btnHistory: document.getElementById('btnHistory'),
   historyDrawer: document.getElementById('historyDrawer'),
@@ -589,6 +590,12 @@ function handleVertexClick(v) {
   if (!isHumanTurn()) return;
   const legal = getLegalVerticesForHuman();
   if (!legal.has(v)) {
+    if (state.phase === 'fox-probe' && state.foxPendingProbes.includes(v)) {
+      // Allow toggling off an already-selected pending probe in multi-hunter mode
+      state.foxPendingProbes = state.foxPendingProbes.filter((x) => x !== v);
+      renderAll();
+      return;
+    }
     if (state.phase === 'cops-turn') {
       // Check if user clicked another unmoved cop's vertex to select it
       const otherIdx = state.cops.findIndex((pos, i) => pos === v && !state.copMoved[i]);
@@ -813,6 +820,8 @@ function finishCopsTurn() {
 }
 
 function resolveFoxProbe(probes) {
+  const prevCops = state.cops.slice();
+  const reProbed = probes.some((v) => prevCops.includes(v));
   state.turn++;
   state.cops = probes.slice();
   state.foxPendingProbes = [];
@@ -839,6 +848,9 @@ function resolveFoxProbe(probes) {
       return;
     }
     addLog(`Day ${state.turn}: Probe ${label} → Miss (${res.belief.size} possible)`, 'cops');
+    if (reProbed && !state.foxAutoPlay) {
+      showToast(`Day ${state.turn}: Re-probed ${label} → ${res.belief.size} possible`, false, 1600);
+    }
     renderAll();
     if (state.foxAutoPlay) {
       scheduleFoxAutoStep();
@@ -1566,12 +1578,21 @@ function renderPieces() {
       els.layerPieces.appendChild(grp);
     }
 
+    const isFoxLastProbe = state.variant === 'fox' && state.phase === 'fox-probe';
     const labelEl = grp.querySelector('text');
     labelEl.textContent =
       state.variant === 'fox' ? (state.k === 1 ? 'H' : `H${i + 1}`) : `C${i + 1}`;
 
-    grp.style.transform = `translate(${p.x + dx}px, ${p.y + dy}px)`;
+    grp.setAttribute('class', `piece-group${isFoxLastProbe ? ' fox-probe-badge' : ''}`);
     const bg = grp.querySelector('circle');
+    bg.setAttribute('r', isFoxLastProbe ? '10' : '15');
+
+    // In Fox probe phase, offset the previous-day Hunter badge to upper-right corner and disable
+    // pointer-events so the underlying hole circle & label stay 100% visible and directly clickable!
+    const bx = isFoxLastProbe ? p.x + dx + 13 : p.x + dx;
+    const by = isFoxLastProbe ? p.y + dy - 13 : p.y + dy;
+    grp.style.transform = `translate(${bx}px, ${by}px)`;
+
     const isActive =
       state.phase === 'cops-turn' &&
       isHumanTurn() &&
@@ -1713,7 +1734,7 @@ function updateStatusAndHud() {
       const advTag = state.role === 'cops' ? ' (Adversarial Fox)' : '';
       st.textContent =
         state.k === 1
-          ? `Day ${state.turn + 1}: Click any hole to probe${advTag}`
+          ? `Day ${state.turn + 1}: Click any hole (incl. last probed) to probe${advTag}`
           : `Day ${state.turn + 1}: Probe ${rem} more ${rem === 1 ? 'hole' : 'holes'}${advTag}`;
     } else {
       st.textContent = 'AI Hunter probing...';
@@ -1790,6 +1811,9 @@ function updateStatusAndHud() {
     }
   }
 
+  if (els.foxLegend) {
+    els.foxLegend.hidden = !isFox || state.editing;
+  }
   els.btnAutoFox.hidden =
     !isFox || state.editing || state.role !== 'cops' || state.phase === 'gameover';
   els.btnAutoFox.textContent = state.foxAutoPlay ? 'Stop' : 'Auto';

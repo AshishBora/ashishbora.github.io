@@ -532,6 +532,46 @@ html, body {
   filter: url(#pieceShadow);
 }
 
+.piece-group.fox-probe-badge {
+  pointer-events: none;
+}
+
+.fox-legend {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #fde68a;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 11.5px;
+  color: #475569;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  pointer-events: none;
+  max-width: 94%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 6;
+}
+
+.fox-legend[hidden] {
+  display: none;
+}
+
+.fox-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: rgba(251, 191, 36, 0.32);
+  border: 1.8px dashed #d97706;
+  flex-shrink: 0;
+}
+
 .piece-cop-bg {
   fill: #2563eb;
   stroke: #ffffff;
