@@ -164,20 +164,201 @@ permalink: /experiments/
 </p>
 
 <div class="exp-filters" id="expFilters">
-  <button class="exp-filter-btn active" data-filter="all">All (23)</button>
-  <button class="exp-filter-btn" data-filter="earth">Earth &amp; Ocean (1)</button>
-  <button class="exp-filter-btn" data-filter="quantum">Quantum Hardware (3)</button>
-  <button class="exp-filter-btn" data-filter="biology">Biology &amp; Wetware (3)</button>
-  <button class="exp-filter-btn" data-filter="astronomy">Astronomy (3)</button>
-  <button class="exp-filter-btn" data-filter="plasma">Plasma &amp; Fusion (2)</button>
-  <button class="exp-filter-btn" data-filter="wireless">Wireless &amp; IoT (2)</button>
-  <button class="exp-filter-btn" data-filter="space">Space &amp; Ionosphere (3)</button>
+  <button class="exp-filter-btn active" data-filter="all">All (32)</button>
+  <button class="exp-filter-btn" data-filter="biology">Biology &amp; Wetware (4)</button>
+  <button class="exp-filter-btn" data-filter="quantum">Quantum Hardware (4)</button>
+  <button class="exp-filter-btn" data-filter="astronomy">Astronomy (4)</button>
+  <button class="exp-filter-btn" data-filter="space">Space &amp; Ionosphere (4)</button>
+  <button class="exp-filter-btn" data-filter="plasma">Plasma &amp; Fusion (3)</button>
+  <button class="exp-filter-btn" data-filter="materials">Materials (3)</button>
+  <button class="exp-filter-btn" data-filter="wireless">Wireless &amp; IoT (3)</button>
+  <button class="exp-filter-btn" data-filter="earth">Earth &amp; Ocean (2)</button>
   <button class="exp-filter-btn" data-filter="robotics">Robotics (2)</button>
-  <button class="exp-filter-btn" data-filter="materials">Materials (2)</button>
   <button class="exp-filter-btn" data-filter="neuromorphic">Neuromorphic (2)</button>
+  <button class="exp-filter-btn" data-filter="engineering">Engineering &amp; HIL (1)</button>
 </div>
 
 <div class="exp-list">
+
+  <!-- Wave 6 — 1. Biology: HHMI Janelia OpenOrganelle FIB-SEM MERCs -->
+  <div class="exp-card" data-domain="biology">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-30-biology-fibsem-mercs %}">
+      <img src="{{ "/assets/experiments/biology-fibsem-mercs/fig.png" | relative_url }}" alt="Hard-core non-overlapping spatial nulls flip ghost exclusion to active molecular tethering across whole-cell FIB-SEM volumes" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Biology &amp; Wetware</span>
+        <span class="exp-badge inst">HHMI Janelia OpenOrganelle (3D FIB-SEM, 250 Mitochondria)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-30-biology-fibsem-mercs %}">Are ER–mitochondria contact sites inside living cells actively tethered—or just unavoidable crowding?</a></h3>
+      <p class="exp-desc">Across five mammalian whole-cell 3D FIB-SEM volumes, we show that naive spatial nulls allowing ghost ER interpenetration fabricate a massive −13.26 pp false exclusion artifact. Enforcing physical hard-core non-overlap and anisotropy-preserving rotations flips the sign to statistically robust active molecular tethering (+1.76 pp, 3.55×–4.95× across human cells), while contact budget scales isometrically with mitochondrial surface area.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-30-biology-fibsem-mercs %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/biology-fibsem-mercs/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 6 — 2. Quantum: 100q Dynamic vs. Unitary GHZ Crossover -->
+  <div class="exp-card" data-domain="quantum">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-30-quantum-dynamic-crossover %}">
+      <img src="{{ "/assets/experiments/quantum-dynamic-crossover/fig.png" | relative_url }}" alt="Live 100-qubit IBM Heron r2 dynamic vs. unitary GHZ state-preparation crossover benchmark" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Quantum Hardware</span>
+        <span class="exp-badge inst">IBM Quantum ibm_fez + ibm_kingston (100q, 153k Live Shots)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-30-quantum-dynamic-crossover %}">Do 'dynamic' mid-circuit measurements actually beat standard quantum circuits at 100 qubits?</a></h3>
+      <p class="exp-desc">Running live 2D heavy-hex GHZ state-preparation benchmarks up to 100 qubits across two 156-qubit IBM Heron r2 processors, we show that the dynamic-vs-unitary crossover has not yet arrived (N* &gt; 100). Unitary preparation maintains strictly higher fidelity across the entire 100-qubit regime, delivering 2.20× higher certified 24-qubit genuine multipartite entanglement (0.569 vs. 0.258).</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-30-quantum-dynamic-crossover %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/quantum-dynamic-crossover/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 6 — 3. Engineering & HIL: 10-Story TallWood Shake Table -->
+  <div class="exp-card" data-domain="engineering">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-30-engineering-tallwood-modal-memory %}">
+      <img src="{{ "/assets/experiments/engineering-tallwood-modal-memory/fig.png" | relative_url }}" alt="10-story NHERI@UCSD TallWood fundamental modal frequency memory across 22 shake-table tests" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Engineering &amp; HIL</span>
+        <span class="exp-badge inst">NSF NHERI@UCSD LHPOST6 (10-Story TallWood Shake Table)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-30-engineering-tallwood-modal-memory %}">Does a 10-story wooden skyscraper retain subtle structural 'memory' after surviving real earthquakes?</a></h3>
+      <p class="exp-desc">Analyzing 4.59 GB of 6-DOF shake-table telemetry across all 22 earthquake and white-noise tests of the full-scale 10-story TallWood building, exact hardware-triggered sample-0 alignment recovers textbook 11-level mode shapes (MAC ≥ 0.9994) while isolating a persistent −1.53% Y-axis frequency shift (p &lt; 0.002) and −1.50% post-repair stiffness memory.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-30-engineering-tallwood-modal-memory %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/engineering-tallwood-modal-memory/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 6 — 4. Astronomy: LIGO O4a Black-Hole Horizon Echoes -->
+  <div class="exp-card" data-domain="astronomy">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-30-astronomy-gw-echoes-o4a %}">
+      <img src="{{ "/assets/experiments/astronomy-gw-echoes-o4a/fig.png" | relative_url }}" alt="Full-posterior-marginalized 95% CLs upper bounds on black-hole horizon reflectivity in LIGO O4a" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Astronomy</span>
+        <span class="exp-badge inst">LIGO/Virgo/KAGRA GWOSC (O4a / GWTC-4.0, Top 25 BBHs)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-30-astronomy-gw-echoes-o4a %}">Do LIGO's latest O4a black-hole mergers show any quantum-gravity 'echoes' bouncing off the horizon?</a></h3>
+      <p class="exp-desc">Searching the top 25 real LIGO O4a binary black hole mergers with 6,250 off-source time-slides and 45,000 full-posterior-marginalized echo injections, we find no significant post-merger echoes (largest fluctuation GW231123 at p = 0.090) and set smooth 95% CLs upper bounds on horizon reflectivity of |R| &lt; 0.366 (templated) and &lt; 0.652 (unmodeled comb).</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-30-astronomy-gw-echoes-o4a %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/astronomy-gw-echoes-o4a/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 6 — 5. Earth & Ocean: MBARI MARS 11-Yr Blue-Whale Phenology -->
+  <div class="exp-card" data-domain="earth">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-30-earth-mbari-whale-phenology %}">
+      <img src="{{ "/assets/experiments/earth-mbari-whale-phenology/fig.png" | relative_url }}" alt="11-year MBARI MARS deep-sea blue-whale acoustic phenology and Fall 2026 surge" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Earth &amp; Ocean</span>
+        <span class="exp-badge inst">MBARI MARS 900 m Hydrophone + NDBC + 4,087 Argo Floats</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-30-earth-mbari-whale-phenology %}">What do 11 years of deep-sea hydrophone recordings reveal about shifting blue-whale migrations off California?</a></h3>
+      <p class="exp-desc">Fusing 11 years of Monterey Bay deep-sea audio with 85,806 hours of coastal winds and 4,087 drift-corrected Argo float profiles, we uncover a significant 11-year phenological advance toward earlier autumn calling (ρ = −0.773, p = 0.0053), a record Fall 2026 surge (+3.96 dB), and moderate positive coupling to subsurface temperature anomalies.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-30-earth-mbari-whale-phenology %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/earth-mbari-whale-phenology/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 6 — 6. Plasma & Astroparticle: Pierre Auger Xmax Conformal -->
+  <div class="exp-card" data-domain="plasma">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-30-plasma-auger-xmax-aci %}">
+      <img src="{{ "/assets/experiments/plasma-auger-xmax-aci/fig.png" | relative_url }}" alt="Pierre Auger forward-chaining Xmax feature ablation and Rolling Online ACI coverage stability" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Plasma &amp; Fusion</span>
+        <span class="exp-badge inst">Pierre Auger Observatory Release 3 (81,155 Showers)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-30-plasma-auger-xmax-aci %}">Can 24/7 ground water-tank arrays predict ultra-high-energy cosmic-ray composition with self-calibrating error bars?</a></h3>
+      <p class="exp-desc">Across 81,155 real Pierre Auger cosmic-ray showers paired with 5-minute weather telemetry, strictly forward-chaining surface-detector curvature and lateral-distribution features boost shower-depth (Xmax) R² by +64%, while Rolling Online ACI locks empirical uncertainty coverage within 0.25–0.71 pp across multi-year atmospheric drift.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-30-plasma-auger-xmax-aci %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/plasma-auger-xmax-aci/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 6 — 7. Materials: SSRL + POWGEN + HAXPES Operando Cathodes -->
+  <div class="exp-card" data-domain="materials">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-30-materials-operando-cathodes %}">
+      <img src="{{ "/assets/experiments/materials-operando-cathodes/fig.png" | relative_url }}" alt="162-scan operando Na-ion cathode XRD phase-splitting and doublet-model bootstrap benchmark" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Materials</span>
+        <span class="exp-badge inst">SSRL 2-1 (162 Operando XRD Scans) + ORNL POWGEN + HAXPES</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-30-materials-operando-cathodes %}">How often do battery X-ray beamline fits mistake instrument artifacts for real cathode phase transitions?</a></h3>
+      <p class="exp-desc">Benchmarking 162 operando Na-ion XRD scans, ORNL POWGEN neutron diffraction, and K-ion HAXPES spectra, we show naive peak fitting without Kα2 doublet modeling inflates false phase-split calls by 3.6× (16.0% → 57.4%), while constrained doublet modeling achieves 0/200 false positives and links lattice-strain asymmetry to 25.0× capacity fade over 29 cycles.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-30-materials-operando-cathodes %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/materials-operando-cathodes/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 6 — 8. Space & Ionosphere: HamSCI Grape 2 + CORS Solar-Flare Closure -->
+  <div class="exp-card" data-domain="space">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-30-space-flare-closure %}">
+      <img src="{{ "/assets/experiments/space-flare-closure/fig.png" | relative_url }}" alt="Appleton-Hartree solar-flare closure between HamSCI Grape 2 HF Doppler and NOAA CORS GNSS TEC rates" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Space &amp; Ionosphere</span>
+        <span class="exp-badge inst">HamSCI Grape 2 (168 Stations) + 58 CORS GNSS + GOES-18</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-30-space-flare-closure %}">Can backyard citizen-science radio receivers match professional GPS networks on solar-flare physics?</a></h3>
+      <p class="exp-desc">Co-registering 168 HamSCI Grape 2 HF Doppler logs, 58 NOAA CORS GNSS receivers, 50 INTERMAGNET magnetometers, and GOES-18 X-ray curves across 8 sunlit M-class flares and 8 quiet controls, we verify tight closure on the exact theoretical Appleton–Hartree 44.8 proportionality (r = 0.892, ρ = 0.810, p = 0.0028).</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-30-space-flare-closure %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/space-flare-closure/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 6 — 9. Wireless & IoT: RIPE Atlas DNS Root Anycast -->
+  <div class="exp-card" data-domain="wireless">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-30-wireless-ripe-atlas-anycast %}">
+      <img src="{{ "/assets/experiments/wireless-ripe-atlas-anycast/fig.png" | relative_url }}" alt="Speed-of-light distance-matched DNS root anycast latency and IPv4 vs. IPv6 topology comparison across 8,053 RIPE Atlas probes" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Wireless &amp; IoT</span>
+        <span class="exp-badge inst">RIPE Atlas (8,053 Live Global Hardware Probes)</span>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-30-wireless-ripe-atlas-anycast %}">Do IPv4 and IPv6 traffic from the exact same physical location take different paths across the global DNS root backbone?</a></h3>
+      <p class="exp-desc">Measuring 345 MB of live dual-stack probes across 8,053 physical RIPE Atlas boxes (98.5%–99.7% root geolocation coverage), we resolve a speed-of-light Simpson's paradox where F-root beats L-root at every matched distance band and prove that 85.5% (K-root) and 68.2% (F-root) of IPv4 vs. IPv6 anycast route flips occur completely independently.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-30-wireless-ripe-atlas-anycast %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/wireless-ripe-atlas-anycast/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+      </div>
+    </div>
+  </div>
 
   <!-- Biology: Glaucoma RGC Neuroprotection Multi-Omics Repurposing -->
   <div class="exp-card" data-domain="biology">
