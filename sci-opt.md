@@ -4,7 +4,7 @@ title: Scientific Library Speedups
 permalink: /sci-opt/
 ---
 
-High-impact, verified performance optimizations contributed to actively maintained open-source scientific libraries across **3D medical imaging, biology, glaucoma/ophthalmology, single-cell genomics, chemistry, materials science, physics, quantum dynamics, convex optimization, neuroscience, and graph algorithms**.
+High-impact, verified performance optimizations contributed to actively maintained open-source scientific libraries across **3D medical imaging, biology, glaucoma/ophthalmology, single-cell genomics, chemistry, combustion, materials science, physics, planetary/asteroid inversion, quantum computing & dynamics, convex optimization, neuroscience, and graph algorithms**.
 
 Every optimization follows a strict verification loop: realistic domain workloads (audited independently before profiling), paired single-threaded before/after benchmarks (`OMP_NUM_THREADS=1`) with small-input negative controls, exact / machine-epsilon numerical parity checks, and full upstream unit-test suites.
 
@@ -34,6 +34,7 @@ Every optimization follows a strict verification loop: realistic domain workload
 | **Qiskit** *(Rust + Lean 4)* | Quantum Computing | Bit-packed `u64` GF(2) Rust port of `synth_stabilizer_layers` (`#12241`) & LNN (`#12242`) | **1.6× – 74.8×** (`416.6 → 5.6 ms` at <i>N</i> = 128) | Minimal | Gate-for-gate identical + Lean 4 proof | [PR #17970](https://github.com/Qiskit/qiskit/pull/17970) |
 | **Cantera** *(C++20)* | Combustion / Reacting Flows | C++20 `MixTransport`/`GasTransport` (SoA diffusivities, precomputed `log`, BLAS `multiply()`) | **3.5× – 14.2×** sweeps (**−7.3%** 1D `FreeFlame`) | Zero flux heap alloc | `≤ 3.1e-14` rel err | [PR #2243](https://github.com/Cantera/cantera/pull/2243) |
 | **PySCF** *(Quantum Chem)* | Excited-State Quantum Chem | Semi-transformed MO-basis DF-JK contraction for RHF/RKS/UHF/UKS TDA & TDDFT (`#3144`) | **6.6× – 13.79×** HF/UHF TDA (**1.5×–1.7×** PBE0) | **−219 MB** RSS | `≤ 1.6e-14 Ha` | [PR #3774](https://github.com/pyscf/pyscf/pull/3774) |
+| **Asteroids@home** *(CUDA GPU)* | Planetary / Citizen Science | Mixed-precision FP32/FP64 lightcurve inversion, rank-16 `MrqcofCurve2`, FP64 Cholesky & CUDA Graphs (`period_search_cuda`) | **4.93× – 5.36×** on A10G (1:64 GeForce twin; **5.15×** geo-mean), **1.52×** on A100 | Fits ≤ 24 KB SMEM | **9/9 BOINC `validator5` PASS** | [PR #138](https://github.com/AsteroidsAtHome/PeriodSearch/pull/138) |
 | **PlasmaPy** | Plasma Physics | Batched companion-matrix `eigvals` replacing nested `np.roots` loop in `hollweg()` | **7.4×** (`1.41 s → 0.19 s` on 316×316 grid) | −11 MB RSS | Bit-exact (`0.0`) | [PR #3515](https://github.com/PlasmaPy/PlasmaPy/pull/3515) |
 | **Astropy** | Astrophysics | Lazy edge-slicing before `represent_as` & `array2string` for large `SkyCoord` printing (`#18963`) | **155× – 11,709×** (`2.16 s → 0.18 ms` on 200M stars) | **4.47 GB → 0 MB** extra RAM | 100% char-exact (405/405) | [Fork branch](https://github.com/astropy/astropy/compare/main...AshishBora:astropy:perf/skycoord-summary-repr) |
 
