@@ -101,6 +101,11 @@ permalink: /experiments/
   color: #047857;
   border-color: #a7f3d0;
 }
+.exp-badge.aixiv-score {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fde68a;
+}
 .exp-main h3 {
   margin: 0 0 6px;
   font-size: 17px;
@@ -391,6 +396,7 @@ permalink: /experiments/
         <span class="exp-badge">Earth &amp; Ocean</span>
         <span class="exp-badge inst">NSF OOI Cabled Array + EarthScope + NOAA NDBC</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Reviews: 4.3/10 (6, 3, 4)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-earth-axial-seamount %}">After slowing down in 2026 without erupting, is the Axial Seamount underwater volcano still cocked to blow?</a></h3>
       <p class="exp-desc">Across 12 years of live seafloor pressure gauges, 348,489 earthquakes, offshore wave buoys, and matched ocean-bottom seismometer/hydrophone waveforms, we removed winter storm-wave detection bias and tested whether Axial Seamount relaxed during its 58% uplift slowdown. Declustered tidal triggering stayed locked at +9.0%/kPa (+9.5%/kPa for larger quakes) and seafloor acoustic-to-seismic admittance held steady within ±0.002 dex—showing the caldera roof remains brittly supercritical.</p>
@@ -412,6 +418,7 @@ permalink: /experiments/
         <span class="exp-badge">Quantum Hardware</span>
         <span class="exp-badge inst">IBM Heron r2 (100q ibm_fez + ibm_kingston)</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Reviews: 4.7/10 (6, 4, 4)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-quantum-4color-dd %}">Can 4-color staggered pulses eliminate next-nearest-neighbor error leakage across 100 qubits for free?</a></h3>
       <p class="exp-desc">Across 147,456 live shots on two 100-qubit IBM Heron r2 chips, our exact pairwise-orthogonal 4-Color Distance-2 Staggered XY4 schedule eliminated the next-nearest-neighbor correlation rebound left behind by 2-coloring (−39.7% on ibm_fez, −59.6% on ibm_kingston) and cut excess burst clustering another 36%–46% with zero extra gates. A per-color breakdown proved Color 0 suffers zero marginal error penalty while Colors 1–3 account for 100% of the modest +0.18%–0.42% trade-off.</p>
@@ -433,6 +440,7 @@ permalink: /experiments/
         <span class="exp-badge">Biology &amp; Wetware</span>
         <span class="exp-badge inst">CZII CryoET Data Portal (229 tomograms, 77k ribosomes)</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Reviews: 4.3/10 (6, 4, 3)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-biology-cryoet-crowding %}">How much of the 3D ribosome crowding seen inside frozen cells is real biology—and how much is a microscope illusion?</a></h3>
       <p class="exp-desc">Across 229 distinct 3D cryo-ET tomograms spanning three living species and real 300 kV phantoms, we uncovered 49%–84.5% unphysical vertical doublet picks and showed that a plane-matched tilted-lamella null separates sample tilt from true missing-wedge suppression. Local neighbor spacing also proved that extreme phantom anisotropy comes mostly from 2D air–water interface monolayers, while equatorial pair correlations recover an unbiased cross-kingdom ribosome crowding hierarchy.</p>
@@ -454,6 +462,7 @@ permalink: /experiments/
         <span class="exp-badge">Astronomy</span>
         <span class="exp-badge inst">Global Meteor Network (1.98M multi-station orbits)</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Reviews: 4.0/10 (6, 3, 3)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-astronomy-gmn-interstellar %}">Are thousands of fast meteors really arriving from interstellar space—or are camera speed errors fooling us?</a></h3>
       <p class="exp-desc">Analyzing 1.98 million real 2025–2026 multi-station meteor orbits, known bound showers revealed that true velocity errors are 4×–11× larger than formal camera uncertainties—causing 200 bound Perseids to look interstellar. Once showers are removed and heavy-tailed errors are modeled, we find a clean null result setting a 95% upper bound below 0.031% overall and below 0.0118% (zero events) at 'Oumuamua/Borisov speeds, with no directional excess toward the Solar Apex or Local Interstellar Cloud.</p>
@@ -475,6 +484,7 @@ permalink: /experiments/
         <span class="exp-badge">Plasma &amp; Fusion</span>
         <span class="exp-badge inst">UKAEA FAIR-MAST + CTU GOLEM (93× Ip span)</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Reviews: 5.0/10 (6, 4)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-plasma-cross-tokamak-aci %}">Can AI disruption safety guarantees survive jumping between two completely different fusion reactors?</a></h3>
       <p class="exp-desc">Combining 2,790 multi-year UKAEA MAST discharges (plus 120 raw current-quench waveforms) with 383 GOLEM discharges spanning 93× in plasma current, strictly pre-termination dimensionless MHD invariants beat raw sensors by +5.3 pp AUROC across 2,529 future shots while Rolling Online ACI tracked every safety target within 0.4 pp. Dropping collinear aspect-ratio-dependent features cut cross-reactor extrapolation error 74× and let Online ACI recover 87.5%–90.1% zero-shot coverage across machines.</p>
@@ -496,6 +506,7 @@ permalink: /experiments/
         <span class="exp-badge">Wireless &amp; IoT</span>
         <span class="exp-badge inst">FIT IoT-LAB (Saclay + Grenoble + Lille, 24 nodes)</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Reviews: 4.7/10 (7, 3, 4)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-wireless-tsch-diurnal %}">How much battery does radio-jamming detection really cost on sleeping IoT sensors across three cities?</a></h3>
       <p class="exp-desc">Flashing real 1%–5% TSCH hardware sleep firmware across three French FIT IoT-LAB cities and auditing every board's wattmeter and serial log revealed a 14.1× (5% DC) to 78.1× (1% DC) overhead gap between slot-synchronized probing (+0.10 mW) and unsynchronized polling (+8.05 mW). Across a 5.5× inter-city jump in office Wi-Fi, a compact 4-feature linear model held 0.847 AUROC where a Random Forest collapsed, while revealing why online ACI must be alarm-latched during sustained jamming.</p>
@@ -517,6 +528,7 @@ permalink: /experiments/
         <span class="exp-badge">Space &amp; Ionosphere</span>
         <span class="exp-badge inst">e-CALLISTO + 11 NMDB + 5 INTERMAGNET + SatNOGS</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Reviews: 4.0/10 (6, 3, 3)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-space-forbush-thermo %}">Can ground neutron monitors tell which solar superstorms will hit Earth's auroras and satellites hardest?</a></h3>
       <p class="exp-desc">Fusing four independent global instrument networks across Solar Cycle 25 storms, we contrasted the May 2024 G5 storm (classic two-step cosmic-ray rigidity hardening) against the Jan 2026 G4 storm—which carved a nearly 2× deeper cosmic-ray hole with an ultra-flat hard magnetic barrier and stronger peak auroral heating, confirmed even on sea-level-only stations. Across both superstorms, auroral heating and satellite drag led the cosmic-ray minimum by 4–6 hours.</p>
@@ -538,6 +550,7 @@ permalink: /experiments/
         <span class="exp-badge">Robotics</span>
         <span class="exp-badge inst">KTH CloudGripper (5 cells, 1,499 episodes)</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Reviews: 4.7/10 (6, 4, 4)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-robotics-cloudgripper-cp %}">Why do vision-guided robot arms fail silently across 'identical' cells—and how does contact-phase calibration fix it?</a></h3>
       <p class="exp-desc">Across 1,499 real manipulation episodes (74,950 frames) on five physical KTH CloudGripper arms, we uncovered a Contact-Phase Calibration Paradox: standard online conformal trackers look calibrated overall while failing on 8.6%–11.4% of active-contact frames. Conditioning causally on past object motion (Contact-ACI) locked sustained-contact miscoverage to 5.3%–5.9% and cut risk-adjusted Winkler scores 17%–28%, while honestly quantifying the first-contact blind spot of vision-only kinematics.</p>
@@ -559,6 +572,7 @@ permalink: /experiments/
         <span class="exp-badge">Materials</span>
         <span class="exp-badge inst">PSI SµS + ISIS µSR/WISH + ESRF ID22 + ANSTO</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Reviews: 4.3/10 (7, 3, 3)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-materials-musr-altermagnet %}">How can we stop false 'magnetism' calls in ultra-sensitive muon-spin experiments across major beamline facilities?</a></h3>
       <p class="exp-desc">Naive cosine fitting triggered 21.4% false-positive static-magnetism calls on non-ordered muon-spin controls from PSI and ISIS. Adding a physical underdamped coherence bound, a two-component dynamic null, and dispersion-calibrated model selection eliminated all false positives (0/14 real, 0/400 bootstrap) while resolving two muon stopping sites in ordered NaOsO3 and cleanly benchmarking thermal-shift-corrected ISIS WISH neutron sensitivity limits.</p>
@@ -580,6 +594,7 @@ permalink: /experiments/
         <span class="exp-badge">Neuromorphic</span>
         <span class="exp-badge inst">Heidelberg BrainScaleS-2 (384 live 65 nm circuits)</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Reviews: 5.0/10 (7, 4, 4)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-29-neuromorphic-bss2-dendrites %}">Do artificial 'dendrites' actually help analog brain chips compute better—or does transistor mismatch break them?</a></h3>
       <p class="exp-desc">Across 384 live analog neuron compartments on Heidelberg's 65 nm BrainScaleS-2 chip, uniform active dendritic plateaus split into 69.8% silent and 5.2% runaway latch-up under real mismatch. Passive 2-compartment diffusion (97.1%) beat baseline point neurons and matched threshold-aligned point neurons (95.7%) with half the synapses and readout channels—yet both 2-compartment designs collapsed under drift (27%–34% vs. 84.9% for matched point neurons).</p>
@@ -601,6 +616,7 @@ permalink: /experiments/
         <span class="exp-badge">Biology &amp; Wetware</span>
         <span class="exp-badge inst">FinalSpark + UCSC Braingeneers (52 organoids)</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 7/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-biology-organoid-criticality %}">Do living human brain organoids truly self-organize near a critical tipping point—or is it an electrode artifact?</a></h3>
       <p class="exp-desc">Across 58 recordings of 52 living human brain organoids from two radically different electrode platforms, we found that 8-electrode subsampling collapses standard avalanche metrics by 75%–88% and exposed a surrogate flaw in standard branching estimators. Deriving an exact cross-channel estimator fixed both artifacts—revealing that once recording duration is matched, both platforms converge to one statistically indistinguishable universal reverberating regime.</p>
@@ -622,6 +638,7 @@ permalink: /experiments/
         <span class="exp-badge">Quantum Hardware</span>
         <span class="exp-badge inst">IBM Heron r2 (100-qubit arrays)</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-quantum-xy4-correlation-paradox %}">Do standard quantum error-suppression pulses accidentally create correlated errors across 100 qubits—and when does a staggered fix work?</a></h3>
       <p class="exp-desc">Across 100 connected qubits on two IBM Heron r2 chips, standard synchronized XY4 pulses cut single-qubit errors yet amplified correlated pair errors. Staggering the pulses across alternating sublattices collapsed nearest-neighbor correlations 4.5×–5.2× and cut total error an extra 17%–23% with zero extra gates—while 100-qubit Floquet time-crystal tests mapped the exact boundary where self-echoing drives make extra pulses counterproductive.</p>
@@ -643,6 +660,7 @@ permalink: /experiments/
         <span class="exp-badge">Astronomy</span>
         <span class="exp-badge inst">NASA TESS (20-s S100/108/109) + ZTF</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-astronomy-white-dwarf-debris %}">Are dust clouds around dead stars permanent rings—or violent, short-lived asteroid smashups?</a></h3>
       <p class="exp-desc">Tracking 71 consecutive orbits of the white dwarf ZTF J0328–1219 in brand-new late-2026 NASA TESS 20-second data, we caught a real-time 3.8-fold transit collapse—from blocking 34.5% of the star's light down to 9.1% in just 27 days. By contrast, a companion system (WD 1054–226) held its 23.1-minute beat to within 0.04% over seven straight years, showing both violent disruption and long-lived stability exist in nature.</p>
@@ -664,6 +682,7 @@ permalink: /experiments/
         <span class="exp-badge">Materials</span>
         <span class="exp-badge inst">ESRF ID22 + Diamond I11 (636 patterns)</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-materials-synchrotron-symmetry %}">Can synchrotron X-rays automatically separate hidden crystal symmetry-breaking from directional internal strain?</a></h3>
       <p class="exp-desc">Standard statistical tests falsely flagged 54% of pure calcite controls as broken symmetry on high-count synchrotron X-rays. Upgrading to an asymmetric axial-divergence profile and dispersion-calibrated quasi-BIC cut false positives to 1.3% (1/78), recovered true orthorhombic distortion across all 11 ESRF LaFeO₃ temperatures, and extracted a cluster-robust per-mole-ratio elastic susceptibility law across 625 Diamond I11 calcite crystals.</p>
@@ -685,6 +704,7 @@ permalink: /experiments/
         <span class="exp-badge">Neuromorphic</span>
         <span class="exp-badge inst">EBRAINS BrainScaleS-2 (512 analog neurons)</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 7/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-neuromorphic-brainscales2 %}">When does firing-rate homeostasis heal a mismatched 65 nm analog brain chip—and when does it destroy selectivity?</a></h3>
       <p class="exp-desc">Running live on physical Heidelberg BrainScaleS-2 analog silicon (512 neurons across 6 disjoint sub-arrays × 3 trials), we mapped a 25× mismatch jump without calibration and uncovered a clean operating-point crossover: unconditional homeostasis wins decisively in over-driven tonic regimes (75.5%, +19.5 pp), whereas dead-zone gated homeostasis prevents selectivity collapse under severe drift (71.9% vs. 57.0%) while rescuing 100% of silent physical neurons.</p>
@@ -706,6 +726,7 @@ permalink: /experiments/
         <span class="exp-badge">Space &amp; Ionosphere</span>
         <span class="exp-badge inst">SatNOGS Global Network</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 5/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-space-thermospheric-drag %}">Can volunteer-run radio antennas detect solar-storm atmospheric swelling faster than official satellite tracking?</a></h3>
       <p class="exp-desc">Using 1.4 GB of raw radio audio from volunteer SatNOGS ground stations across two major 2026 solar storms (controlled for background solar EUV heating), our 6-hour Doppler inversion caught the peak Jan G4 drag surge 12–18 hours earlier than official orbital updates, revealed atmospheric scale height swelling to 113.8 km above the 82.6 km quiet baseline, and exposed 8–12 km of real-time tracking error.</p>
@@ -727,6 +748,7 @@ permalink: /experiments/
         <span class="exp-badge">Plasma &amp; Fusion</span>
         <span class="exp-badge inst">GOLEM Tokamak (1,541 discharges)</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-plasma-golem-runaway-electrons %}">Can physics features and online self-calibration keep fusion reactor predictions reliable as the reactor walls drift?</a></h3>
       <p class="exp-desc">Across 1,541 real GOLEM tokamak discharges spanning 25 campaigns and three gases, we disentangled magnetic-fluctuation and gas-pressure effects on runaway electrons and ran a strictly chronological benchmark across 20 unseen future hydrogen campaigns. Pairing magnetic/pressure precursors with rolling-window Online Adaptive Conformal Inference prevented static coverage collapse and tracked every nominal safety target within 0.5–2 percentage points.</p>
@@ -748,6 +770,7 @@ permalink: /experiments/
         <span class="exp-badge">Wireless &amp; IoT</span>
         <span class="exp-badge inst">FIT IoT-LAB Saclay &amp; Grenoble (5,252 windows)</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-wireless-iotlab-jamming %}">Can a tiny battery-powered sensor tell stealthy radio jamming apart from everyday Bluetooth traffic across different buildings?</a></h3>
       <p class="exp-desc">Running live hardware campaigns across two separate FIT IoT-LAB buildings in France (Saclay and Grenoble) with real wattmeters, we flashed a 96-byte integer detector and 4-line online threshold tracker onto Cortex-M3 sensors. Live on-chip detection hit 0.891 AUROC at under 0.5% slot-synchronized energy cost, and online calibration cut zero-shot cross-building false alarms in half (22.8% → 11.7%).</p>
@@ -769,6 +792,7 @@ permalink: /experiments/
         <span class="exp-badge">Robotics</span>
         <span class="exp-badge inst">NSF AERPAW + 4.9 GHz 5G NR UAV</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-robotics-aerpaw-5g-uav %}">Can online self-calibrating safety margins stop outdoor 5G drones from suffering long wireless blackouts?</a></h3>
       <p class="exp-desc">Evaluating five apples-to-apples online-updated RF predictors across 12,877 real outdoor measurements from NSF AERPAW and a 4.9 GHz 5G UAV testbed, we found that replacing Gaussian uncertainty bounds with Online Adaptive Conformal Inference on the exact same spatial model cut 5G miscoverage from 17.7% to 5.5% and slashed maximum consecutive blackout bursts by 27×–31× even across an abrupt real-world 5G beam-uptilt shift.</p>
@@ -790,6 +814,7 @@ permalink: /experiments/
         <span class="exp-badge">Quantum Hardware</span>
         <span class="exp-badge inst">IBM Heron r2 (up to 54 qubits)</span>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 5/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-quantum-ibm-mcm-shielding %}">Can we stop a quantum computer from losing information while measuring its qubits mid-calculation?</a></h3>
       <p class="exp-desc">Across 264,192 real runs on two 156-qubit IBM Heron r2 chips, measuring qubits mid-circuit caused a 5×–8× jump in charge leakage—roughly 75%–80% from passive spectator decay during the readout barrier and 20%–25% from active readout disturbance. Adding spectator XY4 shielding cut signed-mean charge bias by 21%–34% while revealing a clean tradeoff with exact charge-sector retention due to symmetrized depolarization.</p>

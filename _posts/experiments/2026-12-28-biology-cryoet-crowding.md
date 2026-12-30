@@ -5,7 +5,7 @@ date: 2026-12-28 21:38:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instruments: [CZII CryoET Data Portal](https://cryoetdataportal.czscience.com/) (300 kV Titan Krios tomograms & `CryoETSim`) · [Working Preprint (PDF)]({{ "/assets/experiments/biology-cryoet-crowding/paper.pdf" | relative_url }}) · [aiXiv](https://aixiv.science/abs/aixiv.261229.000017) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instruments: [CZII CryoET Data Portal](https://cryoetdataportal.czscience.com/) (300 kV Titan Krios tomograms & `CryoETSim`) · [Working Preprint (PDF)]({{ "/assets/experiments/biology-cryoet-crowding/paper.pdf" | relative_url }}) · [aiXiv (4.3/10 · 3 reviews)](https://aixiv.science/abs/aixiv.261229.000017) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 Cryo-electron tomography (cryo-ET) takes 3D snapshots of molecular machines like ribosomes packed inside frozen living cells, but the microscope can only tilt ±60°—creating a "missing wedge" that stretches every molecule vertically like a football. When biologists measure 3D ribosome clustering and "polysome" pairs, how much is real cellular crowding versus missing-wedge distortion, tilted sample slices, or air–water interface flattening?

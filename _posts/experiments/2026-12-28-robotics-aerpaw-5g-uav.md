@@ -5,7 +5,7 @@ date: 2026-12-28 09:20:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instruments: [NSF AERPAW Lake Wheeler Field Lab](https://aerpaw.org/) & 4.9 GHz 5G NR UAV-RTK · [Working Preprint (PDF)]({{ "/assets/experiments/robotics-aerpaw-5g-uav/paper.pdf" | relative_url }}) · [aiXiv](https://aixiv.science/abs/aixiv.261230.000021) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instruments: [NSF AERPAW Lake Wheeler Field Lab](https://aerpaw.org/) & 4.9 GHz 5G NR UAV-RTK · [Working Preprint (PDF)]({{ "/assets/experiments/robotics-aerpaw-5g-uav/paper.pdf" | relative_url }}) · [aiXiv (6.0/10 · 1 review)](https://aixiv.science/abs/aixiv.261230.000021) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 Autonomous drones and aerial platforms flying over outdoor 5G networks routinely suffer long consecutive link-outage bursts when real-world propagation shifts (such as climbing above rural foliage or a sudden cellular beam-uptilt reconfiguration). When every baseline model is given identical online updates, how much do extra kinematic features actually help—and can online conformal risk control eliminate long consecutive outage bursts?

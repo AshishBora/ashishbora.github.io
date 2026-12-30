@@ -5,7 +5,7 @@ date: 2026-12-28 21:46:30 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instruments: [PSI SµS](https://www.psi.ch/en/smus), [ISIS Muon & Neutron Source](https://www.isis.stfc.ac.uk/), [ESRF ID22](https://www.esrf.fr/), & [ANSTO OPAL Echidna](https://www.ansto.gov.au/) · [Working Preprint (PDF)]({{ "/assets/experiments/materials-musr-altermagnet/paper.pdf" | relative_url }}) · [aiXiv](https://aixiv.science/abs/aixiv.261229.000023) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instruments: [PSI SµS](https://www.psi.ch/en/smus), [ISIS Muon & Neutron Source](https://www.isis.stfc.ac.uk/), [ESRF ID22](https://www.esrf.fr/), & [ANSTO OPAL Echidna](https://www.ansto.gov.au/) · [Working Preprint (PDF)]({{ "/assets/experiments/materials-musr-altermagnet/paper.pdf" | relative_url }}) · [aiXiv (4.3/10 · 3 reviews)](https://aixiv.science/abs/aixiv.261229.000023) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 Muon-spin rotation (µSR) is one of the world's most sensitive probes for subtle magnetism (like disputed "altermagnets" and quantum spin liquids), detecting internal fields 100× weaker than neutron diffraction. But fitting oscillatory cosine models to noisy muon decay curves can easily mistake slow dynamic spin fluctuations for static magnetic order. How do we eliminate false-positive magnetism calls while calibrating real multi-probe limits across muon, neutron, and synchrotron archives?

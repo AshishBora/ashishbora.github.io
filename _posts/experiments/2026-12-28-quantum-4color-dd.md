@@ -5,7 +5,7 @@ date: 2026-12-28 21:33:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instruments: [IBM Quantum Open Plan](https://quantum.ibm.com/) (`ibm_fez` & `ibm_kingston`, 156-qubit Heron r2 chips) · [Working Preprint (PDF)]({{ "/assets/experiments/quantum-4color-dd/paper.pdf" | relative_url }}) · [aiXiv](https://aixiv.science/abs/aixiv.261229.000016) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instruments: [IBM Quantum Open Plan](https://quantum.ibm.com/) (`ibm_fez` & `ibm_kingston`, 156-qubit Heron r2 chips) · [Working Preprint (PDF)]({{ "/assets/experiments/quantum-4color-dd/paper.pdf" | relative_url }}) · [aiXiv (4.7/10 · 3 reviews)](https://aixiv.science/abs/aixiv.261229.000016) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 In our companion 100-qubit study, 2-coloring a superconducting quantum chip into a checkerboard of staggered error-suppression pulses crushed nearest-neighbor correlated errors—but left a subtle puzzle: qubits two hops apart (which shared the same color and flipped at the exact same instant) showed a rebound in correlated errors. Can a 4-color distance-2 pulse schedule eliminate *both* nearest-neighbor and next-nearest-neighbor correlations at once without adding a single extra gate?
