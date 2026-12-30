@@ -89,17 +89,31 @@ html, body {
   white-space: nowrap;
 }
 
-/* Config toolbar */
+/* Config toolbar — zero-jump fixed-slot two-row layout */
 .config-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.config-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 6px 8px;
+  width: 100%;
+}
+
+.config-row-secondary {
+  justify-content: flex-start;
+  gap: 12px;
+  padding-top: 5px;
+  border-top: 1px solid #f1f5f9;
 }
 
 .config-left {
@@ -123,7 +137,7 @@ html, body {
   color: #475569;
   font-size: 12px;
   font-weight: 600;
-  padding: 6px 10px;
+  padding: 5px 10px;
   border-radius: 5px;
   cursor: pointer;
   white-space: nowrap;
@@ -138,7 +152,7 @@ html, body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .inline-select {
@@ -148,6 +162,18 @@ html, body {
   font-size: 12px;
   font-weight: 600;
   color: #475569;
+  white-space: nowrap;
+  transition: opacity 140ms ease;
+}
+
+.inline-select span {
+  white-space: nowrap;
+}
+
+#spotsLabel {
+  display: inline-block;
+  min-width: 48px;
+  text-align: right;
 }
 
 .inline-select select {
@@ -161,8 +187,36 @@ html, body {
   cursor: pointer;
 }
 
-.inline-select[hidden] {
-  display: none;
+#presetSelect {
+  width: 96px;
+}
+
+#spotsSelect {
+  width: 52px;
+}
+
+#lifeSelect {
+  width: 48px;
+}
+
+#surfaceSelect {
+  width: 112px;
+}
+
+#ruleSelect {
+  width: 82px;
+}
+
+#firstTurnSelect {
+  width: 96px;
+}
+
+.inline-select.is-disabled {
+  opacity: 0.42;
+}
+
+.inline-select.is-disabled select {
+  cursor: not-allowed;
 }
 
 /* Canvas area */
@@ -398,9 +452,8 @@ html, body {
 }
 
 @media (max-width: 640px) {
-  .config-bar {
-    justify-content: center;
-  }
+  .config-row,
+  .config-row-secondary,
   .config-left,
   .config-right {
     justify-content: center;

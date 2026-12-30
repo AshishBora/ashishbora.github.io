@@ -215,6 +215,82 @@
     return cur;
   }
 
+  /**
+   * Removes accidental self-loops from a freehand polyline on the go.
+   * For each appended segment (out[n-2], out[n-1]), checks earlier non-adjacent
+   * segments (out[k], out[k+1]) for 0 <= k <= n - 4. If an intersection ix is
+   * found (and is not right at the starting spot exit), splices out the loop:
+   * out.slice(0, k + 1).concat([ix, b]).
+   */
+  function snipSelfIntersections(pts) {
+    if (!pts || pts.length < 4) {
+      return pts ? pts.map((p) => ({ x: p.x, y: p.y })) : [];
+    }
+    const out = [{ x: pts[0].x, y: pts[0].y }];
+    for (let i = 1; i < pts.length; i++) {
+      const p = { x: pts[i].x, y: pts[i].y };
+      if (dist(out[out.length - 1], p) < 1e-6) continue;
+      out.push(p);
+      const n = out.length;
+      if (n < 4) continue;
+      const a = out[n - 2];
+      const b = out[n - 1];
+      for (let k = 0; k <= n - 4; k++) {
+        const ix = segmentsIntersect(out[k], out[k + 1], a, b);
+        if (!ix) continue;
+        // Preserve deliberate self-loops returning to the starting spot exit
+        if (k === 0 && dist(ix, out[0]) <= EXIT_RADIUS) continue;
+        const snipped = out.slice(0, k + 1);
+        if (dist(snipped[snipped.length - 1], ix) > 1e-4) {
+          snipped.push({ x: ix.x, y: ix.y });
+        }
+        if (dist(snipped[snipped.length - 1], b) > 1e-4) {
+          snipped.push({ x: b.x, y: b.y });
+        }
+        out.length = 0;
+        for (let m = 0; m < snipped.length; m++) out.push(snipped[m]);
+        break;
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Ramer-Douglas-Peucker polyline simplification that preserves exact endpoints
+   * while removing collinear and jittery intermediate points within tolerance `tol`.
+   */
+  function simplifyStroke(pts, tol) {
+    if (!pts || pts.length <= 2) {
+      return pts ? pts.map((p) => ({ x: p.x, y: p.y })) : [];
+    }
+    const eps = typeof tol === 'number' && tol > 0 ? tol : 2.0;
+
+    function rdp(startIdx, endIdx) {
+      let maxD = -1;
+      let maxIdx = -1;
+      const a = pts[startIdx];
+      const b = pts[endIdx];
+      for (let i = startIdx + 1; i < endIdx; i++) {
+        const d = pointToSegDist(pts[i], a, b);
+        if (d > maxD) {
+          maxD = d;
+          maxIdx = i;
+        }
+      }
+      if (maxD > eps && maxIdx !== -1) {
+        const left = rdp(startIdx, maxIdx);
+        const right = rdp(maxIdx, endIdx);
+        return left.slice(0, -1).concat(right);
+      }
+      return [
+        { x: a.x, y: a.y },
+        { x: b.x, y: b.y },
+      ];
+    }
+
+    return rdp(0, pts.length - 1);
+  }
+
   function isInsideSurfaceBox(pt, margin) {
     const m = margin || 0;
     return (
@@ -1932,6 +2008,8 @@
     segmentsTotalLength,
     resamplePolyline,
     smoothPolyline,
+    snipSelfIntersections,
+    simplifyStroke,
     isInsideSurfaceBox,
     clipWrappedPolyline,
     splitWrappedSegments,

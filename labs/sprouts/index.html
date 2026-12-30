@@ -18,19 +18,39 @@
     </header>
 
     <div class="config-bar" role="toolbar" aria-label="Game settings">
-      <div class="config-left">
-        <div class="seg-group" role="group" aria-label="Player mode">
-          <button id="mode1P" class="seg-btn active" type="button">1P (vs AI)</button>
-          <button id="mode2P" class="seg-btn" type="button">2P</button>
+      <div class="config-row config-row-primary">
+        <div class="config-left">
+          <div class="seg-group" role="group" aria-label="Player mode">
+            <button id="mode1P" class="seg-btn active" type="button">1P (vs AI)</button>
+            <button id="mode2P" class="seg-btn" type="button">2P</button>
+          </div>
+
+          <div class="seg-group" role="group" aria-label="Game variant">
+            <button id="variantSprouts" class="seg-btn active" type="button">Sprouts</button>
+            <button id="variantBrussels" class="seg-btn" type="button">Brussels</button>
+          </div>
         </div>
 
-        <div class="seg-group" role="group" aria-label="Game variant">
-          <button id="variantSprouts" class="seg-btn active" type="button">Sprouts</button>
-          <button id="variantBrussels" class="seg-btn" type="button">Brussels</button>
+        <div class="config-right">
+          <label class="inline-select" for="ruleSelect" title="Normal: last move wins. Misère: last move loses.">
+            <span>Rule</span>
+            <select id="ruleSelect" aria-label="Win condition">
+              <option value="normal" selected>Normal</option>
+              <option value="misere">Misère</option>
+            </select>
+          </label>
+
+          <label class="inline-select" id="firstTurnWrap" for="firstTurnSelect" title="Choose whether you or the computer moves first">
+            <span>First</span>
+            <select id="firstTurnSelect" aria-label="Who goes first">
+              <option value="human" selected>You</option>
+              <option value="ai">Computer</option>
+            </select>
+          </label>
         </div>
       </div>
 
-      <div class="config-right">
+      <div class="config-row config-row-secondary">
         <label class="inline-select" id="presetWrap" for="presetSelect" title="Starting configuration: isolated spots or Chain F_k single-boundary face">
           <span>Start</span>
           <select id="presetSelect" aria-label="Starting preset">
@@ -39,28 +59,15 @@
           </select>
         </label>
 
-        <label class="inline-select" id="spotsWrap" for="spotsSelect">
+        <label class="inline-select" id="spotsWrap" for="spotsSelect" title="Number of starting spots">
           <span id="spotsLabel">Spots</span>
-          <select id="spotsSelect" aria-label="Starting spots">
+          <select id="spotsSelect" aria-label="Starting count">
             <option value="1">1</option>
             <option value="2">2</option>
             <option value="3" selected>3</option>
             <option value="4">4</option>
             <option value="5">5</option>
             <option value="6">6</option>
-          </select>
-        </label>
-
-        <label class="inline-select" id="chainKWrap" for="chainKSelect" hidden title="Number of 1-life boundary spots k in the single-boundary face F_k">
-          <span>Length k</span>
-          <select id="chainKSelect" aria-label="Chain F_k length">
-            <option value="3">3</option>
-            <option value="4">4</option>
-            <option value="5">5</option>
-            <option value="6" selected>6</option>
-            <option value="7">7</option>
-            <option value="8">8</option>
-            <option value="9">9</option>
           </select>
         </label>
 
@@ -79,22 +86,6 @@
             <option value="plane" selected>Plane</option>
             <option value="torus">Torus</option>
             <option value="klein">Klein Bottle</option>
-          </select>
-        </label>
-
-        <label class="inline-select" for="ruleSelect" title="Normal: last move wins. Misère: last move loses.">
-          <span>Rule</span>
-          <select id="ruleSelect" aria-label="Win condition">
-            <option value="normal" selected>Normal</option>
-            <option value="misere">Misère</option>
-          </select>
-        </label>
-
-        <label class="inline-select" id="firstTurnWrap" for="firstTurnSelect">
-          <span>First</span>
-          <select id="firstTurnSelect" aria-label="Who goes first">
-            <option value="human" selected>You</option>
-            <option value="ai">Computer</option>
           </select>
         </label>
       </div>

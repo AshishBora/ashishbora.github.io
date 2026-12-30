@@ -38,8 +38,6 @@
   const spotsWrap = document.getElementById('spotsWrap');
   const spotsLabel = document.getElementById('spotsLabel');
   const spotsSelect = document.getElementById('spotsSelect');
-  const chainKWrap = document.getElementById('chainKWrap');
-  const chainKSelect = document.getElementById('chainKSelect');
   const lifeWrap = document.getElementById('lifeWrap');
   const lifeSelect = document.getElementById('lifeSelect');
   const surfaceWrap = document.getElementById('surfaceWrap');
@@ -68,6 +66,7 @@
   let surface = 'plane'; // 'plane' | 'torus' | 'klein'
   let numSpots = 3;
   let chainK = 6;
+  let spotsSelectMode = 'spots'; // 'spots' (1..6) | 'chain' (3..9)
   let misere = false;
   let aiPlayer = 2; // 2 if human goes first, 1 if AI goes first
 
@@ -79,10 +78,12 @@
   // Viewport transform (world -> CSS pixels)
   let view = { scale: 1, tx: 0, ty: 0 };
 
-  // Drawing interaction state
+  // Drawing & Click-to-Connect interaction state
   let drawing = null; // { uId, pts, segments, portals, endTip, valid, reason, hitPoint, hoverTargetId, previewLoc, previewCrossbar }
   let panning = null; // { startX, startY, origTx, origTy }
   let hoverSpotId = -1;
+  let selectedSpotId = -1;
+  let pointerDownInfo = null; // { pointerId, clientX, clientY, maxDragDist, spotId }
   let activePointers = new Map();
   let pinchState = null;
 
@@ -106,7 +107,9 @@
   // ---------- Viewport Helpers ----------
 
   function resizeCanvas() {
+    if (!canvas.parentElement) return;
     const rect = canvas.parentElement.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.round(rect.width * dpr));
     canvas.height = Math.max(1, Math.round(rect.height * dpr));
@@ -174,6 +177,9 @@
   function startNewGame() {
     cancelPendingAI();
     drawing = null;
+    panning = null;
+    pointerDownInfo = null;
+    selectedSpotId = -1;
     hintAnim = null;
     aiPlayer = firstTurnSelect.value === 'ai' ? 1 : 2;
     const activePreset = variant === 'sprouts' && surface === 'plane' ? preset : 'spots';
@@ -202,6 +208,29 @@
     return p === 1 ? 'Player 1' : 'Player 2';
   }
 
+  function syncSpotsSelectOptions(isChainFk) {
+    const targetMode = isChainFk ? 'chain' : 'spots';
+    if (spotsSelectMode !== targetMode) {
+      spotsSelectMode = targetMode;
+      const minVal = isChainFk ? 3 : 1;
+      const maxVal = isChainFk ? 9 : 6;
+      spotsSelect.innerHTML = '';
+      for (let v = minVal; v <= maxVal; v++) {
+        const opt = document.createElement('option');
+        opt.value = String(v);
+        opt.textContent = String(v);
+        spotsSelect.appendChild(opt);
+      }
+    }
+    spotsSelect.value = String(isChainFk ? chainK : numSpots);
+  }
+
+  function setSelectDisabled(wrapEl, selectEl, disabled, tooltip) {
+    selectEl.disabled = !!disabled;
+    wrapEl.classList.toggle('is-disabled', !!disabled);
+    if (tooltip) wrapEl.title = tooltip;
+  }
+
   function updateUI() {
     const isBrussels = state.variant === 'brussels';
     const isChainFk = state.preset === 'chain_fk';
@@ -210,12 +239,59 @@
     const m = state.moveCount;
 
     gameTitle.textContent = isBrussels ? 'Brussels Sprouts' : 'Sprouts';
-    presetWrap.hidden = isBrussels || surf !== 'plane';
-    spotsWrap.hidden = isChainFk;
-    chainKWrap.hidden = !isChainFk;
-    spotsLabel.textContent = isBrussels ? 'Crosses' : 'Spots';
-    lifeWrap.hidden = isBrussels || isChainFk;
-    surfaceWrap.hidden = isChainFk;
+
+    // Zero-jump toolbar: keep every slot visible & fixed-width, disable inapplicable selects
+    const presetDisabled = isBrussels || surf !== 'plane';
+    setSelectDisabled(
+      presetWrap,
+      presetSelect,
+      presetDisabled,
+      presetDisabled
+        ? isBrussels
+          ? 'Chain F_k preset is only available in planar Sprouts'
+          : 'Chain F_k preset is only available on the Plane'
+        : 'Starting configuration: isolated spots or Chain F_k single-boundary face'
+    );
+
+    spotsLabel.textContent = isChainFk ? 'Len k' : isBrussels ? 'Crosses' : 'Spots';
+    spotsWrap.title = isChainFk
+      ? 'Number of 1-life boundary spots k in the single-boundary face F_k'
+      : isBrussels
+        ? 'Number of starting crosses (each has 4 open arms)'
+        : 'Number of starting spots';
+    syncSpotsSelectOptions(isChainFk);
+
+    const lifeDisabled = isBrussels || isChainFk;
+    setSelectDisabled(
+      lifeWrap,
+      lifeSelect,
+      lifeDisabled,
+      lifeDisabled
+        ? isBrussels
+          ? 'Brussels Sprouts always uses 4-arm crosses'
+          : 'Chain F_k always uses 1-life boundary spots (3-Sprouts)'
+        : 'Initial spot lives k (k=2: 2-Sprouts; k=3: standard 3-Sprouts; k=4: (4,1)-Sprouts)'
+    );
+
+    const surfaceDisabled = isChainFk;
+    setSelectDisabled(
+      surfaceWrap,
+      surfaceSelect,
+      surfaceDisabled,
+      surfaceDisabled
+        ? 'Chain F_k single-boundary face is defined on the Plane'
+        : 'Topological surface: Plane, Flat-Square Torus, or Klein Bottle'
+    );
+
+    const firstDisabled = mode !== '1p';
+    setSelectDisabled(
+      firstTurnWrap,
+      firstTurnSelect,
+      firstDisabled,
+      firstDisabled
+        ? 'Turn order selection is only used in 1P (vs AI) mode'
+        : 'Choose whether you or the computer moves first'
+    );
 
     if (isBrussels) {
       const base = 5 * n - 2;
@@ -243,7 +319,6 @@
       livesPill.title = 'Remaining lives across all spots';
     }
 
-    firstTurnWrap.hidden = mode !== '1p';
     mode1P.classList.toggle('active', mode === '1p');
     mode2P.classList.toggle('active', mode === '2p');
     variantSprouts.classList.toggle('active', !isBrussels);
@@ -276,7 +351,7 @@
         statusText.textContent =
           state.currentPlayer === aiPlayer
             ? "Computer's turn"
-            : `Your turn — drag between ${targetNoun}`;
+            : `Your turn — drag or click ${targetNoun}`;
       } else {
         statusText.textContent = `Player ${state.currentPlayer}'s turn`;
       }
@@ -292,6 +367,7 @@
     }
     history.push(prev);
     state = res.state;
+    selectedSpotId = -1;
     hintAnim = null;
     updateUI();
     render();
@@ -300,6 +376,34 @@
       scheduleAITurn();
     }
     return true;
+  }
+
+  function animateAndCommitMove(uId, vId, pts, durationMs, isAI) {
+    const clipped = E.clipWrappedPolyline(pts, state.surface || 'plane');
+    const animSegments =
+      clipped.segments && clipped.segments.length > 0 ? clipped.segments : [pts];
+    const startTime = performance.now();
+    const duration = durationMs || 280;
+    const movePlayer = state.currentPlayer;
+    anim = {
+      segments: animSegments,
+      player: movePlayer,
+      progress: 0,
+    };
+    function step(now) {
+      if (!anim) return;
+      const t = Math.min(1, (now - startTime) / duration);
+      anim.progress = t;
+      render();
+      if (t < 1) {
+        requestAnimationFrame(step);
+      } else {
+        anim = null;
+        if (isAI) aiBusy = false;
+        commitMove(uId, vId, pts, isAI);
+      }
+    }
+    requestAnimationFrame(step);
   }
 
   function scheduleAITurn() {
@@ -346,7 +450,8 @@
   }
 
   function undoMove() {
-    if (aiBusy || history.length === 0) return;
+    if (aiBusy || anim || history.length === 0) return;
+    selectedSpotId = -1;
     hintAnim = null;
     if (mode === '1p') {
       let target = history.pop();
@@ -397,7 +502,7 @@
   // ---------- Pointer / Touch Handling ----------
 
   function canHumanDraw() {
-    if (state.gameOver || aiBusy) return false;
+    if (state.gameOver || aiBusy || anim) return false;
     if (mode === '1p' && state.currentPlayer === aiPlayer) return false;
     return true;
   }
@@ -410,6 +515,8 @@
     if (activePointers.size === 2) {
       drawing = null;
       panning = null;
+      pointerDownInfo = null;
+      selectedSpotId = -1;
       const pts = Array.from(activePointers.values());
       const mid = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
       pinchState = {
@@ -424,8 +531,16 @@
     }
 
     const wp = screenToWorld(ev.clientX, ev.clientY);
-    const hitRadius = Math.max(20, 24 / view.scale);
+    const hitRadius = Math.max(E.SPOT_RADIUS + 14, 24 / view.scale);
     const spotId = findSpotNear(wp, hitRadius);
+
+    pointerDownInfo = {
+      pointerId: ev.pointerId,
+      clientX: ev.clientX,
+      clientY: ev.clientY,
+      maxDragDist: 0,
+      spotId,
+    };
 
     if (canHumanDraw() && spotId !== -1 && E.isSpotLive(state.spots[spotId])) {
       const sp = state.spots[spotId];
@@ -444,10 +559,12 @@
       };
       render();
     } else if (spotId !== -1 && !E.isSpotLive(state.spots[spotId])) {
+      selectedSpotId = -1;
       const msg = state.variant === 'brussels'
         ? 'Connect from a bright teal open arm tip'
         : 'That spot is dead (no lives left)';
       showToast(msg, true, 1600);
+      render();
     } else {
       panning = {
         startX: ev.clientX,
@@ -481,12 +598,26 @@
       return;
     }
 
+    if (pointerDownInfo && pointerDownInfo.pointerId === ev.pointerId) {
+      const dragD = Math.hypot(
+        ev.clientX - pointerDownInfo.clientX,
+        ev.clientY - pointerDownInfo.clientY
+      );
+      if (dragD > pointerDownInfo.maxDragDist) {
+        pointerDownInfo.maxDragDist = dragD;
+      }
+      if (pointerDownInfo.maxDragDist >= 10 && selectedSpotId !== -1) {
+        selectedSpotId = -1;
+      }
+    }
+
     const wp = screenToWorld(ev.clientX, ev.clientY);
 
     if (drawing) {
       const last = drawing.pts[drawing.pts.length - 1];
-      if (E.dist(last, wp) >= 4) {
+      if (E.dist(last, wp) >= 6) {
         drawing.pts.push(wp);
+        drawing.pts = E.snipSelfIntersections(drawing.pts);
       }
 
       const clipped = E.clipWrappedPolyline(drawing.pts, state.surface || 'plane');
@@ -494,8 +625,8 @@
       drawing.portals = clipped.portals;
       drawing.endTip = clipped.endTip || wp;
 
-      // Check if wrapped stroke tip is hovering over a valid target spot
-      const snapRadius = Math.max(20, 24 / view.scale);
+      // Check if wrapped stroke tip is hovering over a valid target spot (generous magnetic snap)
+      const snapRadius = Math.max(E.SPOT_RADIUS + 18, 28 / view.scale);
       const targetId = findSpotNear(drawing.endTip, snapRadius);
       let targetValid = false;
       if (targetId !== -1 && E.isSpotLive(state.spots[targetId])) {
@@ -552,17 +683,77 @@
     activePointers.delete(ev.pointerId);
     if (activePointers.size < 2) pinchState = null;
 
+    const downInfo =
+      pointerDownInfo && pointerDownInfo.pointerId === ev.pointerId ? pointerDownInfo : null;
+    if (downInfo) pointerDownInfo = null;
+
+    const wasClick = ev.type === 'pointerup' && downInfo && downInfo.maxDragDist < 10;
+
+    if (wasClick) {
+      drawing = null;
+      panning = null;
+      if (canHumanDraw()) {
+        const wp = screenToWorld(ev.clientX, ev.clientY);
+        const clickRadius = Math.max(E.SPOT_RADIUS + 14, 24 / view.scale);
+        const uId = downInfo.spotId !== -1 ? downInfo.spotId : findSpotNear(wp, clickRadius);
+        if (uId !== -1 && E.isSpotLive(state.spots[uId])) {
+          if (selectedSpotId === -1) {
+            selectedSpotId = uId;
+            const msg =
+              state.variant === 'brussels'
+                ? 'Arm selected — click another open arm to connect'
+                : 'Spot selected — click another live spot to connect, or click again for a loop';
+            showToast(msg, false, 2400);
+            render();
+            return;
+          }
+          const fromId = selectedSpotId;
+          if (
+            uId === fromId &&
+            (state.variant === 'brussels' || E.spotLives(state.spots[uId]) < 2)
+          ) {
+            selectedSpotId = -1;
+            render();
+            return;
+          }
+          const curves = AI.findValidCurvesForPair(state, fromId, uId);
+          selectedSpotId = -1;
+          if (curves && curves.length > 0) {
+            animateAndCommitMove(fromId, uId, curves[0], 260, false);
+          } else {
+            showToast('No non-crossing path between those spots', true, 2200);
+            render();
+          }
+          return;
+        }
+        // Clicked on empty space -> deselect
+        if (selectedSpotId !== -1) {
+          selectedSpotId = -1;
+          render();
+        }
+      }
+      return;
+    }
+
     if (drawing) {
       const d = drawing;
       drawing = null;
+      selectedSpotId = -1;
       const wp = screenToWorld(ev.clientX, ev.clientY);
       const tip = d.endTip || wp;
-      const snapRadius = Math.max(22, 26 / view.scale);
+      const snapRadius = Math.max(E.SPOT_RADIUS + 18, 28 / view.scale);
       const targetId = d.hoverTargetId !== -1 ? d.hoverTargetId : findSpotNear(tip, snapRadius);
       const minLen = state.variant === 'brussels' ? 12 : 18;
 
       if (targetId !== -1 && E.segmentsTotalLength(d.segments) >= minLen) {
-        commitMove(d.uId, targetId, d.pts, false);
+        let finalPts = d.pts;
+        if (d.pts.length > 4) {
+          const simplified = E.simplifyStroke(d.pts, 1.6);
+          if (E.validateStroke(state, d.uId, targetId, simplified, true).valid) {
+            finalPts = simplified;
+          }
+        }
+        commitMove(d.uId, targetId, finalPts, false);
       } else if (!d.valid && d.reason) {
         showToast(d.reason, true, 1800);
       }
@@ -706,6 +897,98 @@
     ctx.strokeStyle = color;
     ctx.stroke();
     ctx.restore();
+  }
+
+  /**
+   * Renders glowing ghost portal exit previews on opposite edges of SURFACE_BOX
+   * whenever the active freehand tip approaches within 52px of a Torus/Klein edge.
+   */
+  function drawPortalPreview(tip, surf) {
+    if (!tip || (surf !== 'torus' && surf !== 'klein')) return;
+    const { x0, y0, x1, y1 } = E.SURFACE_BOX;
+    const isKlein = surf === 'klein';
+    const lrColor = isKlein ? KLEIN_LR_COLOR : TORUS_LR_COLOR;
+    const THRESH = 52;
+
+    const previews = [];
+    const dLeft = tip.x - x0;
+    const dRight = x1 - tip.x;
+    const dTop = tip.y - y0;
+    const dBottom = y1 - tip.y;
+
+    if (dLeft >= 0 && dLeft <= THRESH) {
+      const ey = isKlein ? y0 + y1 - tip.y : tip.y;
+      previews.push({
+        ex: x1,
+        ey,
+        inAngle: Math.PI, // points left into box
+        color: lrColor,
+        alpha: 0.45 + 0.55 * (1 - dLeft / THRESH),
+      });
+    }
+    if (dRight >= 0 && dRight <= THRESH) {
+      const ey = isKlein ? y0 + y1 - tip.y : tip.y;
+      previews.push({
+        ex: x0,
+        ey,
+        inAngle: 0, // points right into box
+        color: lrColor,
+        alpha: 0.45 + 0.55 * (1 - dRight / THRESH),
+      });
+    }
+    if (dTop >= 0 && dTop <= THRESH) {
+      previews.push({
+        ex: tip.x,
+        ey: y1,
+        inAngle: -Math.PI / 2, // points up into box
+        color: TB_EDGE_COLOR,
+        alpha: 0.45 + 0.55 * (1 - dTop / THRESH),
+      });
+    }
+    if (dBottom >= 0 && dBottom <= THRESH) {
+      previews.push({
+        ex: tip.x,
+        ey: y0,
+        inAngle: Math.PI / 2, // points down into box
+        color: TB_EDGE_COLOR,
+        alpha: 0.45 + 0.55 * (1 - dBottom / THRESH),
+      });
+    }
+
+    for (const p of previews) {
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+
+      // Soft outer glow halo
+      ctx.beginPath();
+      ctx.arc(p.ex, p.ey, 13, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.alpha * 0.22;
+      ctx.fill();
+
+      // Crisp ghost portal ring
+      ctx.globalAlpha = p.alpha;
+      ctx.beginPath();
+      ctx.arc(p.ex, p.ey, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = p.color;
+      ctx.stroke();
+
+      // Inward arrow showing exact re-entry direction
+      const ax = p.ex + Math.cos(p.inAngle) * 18;
+      const ay = p.ey + Math.sin(p.inAngle) * 18;
+      ctx.beginPath();
+      ctx.moveTo(p.ex + Math.cos(p.inAngle) * 7.5, p.ey + Math.sin(p.inAngle) * 7.5);
+      ctx.lineTo(ax, ay);
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      drawArrowChevron(ax, ay, p.inAngle, 5.5, p.color);
+
+      ctx.restore();
+    }
   }
 
   function strokePolyline(pts, maxLength) {
@@ -862,6 +1145,10 @@
       strokeSegments(drawing.segments);
       ctx.globalAlpha = 1;
 
+      if (isCurved && drawing.endTip) {
+        drawPortalPreview(drawing.endTip, state.surface);
+      }
+
       if (isCurved && drawing.segments.length > 1) {
         drawSegmentPortals(drawing.segments, strokeCol);
         // Show subtle head dot at wrapped tip so player can steer cleanly onto target spot
@@ -925,6 +1212,7 @@
       const isHovered =
         (hoverSpotId === i && isLive) ||
         (drawing && (drawing.uId === i || drawing.hoverTargetId === i));
+      const isSelected = selectedSpotId === i && isLive;
       const isSurvivor = state.gameOver && survivorSet.has(i);
 
       if (isBrussels) {
@@ -944,7 +1232,17 @@
         }
 
         // Live open arm tip (bright teal dot)
-        if (isHovered || isSurvivor) {
+        if (isSelected) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 14, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(217, 119, 6, 0.22)';
+          ctx.fill();
+          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = HINT_COLOR;
+          ctx.stroke();
+          ctx.restore();
+        } else if (isHovered || isSurvivor) {
           ctx.beginPath();
           ctx.arc(sp.x, sp.y, 12.5, 0, Math.PI * 2);
           ctx.fillStyle = isSurvivor ? 'rgba(13, 148, 136, 0.24)' : 'rgba(37, 99, 235, 0.18)';
@@ -966,7 +1264,17 @@
       }
 
       // Standard k-Sprouts spot rendering
-      if (isHovered || isSurvivor) {
+      if (isSelected) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, E.SPOT_RADIUS + 8, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(217, 119, 6, 0.22)';
+        ctx.fill();
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = HINT_COLOR;
+        ctx.stroke();
+        ctx.restore();
+      } else if (isHovered || isSurvivor) {
         ctx.beginPath();
         ctx.arc(sp.x, sp.y, E.SPOT_RADIUS + 7, 0, Math.PI * 2);
         ctx.fillStyle = isSurvivor ? 'rgba(15, 118, 110, 0.22)' : 'rgba(37, 99, 235, 0.16)';
@@ -1061,12 +1369,12 @@
   });
 
   spotsSelect.addEventListener('change', () => {
-    numSpots = parseInt(spotsSelect.value, 10) || 3;
-    startNewGame();
-  });
-
-  chainKSelect.addEventListener('change', () => {
-    chainK = parseInt(chainKSelect.value, 10) || 6;
+    const val = parseInt(spotsSelect.value, 10);
+    if (spotsSelectMode === 'chain') {
+      chainK = val || 6;
+    } else {
+      numSpots = val || 3;
+    }
     startNewGame();
   });
 
@@ -1113,8 +1421,15 @@
   });
 
   window.addEventListener('resize', resizeCanvas);
+  if (typeof ResizeObserver !== 'undefined' && canvas.parentElement) {
+    const resizeObserver = new ResizeObserver(() => {
+      resizeCanvas();
+    });
+    resizeObserver.observe(canvas.parentElement);
+  }
 
   // Initialize
   startNewGame();
   resizeCanvas();
+  requestAnimationFrame(() => resizeCanvas());
 })(window);
