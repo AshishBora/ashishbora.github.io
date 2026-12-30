@@ -5,7 +5,7 @@ date: 2026-12-28 09:40:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instruments: [FinalSpark Neuroplatform](https://finalspark.com/) (8-ch Intan MEA) & [UCSC Braingeneers](https://braingeneers.gi.ucsc.edu/) (CMOS HD-MEA) · [Working Preprint (PDF)]({{ "/assets/experiments/biology-organoid-criticality/paper.pdf" | relative_url }}) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instruments: [FinalSpark Neuroplatform](https://finalspark.com/) (8-ch Intan MEA) & [UCSC Braingeneers](https://braingeneers.gi.ucsc.edu/) (CMOS HD-MEA) · [Working Preprint (PDF)]({{ "/assets/experiments/biology-organoid-criticality/paper.pdf" | relative_url }}) · [aiXiv](https://aixiv.science/abs/aixiv.261230.000013) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 Lab-grown living human brain organoids fire spontaneous electrical bursts that some researchers interpret as operating near a computationally optimal "critical" tipping point (<i>σ</i> ≈ 1). But when you listen to 8 electrodes on a small array versus hundreds of spike-sorted neurons on a high-density CMOS chip, is apparent organoid criticality real biology—or just a measurement artifact of spatial subsampling and recording duration?

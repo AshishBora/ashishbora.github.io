@@ -5,7 +5,7 @@ date: 2026-12-28 09:10:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instrument: [FIT IoT-LAB Saclay & Grenoble](https://www.iot-lab.info/) (5,252 real 500-ms windows + hardware OML wattmeters) · [Working Preprint (PDF)]({{ "/assets/experiments/wireless-iotlab-jamming/paper.pdf" | relative_url }}) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instrument: [FIT IoT-LAB Saclay & Grenoble](https://www.iot-lab.info/) (5,252 real 500-ms windows + hardware OML wattmeters) · [Working Preprint (PDF)]({{ "/assets/experiments/wireless-iotlab-jamming/paper.pdf" | relative_url }}) · [aiXiv](https://aixiv.science/abs/aixiv.261230.000020) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 Low-power smart sensors (Zigbee, Thread, IEEE 802.15.4) share the 2.4 GHz band with Bluetooth. Can a tiny microcontroller tell stealthy radio jamming apart from harmless Bluetooth traffic *live on-chip* without draining its battery—and what happens when you move that exact trained firmware to a completely different building?
