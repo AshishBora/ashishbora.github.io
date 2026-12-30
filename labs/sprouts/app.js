@@ -14,6 +14,7 @@
   const ARM_COLOR = '#0d9488'; // Bright teal for Brussels open arms
   const ARM_DOT_COLOR = '#14b8a6';
   const STUB_COLOR = '#334155'; // Slate for initial Brussels crosses
+  const BOUNDARY_COLOR = '#64748b'; // Neutral slate for Chain F_k boundary
   const DEAD_COLOR = '#475569'; // Slate gray
   const HINT_COLOR = '#d97706'; // Amber
 
@@ -32,10 +33,16 @@
   const mode2P = document.getElementById('mode2P');
   const variantSprouts = document.getElementById('variantSprouts');
   const variantBrussels = document.getElementById('variantBrussels');
+  const presetWrap = document.getElementById('presetWrap');
+  const presetSelect = document.getElementById('presetSelect');
+  const spotsWrap = document.getElementById('spotsWrap');
   const spotsLabel = document.getElementById('spotsLabel');
   const spotsSelect = document.getElementById('spotsSelect');
+  const chainKWrap = document.getElementById('chainKWrap');
+  const chainKSelect = document.getElementById('chainKSelect');
   const lifeWrap = document.getElementById('lifeWrap');
   const lifeSelect = document.getElementById('lifeSelect');
+  const surfaceWrap = document.getElementById('surfaceWrap');
   const surfaceSelect = document.getElementById('surfaceSelect');
   const ruleSelect = document.getElementById('ruleSelect');
   const firstTurnWrap = document.getElementById('firstTurnWrap');
@@ -56,9 +63,11 @@
   // App state
   let mode = '1p'; // '1p' | '2p'
   let variant = 'sprouts'; // 'sprouts' | 'brussels'
+  let preset = 'spots'; // 'spots' | 'chain_fk'
   let lifeK = 3; // 2 | 3 | 4
   let surface = 'plane'; // 'plane' | 'torus' | 'klein'
   let numSpots = 3;
+  let chainK = 6;
   let misere = false;
   let aiPlayer = 2; // 2 if human goes first, 1 if AI goes first
 
@@ -167,10 +176,13 @@
     drawing = null;
     hintAnim = null;
     aiPlayer = firstTurnSelect.value === 'ai' ? 1 : 2;
-    state = E.createInitialState(numSpots, {
+    const activePreset = variant === 'sprouts' && surface === 'plane' ? preset : 'spots';
+    const startCount = activePreset === 'chain_fk' ? chainK : numSpots;
+    state = E.createInitialState(startCount, {
       variant,
-      lifeK,
-      surface,
+      preset: activePreset,
+      lifeK: activePreset === 'chain_fk' ? 3 : lifeK,
+      surface: activePreset === 'chain_fk' ? 'plane' : surface,
       misere,
     });
     history = [];
@@ -192,13 +204,18 @@
 
   function updateUI() {
     const isBrussels = state.variant === 'brussels';
+    const isChainFk = state.preset === 'chain_fk';
     const surf = state.surface || 'plane';
     const n = state.initialSpots;
     const m = state.moveCount;
 
     gameTitle.textContent = isBrussels ? 'Brussels Sprouts' : 'Sprouts';
+    presetWrap.hidden = isBrussels || surf !== 'plane';
+    spotsWrap.hidden = isChainFk;
+    chainKWrap.hidden = !isChainFk;
     spotsLabel.textContent = isBrussels ? 'Crosses' : 'Spots';
-    lifeWrap.hidden = isBrussels;
+    lifeWrap.hidden = isBrussels || isChainFk;
+    surfaceWrap.hidden = isChainFk;
 
     if (isBrussels) {
       const base = 5 * n - 2;
@@ -213,6 +230,12 @@
         livesPill.textContent = `χ=0 (K²) · ${m} / [${base}..${5 * n}]`;
         livesPill.title = `Klein Bottle (χ=0): ${m} moves played (mixed-parity range ${base}..${5 * n})`;
       }
+    } else if (isChainFk) {
+      const lives = E.getTotalLives(state);
+      const mod = n % 3;
+      const gHint = mod === 0 ? 'G=0 · P2' : mod === 2 ? 'G=1 · P1' : 'G≥2 · P1';
+      livesPill.textContent = `F_${n} (${gHint}) · ${lives} ${lives === 1 ? 'life' : 'lives'} · ${m}m`;
+      livesPill.title = `Chain F_${n}: single-boundary face of ${n} 1-life spots (period-3 rhythm: ${mod === 0 ? 'P2 win' : 'P1 win'} in Normal play)`;
     } else {
       const lives = E.getTotalLives(state);
       const surfPrefix = surf === 'torus' ? 'T² · ' : surf === 'klein' ? 'K² · ' : '';
@@ -764,19 +787,43 @@
     const isCurved = state.surface && state.surface !== 'plane';
     const isBrussels = state.variant === 'brussels';
 
-    // 0. Flat-square surface frame (Torus / Klein Bottle)
+    // 0. Flat-square surface frame (Torus / Klein Bottle) or Chain F_k interior arena
     if (isCurved) {
       drawSurfaceFrame(state.surface);
+    } else if (state.preset === 'chain_fk' && state.arenaPoly && state.arenaPoly.length >= 3) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(state.arenaPoly[0].x, state.arenaPoly[0].y);
+      for (let i = 1; i < state.arenaPoly.length; i++) {
+        ctx.lineTo(state.arenaPoly[i].x, state.arenaPoly[i].y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#f8fafc';
+      ctx.fill();
+      ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        `Chain F_${state.initialSpots} — play stays inside the boundary`,
+        E.WORLD_W * 0.5,
+        74
+      );
+      ctx.restore();
     }
 
     // 1. Existing edges
     for (let i = 0; i < state.edges.length; i++) {
       const edge = state.edges[i];
       const segs = E.edgeSegments(edge);
-      const color =
-        edge.player === 0 ? STUB_COLOR : edge.player === 1 ? P1_COLOR : P2_COLOR;
+      const color = edge.isBoundary
+        ? BOUNDARY_COLOR
+        : edge.player === 0
+          ? STUB_COLOR
+          : edge.player === 1
+            ? P1_COLOR
+            : P2_COLOR;
       ctx.strokeStyle = color;
-      ctx.lineWidth = edge.isStub || edge.isCrossbar ? 3.0 : 3.4;
+      ctx.lineWidth = edge.isBoundary ? 3.2 : edge.isStub || edge.isCrossbar ? 3.0 : 3.4;
       strokeSegments(segs);
       if (isCurved && segs.length > 1) {
         drawSegmentPortals(segs, color);
@@ -997,11 +1044,29 @@
   variantBrussels.addEventListener('click', () => {
     if (variant === 'brussels') return;
     variant = 'brussels';
+    if (preset === 'chain_fk') {
+      preset = 'spots';
+      presetSelect.value = 'spots';
+    }
+    startNewGame();
+  });
+
+  presetSelect.addEventListener('change', () => {
+    preset = presetSelect.value === 'chain_fk' ? 'chain_fk' : 'spots';
+    if (preset === 'chain_fk') {
+      surface = 'plane';
+      surfaceSelect.value = 'plane';
+    }
     startNewGame();
   });
 
   spotsSelect.addEventListener('change', () => {
     numSpots = parseInt(spotsSelect.value, 10) || 3;
+    startNewGame();
+  });
+
+  chainKSelect.addEventListener('change', () => {
+    chainK = parseInt(chainKSelect.value, 10) || 6;
     startNewGame();
   });
 
@@ -1012,6 +1077,10 @@
 
   surfaceSelect.addEventListener('change', () => {
     surface = surfaceSelect.value || 'plane';
+    if (surface !== 'plane' && preset === 'chain_fk') {
+      preset = 'spots';
+      presetSelect.value = 'spots';
+    }
     startNewGame();
   });
 

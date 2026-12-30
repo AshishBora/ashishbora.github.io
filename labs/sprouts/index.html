@@ -31,7 +31,15 @@
       </div>
 
       <div class="config-right">
-        <label class="inline-select" for="spotsSelect">
+        <label class="inline-select" id="presetWrap" for="presetSelect" title="Starting configuration: isolated spots or Chain F_k single-boundary face">
+          <span>Start</span>
+          <select id="presetSelect" aria-label="Starting preset">
+            <option value="spots" selected>Spots</option>
+            <option value="chain_fk">Chain F_k</option>
+          </select>
+        </label>
+
+        <label class="inline-select" id="spotsWrap" for="spotsSelect">
           <span id="spotsLabel">Spots</span>
           <select id="spotsSelect" aria-label="Starting spots">
             <option value="1">1</option>
@@ -40,6 +48,19 @@
             <option value="4">4</option>
             <option value="5">5</option>
             <option value="6">6</option>
+          </select>
+        </label>
+
+        <label class="inline-select" id="chainKWrap" for="chainKSelect" hidden title="Number of 1-life boundary spots k in the single-boundary face F_k">
+          <span>Length k</span>
+          <select id="chainKSelect" aria-label="Chain F_k length">
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6" selected>6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
           </select>
         </label>
 
@@ -52,7 +73,7 @@
           </select>
         </label>
 
-        <label class="inline-select" for="surfaceSelect" title="Topological surface: Plane, Flat-Square Torus, or Klein Bottle">
+        <label class="inline-select" id="surfaceWrap" for="surfaceSelect" title="Topological surface: Plane, Flat-Square Torus, or Klein Bottle">
           <span>Surface</span>
           <select id="surfaceSelect" aria-label="Surface topology">
             <option value="plane" selected>Plane</option>
@@ -130,6 +151,13 @@
             (shown as dots inside). For <strong>k = 2</strong>, new spots start dead (0 lives).
             For <strong>k = 3</strong> (classic Sprouts) and <strong>k = 4</strong>
             ((4,1)-Sprouts), new spots start with 1 life left.
+          </li>
+          <li>
+            <strong>Chain F<sub>k</sub> preset:</strong> Starts with a single-boundary face of
+            <strong>k</strong> 1-life spots around a closed loop; all play stays inside the loop.
+            Under Normal play, F<sub>k</sub> exhibits a period-3 winning rhythm:
+            <strong>k &equiv; 0 (mod 3)</strong> is a Player 2 win (G = 0), while
+            <strong>k &equiv; 1, 2 (mod 3)</strong> are Player 1 wins.
           </li>
         </ol>
 

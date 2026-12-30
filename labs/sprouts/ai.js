@@ -56,12 +56,30 @@
     const nx = -dy / d;
     const ny = dx / d;
 
-    const bends = [0.42, -0.42, 0.72, -0.72, 0.24, -0.24, 1.05, -1.05, 1.45, -1.45, 0];
+    let bends;
+    const isChainFk = state.preset === 'chain_fk';
+    if (isChainFk) {
+      const toCenterDot = (E.WORLD_W * 0.5 - mx) * nx + (E.WORLD_H * 0.5 - my) * ny;
+      const inSign = toCenterDot >= 0 ? 1 : -1;
+      bends = [
+        0.18 * inSign,
+        0.34 * inSign,
+        0,
+        0.52 * inSign,
+        -0.18 * inSign,
+        0.78 * inSign,
+        -0.34 * inSign,
+        -0.55 * inSign,
+      ];
+    } else {
+      bends = [0.42, -0.42, 0.72, -0.72, 0.24, -0.24, 1.05, -1.05, 1.45, -1.45, 0];
+    }
     const results = [];
     const steps = Math.max(22, Math.min(56, Math.round(d / 7)));
 
     for (const b of bends) {
-      const offset = b * Math.max(d, 115);
+      const scale = isChainFk ? Math.min(Math.max(d, 75), 240) : Math.max(d, 115);
+      const offset = b * scale;
       const ctrl = { x: mx + nx * offset, y: my + ny * offset };
       const pts = sampleQuadBezier(u, ctrl, v, steps);
       const res = E.validateStroke(state, uId, vId, pts, true);
@@ -276,11 +294,12 @@
         if (p.y > maxY) maxY = p.y;
       }
     }
-    const pad = 155;
-    minX = Math.min(minX - pad, 20);
-    minY = Math.min(minY - pad, 20);
-    maxX = Math.max(maxX + pad, E.WORLD_W - 20);
-    maxY = Math.max(maxY + pad, E.WORLD_H - 20);
+    const isChainFk = state.preset === 'chain_fk' && state.arenaPoly && state.arenaPoly.length >= 3;
+    const pad = isChainFk ? 24 : 155;
+    minX = isChainFk ? minX - pad : Math.min(minX - pad, 20);
+    minY = isChainFk ? minY - pad : Math.min(minY - pad, 20);
+    maxX = isChainFk ? maxX + pad : Math.max(maxX + pad, E.WORLD_W - 20);
+    maxY = isChainFk ? maxY + pad : Math.max(maxY + pad, E.WORLD_H - 20);
 
     const W = gridSize;
     const H = gridSize;
@@ -314,6 +333,17 @@
           if (gx < 0 || gx >= W) continue;
           const wp = toWorld(gx, gy);
           if ((wp.x - cx) * (wp.x - cx) + (wp.y - cy) * (wp.y - cy) <= r2) {
+            blocked[gy * W + gx] = 1;
+          }
+        }
+      }
+    }
+
+    // Rasterize exterior of arenaPoly as blocked in Chain F_k preset
+    if (isChainFk) {
+      for (let gy = 0; gy < H; gy++) {
+        for (let gx = 0; gx < W; gx++) {
+          if (!E.pointInPolygon(toWorld(gx, gy), state.arenaPoly)) {
             blocked[gy * W + gx] = 1;
           }
         }
@@ -880,6 +910,7 @@
     const seenShared = new Set();
 
     for (const f of topo.faces) {
+      if (state.preset === 'chain_fk' && f.isOuter) continue;
       const lives = [];
       for (const s of f.liveSpots) {
         const rem = E.spotLives(state.spots[s]);

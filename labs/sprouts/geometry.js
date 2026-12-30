@@ -769,6 +769,32 @@
       }
     }
 
+    // 0. Chain F_k interior-only constraint: every interior sample must lie strictly inside arenaPoly
+    if (state.preset === 'chain_fk' && state.arenaPoly && state.arenaPoly.length >= 3) {
+      const pts0 = segments[0];
+      const startI = 1;
+      const endI = isComplete ? pts0.length - 2 : pts0.length - 1;
+      for (let i = startI; i <= endI; i++) {
+        if (!pointInPolygon(pts0[i], state.arenaPoly)) {
+          return {
+            valid: false,
+            reason: 'Stay inside the F_k boundary',
+            hitPoint: { x: pts0[i].x, y: pts0[i].y },
+          };
+        }
+      }
+      if (pts0.length === 2) {
+        const mid = { x: (pts0[0].x + pts0[1].x) * 0.5, y: (pts0[0].y + pts0[1].y) * 0.5 };
+        if (!pointInPolygon(mid, state.arenaPoly)) {
+          return {
+            valid: false,
+            reason: 'Stay inside the F_k boundary',
+            hitPoint: mid,
+          };
+        }
+      }
+    }
+
     const exitR = isBrussels ? BRUSSELS_EXIT_RADIUS : EXIT_RADIUS;
     const numSub = segments.length;
 
@@ -1472,6 +1498,7 @@
     const moves = [];
 
     for (const f of topo.faces) {
+      if (state.preset === 'chain_fk' && f.isOuter) continue;
       const live = f.liveSpots;
       // Self-loops for any spot with at least 2 lives left
       for (let i = 0; i < live.length; i++) {
@@ -1531,14 +1558,76 @@
   function createInitialState(numSpots, options) {
     const opts = options || {};
     const variant = opts.variant === 'brussels' ? 'brussels' : 'sprouts';
-    const lifeK = opts.lifeK === 2 || opts.lifeK === 4 ? opts.lifeK : 3;
     const surface = opts.surface === 'torus' || opts.surface === 'klein' ? opts.surface : 'plane';
+    const preset =
+      variant === 'sprouts' && surface === 'plane' && opts.preset === 'chain_fk'
+        ? 'chain_fk'
+        : 'spots';
+    const lifeK = preset === 'chain_fk' ? 3 : opts.lifeK === 2 || opts.lifeK === 4 ? opts.lifeK : 3;
 
-    const centers = computeInitialCenters(numSpots);
     const spots = [];
     const edges = [];
+    let arenaPoly = null;
+    let initialCount = numSpots;
 
-    if (variant === 'brussels') {
+    if (preset === 'chain_fk') {
+      const k = Math.max(3, numSpots | 0);
+      initialCount = k;
+      const cx = 400;
+      const cy = 300;
+      const rx = 225;
+      const ry = 200;
+      const startAngle = -Math.PI / 2;
+
+      for (let i = 0; i < k; i++) {
+        const a = startAngle + (2 * Math.PI * i) / k;
+        spots.push({
+          id: i,
+          x: cx + rx * Math.cos(a),
+          y: cy + ry * Math.sin(a),
+          degree: 2,
+          maxDegree: 3,
+          createdAtMove: 0,
+        });
+      }
+
+      arenaPoly = [];
+      const arcSteps = 24;
+      for (let i = 0; i < k; i++) {
+        const nextIdx = (i + 1) % k;
+        const a0 = startAngle + (2 * Math.PI * i) / k;
+        const a1 = startAngle + (2 * Math.PI * (i + 1)) / k;
+        const rawArc = [];
+        for (let s = 0; s <= arcSteps; s++) {
+          const a = a0 + ((a1 - a0) * s) / arcSteps;
+          rawArc.push({
+            x: cx + rx * Math.cos(a),
+            y: cy + ry * Math.sin(a),
+          });
+        }
+        rawArc[0] = { x: spots[i].x, y: spots[i].y };
+        rawArc[rawArc.length - 1] = { x: spots[nextIdx].x, y: spots[nextIdx].y };
+        const pts = resamplePolyline(rawArc, RESAMPLE_STEP);
+        pts[0] = { x: spots[i].x, y: spots[i].y };
+        pts[pts.length - 1] = { x: spots[nextIdx].x, y: spots[nextIdx].y };
+
+        edges.push({
+          id: edges.length,
+          u: i,
+          v: nextIdx,
+          pts,
+          segments: [pts],
+          player: 0,
+          moveIndex: 0,
+          isBoundary: true,
+        });
+
+        for (let p = 0; p < pts.length - 1; p++) {
+          arenaPoly.push({ x: pts[p].x, y: pts[p].y });
+        }
+      }
+    } else if (variant === 'brussels') {
+      const centers = computeInitialCenters(numSpots);
       const armAngles = [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5];
       for (let i = 0; i < centers.length; i++) {
         const c = centers[i];
@@ -1587,6 +1676,7 @@
         }
       }
     } else {
+      const centers = computeInitialCenters(numSpots);
       for (let i = 0; i < centers.length; i++) {
         spots.push({
           id: i,
@@ -1601,9 +1691,11 @@
 
     return {
       variant,
+      preset,
       lifeK,
       surface,
-      initialSpots: numSpots,
+      initialSpots: initialCount,
+      arenaPoly,
       spots,
       edges,
       currentPlayer: 1,
@@ -1618,9 +1710,11 @@
   function cloneState(state) {
     return {
       variant: state.variant || 'sprouts',
+      preset: state.preset || 'spots',
       lifeK: state.lifeK || 3,
       surface: state.surface || 'plane',
       initialSpots: state.initialSpots,
+      arenaPoly: state.arenaPoly ? state.arenaPoly.map((p) => ({ x: p.x, y: p.y })) : null,
       spots: state.spots.map((s) => ({ ...s })),
       edges: state.edges.map((e) => ({
         ...e,
