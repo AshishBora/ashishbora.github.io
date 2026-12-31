@@ -2,7 +2,7 @@
 layout: page
 title: Scientific Library Speedups
 permalink: /sci-opt/
-description: "23 verified, bit-exact performance optimizations (2×–11,700× speedups) across 21 scientific libraries using Triton GPU, CUDA, Rust, C++20/SIMD, and Lean 4 proofs."
+description: "27 verified, bit-exact performance optimizations (2×–11,700× speedups) across 24 scientific libraries using Triton GPU, CUDA, Rust, C++20/SIMD, and Lean 4 proofs."
 ---
 
 High-impact, verified performance optimizations contributed to actively maintained open-source scientific libraries across **3D medical imaging, biology, glaucoma/ophthalmology, single-cell genomics, chemistry, combustion, materials science, physics, planetary/asteroid inversion, quantum computing & dynamics, convex optimization, neuroscience, and graph algorithms**.
