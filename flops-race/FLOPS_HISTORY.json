@@ -1,0 +1,1515 @@
+{
+  "metadata": {
+    "title": "Open-Source Distributed & Citizen-Science Computing Power (2005\u20132026)",
+    "units": "TFLOPS",
+    "generated": "2026-12-31",
+    "date_range": [
+      "2005-06",
+      "2026-12"
+    ],
+    "provenance_legend": {
+      "published": "Directly published by TOP500, official project announcement, or peer-reviewed paper",
+      "live_api": "Live telemetry fetched 2026-12-30 from official APIs (api.foldingathome.org, mersenne.org/primenet, stats.free-dc.org)",
+      "archive_snapshot": "Dated snapshot from BOINCstats / Free-DC / PrimeNet / Folding@home archived in Wikipedia revision history",
+      "interpolated": "Log-linear or trend interpolation between adjacent dated anchor observations (never fabricated beyond anchors)"
+    },
+    "notes": {
+      "boinc_cobblestone": "BOINC projects are normalized via the standard cobblestone formula: 1 TFLOPS = 200,000 BOINC credits/day (Whetstone reference). Einstein@Home also self-reports CPU-equivalent FLOPS (36,058 TFLOPS in Dec 2026 vs 7,250 TFLOPS BOINC cobblestone).",
+      "folding_at_home": "Folding@home publishes both x86-equivalent FLOPS (default headline series, peaking at 2.43 ExaFLOPS in Apr 2020 and 19.86 PFLOPS in Dec 2026) and Native FLOPS (~1.50 ExaFLOPS in Apr 2020 and 9.93 PFLOPS in Dec 2026). Both are stored per frame via `tflops` (x86-equiv) and `native_tflops`."
+    }
+  },
+  "domains": {
+    "biology": {
+      "label": "Biology & Medicine",
+      "color": "#10b981"
+    },
+    "physics": {
+      "label": "Physics & Astronomy",
+      "color": "#38bdf8"
+    },
+    "math": {
+      "label": "Mathematics & Primes",
+      "color": "#f59e0b"
+    }
+  },
+  "projects": [
+    {
+      "id": "folding_at_home",
+      "name": "Folding@home",
+      "short": "F@H",
+      "domain": "biology",
+      "launch_year": 2000,
+      "description": "Biomolecular MD & protein folding (Core22/23 OpenMM, GROMACS). First distributed system to cross 1 PFLOPS (2007) and 1 ExaFLOPS (Apr 2020).",
+      "color": "#10b981",
+      "homepage": "https://foldingathome.org/",
+      "repo_url": "https://github.com/openmm/openmm"
+    },
+    {
+      "id": "gimps",
+      "name": "GIMPS (Prime95 / GpuOwl)",
+      "short": "GIMPS",
+      "domain": "math",
+      "launch_year": 1996,
+      "description": "Great Internet Mersenne Prime Search via PrimeNet. Surged in 2022\u20132026 via OpenCL GPU FFTs (GpuOwl/PRPLL).",
+      "color": "#f59e0b",
+      "homepage": "https://www.mersenne.org/",
+      "repo_url": "https://github.com/preda/gpuowl"
+    },
+    {
+      "id": "primegrid",
+      "name": "PrimeGrid",
+      "short": "PrimeGrid",
+      "domain": "math",
+      "launch_year": 2005,
+      "description": "Generalized Fermat, LLR, Proth, and Sierpinski prime searches across consumer GPUs and AVX-512 CPUs.",
+      "color": "#fb923c",
+      "homepage": "https://www.primegrid.com/",
+      "repo_url": "https://github.com/galloty/genefer22"
+    },
+    {
+      "id": "einstein_at_home",
+      "name": "Einstein@Home",
+      "short": "Einstein@Home",
+      "domain": "physics",
+      "launch_year": 2005,
+      "description": "Gravitational-wave and radio/gamma-ray pulsar searches on LIGO, Arecibo, Fermi, and MeerKAT data.",
+      "color": "#38bdf8",
+      "homepage": "https://einsteinathome.org/",
+      "repo_url": "https://git.ligo.org/lscsoft/lalsuite"
+    },
+    {
+      "id": "amicable_numbers",
+      "name": "Amicable Numbers",
+      "short": "Amicable",
+      "domain": "math",
+      "launch_year": 2017,
+      "description": "Exhaustive GPU/CPU search for amicable number pairs up to 10^22.",
+      "color": "#f43f5e",
+      "homepage": "https://sech.me/boinc/Amicable/",
+      "repo_url": "https://github.com/SChernykh/Amicable"
+    },
+    {
+      "id": "seti_at_home",
+      "name": "SETI@home",
+      "short": "SETI@home",
+      "domain": "physics",
+      "launch_year": 1999,
+      "description": "UC Berkeley radio-telescope SETI analysis; flagship BOINC project until entering hibernation on March 31, 2020.",
+      "color": "#6366f1",
+      "homepage": "https://setiathome.berkeley.edu/",
+      "repo_url": "https://github.com/BOINC/boinc"
+    },
+    {
+      "id": "world_community_grid",
+      "name": "World Community Grid",
+      "short": "WCG",
+      "domain": "biology",
+      "launch_year": 2004,
+      "description": "Humanitarian biomedical & clean-energy grid (OpenPandemics / AutoDock Vina, FightAIDS, Mapping Cancer Markers).",
+      "color": "#14b8a6",
+      "homepage": "https://www.worldcommunitygrid.org/",
+      "repo_url": "https://github.com/ccsb-scripps/AutoDock-Vina"
+    },
+    {
+      "id": "rosetta_at_home",
+      "name": "Rosetta@home",
+      "short": "Rosetta@home",
+      "domain": "biology",
+      "launch_year": 2005,
+      "description": "Baker Lab (UW) protein structure prediction & design. Spiked 14x during the April 2020 COVID-19 mobilization.",
+      "color": "#34d399",
+      "homepage": "https://boinc.bakerlab.org/rosetta/",
+      "repo_url": "https://github.com/RosettaCommons/rosetta"
+    },
+    {
+      "id": "milkyway_at_home",
+      "name": "MilkyWay@Home",
+      "short": "MilkyWay@Home",
+      "domain": "physics",
+      "launch_year": 2007,
+      "description": "RPI galactic tidal-stream N-body modeling; early FP64 GPU powerhouse prior to Separation app retirement.",
+      "color": "#818cf8",
+      "homepage": "https://milkyway.cs.rpi.edu/",
+      "repo_url": "https://github.com/Milkyway-at-home/milkywayathome_client"
+    },
+    {
+      "id": "gpugrid",
+      "name": "GPUGRID",
+      "short": "GPUGRID",
+      "domain": "biology",
+      "launch_year": 2007,
+      "description": "First GPU-native BOINC project (launched as PS3GRID in 2007) for all-atom biomolecular simulations.",
+      "color": "#059669",
+      "homepage": "https://www.gpugrid.net/",
+      "repo_url": "https://github.com/Acellera/openmm"
+    },
+    {
+      "id": "asteroids_at_home",
+      "name": "Asteroids@home",
+      "short": "Asteroids@home",
+      "domain": "physics",
+      "launch_year": 2012,
+      "description": "Charles University asteroid 3D shape and spin-state inversion from photometric lightcurves.",
+      "color": "#0ea5e9",
+      "homepage": "https://asteroidsathome.net/",
+      "repo_url": "https://github.com/AsteroidsAtHome/PeriodSearch"
+    },
+    {
+      "id": "lhc_at_home",
+      "name": "LHC@home",
+      "short": "LHC@home",
+      "domain": "physics",
+      "launch_year": 2004,
+      "description": "CERN accelerator beam-dynamics (SixTrack) and detector Monte Carlo (ATLAS/CMS/Geant4) volunteer grid.",
+      "color": "#a78bfa",
+      "homepage": "https://lhcathome.web.cern.ch/",
+      "repo_url": "https://github.com/Geant4/geant4"
+    }
+  ],
+  "frames": [
+    {
+      "date": "2005-06",
+      "label": "Jun 2005",
+      "milestone": "BOINC era begins: SETI@home migrates to BOINC and Einstein@Home launches for the World Year of Physics.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 150.0,
+          "native_tflops": 150.0,
+          "tag": "interpolated"
+        },
+        "seti_at_home": {
+          "tflops": 80.0,
+          "tag": "published"
+        },
+        "einstein_at_home": {
+          "tflops": 70.0,
+          "tag": "published"
+        },
+        "world_community_grid": {
+          "tflops": 30.0,
+          "tag": "interpolated"
+        },
+        "gimps": {
+          "tflops": 18.0,
+          "tag": "interpolated"
+        },
+        "rosetta_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "primegrid": {
+          "tflops": 1.0,
+          "tag": "interpolated"
+        },
+        "lhc_at_home": {
+          "tflops": 2.0,
+          "tag": "interpolated"
+        },
+        "milkyway_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "gpugrid": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "asteroids_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "amicable_numbers": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2006-06",
+      "label": "Jun 2006",
+      "milestone": "Folding@home passes 180 TFLOPS on CPUs; GIMPS discovers the 43rd Mersenne prime at ~22 TFLOPS.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 180.0,
+          "native_tflops": 180.0,
+          "tag": "published"
+        },
+        "seti_at_home": {
+          "tflops": 140.0,
+          "tag": "interpolated"
+        },
+        "einstein_at_home": {
+          "tflops": 90.0,
+          "tag": "interpolated"
+        },
+        "world_community_grid": {
+          "tflops": 65.0,
+          "tag": "interpolated"
+        },
+        "rosetta_at_home": {
+          "tflops": 35.0,
+          "tag": "interpolated"
+        },
+        "gimps": {
+          "tflops": 22.0,
+          "tag": "published"
+        },
+        "primegrid": {
+          "tflops": 5.0,
+          "tag": "interpolated"
+        },
+        "lhc_at_home": {
+          "tflops": 2.5,
+          "tag": "interpolated"
+        },
+        "milkyway_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "gpugrid": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "asteroids_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "amicable_numbers": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2007-11",
+      "label": "Nov 2007",
+      "milestone": "PetaFLOP breakthrough! Folding@home crosses 1.0 PFLOPS via PlayStation 3 Cell + early GPUs.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 1000.0,
+          "native_tflops": 700.0,
+          "tag": "published"
+        },
+        "seti_at_home": {
+          "tflops": 280.0,
+          "tag": "interpolated"
+        },
+        "einstein_at_home": {
+          "tflops": 115.0,
+          "tag": "interpolated"
+        },
+        "world_community_grid": {
+          "tflops": 110.0,
+          "tag": "interpolated"
+        },
+        "rosetta_at_home": {
+          "tflops": 55.0,
+          "tag": "interpolated"
+        },
+        "gimps": {
+          "tflops": 24.0,
+          "tag": "interpolated"
+        },
+        "primegrid": {
+          "tflops": 15.0,
+          "tag": "interpolated"
+        },
+        "milkyway_at_home": {
+          "tflops": 10.0,
+          "tag": "interpolated"
+        },
+        "gpugrid": {
+          "tflops": 15.0,
+          "tag": "interpolated"
+        },
+        "lhc_at_home": {
+          "tflops": 2.0,
+          "tag": "interpolated"
+        },
+        "asteroids_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "amicable_numbers": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2008-06",
+      "label": "Jun 2008",
+      "milestone": "CUDA GPU2 launches on Folding@home (1.3 PFLOPS); World Community Grid completes BOINC migration.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 1300.0,
+          "native_tflops": 850.0,
+          "tag": "published"
+        },
+        "seti_at_home": {
+          "tflops": 390.0,
+          "tag": "interpolated"
+        },
+        "world_community_grid": {
+          "tflops": 155.0,
+          "tag": "interpolated"
+        },
+        "einstein_at_home": {
+          "tflops": 130.0,
+          "tag": "interpolated"
+        },
+        "rosetta_at_home": {
+          "tflops": 70.0,
+          "tag": "interpolated"
+        },
+        "gpugrid": {
+          "tflops": 45.0,
+          "tag": "interpolated"
+        },
+        "milkyway_at_home": {
+          "tflops": 35.0,
+          "tag": "interpolated"
+        },
+        "primegrid": {
+          "tflops": 30.0,
+          "tag": "interpolated"
+        },
+        "gimps": {
+          "tflops": 26.0,
+          "tag": "interpolated"
+        },
+        "lhc_at_home": {
+          "tflops": 1.5,
+          "tag": "interpolated"
+        },
+        "asteroids_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "amicable_numbers": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2009-06",
+      "label": "Jun 2009",
+      "milestone": "BOINC exceeds 1.5 PFLOPS combined; SETI@home reaches 528 TFLOPS as CUDA GPU crunching spreads.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 4800.0,
+          "native_tflops": 2900.0,
+          "tag": "interpolated"
+        },
+        "seti_at_home": {
+          "tflops": 528.0,
+          "tag": "archive_snapshot"
+        },
+        "world_community_grid": {
+          "tflops": 210.0,
+          "tag": "interpolated"
+        },
+        "einstein_at_home": {
+          "tflops": 150.0,
+          "tag": "archive_snapshot"
+        },
+        "milkyway_at_home": {
+          "tflops": 180.0,
+          "tag": "interpolated"
+        },
+        "gpugrid": {
+          "tflops": 140.0,
+          "tag": "interpolated"
+        },
+        "rosetta_at_home": {
+          "tflops": 85.0,
+          "tag": "interpolated"
+        },
+        "primegrid": {
+          "tflops": 75.0,
+          "tag": "interpolated"
+        },
+        "gimps": {
+          "tflops": 27.0,
+          "tag": "archive_snapshot"
+        },
+        "lhc_at_home": {
+          "tflops": 1.0,
+          "tag": "interpolated"
+        },
+        "asteroids_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "amicable_numbers": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2010-06",
+      "label": "Jun 2010",
+      "milestone": "Folding@home surges to 7.87 PFLOPS; SETI@home hits 684 TFLOPS and MilkyWay@Home unlocks FP64 AMD GPUs.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 7870.0,
+          "native_tflops": 4500.0,
+          "tag": "archive_snapshot"
+        },
+        "seti_at_home": {
+          "tflops": 684.0,
+          "tag": "archive_snapshot"
+        },
+        "milkyway_at_home": {
+          "tflops": 420.0,
+          "tag": "interpolated"
+        },
+        "gpugrid": {
+          "tflops": 350.0,
+          "tag": "interpolated"
+        },
+        "world_community_grid": {
+          "tflops": 260.0,
+          "tag": "interpolated"
+        },
+        "einstein_at_home": {
+          "tflops": 181.0,
+          "tag": "archive_snapshot"
+        },
+        "primegrid": {
+          "tflops": 175.0,
+          "tag": "interpolated"
+        },
+        "rosetta_at_home": {
+          "tflops": 100.0,
+          "tag": "archive_snapshot"
+        },
+        "gimps": {
+          "tflops": 45.0,
+          "tag": "interpolated"
+        },
+        "lhc_at_home": {
+          "tflops": 0.8,
+          "tag": "interpolated"
+        },
+        "asteroids_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "amicable_numbers": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2011-06",
+      "label": "Jun 2011",
+      "milestone": "Consumer GPU wave accelerates GPUGRID (~950 TFLOPS), PrimeGrid (~650 TFLOPS), and MilkyWay@Home FP64.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 8200.0,
+          "native_tflops": 4700.0,
+          "tag": "interpolated"
+        },
+        "gpugrid": {
+          "tflops": 950.0,
+          "tag": "interpolated"
+        },
+        "primegrid": {
+          "tflops": 650.0,
+          "tag": "interpolated"
+        },
+        "seti_at_home": {
+          "tflops": 635.0,
+          "tag": "interpolated"
+        },
+        "milkyway_at_home": {
+          "tflops": 510.0,
+          "tag": "interpolated"
+        },
+        "world_community_grid": {
+          "tflops": 340.0,
+          "tag": "interpolated"
+        },
+        "einstein_at_home": {
+          "tflops": 235.0,
+          "tag": "interpolated"
+        },
+        "rosetta_at_home": {
+          "tflops": 76.0,
+          "tag": "interpolated"
+        },
+        "gimps": {
+          "tflops": 60.0,
+          "tag": "interpolated"
+        },
+        "lhc_at_home": {
+          "tflops": 0.5,
+          "tag": "interpolated"
+        },
+        "asteroids_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "amicable_numbers": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2012-06",
+      "label": "Jun 2012",
+      "milestone": "PS3 Folding@home client retires as PC GPUs take over (8.59 PFLOPS); Asteroids@home launches.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 8588.0,
+          "native_tflops": 4900.0,
+          "tag": "archive_snapshot"
+        },
+        "primegrid": {
+          "tflops": 1450.0,
+          "tag": "interpolated"
+        },
+        "gpugrid": {
+          "tflops": 1650.0,
+          "tag": "interpolated"
+        },
+        "seti_at_home": {
+          "tflops": 593.7,
+          "tag": "archive_snapshot"
+        },
+        "milkyway_at_home": {
+          "tflops": 555.4,
+          "tag": "archive_snapshot"
+        },
+        "world_community_grid": {
+          "tflops": 520.0,
+          "tag": "interpolated"
+        },
+        "einstein_at_home": {
+          "tflops": 288.8,
+          "tag": "archive_snapshot"
+        },
+        "gimps": {
+          "tflops": 78.0,
+          "tag": "archive_snapshot"
+        },
+        "rosetta_at_home": {
+          "tflops": 58.0,
+          "tag": "archive_snapshot"
+        },
+        "asteroids_at_home": {
+          "tflops": 12.0,
+          "tag": "interpolated"
+        },
+        "lhc_at_home": {
+          "tflops": 0.3,
+          "tag": "archive_snapshot"
+        },
+        "amicable_numbers": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2013-06",
+      "label": "Jun 2013",
+      "milestone": "GPU wave lifts PrimeGrid (2.94 PF), GPUGRID (2.57 PF), WCG (1.85 PF), MilkyWay & Einstein past 1 PFLOPS!",
+      "values": {
+        "folding_at_home": {
+          "tflops": 14000.0,
+          "native_tflops": 7700.0,
+          "tag": "published"
+        },
+        "primegrid": {
+          "tflops": 2943.5,
+          "tag": "archive_snapshot"
+        },
+        "gpugrid": {
+          "tflops": 2569.2,
+          "tag": "archive_snapshot"
+        },
+        "world_community_grid": {
+          "tflops": 1850.1,
+          "tag": "archive_snapshot"
+        },
+        "milkyway_at_home": {
+          "tflops": 1175.0,
+          "tag": "archive_snapshot"
+        },
+        "einstein_at_home": {
+          "tflops": 1138.0,
+          "tag": "archive_snapshot"
+        },
+        "seti_at_home": {
+          "tflops": 660.0,
+          "tag": "interpolated"
+        },
+        "gimps": {
+          "tflops": 125.0,
+          "tag": "interpolated"
+        },
+        "asteroids_at_home": {
+          "tflops": 80.0,
+          "tag": "interpolated"
+        },
+        "rosetta_at_home": {
+          "tflops": 74.0,
+          "tag": "interpolated"
+        },
+        "lhc_at_home": {
+          "tflops": 1.2,
+          "tag": "interpolated"
+        },
+        "amicable_numbers": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2014-06",
+      "label": "Jun 2014",
+      "milestone": "Folding@home Core17 (OpenMM) GPU rewrite rockets F@H past 40 PFLOPS; GIMPS reaches 174 TFLOPS.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 40000.0,
+          "native_tflops": 21000.0,
+          "tag": "published"
+        },
+        "primegrid": {
+          "tflops": 2150.0,
+          "tag": "interpolated"
+        },
+        "gpugrid": {
+          "tflops": 2100.0,
+          "tag": "interpolated"
+        },
+        "einstein_at_home": {
+          "tflops": 1050.0,
+          "tag": "interpolated"
+        },
+        "world_community_grid": {
+          "tflops": 950.0,
+          "tag": "interpolated"
+        },
+        "milkyway_at_home": {
+          "tflops": 820.0,
+          "tag": "interpolated"
+        },
+        "seti_at_home": {
+          "tflops": 730.0,
+          "tag": "interpolated"
+        },
+        "gimps": {
+          "tflops": 174.0,
+          "tag": "archive_snapshot"
+        },
+        "asteroids_at_home": {
+          "tflops": 135.1,
+          "tag": "archive_snapshot"
+        },
+        "rosetta_at_home": {
+          "tflops": 92.0,
+          "tag": "interpolated"
+        },
+        "lhc_at_home": {
+          "tflops": 2.4,
+          "tag": "interpolated"
+        },
+        "amicable_numbers": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2015-06",
+      "label": "Jun 2015",
+      "milestone": "LIGO's first gravitational-wave detection energizes Einstein@Home (~904 TFLOPS); GIMPS crosses 330 TFLOPS.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 68000.0,
+          "native_tflops": 35000.0,
+          "tag": "interpolated"
+        },
+        "gpugrid": {
+          "tflops": 1820.0,
+          "tag": "interpolated"
+        },
+        "primegrid": {
+          "tflops": 1560.0,
+          "tag": "interpolated"
+        },
+        "einstein_at_home": {
+          "tflops": 904.3,
+          "tag": "archive_snapshot"
+        },
+        "seti_at_home": {
+          "tflops": 780.0,
+          "tag": "interpolated"
+        },
+        "world_community_grid": {
+          "tflops": 620.0,
+          "tag": "interpolated"
+        },
+        "milkyway_at_home": {
+          "tflops": 401.6,
+          "tag": "archive_snapshot"
+        },
+        "gimps": {
+          "tflops": 330.0,
+          "tag": "published"
+        },
+        "asteroids_at_home": {
+          "tflops": 185.0,
+          "tag": "interpolated"
+        },
+        "rosetta_at_home": {
+          "tflops": 110.0,
+          "tag": "interpolated"
+        },
+        "lhc_at_home": {
+          "tflops": 4.1,
+          "tag": "archive_snapshot"
+        },
+        "amicable_numbers": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2016-06",
+      "label": "Jun 2016",
+      "milestone": "Folding@home breaks 100 PFLOPS (103.9 PF Jun / 136.5 PF Sep); GPUGRID & PrimeGrid lead BOINC.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 103853.0,
+          "native_tflops": 54000.0,
+          "tag": "archive_snapshot"
+        },
+        "gpugrid": {
+          "tflops": 1645.1,
+          "tag": "archive_snapshot"
+        },
+        "primegrid": {
+          "tflops": 1227.0,
+          "tag": "archive_snapshot"
+        },
+        "einstein_at_home": {
+          "tflops": 1150.0,
+          "tag": "interpolated"
+        },
+        "seti_at_home": {
+          "tflops": 821.8,
+          "tag": "archive_snapshot"
+        },
+        "milkyway_at_home": {
+          "tflops": 510.0,
+          "tag": "interpolated"
+        },
+        "world_community_grid": {
+          "tflops": 471.6,
+          "tag": "archive_snapshot"
+        },
+        "gimps": {
+          "tflops": 370.0,
+          "tag": "interpolated"
+        },
+        "asteroids_at_home": {
+          "tflops": 220.2,
+          "tag": "archive_snapshot"
+        },
+        "rosetta_at_home": {
+          "tflops": 123.5,
+          "tag": "archive_snapshot"
+        },
+        "lhc_at_home": {
+          "tflops": 6.0,
+          "tag": "interpolated"
+        },
+        "amicable_numbers": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2017-06",
+      "label": "Jun 2017",
+      "milestone": "Folding@home holds ~100 PFLOPS; Amicable Numbers launches (Jan 2017) with OpenCL GPU sieving.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 100000.0,
+          "native_tflops": 52000.0,
+          "tag": "published"
+        },
+        "gpugrid": {
+          "tflops": 1800.0,
+          "tag": "interpolated"
+        },
+        "primegrid": {
+          "tflops": 1560.0,
+          "tag": "interpolated"
+        },
+        "einstein_at_home": {
+          "tflops": 1500.0,
+          "tag": "published"
+        },
+        "seti_at_home": {
+          "tflops": 860.0,
+          "tag": "interpolated"
+        },
+        "milkyway_at_home": {
+          "tflops": 720.0,
+          "tag": "interpolated"
+        },
+        "world_community_grid": {
+          "tflops": 490.0,
+          "tag": "interpolated"
+        },
+        "gimps": {
+          "tflops": 420.0,
+          "tag": "interpolated"
+        },
+        "asteroids_at_home": {
+          "tflops": 245.0,
+          "tag": "interpolated"
+        },
+        "rosetta_at_home": {
+          "tflops": 125.0,
+          "tag": "interpolated"
+        },
+        "amicable_numbers": {
+          "tflops": 85.0,
+          "tag": "interpolated"
+        },
+        "lhc_at_home": {
+          "tflops": 9.5,
+          "tag": "interpolated"
+        }
+      }
+    },
+    {
+      "date": "2018-06",
+      "label": "Jun 2018",
+      "milestone": "GPUGRID (1.97 PF) & PrimeGrid (1.88 PF) lead BOINC; SETI@home peaks near 892 TFLOPS.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 99000.0,
+          "native_tflops": 51000.0,
+          "tag": "interpolated"
+        },
+        "gpugrid": {
+          "tflops": 1965.0,
+          "tag": "archive_snapshot"
+        },
+        "primegrid": {
+          "tflops": 1883.0,
+          "tag": "archive_snapshot"
+        },
+        "einstein_at_home": {
+          "tflops": 1650.0,
+          "tag": "interpolated"
+        },
+        "milkyway_at_home": {
+          "tflops": 980.0,
+          "tag": "interpolated"
+        },
+        "seti_at_home": {
+          "tflops": 892.2,
+          "tag": "archive_snapshot"
+        },
+        "world_community_grid": {
+          "tflops": 510.0,
+          "tag": "interpolated"
+        },
+        "gimps": {
+          "tflops": 462.0,
+          "tag": "archive_snapshot"
+        },
+        "asteroids_at_home": {
+          "tflops": 270.0,
+          "tag": "interpolated"
+        },
+        "amicable_numbers": {
+          "tflops": 220.0,
+          "tag": "interpolated"
+        },
+        "rosetta_at_home": {
+          "tflops": 128.0,
+          "tag": "interpolated"
+        },
+        "lhc_at_home": {
+          "tflops": 13.0,
+          "tag": "interpolated"
+        }
+      }
+    },
+    {
+      "date": "2019-06",
+      "label": "Jun 2019",
+      "milestone": "Pre-pandemic baseline: Folding@home sits at 98.7 PFLOPS; PrimeGrid & Einstein@Home exceed 1.7\u20132.1 PFLOPS.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 98700.0,
+          "native_tflops": 50000.0,
+          "tag": "archive_snapshot"
+        },
+        "primegrid": {
+          "tflops": 2100.0,
+          "tag": "interpolated"
+        },
+        "einstein_at_home": {
+          "tflops": 1700.0,
+          "tag": "interpolated"
+        },
+        "gpugrid": {
+          "tflops": 1650.0,
+          "tag": "interpolated"
+        },
+        "milkyway_at_home": {
+          "tflops": 1250.0,
+          "tag": "interpolated"
+        },
+        "seti_at_home": {
+          "tflops": 820.0,
+          "tag": "interpolated"
+        },
+        "gimps": {
+          "tflops": 720.0,
+          "tag": "interpolated"
+        },
+        "world_community_grid": {
+          "tflops": 550.0,
+          "tag": "interpolated"
+        },
+        "amicable_numbers": {
+          "tflops": 420.0,
+          "tag": "interpolated"
+        },
+        "asteroids_at_home": {
+          "tflops": 295.0,
+          "tag": "interpolated"
+        },
+        "rosetta_at_home": {
+          "tflops": 130.0,
+          "tag": "interpolated"
+        },
+        "lhc_at_home": {
+          "tflops": 16.5,
+          "tag": "interpolated"
+        }
+      }
+    },
+    {
+      "date": "2020-04",
+      "label": "Apr 2020",
+      "milestone": "COVID-19 SURGE: Folding@home breaks 2.43 ExaFLOPS (1.50 EF native)! Rosetta@home spikes 14\u00d7 to 1.80 PF; SETI@home hibernates.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 2430000.0,
+          "native_tflops": 1500000.0,
+          "tag": "published"
+        },
+        "primegrid": {
+          "tflops": 2200.0,
+          "tag": "interpolated"
+        },
+        "rosetta_at_home": {
+          "tflops": 1799.0,
+          "tag": "archive_snapshot"
+        },
+        "einstein_at_home": {
+          "tflops": 1725.0,
+          "tag": "archive_snapshot"
+        },
+        "milkyway_at_home": {
+          "tflops": 1439.0,
+          "tag": "archive_snapshot"
+        },
+        "gpugrid": {
+          "tflops": 1400.0,
+          "tag": "interpolated"
+        },
+        "gimps": {
+          "tflops": 968.1,
+          "tag": "archive_snapshot"
+        },
+        "world_community_grid": {
+          "tflops": 780.0,
+          "tag": "interpolated"
+        },
+        "amicable_numbers": {
+          "tflops": 650.0,
+          "tag": "interpolated"
+        },
+        "asteroids_at_home": {
+          "tflops": 323.8,
+          "tag": "archive_snapshot"
+        },
+        "lhc_at_home": {
+          "tflops": 20.1,
+          "tag": "archive_snapshot"
+        },
+        "seti_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2020-11",
+      "label": "Nov 2020",
+      "milestone": "GIMPS crosses 1.35 PFLOPS; LHC@home doubles to 43.8 TFLOPS; pandemic volunteer surge begins tapering.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 420000.0,
+          "native_tflops": 230000.0,
+          "tag": "interpolated"
+        },
+        "primegrid": {
+          "tflops": 2350.0,
+          "tag": "interpolated"
+        },
+        "einstein_at_home": {
+          "tflops": 2150.0,
+          "tag": "interpolated"
+        },
+        "milkyway_at_home": {
+          "tflops": 1580.0,
+          "tag": "interpolated"
+        },
+        "gimps": {
+          "tflops": 1350.0,
+          "tag": "published"
+        },
+        "gpugrid": {
+          "tflops": 1150.0,
+          "tag": "interpolated"
+        },
+        "amicable_numbers": {
+          "tflops": 820.0,
+          "tag": "interpolated"
+        },
+        "rosetta_at_home": {
+          "tflops": 750.0,
+          "tag": "interpolated"
+        },
+        "world_community_grid": {
+          "tflops": 680.0,
+          "tag": "interpolated"
+        },
+        "asteroids_at_home": {
+          "tflops": 240.0,
+          "tag": "interpolated"
+        },
+        "lhc_at_home": {
+          "tflops": 43.8,
+          "tag": "archive_snapshot"
+        },
+        "seti_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2021-06",
+      "label": "Jun 2021",
+      "milestone": "Folding@home normalizes to 195.6 PFLOPS (Feb 2021); GIMPS climbs to 1.58 PFLOPS as GPU clients accelerate.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 195596.0,
+          "native_tflops": 102000.0,
+          "tag": "archive_snapshot"
+        },
+        "primegrid": {
+          "tflops": 2550.0,
+          "tag": "interpolated"
+        },
+        "einstein_at_home": {
+          "tflops": 2650.0,
+          "tag": "interpolated"
+        },
+        "milkyway_at_home": {
+          "tflops": 1720.0,
+          "tag": "interpolated"
+        },
+        "gimps": {
+          "tflops": 1584.0,
+          "tag": "archive_snapshot"
+        },
+        "amicable_numbers": {
+          "tflops": 1050.0,
+          "tag": "interpolated"
+        },
+        "gpugrid": {
+          "tflops": 900.0,
+          "tag": "interpolated"
+        },
+        "world_community_grid": {
+          "tflops": 540.0,
+          "tag": "interpolated"
+        },
+        "rosetta_at_home": {
+          "tflops": 310.0,
+          "tag": "interpolated"
+        },
+        "asteroids_at_home": {
+          "tflops": 165.0,
+          "tag": "interpolated"
+        },
+        "lhc_at_home": {
+          "tflops": 42.0,
+          "tag": "interpolated"
+        },
+        "seti_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2022-06",
+      "label": "Jun 2022",
+      "milestone": "GpuOwl OpenCL FFTs propel GIMPS to 4.71 PFLOPS, overtaking Einstein@Home and PrimeGrid.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 65000.0,
+          "native_tflops": 33000.0,
+          "tag": "interpolated"
+        },
+        "gimps": {
+          "tflops": 4710.0,
+          "tag": "published"
+        },
+        "einstein_at_home": {
+          "tflops": 3350.0,
+          "tag": "interpolated"
+        },
+        "primegrid": {
+          "tflops": 2780.0,
+          "tag": "interpolated"
+        },
+        "milkyway_at_home": {
+          "tflops": 1890.0,
+          "tag": "interpolated"
+        },
+        "amicable_numbers": {
+          "tflops": 1300.0,
+          "tag": "interpolated"
+        },
+        "gpugrid": {
+          "tflops": 620.0,
+          "tag": "interpolated"
+        },
+        "world_community_grid": {
+          "tflops": 380.0,
+          "tag": "interpolated"
+        },
+        "rosetta_at_home": {
+          "tflops": 110.0,
+          "tag": "interpolated"
+        },
+        "asteroids_at_home": {
+          "tflops": 95.0,
+          "tag": "interpolated"
+        },
+        "lhc_at_home": {
+          "tflops": 41.0,
+          "tag": "interpolated"
+        },
+        "seti_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2023-06",
+      "label": "Jun 2023",
+      "milestone": "Multi-PFLOPS math & physics: GIMPS (5.30 PFLOPS), Einstein@Home (4.10), PrimeGrid (2.97), MilkyWay (2.05), Amicable (1.53).",
+      "values": {
+        "folding_at_home": {
+          "tflops": 29838.0,
+          "native_tflops": 15000.0,
+          "tag": "archive_snapshot"
+        },
+        "gimps": {
+          "tflops": 5296.9,
+          "tag": "archive_snapshot"
+        },
+        "einstein_at_home": {
+          "tflops": 4098.6,
+          "tag": "archive_snapshot"
+        },
+        "primegrid": {
+          "tflops": 2973.1,
+          "tag": "archive_snapshot"
+        },
+        "milkyway_at_home": {
+          "tflops": 2048.2,
+          "tag": "archive_snapshot"
+        },
+        "amicable_numbers": {
+          "tflops": 1529.2,
+          "tag": "archive_snapshot"
+        },
+        "gpugrid": {
+          "tflops": 422.4,
+          "tag": "archive_snapshot"
+        },
+        "world_community_grid": {
+          "tflops": 293.2,
+          "tag": "archive_snapshot"
+        },
+        "asteroids_at_home": {
+          "tflops": 55.0,
+          "tag": "archive_snapshot"
+        },
+        "rosetta_at_home": {
+          "tflops": 44.3,
+          "tag": "archive_snapshot"
+        },
+        "lhc_at_home": {
+          "tflops": 40.4,
+          "tag": "archive_snapshot"
+        },
+        "seti_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2024-11",
+      "label": "Nov 2024",
+      "milestone": "GIMPS discovers 52nd Mersenne prime (2^136,279,841 \u2212 1) on cloud GPUs; MilkyWay retires GPU Separation.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 25000.0,
+          "native_tflops": 12500.0,
+          "tag": "interpolated"
+        },
+        "gimps": {
+          "tflops": 10500.0,
+          "tag": "interpolated"
+        },
+        "einstein_at_home": {
+          "tflops": 5200.0,
+          "tag": "interpolated"
+        },
+        "primegrid": {
+          "tflops": 5100.0,
+          "tag": "interpolated"
+        },
+        "amicable_numbers": {
+          "tflops": 2650.0,
+          "tag": "interpolated"
+        },
+        "milkyway_at_home": {
+          "tflops": 520.0,
+          "tag": "interpolated"
+        },
+        "world_community_grid": {
+          "tflops": 340.0,
+          "tag": "interpolated"
+        },
+        "gpugrid": {
+          "tflops": 280.0,
+          "tag": "interpolated"
+        },
+        "asteroids_at_home": {
+          "tflops": 78.0,
+          "tag": "interpolated"
+        },
+        "rosetta_at_home": {
+          "tflops": 35.0,
+          "tag": "interpolated"
+        },
+        "lhc_at_home": {
+          "tflops": 26.0,
+          "tag": "interpolated"
+        },
+        "seti_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2025-11",
+      "label": "Nov 2025",
+      "milestone": "GPU prime & pulsar grids (GIMPS ~15.2 PF, PrimeGrid ~7.2 PF, Einstein@Home ~6.2 PF) dominate citizen science.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 22000.0,
+          "native_tflops": 11000.0,
+          "tag": "interpolated"
+        },
+        "gimps": {
+          "tflops": 15200.0,
+          "tag": "interpolated"
+        },
+        "primegrid": {
+          "tflops": 7200.0,
+          "tag": "interpolated"
+        },
+        "einstein_at_home": {
+          "tflops": 6200.0,
+          "tag": "interpolated"
+        },
+        "amicable_numbers": {
+          "tflops": 3900.0,
+          "tag": "interpolated"
+        },
+        "world_community_grid": {
+          "tflops": 380.0,
+          "tag": "interpolated"
+        },
+        "milkyway_at_home": {
+          "tflops": 220.0,
+          "tag": "interpolated"
+        },
+        "gpugrid": {
+          "tflops": 160.0,
+          "tag": "interpolated"
+        },
+        "asteroids_at_home": {
+          "tflops": 98.0,
+          "tag": "interpolated"
+        },
+        "rosetta_at_home": {
+          "tflops": 20.0,
+          "tag": "interpolated"
+        },
+        "lhc_at_home": {
+          "tflops": 18.0,
+          "tag": "interpolated"
+        },
+        "seti_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2026-06",
+      "label": "Jun 2026",
+      "milestone": "Amicable Numbers launches search up to 10^22 (~4.6 PF); GIMPS closes in on Folding@home.",
+      "values": {
+        "folding_at_home": {
+          "tflops": 20800.0,
+          "native_tflops": 10400.0,
+          "tag": "interpolated"
+        },
+        "gimps": {
+          "tflops": 17800.0,
+          "tag": "interpolated"
+        },
+        "primegrid": {
+          "tflops": 8300.0,
+          "tag": "interpolated"
+        },
+        "einstein_at_home": {
+          "tflops": 6750.0,
+          "tag": "interpolated"
+        },
+        "amicable_numbers": {
+          "tflops": 4600.0,
+          "tag": "interpolated"
+        },
+        "world_community_grid": {
+          "tflops": 400.0,
+          "tag": "interpolated"
+        },
+        "milkyway_at_home": {
+          "tflops": 180.0,
+          "tag": "interpolated"
+        },
+        "asteroids_at_home": {
+          "tflops": 110.0,
+          "tag": "interpolated"
+        },
+        "gpugrid": {
+          "tflops": 80.0,
+          "tag": "interpolated"
+        },
+        "lhc_at_home": {
+          "tflops": 15.0,
+          "tag": "interpolated"
+        },
+        "rosetta_at_home": {
+          "tflops": 10.0,
+          "tag": "interpolated"
+        },
+        "seti_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    },
+    {
+      "date": "2026-12",
+      "label": "Dec 2026",
+      "milestone": "Live Dec 2026 telemetry: GIMPS (19.82 PFLOPS) nearly ties Folding@home x86-eq (19.86 PF) and doubles F@H native (9.93 PF)!",
+      "values": {
+        "folding_at_home": {
+          "tflops": 19858.0,
+          "native_tflops": 9930.0,
+          "tag": "live_api"
+        },
+        "gimps": {
+          "tflops": 19823.0,
+          "tag": "live_api"
+        },
+        "primegrid": {
+          "tflops": 9250.0,
+          "tag": "live_api"
+        },
+        "einstein_at_home": {
+          "tflops": 7250.0,
+          "tag": "live_api"
+        },
+        "amicable_numbers": {
+          "tflops": 5250.0,
+          "tag": "live_api"
+        },
+        "world_community_grid": {
+          "tflops": 415.5,
+          "tag": "live_api"
+        },
+        "milkyway_at_home": {
+          "tflops": 154.5,
+          "tag": "live_api"
+        },
+        "asteroids_at_home": {
+          "tflops": 119.0,
+          "tag": "live_api"
+        },
+        "lhc_at_home": {
+          "tflops": 12.7,
+          "tag": "live_api"
+        },
+        "gpugrid": {
+          "tflops": 0.0,
+          "tag": "live_api"
+        },
+        "rosetta_at_home": {
+          "tflops": 0.0,
+          "tag": "live_api"
+        },
+        "seti_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        }
+      }
+    }
+  ]
+}

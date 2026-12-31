@@ -8,6 +8,7 @@ description: "Verified scientific computing library speedups, 179 free remote sc
 ### Science
 
 - **[Scientific Library Speedups](/sci-opt/)** — 27 verified, bit-exact performance optimizations (2× to 11,700× speedups, up to 5+ GB RAM savings, plus Triton GPU, CUDA, Rust, C++20/SIMD, and Lean 4 formally verified kernels) contributed upstream across 24 libraries including `MONAI`, `MACE`, `Qiskit`, `QuTiP 5`, `CVXPY`, `Cantera`, `PySCF`, `Asteroids@home`, `KBMOD`, `Sorcha`, `Layup`, `SpatialRGC`, `RGCodePlus`, `openff-toolkit`, `NeuroKit2`, `Biotite`, `Brian2`, `PyBaMM`, `MDTraj`, `Scanpy`, `PlasmaPy`, `NetworkX`, `pymatgen-core`, and `Astropy`.
+- **[Citizen-Science Computing FLOPs (2005–2026)](/flops-race/)** — Interactive bar chart race and multi-line chart tracking 21 years of volunteer scientific computing power across 12 open-source projects (`Folding@home`, `GIMPS`, `PrimeGrid`, `Einstein@Home`, `SETI@home`, `World Community Grid`, `Rosetta@home`, `Asteroids@home`, and more), with Linear/Log₁₀ scales, open-source repo directory, and cited raw data.
 - **[Awesome Remote Instruments](https://github.com/AshishBora/awesome-remote-instruments)** — Cross-disciplinary catalog of 179 free remote-access real physical scientific instruments and hardware testbeds across 11 disciplines (telescopes, quantum computers, tokamaks, synchrotrons, cryo-EM, robotics, wireless/IoT testbeds, and more).
 
 ### Puzzles &amp; Solvers

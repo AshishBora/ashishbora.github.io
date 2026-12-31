@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Open-Source Distributed &amp; Citizen-Science Computing Power (2005–2026)</title>
+<style>
+  :root {
+    --bg: #090e1a;
+    --surface: #111827;
+    --surface-2: #1a2336;
+    --border: rgba(148, 163, 184, 0.16);
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --grid: rgba(148, 163, 184, 0.12);
+    --accent: #38bdf8;
+    --banner-bg: rgba(56, 189, 248, 0.10);
+    --banner-border: rgba(56, 189, 248, 0.28);
+    --surge-bg: rgba(16, 185, 129, 0.14);
+    --surge-border: rgba(16, 185, 129, 0.45);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --pill-bg: #1e293b;
+    --pill-active: #0ea5e9;
+    --pill-active-text: #ffffff;
+    --row-hover: rgba(148, 163, 184, 0.07);
+  }
+  [data-theme="light"] {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: rgba(15, 23, 42, 0.11);
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-dim: #64748b;
+    --grid: rgba(15, 23, 42, 0.09);
+    --accent: #0284c7;
+    --banner-bg: rgba(2, 132, 199, 0.07);
+    --banner-border: rgba(2, 132, 199, 0.25);
+    --surge-bg: rgba(16, 185, 129, 0.11);
+    --surge-border: rgba(16, 185, 129, 0.40);
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.10);
+    --pill-bg: #e2e8f0;
+    --pill-active: #0284c7;
+    --pill-active-text: #ffffff;
+    --row-hover: rgba(15, 23, 42, 0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 22px 18px 42px;
+    line-height: 1.45;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .container {
+    max-width: 1160px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .title-block h1 {
+    font-size: clamp(1.25rem, 2.3vw, 1.72rem);
+    font-weight: 750;
+    letter-spacing: -0.025em;
+  }
+  .title-block p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 4px;
+    max-width: 740px;
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px 20px;
+    box-shadow: var(--shadow);
+  }
+
+  /* Top Toolbar */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .toolbar-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+  }
+  .ctrl-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ctrl-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    font-weight: 700;
+  }
+  .btn-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--pill-bg);
+    padding: 3px;
+    border-radius: 10px;
+  }
+  .btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.81rem;
+    font-weight: 650;
+    padding: 6px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { color: var(--text); }
+  .btn.active {
+    background: var(--pill-active);
+    color: var(--pill-active-text);
+    box-shadow: 0 2px 8px rgba(14, 165, 233, 0.28);
+  }
+  .icon-btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 6px 12px;
+    font-size: 0.81rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Legend + KPI Strip */
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .kpi {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi strong {
+    color: var(--text);
+    font-weight: 750;
+  }
+
+  /* Milestone Banner */
+  .milestone-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--banner-bg);
+    border: 1px solid var(--banner-border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    min-height: 46px;
+    transition: background 0.3s ease, border-color 0.3s ease;
+  }
+  .milestone-banner.surge {
+    background: var(--surge-bg);
+    border-color: var(--surge-border);
+  }
+  .milestone-date {
+    font-size: 0.77rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: var(--pill-active);
+    color: #fff;
+    padding: 3px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .milestone-banner.surge .milestone-date {
+    background: #10b981;
+  }
+  .milestone-text {
+    font-size: 0.88rem;
+    font-weight: 550;
+    color: var(--text);
+  }
+
+  /* Bar Race Stage */
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 516px;
+    overflow: hidden;
+    user-select: none;
+  }
+  .axis-layer {
+    position: absolute;
+    top: 0;
+    left: 196px;
+    right: 118px;
+    bottom: 0;
+    pointer-events: none;
+  }
+  .grid-line {
+    position: absolute;
+    top: 24px;
+    bottom: 6px;
+    width: 1px;
+    background: var(--grid);
+  }
+  .grid-label {
+    position: absolute;
+    top: 2px;
+    transform: translateX(-50%);
+    font-size: 0.72rem;
+    font-weight: 650;
+    color: var(--text-dim);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .year-watermark {
+    position: absolute;
+    right: 18px;
+    bottom: 14px;
+    text-align: right;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .year-watermark .big-date {
+    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    font-weight: 850;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--text);
+    opacity: 0.16;
+    font-variant-numeric: tabular-nums;
+  }
+  .year-watermark .sub-total {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    opacity: 0.75;
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bars-layer {
+    position: absolute;
+    top: 28px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+  }
+  .bar-row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    will-change: transform, opacity;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background 0.12s ease;
+  }
+  .bar-row:hover {
+    background: var(--row-hover);
+  }
+  .bar-label {
+    width: 188px;
+    padding-right: 12px;
+    text-align: right;
+    font-size: 0.84rem;
+    font-weight: 680;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-end;
+    line-height: 1.15;
+  }
+  .bar-sublabel {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  .bar-track {
+    position: relative;
+    flex: 1;
+    margin-right: 118px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+  }
+  .bar-fill {
+    height: 26px;
+    border-radius: 0 7px 7px 0;
+    min-width: 2px;
+    position: relative;
+    transition: filter 0.15s ease;
+  }
+  .bar-row:hover .bar-fill {
+    filter: brightness(1.14);
+  }
+  .bar-value {
+    position: absolute;
+    left: 0;
+    margin-left: 8px;
+    font-size: 0.82rem;
+    font-weight: 750;
+    color: var(--text);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  /* Bottom Transport Bar */
+  .transport-bar {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: start;
+    gap: 14px;
+  }
+  .transport-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary {
+    background: var(--pill-active);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 15px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 96px;
+    justify-content: center;
+    transition: transform 0.1s ease, filter 0.15s ease;
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-secondary {
+    background: var(--pill-bg);
+    color: var(--text);
+    border: none;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { filter: brightness(1.08); }
+
+  .scrubber-col {
+    display: flex;
+    flex-direction: column;
+    padding-top: 7px;
+    min-width: 180px;
+  }
+  input[type="range"]#scrubber {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 6px;
+    cursor: pointer;
+  }
+  .ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    font-weight: 650;
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ticks span { cursor: pointer; }
+  .ticks span:hover { color: var(--accent); }
+  .ticks span.covid-tick { color: #10b981; }
+
+  .transport-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Line Chart Mode */
+  .line-view {
+    display: none;
+  }
+  .line-view.active {
+    display: block;
+  }
+  .race-view.hidden {
+    display: none;
+  }
+  .line-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .line-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.77rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+  .line-pill:hover { border-color: var(--accent); }
+  .line-pill.muted {
+    opacity: 0.34;
+    text-decoration: line-through;
+  }
+  .line-pill-reset {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: var(--accent);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 9px;
+    cursor: pointer;
+    font-weight: 650;
+  }
+  .line-pill-reset:hover { border-color: var(--accent); }
+
+  .line-stage {
+    position: relative;
+    width: 100%;
+    height: 460px;
+  }
+  .line-stage svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  .line-readout {
+    position: absolute;
+    top: 12px;
+    left: 74px;
+    pointer-events: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    box-shadow: var(--shadow);
+    min-width: 215px;
+    font-size: 0.77rem;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+    z-index: 10;
+  }
+  .line-readout.visible { opacity: 1; }
+  .lr-date {
+    font-weight: 800;
+    font-size: 0.84rem;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .lr-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .lr-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .lr-val {
+    font-weight: 750;
+    color: var(--text);
+  }
+
+  /* Minimal Floating Tooltip (Bar Race) */
+  .tooltip {
+    position: fixed;
+    z-index: 100;
+    pointer-events: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.8rem;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.1s ease, transform 0.1s ease;
+    white-space: nowrap;
+  }
+  .tooltip.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .tt-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 750;
+    font-size: 0.86rem;
+  }
+  .tt-rank {
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .tt-val {
+    font-size: 0.98rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    margin: 3px 0 5px;
+  }
+  .tt-foot {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.71rem;
+    color: var(--text-dim);
+  }
+  .badge {
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 700;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  /* Selectable Projects & Open-Source Code Table */
+  .projects-section {
+    margin-top: 22px;
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .section-head h2 {
+    font-size: 1.08rem;
+    font-weight: 750;
+    letter-spacing: -0.015em;
+  }
+  .section-head span {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .table-scroll {
+    overflow-x: auto;
+  }
+  table.proj-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    user-select: text;
+  }
+  .proj-table th {
+    text-align: left;
+    font-size: 0.73rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-dim);
+    font-weight: 750;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .proj-table td {
+    padding: 10px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .proj-table tbody tr:last-child td { border-bottom: none; }
+  .proj-table tbody tr:hover { background: var(--row-hover); }
+  .proj-name-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+  }
+  .num-cell {
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .num-sub {
+    display: block;
+    font-size: 0.71rem;
+    font-weight: 500;
+    color: var(--text-dim);
+  }
+  .domain-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 650;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .tbl-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tbl-link:hover { text-decoration: underline; }
+
+  /* Footer */
+  footer {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 0.79rem;
+    color: var(--text-dim);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 780px) {
+    .transport-bar {
+      grid-template-columns: 1fr;
+    }
+    .transport-right { justify-content: flex-start; }
+    .bar-label { width: 132px; font-size: 0.76rem; }
+    .axis-layer { left: 140px; right: 92px; }
+    .bar-track { margin-right: 92px; }
+    .chart-wrap { height: 500px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-block">
+      <h1>Open-Source Distributed &amp; Citizen-Science Computing Power (2005–2026)</h1>
+      <p>Evidence-backed historical compute (TFLOPS / PFLOPS / EFLOPS) across 12 major volunteer computing grids — from the 2005 BOINC era through the April 2020 COVID-19 exascale surge to live Dec 2026 telemetry.</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <!-- Clean Top Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="ctrl-pair">
+          <span class="ctrl-label">View</span>
+          <div class="btn-group" id="viewGroup">
+            <button class="btn active" data-view="race">Bar Race</button>
+            <button class="btn" data-view="line">Line Chart</button>
+          </div>
+        </div>
+
+        <div class="ctrl-pair">
+          <span class="ctrl-label">Scale</span>
+          <div class="btn-group" id="scaleGroup">
+            <button class="btn active" data-scale="linear">Linear</button>
+            <button class="btn" data-scale="log">Log₁₀</button>
+          </div>
+        </div>
+
+        <div class="ctrl-pair">
+          <span class="ctrl-label">Folding@home</span>
+          <div class="btn-group" id="fahGroup" title="Toggle Folding@home x86-equivalent vs Native FLOPS">
+            <button class="btn active" data-fah="x86">x86-eq</button>
+            <button class="btn" data-fah="native">Native</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="icon-btn" id="themeBtn" title="Toggle light/dark theme">Light Mode</button>
+    </div>
+
+    <!-- Bar Race View -->
+    <div class="race-view" id="raceView">
+      <div class="meta-strip">
+        <div class="legend" id="domainLegend"></div>
+        <div class="kpi">Combined Citizen-Science Total: <strong id="kpiCitizen">—</strong></div>
+      </div>
+
+      <div class="milestone-banner" id="milestoneBanner">
+        <span class="milestone-date" id="milestoneDate">Jun 2005</span>
+        <span class="milestone-text" id="milestoneText">Loading...</span>
+      </div>
+
+      <div class="chart-wrap" id="chartWrap">
+        <div class="axis-layer" id="axisLayer"></div>
+        <div class="bars-layer" id="barsLayer"></div>
+        <div class="year-watermark">
+          <div class="big-date" id="bigDate">2005</div>
+          <div class="sub-total" id="bigSub">Jun 2005</div>
+        </div>
+      </div>
+
+      <!-- Standard Bottom Transport Bar -->
+      <div class="transport-bar">
+        <div class="transport-left">
+          <button class="btn-primary" id="playBtn">❚❚ Pause</button>
+          <button class="btn-secondary" id="restartBtn" title="Restart from June 2005 (R)">↺ Restart</button>
+        </div>
+
+        <div class="scrubber-col">
+          <input type="range" id="scrubber" min="0" max="1000" value="0" step="1" aria-label="Timeline scrubber" />
+          <div class="ticks" id="ticks"></div>
+        </div>
+
+        <div class="transport-right">
+          <span class="ctrl-label">Speed</span>
+          <div class="btn-group" id="speedGroup">
+            <button class="btn" data-speed="0.5">0.5×</button>
+            <button class="btn active" data-speed="1">1×</button>
+            <button class="btn" data-speed="2">2×</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Line Chart View -->
+    <div class="line-view" id="lineView">
+      <div class="line-legend" id="lineLegend"></div>
+      <div class="line-stage" id="lineStage">
+        <svg id="lineSvg" viewBox="0 0 1000 440" preserveAspectRatio="none"></svg>
+        <div class="line-readout" id="lineReadout"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Selectable Projects & Open-Source Code Table -->
+  <section class="card projects-section">
+    <div class="section-head">
+      <h2>Projects &amp; Open-Source Code</h2>
+      <span>All 12 volunteer computing projects tracked above · Click links to visit project pages or source repositories</span>
+    </div>
+    <div class="table-scroll">
+      <table class="proj-table">
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>Science Domain</th>
+            <th>Historical Peak</th>
+            <th>Dec 2026 (Live)</th>
+            <th>Project Page</th>
+            <th>Source Code / Repo</th>
+          </tr>
+        </thead>
+        <tbody id="projectsTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <div>BOINC projects normalized at 1 TFLOPS = 200k credits/day · Shortcuts: <strong>Space</strong> Play/Pause · <strong>R</strong> Restart · <strong>L</strong> Linear/Log</div>
+    <div class="footer-links">
+      <a href="https://github.com/AshishBora/ashishbora.github.io/blob/master/flops-race/FLOPS_HISTORY.json" target="_blank" rel="noopener noreferrer">Raw Data (FLOPS_HISTORY.json)</a>
+      <a href="https://github.com/AshishBora/ashishbora.github.io/blob/master/flops-race/FLOPS_HISTORY_SOURCES.md" target="_blank" rel="noopener noreferrer">Sources &amp; Methodology</a>
+      <a href="https://ashishbora.github.io/sci-opt/" target="_blank" rel="noopener noreferrer">← Back to Scientific Library Speedups</a>
+    </div>
+  </footer>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const DATA = {"metadata":{"title":"Open-Source Distributed & Citizen-Science Computing Power (2005\u20132026)","units":"TFLOPS","generated":"2026-12-31","date_range":["2005-06","2026-12"],"provenance_legend":{"published":"Directly published by TOP500, official project announcement, or peer-reviewed paper","live_api":"Live telemetry fetched 2026-12-30 from official APIs (api.foldingathome.org, mersenne.org/primenet, stats.free-dc.org)","archive_snapshot":"Dated snapshot from BOINCstats / Free-DC / PrimeNet / Folding@home archived in Wikipedia revision history","interpolated":"Log-linear or trend interpolation between adjacent dated anchor observations (never fabricated beyond anchors)"},"notes":{"boinc_cobblestone":"BOINC projects are normalized via the standard cobblestone formula: 1 TFLOPS = 200,000 BOINC credits/day (Whetstone reference). Einstein@Home also self-reports CPU-equivalent FLOPS (36,058 TFLOPS in Dec 2026 vs 7,250 TFLOPS BOINC cobblestone).","folding_at_home":"Folding@home publishes both x86-equivalent FLOPS (default headline series, peaking at 2.43 ExaFLOPS in Apr 2020 and 19.86 PFLOPS in Dec 2026) and Native FLOPS (~1.50 ExaFLOPS in Apr 2020 and 9.93 PFLOPS in Dec 2026). Both are stored per frame via `tflops` (x86-equiv) and `native_tflops`."}},"domains":{"biology":{"label":"Biology & Medicine","color":"#10b981"},"physics":{"label":"Physics & Astronomy","color":"#38bdf8"},"math":{"label":"Mathematics & Primes","color":"#f59e0b"}},"projects":[{"id":"folding_at_home","name":"Folding@home","short":"F@H","domain":"biology","launch_year":2000,"description":"Biomolecular MD & protein folding (Core22/23 OpenMM, GROMACS). First distributed system to cross 1 PFLOPS (2007) and 1 ExaFLOPS (Apr 2020).","color":"#10b981","homepage":"https://foldingathome.org/","repo_url":"https://github.com/openmm/openmm"},{"id":"gimps","name":"GIMPS (Prime95 / GpuOwl)","short":"GIMPS","domain":"math","launch_year":1996,"description":"Great Internet Mersenne Prime Search via PrimeNet. Surged in 2022\u20132026 via OpenCL GPU FFTs (GpuOwl/PRPLL).","color":"#f59e0b","homepage":"https://www.mersenne.org/","repo_url":"https://github.com/preda/gpuowl"},{"id":"primegrid","name":"PrimeGrid","short":"PrimeGrid","domain":"math","launch_year":2005,"description":"Generalized Fermat, LLR, Proth, and Sierpinski prime searches across consumer GPUs and AVX-512 CPUs.","color":"#fb923c","homepage":"https://www.primegrid.com/","repo_url":"https://github.com/galloty/genefer22"},{"id":"einstein_at_home","name":"Einstein@Home","short":"Einstein@Home","domain":"physics","launch_year":2005,"description":"Gravitational-wave and radio/gamma-ray pulsar searches on LIGO, Arecibo, Fermi, and MeerKAT data.","color":"#38bdf8","homepage":"https://einsteinathome.org/","repo_url":"https://git.ligo.org/lscsoft/lalsuite"},{"id":"amicable_numbers","name":"Amicable Numbers","short":"Amicable","domain":"math","launch_year":2017,"description":"Exhaustive GPU/CPU search for amicable number pairs up to 10^22.","color":"#f43f5e","homepage":"https://sech.me/boinc/Amicable/","repo_url":"https://github.com/SChernykh/Amicable"},{"id":"seti_at_home","name":"SETI@home","short":"SETI@home","domain":"physics","launch_year":1999,"description":"UC Berkeley radio-telescope SETI analysis; flagship BOINC project until entering hibernation on March 31, 2020.","color":"#6366f1","homepage":"https://setiathome.berkeley.edu/","repo_url":"https://github.com/BOINC/boinc"},{"id":"world_community_grid","name":"World Community Grid","short":"WCG","domain":"biology","launch_year":2004,"description":"Humanitarian biomedical & clean-energy grid (OpenPandemics / AutoDock Vina, FightAIDS, Mapping Cancer Markers).","color":"#14b8a6","homepage":"https://www.worldcommunitygrid.org/","repo_url":"https://github.com/ccsb-scripps/AutoDock-Vina"},{"id":"rosetta_at_home","name":"Rosetta@home","short":"Rosetta@home","domain":"biology","launch_year":2005,"description":"Baker Lab (UW) protein structure prediction & design. Spiked 14x during the April 2020 COVID-19 mobilization.","color":"#34d399","homepage":"https://boinc.bakerlab.org/rosetta/","repo_url":"https://github.com/RosettaCommons/rosetta"},{"id":"milkyway_at_home","name":"MilkyWay@Home","short":"MilkyWay@Home","domain":"physics","launch_year":2007,"description":"RPI galactic tidal-stream N-body modeling; early FP64 GPU powerhouse prior to Separation app retirement.","color":"#818cf8","homepage":"https://milkyway.cs.rpi.edu/","repo_url":"https://github.com/Milkyway-at-home/milkywayathome_client"},{"id":"gpugrid","name":"GPUGRID","short":"GPUGRID","domain":"biology","launch_year":2007,"description":"First GPU-native BOINC project (launched as PS3GRID in 2007) for all-atom biomolecular simulations.","color":"#059669","homepage":"https://www.gpugrid.net/","repo_url":"https://github.com/Acellera/openmm"},{"id":"asteroids_at_home","name":"Asteroids@home","short":"Asteroids@home","domain":"physics","launch_year":2012,"description":"Charles University asteroid 3D shape and spin-state inversion from photometric lightcurves.","color":"#0ea5e9","homepage":"https://asteroidsathome.net/","repo_url":"https://github.com/AsteroidsAtHome/PeriodSearch"},{"id":"lhc_at_home","name":"LHC@home","short":"LHC@home","domain":"physics","launch_year":2004,"description":"CERN accelerator beam-dynamics (SixTrack) and detector Monte Carlo (ATLAS/CMS/Geant4) volunteer grid.","color":"#a78bfa","homepage":"https://lhcathome.web.cern.ch/","repo_url":"https://github.com/Geant4/geant4"}],"frames":[{"date":"2005-06","label":"Jun 2005","milestone":"BOINC era begins: SETI@home migrates to BOINC and Einstein@Home launches for the World Year of Physics.","values":{"folding_at_home":{"tflops":150.0,"native_tflops":150.0,"tag":"interpolated"},"seti_at_home":{"tflops":80.0,"tag":"published"},"einstein_at_home":{"tflops":70.0,"tag":"published"},"world_community_grid":{"tflops":30.0,"tag":"interpolated"},"gimps":{"tflops":18.0,"tag":"interpolated"},"rosetta_at_home":{"tflops":0.0,"tag":"published"},"primegrid":{"tflops":1.0,"tag":"interpolated"},"lhc_at_home":{"tflops":2.0,"tag":"interpolated"},"milkyway_at_home":{"tflops":0.0,"tag":"published"},"gpugrid":{"tflops":0.0,"tag":"published"},"asteroids_at_home":{"tflops":0.0,"tag":"published"},"amicable_numbers":{"tflops":0.0,"tag":"published"}}},{"date":"2006-06","label":"Jun 2006","milestone":"Folding@home passes 180 TFLOPS on CPUs; GIMPS discovers the 43rd Mersenne prime at ~22 TFLOPS.","values":{"folding_at_home":{"tflops":180.0,"native_tflops":180.0,"tag":"published"},"seti_at_home":{"tflops":140.0,"tag":"interpolated"},"einstein_at_home":{"tflops":90.0,"tag":"interpolated"},"world_community_grid":{"tflops":65.0,"tag":"interpolated"},"rosetta_at_home":{"tflops":35.0,"tag":"interpolated"},"gimps":{"tflops":22.0,"tag":"published"},"primegrid":{"tflops":5.0,"tag":"interpolated"},"lhc_at_home":{"tflops":2.5,"tag":"interpolated"},"milkyway_at_home":{"tflops":0.0,"tag":"published"},"gpugrid":{"tflops":0.0,"tag":"published"},"asteroids_at_home":{"tflops":0.0,"tag":"published"},"amicable_numbers":{"tflops":0.0,"tag":"published"}}},{"date":"2007-11","label":"Nov 2007","milestone":"PetaFLOP breakthrough! Folding@home crosses 1.0 PFLOPS via PlayStation 3 Cell + early GPUs.","values":{"folding_at_home":{"tflops":1000.0,"native_tflops":700.0,"tag":"published"},"seti_at_home":{"tflops":280.0,"tag":"interpolated"},"einstein_at_home":{"tflops":115.0,"tag":"interpolated"},"world_community_grid":{"tflops":110.0,"tag":"interpolated"},"rosetta_at_home":{"tflops":55.0,"tag":"interpolated"},"gimps":{"tflops":24.0,"tag":"interpolated"},"primegrid":{"tflops":15.0,"tag":"interpolated"},"milkyway_at_home":{"tflops":10.0,"tag":"interpolated"},"gpugrid":{"tflops":15.0,"tag":"interpolated"},"lhc_at_home":{"tflops":2.0,"tag":"interpolated"},"asteroids_at_home":{"tflops":0.0,"tag":"published"},"amicable_numbers":{"tflops":0.0,"tag":"published"}}},{"date":"2008-06","label":"Jun 2008","milestone":"CUDA GPU2 launches on Folding@home (1.3 PFLOPS); World Community Grid completes BOINC migration.","values":{"folding_at_home":{"tflops":1300.0,"native_tflops":850.0,"tag":"published"},"seti_at_home":{"tflops":390.0,"tag":"interpolated"},"world_community_grid":{"tflops":155.0,"tag":"interpolated"},"einstein_at_home":{"tflops":130.0,"tag":"interpolated"},"rosetta_at_home":{"tflops":70.0,"tag":"interpolated"},"gpugrid":{"tflops":45.0,"tag":"interpolated"},"milkyway_at_home":{"tflops":35.0,"tag":"interpolated"},"primegrid":{"tflops":30.0,"tag":"interpolated"},"gimps":{"tflops":26.0,"tag":"interpolated"},"lhc_at_home":{"tflops":1.5,"tag":"interpolated"},"asteroids_at_home":{"tflops":0.0,"tag":"published"},"amicable_numbers":{"tflops":0.0,"tag":"published"}}},{"date":"2009-06","label":"Jun 2009","milestone":"BOINC exceeds 1.5 PFLOPS combined; SETI@home reaches 528 TFLOPS as CUDA GPU crunching spreads.","values":{"folding_at_home":{"tflops":4800.0,"native_tflops":2900.0,"tag":"interpolated"},"seti_at_home":{"tflops":528.0,"tag":"archive_snapshot"},"world_community_grid":{"tflops":210.0,"tag":"interpolated"},"einstein_at_home":{"tflops":150.0,"tag":"archive_snapshot"},"milkyway_at_home":{"tflops":180.0,"tag":"interpolated"},"gpugrid":{"tflops":140.0,"tag":"interpolated"},"rosetta_at_home":{"tflops":85.0,"tag":"interpolated"},"primegrid":{"tflops":75.0,"tag":"interpolated"},"gimps":{"tflops":27.0,"tag":"archive_snapshot"},"lhc_at_home":{"tflops":1.0,"tag":"interpolated"},"asteroids_at_home":{"tflops":0.0,"tag":"published"},"amicable_numbers":{"tflops":0.0,"tag":"published"}}},{"date":"2010-06","label":"Jun 2010","milestone":"Folding@home surges to 7.87 PFLOPS; SETI@home hits 684 TFLOPS and MilkyWay@Home unlocks FP64 AMD GPUs.","values":{"folding_at_home":{"tflops":7870.0,"native_tflops":4500.0,"tag":"archive_snapshot"},"seti_at_home":{"tflops":684.0,"tag":"archive_snapshot"},"milkyway_at_home":{"tflops":420.0,"tag":"interpolated"},"gpugrid":{"tflops":350.0,"tag":"interpolated"},"world_community_grid":{"tflops":260.0,"tag":"interpolated"},"einstein_at_home":{"tflops":181.0,"tag":"archive_snapshot"},"primegrid":{"tflops":175.0,"tag":"interpolated"},"rosetta_at_home":{"tflops":100.0,"tag":"archive_snapshot"},"gimps":{"tflops":45.0,"tag":"interpolated"},"lhc_at_home":{"tflops":0.8,"tag":"interpolated"},"asteroids_at_home":{"tflops":0.0,"tag":"published"},"amicable_numbers":{"tflops":0.0,"tag":"published"}}},{"date":"2011-06","label":"Jun 2011","milestone":"Consumer GPU wave accelerates GPUGRID (~950 TFLOPS), PrimeGrid (~650 TFLOPS), and MilkyWay@Home FP64.","values":{"folding_at_home":{"tflops":8200.0,"native_tflops":4700.0,"tag":"interpolated"},"gpugrid":{"tflops":950.0,"tag":"interpolated"},"primegrid":{"tflops":650.0,"tag":"interpolated"},"seti_at_home":{"tflops":635.0,"tag":"interpolated"},"milkyway_at_home":{"tflops":510.0,"tag":"interpolated"},"world_community_grid":{"tflops":340.0,"tag":"interpolated"},"einstein_at_home":{"tflops":235.0,"tag":"interpolated"},"rosetta_at_home":{"tflops":76.0,"tag":"interpolated"},"gimps":{"tflops":60.0,"tag":"interpolated"},"lhc_at_home":{"tflops":0.5,"tag":"interpolated"},"asteroids_at_home":{"tflops":0.0,"tag":"published"},"amicable_numbers":{"tflops":0.0,"tag":"published"}}},{"date":"2012-06","label":"Jun 2012","milestone":"PS3 Folding@home client retires as PC GPUs take over (8.59 PFLOPS); Asteroids@home launches.","values":{"folding_at_home":{"tflops":8588.0,"native_tflops":4900.0,"tag":"archive_snapshot"},"primegrid":{"tflops":1450.0,"tag":"interpolated"},"gpugrid":{"tflops":1650.0,"tag":"interpolated"},"seti_at_home":{"tflops":593.7,"tag":"archive_snapshot"},"milkyway_at_home":{"tflops":555.4,"tag":"archive_snapshot"},"world_community_grid":{"tflops":520.0,"tag":"interpolated"},"einstein_at_home":{"tflops":288.8,"tag":"archive_snapshot"},"gimps":{"tflops":78.0,"tag":"archive_snapshot"},"rosetta_at_home":{"tflops":58.0,"tag":"archive_snapshot"},"asteroids_at_home":{"tflops":12.0,"tag":"interpolated"},"lhc_at_home":{"tflops":0.3,"tag":"archive_snapshot"},"amicable_numbers":{"tflops":0.0,"tag":"published"}}},{"date":"2013-06","label":"Jun 2013","milestone":"GPU wave lifts PrimeGrid (2.94 PF), GPUGRID (2.57 PF), WCG (1.85 PF), MilkyWay & Einstein past 1 PFLOPS!","values":{"folding_at_home":{"tflops":14000.0,"native_tflops":7700.0,"tag":"published"},"primegrid":{"tflops":2943.5,"tag":"archive_snapshot"},"gpugrid":{"tflops":2569.2,"tag":"archive_snapshot"},"world_community_grid":{"tflops":1850.1,"tag":"archive_snapshot"},"milkyway_at_home":{"tflops":1175.0,"tag":"archive_snapshot"},"einstein_at_home":{"tflops":1138.0,"tag":"archive_snapshot"},"seti_at_home":{"tflops":660.0,"tag":"interpolated"},"gimps":{"tflops":125.0,"tag":"interpolated"},"asteroids_at_home":{"tflops":80.0,"tag":"interpolated"},"rosetta_at_home":{"tflops":74.0,"tag":"interpolated"},"lhc_at_home":{"tflops":1.2,"tag":"interpolated"},"amicable_numbers":{"tflops":0.0,"tag":"published"}}},{"date":"2014-06","label":"Jun 2014","milestone":"Folding@home Core17 (OpenMM) GPU rewrite rockets F@H past 40 PFLOPS; GIMPS reaches 174 TFLOPS.","values":{"folding_at_home":{"tflops":40000.0,"native_tflops":21000.0,"tag":"published"},"primegrid":{"tflops":2150.0,"tag":"interpolated"},"gpugrid":{"tflops":2100.0,"tag":"interpolated"},"einstein_at_home":{"tflops":1050.0,"tag":"interpolated"},"world_community_grid":{"tflops":950.0,"tag":"interpolated"},"milkyway_at_home":{"tflops":820.0,"tag":"interpolated"},"seti_at_home":{"tflops":730.0,"tag":"interpolated"},"gimps":{"tflops":174.0,"tag":"archive_snapshot"},"asteroids_at_home":{"tflops":135.1,"tag":"archive_snapshot"},"rosetta_at_home":{"tflops":92.0,"tag":"interpolated"},"lhc_at_home":{"tflops":2.4,"tag":"interpolated"},"amicable_numbers":{"tflops":0.0,"tag":"published"}}},{"date":"2015-06","label":"Jun 2015","milestone":"LIGO's first gravitational-wave detection energizes Einstein@Home (~904 TFLOPS); GIMPS crosses 330 TFLOPS.","values":{"folding_at_home":{"tflops":68000.0,"native_tflops":35000.0,"tag":"interpolated"},"gpugrid":{"tflops":1820.0,"tag":"interpolated"},"primegrid":{"tflops":1560.0,"tag":"interpolated"},"einstein_at_home":{"tflops":904.3,"tag":"archive_snapshot"},"seti_at_home":{"tflops":780.0,"tag":"interpolated"},"world_community_grid":{"tflops":620.0,"tag":"interpolated"},"milkyway_at_home":{"tflops":401.6,"tag":"archive_snapshot"},"gimps":{"tflops":330.0,"tag":"published"},"asteroids_at_home":{"tflops":185.0,"tag":"interpolated"},"rosetta_at_home":{"tflops":110.0,"tag":"interpolated"},"lhc_at_home":{"tflops":4.1,"tag":"archive_snapshot"},"amicable_numbers":{"tflops":0.0,"tag":"published"}}},{"date":"2016-06","label":"Jun 2016","milestone":"Folding@home breaks 100 PFLOPS (103.9 PF Jun / 136.5 PF Sep); GPUGRID & PrimeGrid lead BOINC.","values":{"folding_at_home":{"tflops":103853.0,"native_tflops":54000.0,"tag":"archive_snapshot"},"gpugrid":{"tflops":1645.1,"tag":"archive_snapshot"},"primegrid":{"tflops":1227.0,"tag":"archive_snapshot"},"einstein_at_home":{"tflops":1150.0,"tag":"interpolated"},"seti_at_home":{"tflops":821.8,"tag":"archive_snapshot"},"milkyway_at_home":{"tflops":510.0,"tag":"interpolated"},"world_community_grid":{"tflops":471.6,"tag":"archive_snapshot"},"gimps":{"tflops":370.0,"tag":"interpolated"},"asteroids_at_home":{"tflops":220.2,"tag":"archive_snapshot"},"rosetta_at_home":{"tflops":123.5,"tag":"archive_snapshot"},"lhc_at_home":{"tflops":6.0,"tag":"interpolated"},"amicable_numbers":{"tflops":0.0,"tag":"published"}}},{"date":"2017-06","label":"Jun 2017","milestone":"Folding@home holds ~100 PFLOPS; Amicable Numbers launches (Jan 2017) with OpenCL GPU sieving.","values":{"folding_at_home":{"tflops":100000.0,"native_tflops":52000.0,"tag":"published"},"gpugrid":{"tflops":1800.0,"tag":"interpolated"},"primegrid":{"tflops":1560.0,"tag":"interpolated"},"einstein_at_home":{"tflops":1500.0,"tag":"published"},"seti_at_home":{"tflops":860.0,"tag":"interpolated"},"milkyway_at_home":{"tflops":720.0,"tag":"interpolated"},"world_community_grid":{"tflops":490.0,"tag":"interpolated"},"gimps":{"tflops":420.0,"tag":"interpolated"},"asteroids_at_home":{"tflops":245.0,"tag":"interpolated"},"rosetta_at_home":{"tflops":125.0,"tag":"interpolated"},"amicable_numbers":{"tflops":85.0,"tag":"interpolated"},"lhc_at_home":{"tflops":9.5,"tag":"interpolated"}}},{"date":"2018-06","label":"Jun 2018","milestone":"GPUGRID (1.97 PF) & PrimeGrid (1.88 PF) lead BOINC; SETI@home peaks near 892 TFLOPS.","values":{"folding_at_home":{"tflops":99000.0,"native_tflops":51000.0,"tag":"interpolated"},"gpugrid":{"tflops":1965.0,"tag":"archive_snapshot"},"primegrid":{"tflops":1883.0,"tag":"archive_snapshot"},"einstein_at_home":{"tflops":1650.0,"tag":"interpolated"},"milkyway_at_home":{"tflops":980.0,"tag":"interpolated"},"seti_at_home":{"tflops":892.2,"tag":"archive_snapshot"},"world_community_grid":{"tflops":510.0,"tag":"interpolated"},"gimps":{"tflops":462.0,"tag":"archive_snapshot"},"asteroids_at_home":{"tflops":270.0,"tag":"interpolated"},"amicable_numbers":{"tflops":220.0,"tag":"interpolated"},"rosetta_at_home":{"tflops":128.0,"tag":"interpolated"},"lhc_at_home":{"tflops":13.0,"tag":"interpolated"}}},{"date":"2019-06","label":"Jun 2019","milestone":"Pre-pandemic baseline: Folding@home sits at 98.7 PFLOPS; PrimeGrid & Einstein@Home exceed 1.7\u20132.1 PFLOPS.","values":{"folding_at_home":{"tflops":98700.0,"native_tflops":50000.0,"tag":"archive_snapshot"},"primegrid":{"tflops":2100.0,"tag":"interpolated"},"einstein_at_home":{"tflops":1700.0,"tag":"interpolated"},"gpugrid":{"tflops":1650.0,"tag":"interpolated"},"milkyway_at_home":{"tflops":1250.0,"tag":"interpolated"},"seti_at_home":{"tflops":820.0,"tag":"interpolated"},"gimps":{"tflops":720.0,"tag":"interpolated"},"world_community_grid":{"tflops":550.0,"tag":"interpolated"},"amicable_numbers":{"tflops":420.0,"tag":"interpolated"},"asteroids_at_home":{"tflops":295.0,"tag":"interpolated"},"rosetta_at_home":{"tflops":130.0,"tag":"interpolated"},"lhc_at_home":{"tflops":16.5,"tag":"interpolated"}}},{"date":"2020-04","label":"Apr 2020","milestone":"COVID-19 SURGE: Folding@home breaks 2.43 ExaFLOPS (1.50 EF native)! Rosetta@home spikes 14\u00d7 to 1.80 PF; SETI@home hibernates.","values":{"folding_at_home":{"tflops":2430000.0,"native_tflops":1500000.0,"tag":"published"},"primegrid":{"tflops":2200.0,"tag":"interpolated"},"rosetta_at_home":{"tflops":1799.0,"tag":"archive_snapshot"},"einstein_at_home":{"tflops":1725.0,"tag":"archive_snapshot"},"milkyway_at_home":{"tflops":1439.0,"tag":"archive_snapshot"},"gpugrid":{"tflops":1400.0,"tag":"interpolated"},"gimps":{"tflops":968.1,"tag":"archive_snapshot"},"world_community_grid":{"tflops":780.0,"tag":"interpolated"},"amicable_numbers":{"tflops":650.0,"tag":"interpolated"},"asteroids_at_home":{"tflops":323.8,"tag":"archive_snapshot"},"lhc_at_home":{"tflops":20.1,"tag":"archive_snapshot"},"seti_at_home":{"tflops":0.0,"tag":"published"}}},{"date":"2020-11","label":"Nov 2020","milestone":"GIMPS crosses 1.35 PFLOPS; LHC@home doubles to 43.8 TFLOPS; pandemic volunteer surge begins tapering.","values":{"folding_at_home":{"tflops":420000.0,"native_tflops":230000.0,"tag":"interpolated"},"primegrid":{"tflops":2350.0,"tag":"interpolated"},"einstein_at_home":{"tflops":2150.0,"tag":"interpolated"},"milkyway_at_home":{"tflops":1580.0,"tag":"interpolated"},"gimps":{"tflops":1350.0,"tag":"published"},"gpugrid":{"tflops":1150.0,"tag":"interpolated"},"amicable_numbers":{"tflops":820.0,"tag":"interpolated"},"rosetta_at_home":{"tflops":750.0,"tag":"interpolated"},"world_community_grid":{"tflops":680.0,"tag":"interpolated"},"asteroids_at_home":{"tflops":240.0,"tag":"interpolated"},"lhc_at_home":{"tflops":43.8,"tag":"archive_snapshot"},"seti_at_home":{"tflops":0.0,"tag":"published"}}},{"date":"2021-06","label":"Jun 2021","milestone":"Folding@home normalizes to 195.6 PFLOPS (Feb 2021); GIMPS climbs to 1.58 PFLOPS as GPU clients accelerate.","values":{"folding_at_home":{"tflops":195596.0,"native_tflops":102000.0,"tag":"archive_snapshot"},"primegrid":{"tflops":2550.0,"tag":"interpolated"},"einstein_at_home":{"tflops":2650.0,"tag":"interpolated"},"milkyway_at_home":{"tflops":1720.0,"tag":"interpolated"},"gimps":{"tflops":1584.0,"tag":"archive_snapshot"},"amicable_numbers":{"tflops":1050.0,"tag":"interpolated"},"gpugrid":{"tflops":900.0,"tag":"interpolated"},"world_community_grid":{"tflops":540.0,"tag":"interpolated"},"rosetta_at_home":{"tflops":310.0,"tag":"interpolated"},"asteroids_at_home":{"tflops":165.0,"tag":"interpolated"},"lhc_at_home":{"tflops":42.0,"tag":"interpolated"},"seti_at_home":{"tflops":0.0,"tag":"published"}}},{"date":"2022-06","label":"Jun 2022","milestone":"GpuOwl OpenCL FFTs propel GIMPS to 4.71 PFLOPS, overtaking Einstein@Home and PrimeGrid.","values":{"folding_at_home":{"tflops":65000.0,"native_tflops":33000.0,"tag":"interpolated"},"gimps":{"tflops":4710.0,"tag":"published"},"einstein_at_home":{"tflops":3350.0,"tag":"interpolated"},"primegrid":{"tflops":2780.0,"tag":"interpolated"},"milkyway_at_home":{"tflops":1890.0,"tag":"interpolated"},"amicable_numbers":{"tflops":1300.0,"tag":"interpolated"},"gpugrid":{"tflops":620.0,"tag":"interpolated"},"world_community_grid":{"tflops":380.0,"tag":"interpolated"},"rosetta_at_home":{"tflops":110.0,"tag":"interpolated"},"asteroids_at_home":{"tflops":95.0,"tag":"interpolated"},"lhc_at_home":{"tflops":41.0,"tag":"interpolated"},"seti_at_home":{"tflops":0.0,"tag":"published"}}},{"date":"2023-06","label":"Jun 2023","milestone":"Multi-PFLOPS math & physics: GIMPS (5.30 PFLOPS), Einstein@Home (4.10), PrimeGrid (2.97), MilkyWay (2.05), Amicable (1.53).","values":{"folding_at_home":{"tflops":29838.0,"native_tflops":15000.0,"tag":"archive_snapshot"},"gimps":{"tflops":5296.9,"tag":"archive_snapshot"},"einstein_at_home":{"tflops":4098.6,"tag":"archive_snapshot"},"primegrid":{"tflops":2973.1,"tag":"archive_snapshot"},"milkyway_at_home":{"tflops":2048.2,"tag":"archive_snapshot"},"amicable_numbers":{"tflops":1529.2,"tag":"archive_snapshot"},"gpugrid":{"tflops":422.4,"tag":"archive_snapshot"},"world_community_grid":{"tflops":293.2,"tag":"archive_snapshot"},"asteroids_at_home":{"tflops":55.0,"tag":"archive_snapshot"},"rosetta_at_home":{"tflops":44.3,"tag":"archive_snapshot"},"lhc_at_home":{"tflops":40.4,"tag":"archive_snapshot"},"seti_at_home":{"tflops":0.0,"tag":"published"}}},{"date":"2024-11","label":"Nov 2024","milestone":"GIMPS discovers 52nd Mersenne prime (2^136,279,841 \u2212 1) on cloud GPUs; MilkyWay retires GPU Separation.","values":{"folding_at_home":{"tflops":25000.0,"native_tflops":12500.0,"tag":"interpolated"},"gimps":{"tflops":10500.0,"tag":"interpolated"},"einstein_at_home":{"tflops":5200.0,"tag":"interpolated"},"primegrid":{"tflops":5100.0,"tag":"interpolated"},"amicable_numbers":{"tflops":2650.0,"tag":"interpolated"},"milkyway_at_home":{"tflops":520.0,"tag":"interpolated"},"world_community_grid":{"tflops":340.0,"tag":"interpolated"},"gpugrid":{"tflops":280.0,"tag":"interpolated"},"asteroids_at_home":{"tflops":78.0,"tag":"interpolated"},"rosetta_at_home":{"tflops":35.0,"tag":"interpolated"},"lhc_at_home":{"tflops":26.0,"tag":"interpolated"},"seti_at_home":{"tflops":0.0,"tag":"published"}}},{"date":"2025-11","label":"Nov 2025","milestone":"GPU prime & pulsar grids (GIMPS ~15.2 PF, PrimeGrid ~7.2 PF, Einstein@Home ~6.2 PF) dominate citizen science.","values":{"folding_at_home":{"tflops":22000.0,"native_tflops":11000.0,"tag":"interpolated"},"gimps":{"tflops":15200.0,"tag":"interpolated"},"primegrid":{"tflops":7200.0,"tag":"interpolated"},"einstein_at_home":{"tflops":6200.0,"tag":"interpolated"},"amicable_numbers":{"tflops":3900.0,"tag":"interpolated"},"world_community_grid":{"tflops":380.0,"tag":"interpolated"},"milkyway_at_home":{"tflops":220.0,"tag":"interpolated"},"gpugrid":{"tflops":160.0,"tag":"interpolated"},"asteroids_at_home":{"tflops":98.0,"tag":"interpolated"},"rosetta_at_home":{"tflops":20.0,"tag":"interpolated"},"lhc_at_home":{"tflops":18.0,"tag":"interpolated"},"seti_at_home":{"tflops":0.0,"tag":"published"}}},{"date":"2026-06","label":"Jun 2026","milestone":"Amicable Numbers launches search up to 10^22 (~4.6 PF); GIMPS closes in on Folding@home.","values":{"folding_at_home":{"tflops":20800.0,"native_tflops":10400.0,"tag":"interpolated"},"gimps":{"tflops":17800.0,"tag":"interpolated"},"primegrid":{"tflops":8300.0,"tag":"interpolated"},"einstein_at_home":{"tflops":6750.0,"tag":"interpolated"},"amicable_numbers":{"tflops":4600.0,"tag":"interpolated"},"world_community_grid":{"tflops":400.0,"tag":"interpolated"},"milkyway_at_home":{"tflops":180.0,"tag":"interpolated"},"asteroids_at_home":{"tflops":110.0,"tag":"interpolated"},"gpugrid":{"tflops":80.0,"tag":"interpolated"},"lhc_at_home":{"tflops":15.0,"tag":"interpolated"},"rosetta_at_home":{"tflops":10.0,"tag":"interpolated"},"seti_at_home":{"tflops":0.0,"tag":"published"}}},{"date":"2026-12","label":"Dec 2026","milestone":"Live Dec 2026 telemetry: GIMPS (19.82 PFLOPS) nearly ties Folding@home x86-eq (19.86 PF) and doubles F@H native (9.93 PF)!","values":{"folding_at_home":{"tflops":19858.0,"native_tflops":9930.0,"tag":"live_api"},"gimps":{"tflops":19823.0,"tag":"live_api"},"primegrid":{"tflops":9250.0,"tag":"live_api"},"einstein_at_home":{"tflops":7250.0,"tag":"live_api"},"amicable_numbers":{"tflops":5250.0,"tag":"live_api"},"world_community_grid":{"tflops":415.5,"tag":"live_api"},"milkyway_at_home":{"tflops":154.5,"tag":"live_api"},"asteroids_at_home":{"tflops":119.0,"tag":"live_api"},"lhc_at_home":{"tflops":12.7,"tag":"live_api"},"gpugrid":{"tflops":0.0,"tag":"live_api"},"rosetta_at_home":{"tflops":0.0,"tag":"live_api"},"seti_at_home":{"tflops":0.0,"tag":"published"}}}]};
+
+(function() {
+  const frames = DATA.frames;
+  const projects = DATA.projects;
+  const domains = DATA.domains;
+  const projById = Object.fromEntries(projects.map(p => [p.id, p]));
+  const numFrames = frames.length;
+  const ROW_H = 40;
+  const MAX_BARS = 12;
+
+  // Chronological numeric year for accurate Line Chart X positioning
+  function dateToYear(ym) {
+    const [y, m] = ym.split('-').map(Number);
+    return y + (m - 1) / 12;
+  }
+  const frameYears = frames.map(f => dateToYear(f.date));
+  const minYear = frameYears[0];
+  const maxYear = frameYears[numFrames - 1];
+
+  // State
+  let viewMode = 'race';    // 'race' | 'line'
+  let playing = true;
+  let speed = 1;
+  let scaleMode = 'linear'; // 'linear' | 'log'
+  let fahMode = 'x86';      // 'x86' | 'native'
+  let t = 0;
+  let lastTs = null;
+  let smoothMax = 200;
+  let hoveredId = null;
+  let currentRanks = {};
+  const hiddenLines = new Set();
+
+  // Per-project animated Y position
+  const animY = {};
+  projects.forEach((p, idx) => { animY[p.id] = idx * ROW_H; });
+
+  // DOM refs
+  const viewGroup = document.getElementById('viewGroup');
+  const scaleGroup = document.getElementById('scaleGroup');
+  const fahGroup = document.getElementById('fahGroup');
+  const themeBtn = document.getElementById('themeBtn');
+  const raceView = document.getElementById('raceView');
+  const lineView = document.getElementById('lineView');
+
+  const playBtn = document.getElementById('playBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const speedGroup = document.getElementById('speedGroup');
+  const scrubber = document.getElementById('scrubber');
+  const ticksEl = document.getElementById('ticks');
+  const domainLegend = document.getElementById('domainLegend');
+  const axisLayer = document.getElementById('axisLayer');
+  const barsLayer = document.getElementById('barsLayer');
+  const bigDate = document.getElementById('bigDate');
+  const bigSub = document.getElementById('bigSub');
+  const milestoneBanner = document.getElementById('milestoneBanner');
+  const milestoneDate = document.getElementById('milestoneDate');
+  const milestoneText = document.getElementById('milestoneText');
+  const kpiCitizen = document.getElementById('kpiCitizen');
+  const tooltip = document.getElementById('tooltip');
+
+  const lineLegend = document.getElementById('lineLegend');
+  const lineStage = document.getElementById('lineStage');
+  const lineSvg = document.getElementById('lineSvg');
+  const lineReadout = document.getElementById('lineReadout');
+  const projectsTableBody = document.getElementById('projectsTableBody');
+
+  function fmtFlops(tf) {
+    if (tf <= 0.05) return '0 TFLOPS';
+    if (tf >= 1e6) return (tf / 1e6).toFixed(2) + ' EFLOPS';
+    if (tf >= 1e5) return (tf / 1e3).toFixed(0) + ' PFLOPS';
+    if (tf >= 1e4) return (tf / 1e3).toFixed(1) + ' PFLOPS';
+    if (tf >= 1e3) return (tf / 1e3).toFixed(2) + ' PFLOPS';
+    if (tf >= 100) return tf.toFixed(0) + ' TFLOPS';
+    return tf.toFixed(1) + ' TFLOPS';
+  }
+
+  function fmtAxisTick(tf) {
+    if (tf >= 1e6) {
+      const v = tf / 1e6;
+      return (Number.isInteger(v) ? v : v.toFixed(1)) + ' EF';
+    }
+    if (tf >= 1e3) {
+      const v = tf / 1e3;
+      return (Number.isInteger(v) ? v : v.toFixed(1)) + ' PF';
+    }
+    return Math.round(tf) + ' TF';
+  }
+
+  function fmtTag(tag) {
+    const map = {
+      published: 'Published',
+      live_api: 'Live API',
+      archive_snapshot: 'Archive Snapshot',
+      interpolated: 'Interpolated'
+    };
+    return map[tag] || tag;
+  }
+
+  function getProjectVal(frame, pid) {
+    const entry = frame.values[pid];
+    if (!entry) return 0;
+    if (pid === 'folding_at_home' && fahMode === 'native' && typeof entry.native_tflops === 'number') {
+      return entry.native_tflops;
+    }
+    return entry.tflops || 0;
+  }
+
+  function interpValue(pid, pos) {
+    const i0 = Math.floor(pos);
+    const i1 = Math.min(numFrames - 1, i0 + 1);
+    const frac = pos - i0;
+    const v0 = getProjectVal(frames[i0], pid);
+    const v1 = getProjectVal(frames[i1], pid);
+    const u = frac * frac * (3 - 2 * frac);
+    return v0 + (v1 - v0) * u;
+  }
+
+  // Build Domain Legend (Bar Race)
+  Object.entries(domains).forEach(([k, d]) => {
+    const el = document.createElement('span');
+    el.className = 'legend-item';
+    el.innerHTML = `<span class="swatch" style="background:${d.color}"></span>${d.label}`;
+    domainLegend.appendChild(el);
+  });
+
+  // Build Scrubber Ticks
+  const tickIndices = [0, 3, 7, 11, 15, 19, 23];
+  tickIndices.forEach(idx => {
+    const sp = document.createElement('span');
+    if (frames[idx].date === '2020-04') {
+      sp.textContent = 'Apr 2020';
+      sp.className = 'covid-tick';
+      sp.title = 'Jump to Apr 2020 COVID-19 surge';
+    } else {
+      sp.textContent = frames[idx].date.slice(0, 4);
+    }
+    sp.addEventListener('click', () => {
+      t = idx;
+      syncScrubber();
+    });
+    ticksEl.appendChild(sp);
+  });
+
+  // Build Bar Elements (with verified click-to-open repo_url)
+  const barEls = {};
+  projects.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.setAttribute('role', 'button');
+    row.setAttribute('tabindex', '0');
+    row.title = `Open ${p.name} source repository`;
+    const barColor = domains[p.domain].color;
+    row.innerHTML = `
+      <div class="bar-label">
+        <span>${p.name}</span>
+        <span class="bar-sublabel" data-sub></span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="background-color:${barColor}"></div>
+        <span class="bar-value"></span>
+      </div>
+    `;
+    row.addEventListener('mouseenter', (e) => { hoveredId = p.id; updateTooltip(e); });
+    row.addEventListener('mousemove', (e) => { if (hoveredId === p.id) updateTooltip(e); });
+    row.addEventListener('mouseleave', () => { hoveredId = null; tooltip.classList.remove('visible'); });
+    row.addEventListener('click', () => {
+      if (p.repo_url) window.open(p.repo_url, '_blank', 'noopener,noreferrer');
+    });
+    row.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && p.repo_url) {
+        e.preventDefault();
+        window.open(p.repo_url, '_blank', 'noopener,noreferrer');
+      }
+    });
+    barsLayer.appendChild(row);
+    barEls[p.id] = {
+      row,
+      sub: row.querySelector('[data-sub]'),
+      fill: row.querySelector('.bar-fill'),
+      val: row.querySelector('.bar-value')
+    };
+  });
+
+  function renderAxis(maxVal) {
+    axisLayer.innerHTML = '';
+    let ticks = [];
+    if (scaleMode === 'log') {
+      const logMin = 0;
+      const logMax = Math.log10(Math.max(maxVal, 100) * 1.15);
+      const candidates = [1, 10, 100, 1e3, 1e4, 1e5, 1e6, 2.5e6];
+      ticks = candidates
+        .filter(v => Math.log10(v) <= logMax && v >= 1)
+        .map(v => ({ v, pct: ((Math.log10(v) - logMin) / (logMax - logMin)) * 100 }));
+    } else {
+      const target = 4;
+      const rawStep = maxVal / target;
+      const mag = Math.pow(10, Math.floor(Math.log10(Math.max(rawStep, 1))));
+      const norm = rawStep / mag;
+      const niceNorm = norm <= 1.2 ? 1 : norm <= 2.5 ? 2 : norm <= 6 ? 5 : 10;
+      const step = niceNorm * mag;
+      for (let v = step; v <= maxVal * 1.02; v += step) {
+        const pct = (v / maxVal) * 100;
+        if (pct <= 100) ticks.push({ v, pct });
+      }
+    }
+    ticks.forEach(({ v, pct }) => {
+      const line = document.createElement('div');
+      line.className = 'grid-line';
+      line.style.left = pct.toFixed(2) + '%';
+      const lbl = document.createElement('div');
+      lbl.className = 'grid-label';
+      lbl.style.left = pct.toFixed(2) + '%';
+      lbl.textContent = fmtAxisTick(v);
+      axisLayer.appendChild(line);
+      axisLayer.appendChild(lbl);
+    });
+  }
+
+  function updateTooltip(e) {
+    if (!hoveredId || viewMode !== 'race') return;
+    const p = projById[hoveredId];
+    const nearIdx = Math.round(t);
+    const fr = frames[nearIdx];
+    const val = interpValue(hoveredId, t);
+    const entry = fr.values[hoveredId] || { tflops: 0, tag: 'interpolated' };
+    const dom = domains[p.domain];
+    const rk = currentRanks[hoveredId] || 1;
+    tooltip.innerHTML = `
+      <div class="tt-head">
+        <span class="swatch" style="background:${dom.color}"></span>
+        <span>${p.name}</span>
+        <span class="tt-rank">#${rk}</span>
+      </div>
+      <div class="tt-val">${fmtFlops(val)}</div>
+      <div class="tt-foot">
+        <span class="badge">${fmtTag(entry.tag)}</span>
+        <span>Click bar to open repo ↗</span>
+      </div>
+    `;
+    tooltip.classList.add('visible');
+    const pad = 14;
+    let x = e.clientX + pad;
+    let y = e.clientY + pad;
+    const rect = tooltip.getBoundingClientRect();
+    if (x + rect.width > window.innerWidth - 10) x = e.clientX - rect.width - pad;
+    if (y + rect.height > window.innerHeight - 10) y = e.clientY - rect.height - pad;
+    tooltip.style.left = x + 'px';
+    tooltip.style.top = y + 'px';
+  }
+
+  function renderRaceFrame() {
+    const nearIdx = Math.round(t);
+    const fr = frames[nearIdx];
+
+    let citizenSum = 0;
+    const rows = projects.map(p => {
+      const val = interpValue(p.id, t);
+      citizenSum += val;
+      return { p, val };
+    });
+
+    rows.sort((a, b) => b.val - a.val || a.p.id.localeCompare(b.p.id));
+    currentRanks = {};
+    rows.forEach((item, i) => { currentRanks[item.p.id] = i + 1; });
+
+    const targetMax = Math.max(rows[0] ? rows[0].val : 100, 100);
+    const lerpRate = targetMax > smoothMax ? 0.22 : 0.10;
+    smoothMax += (targetMax - smoothMax) * lerpRate;
+
+    const logMin = 0;
+    const logMax = Math.log10(Math.max(smoothMax, 100) * 1.15);
+
+    renderAxis(smoothMax);
+
+    rows.forEach((item, rank) => {
+      const { p, val } = item;
+      const els = barEls[p.id];
+      const visible = val > 0.05 && rank < MAX_BARS;
+      const targetY = visible ? rank * ROW_H : (MAX_BARS + 1) * ROW_H;
+      animY[p.id] += (targetY - animY[p.id]) * 0.18;
+
+      els.row.style.transform = `translateY(${animY[p.id].toFixed(1)}px)`;
+      els.row.style.opacity = visible ? '1' : '0';
+      els.row.style.pointerEvents = visible ? 'auto' : 'none';
+
+      let pct = 0;
+      if (val > 0.05) {
+        if (scaleMode === 'log') {
+          pct = Math.max(1.5, ((Math.log10(Math.max(val, 1)) - logMin) / (logMax - logMin)) * 100);
+        } else {
+          pct = Math.max(0.4, (val / smoothMax) * 100);
+        }
+      }
+      pct = Math.min(100, pct);
+      els.fill.style.width = pct.toFixed(2) + '%';
+      els.val.style.left = pct.toFixed(2) + '%';
+      els.val.textContent = fmtFlops(val);
+
+      if (p.id === 'folding_at_home') {
+        els.sub.textContent = fahMode === 'native' ? 'Native FLOPS' : 'x86-equiv FLOPS';
+      } else {
+        els.sub.textContent = '';
+      }
+    });
+
+    bigDate.textContent = fr.date.slice(0, 4);
+    bigSub.textContent = fr.label;
+    milestoneDate.textContent = fr.label;
+    milestoneText.textContent = fr.milestone;
+    milestoneBanner.classList.toggle('surge', fr.date === '2020-04');
+    kpiCitizen.textContent = fmtFlops(citizenSum);
+  }
+
+  // ---- LINE CHART MODE ----
+  function buildLineLegend() {
+    lineLegend.innerHTML = '';
+    projects.forEach(p => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'line-pill' + (hiddenLines.has(p.id) ? ' muted' : '');
+      btn.innerHTML = `<span class="swatch" style="background:${p.color}"></span>${p.short || p.name}`;
+      btn.title = `Toggle ${p.name}`;
+      btn.addEventListener('click', () => {
+        if (hiddenLines.has(p.id)) hiddenLines.delete(p.id);
+        else hiddenLines.add(p.id);
+        buildLineLegend();
+        renderLineChart();
+      });
+      lineLegend.appendChild(btn);
+    });
+
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'line-pill-reset';
+    resetBtn.textContent = hiddenLines.size > 0 ? 'Show All' : 'Hide F@H';
+    resetBtn.title = hiddenLines.size > 0 ? 'Restore all 12 projects' : 'Hide Folding@home to inspect other projects in Linear scale';
+    resetBtn.addEventListener('click', () => {
+      if (hiddenLines.size > 0) hiddenLines.clear();
+      else hiddenLines.add('folding_at_home');
+      buildLineLegend();
+      renderLineChart();
+    });
+    lineLegend.appendChild(resetBtn);
+  }
+
+  function renderLineChart() {
+    const W = 1000, H = 440;
+    const padL = 66, padR = 24, padT = 20, padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const activeProjects = projects.filter(p => !hiddenLines.has(p.id));
+    let maxVal = 100;
+    activeProjects.forEach(p => {
+      frames.forEach(fr => {
+        const v = getProjectVal(fr, p.id);
+        if (v > maxVal) maxVal = v;
+      });
+    });
+
+    const xOf = yr => padL + ((yr - minYear) / (maxYear - minYear)) * plotW;
+    const logMin = 0; // 1 TFLOPS
+    const logMax = Math.log10(Math.max(maxVal, 100) * 1.2);
+    const yOf = val => {
+      if (scaleMode === 'log') {
+        const lv = Math.log10(Math.max(val, 1));
+        return padT + plotH - ((lv - logMin) / (logMax - logMin)) * plotH;
+      }
+      return padT + plotH - (Math.max(val, 0) / (maxVal * 1.08)) * plotH;
+    };
+
+    const ns = 'http://www.w3.org/2000/svg';
+    lineSvg.innerHTML = '';
+
+    function el(tag, attrs, text) {
+      const node = document.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    // Y gridlines
+    let yTicks = [];
+    if (scaleMode === 'log') {
+      yTicks = [1, 10, 100, 1e3, 1e4, 1e5, 1e6, 2.5e6].filter(v => Math.log10(v) <= logMax);
+    } else {
+      const rawStep = (maxVal * 1.08) / 5;
+      const mag = Math.pow(10, Math.floor(Math.log10(Math.max(rawStep, 1))));
+      const norm = rawStep / mag;
+      const nice = norm <= 1.2 ? 1 : norm <= 2.5 ? 2 : norm <= 6 ? 5 : 10;
+      const step = nice * mag;
+      for (let v = 0; v <= maxVal * 1.08; v += step) yTicks.push(v);
+    }
+
+    yTicks.forEach(v => {
+      const y = yOf(v);
+      lineSvg.appendChild(el('line', {
+        x1: padL, x2: W - padR, y1: y, y2: y,
+        stroke: 'var(--grid)', 'stroke-width': 1
+      }));
+      lineSvg.appendChild(el('text', {
+        x: padL - 8, y: y + 4, 'text-anchor': 'end',
+        fill: 'var(--text-dim)', 'font-size': 11, 'font-weight': 600
+      }, fmtAxisTick(v)));
+    });
+
+    // X year gridlines
+    const xYears = [2005, 2008, 2011, 2014, 2017, 2020, 2023, 2026];
+    xYears.forEach(yr => {
+      const x = xOf(yr);
+      lineSvg.appendChild(el('line', {
+        x1: x, x2: x, y1: padT, y2: padT + plotH,
+        stroke: 'var(--grid)', 'stroke-width': 1
+      }));
+      lineSvg.appendChild(el('text', {
+        x, y: H - 10, 'text-anchor': 'middle',
+        fill: 'var(--text-dim)', 'font-size': 11, 'font-weight': 650
+      }, String(yr)));
+    });
+
+    // Subtle Apr 2020 annotation line
+    const xCovid = xOf(dateToYear('2020-04'));
+    lineSvg.appendChild(el('line', {
+      x1: xCovid, x2: xCovid, y1: padT, y2: padT + plotH,
+      stroke: '#10b981', 'stroke-width': 1, 'stroke-dasharray': '4 4', opacity: 0.55
+    }));
+    lineSvg.appendChild(el('text', {
+      x: xCovid + 4, y: padT + 11, fill: '#10b981', 'font-size': 10, 'font-weight': 700
+    }, 'Apr 2020 COVID Peak'));
+
+    // Project Lines
+    activeProjects.forEach(p => {
+      let dStr = '';
+      let penDown = false;
+      frames.forEach((fr, idx) => {
+        const v = getProjectVal(fr, p.id);
+        if (scaleMode === 'log' && v < 0.5) {
+          penDown = false;
+          return;
+        }
+        const x = xOf(frameYears[idx]);
+        const y = yOf(v);
+        dStr += (penDown ? ' L ' : ' M ') + x.toFixed(1) + ' ' + y.toFixed(1);
+        penDown = true;
+      });
+      if (dStr) {
+        lineSvg.appendChild(el('path', {
+          d: dStr.trim(),
+          fill: 'none',
+          stroke: p.color,
+          'stroke-width': p.id === 'folding_at_home' ? 2.6 : 2.0,
+          'stroke-linejoin': 'round',
+          'stroke-linecap': 'round',
+          opacity: 0.92
+        }));
+      }
+    });
+
+    // Hover crosshair group
+    const crossLine = el('line', {
+      x1: padL, x2: padL, y1: padT, y2: padT + plotH,
+      stroke: 'var(--accent)', 'stroke-width': 1.2, 'stroke-dasharray': '3 3', opacity: 0
+    });
+    lineSvg.appendChild(crossLine);
+
+    const dotsGroup = el('g', {});
+    lineSvg.appendChild(dotsGroup);
+
+    // Transparent hover capture rect
+    const overlay = el('rect', {
+      x: padL, y: padT, width: plotW, height: plotH,
+      fill: 'transparent', style: 'cursor: crosshair;'
+    });
+    overlay.addEventListener('mousemove', (e) => {
+      const rect = lineSvg.getBoundingClientRect();
+      const relX = ((e.clientX - rect.left) / rect.width) * W;
+      const yr = minYear + ((relX - padL) / plotW) * (maxYear - minYear);
+      // Find nearest frame
+      let bestIdx = 0, bestDist = Infinity;
+      frameYears.forEach((fy, idx) => {
+        const dist = Math.abs(fy - yr);
+        if (dist < bestDist) { bestDist = dist; bestIdx = idx; }
+      });
+
+      const cx = xOf(frameYears[bestIdx]);
+      crossLine.setAttribute('x1', cx);
+      crossLine.setAttribute('x2', cx);
+      crossLine.setAttribute('opacity', '0.9');
+
+      dotsGroup.innerHTML = '';
+      const fr = frames[bestIdx];
+      const ranked = activeProjects
+        .map(p => ({ p, val: getProjectVal(fr, p.id) }))
+        .filter(x => x.val > 0.05)
+        .sort((a, b) => b.val - a.val);
+
+      ranked.forEach(({ p, val }) => {
+        dotsGroup.appendChild(el('circle', {
+          cx, cy: yOf(val), r: 3.6, fill: p.color, stroke: 'var(--surface)', 'stroke-width': 1.3
+        }));
+      });
+
+      const sum = ranked.reduce((acc, x) => acc + x.val, 0);
+      lineReadout.innerHTML = `
+        <div class="lr-date"><span>${fr.label}</span><span>Σ ${fmtFlops(sum)}</span></div>
+        ${ranked.slice(0, 8).map(({ p, val }) => `
+          <div class="lr-row">
+            <span class="lr-name"><span class="swatch" style="background:${p.color};width:8px;height:8px;"></span>${p.short || p.name}</span>
+            <span class="lr-val">${fmtFlops(val)}</span>
+          </div>
+        `).join('')}
+      `;
+      // Position readout left or right of crosshair so it never obscures hovered points
+      const pctX = (cx / W);
+      lineReadout.style.left = pctX > 0.58 ? '74px' : 'auto';
+      lineReadout.style.right = pctX > 0.58 ? 'auto' : '30px';
+      lineReadout.classList.add('visible');
+    });
+    overlay.addEventListener('mouseleave', () => {
+      crossLine.setAttribute('opacity', '0');
+      dotsGroup.innerHTML = '';
+      lineReadout.classList.remove('visible');
+    });
+    lineSvg.appendChild(overlay);
+  }
+
+  // ---- PROJECTS & OPEN-SOURCE CODE TABLE ----
+  function renderProjectsTable() {
+    const lastFr = frames[numFrames - 1];
+    const rows = projects.map(p => {
+      let peakVal = 0, peakLabel = '—';
+      frames.forEach(fr => {
+        const v = getProjectVal(fr, p.id);
+        if (v > peakVal) { peakVal = v; peakLabel = fr.label; }
+      });
+      const curVal = getProjectVal(lastFr, p.id);
+      return { p, peakVal, peakLabel, curVal };
+    }).sort((a, b) => b.curVal - a.curVal || b.peakVal - a.peakVal);
+
+    projectsTableBody.innerHTML = rows.map(({ p, peakVal, peakLabel, curVal }) => {
+      const dom = domains[p.domain];
+      const repoLabel = p.repo_url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+      const homeLabel = p.homepage.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+      const curText = curVal > 0.05 ? fmtFlops(curVal) : (p.id === 'seti_at_home' ? 'Hibernated' : 'Paused');
+      return `
+        <tr>
+          <td>
+            <div class="proj-name-cell">
+              <span class="swatch" style="background:${p.color}"></span>
+              <span>${p.name}</span>
+            </div>
+          </td>
+          <td><span class="domain-pill">${dom.label}</span></td>
+          <td class="num-cell">${fmtFlops(peakVal)}<span class="num-sub">${peakLabel}</span></td>
+          <td class="num-cell">${curText}</td>
+          <td><a class="tbl-link" href="${p.homepage}" target="_blank" rel="noopener noreferrer">${homeLabel} ↗</a></td>
+          <td><a class="tbl-link" href="${p.repo_url}" target="_blank" rel="noopener noreferrer">${repoLabel} ↗</a></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function syncScrubber() {
+    scrubber.value = Math.round((t / (numFrames - 1)) * 1000);
+  }
+
+  function tick(ts) {
+    if (lastTs === null) lastTs = ts;
+    const dt = Math.min((ts - lastTs) / 1000, 0.1);
+    lastTs = ts;
+
+    if (viewMode === 'race') {
+      if (playing) {
+        const nearCovid = Math.abs(t - 15) < 0.75 ? 0.55 : 1.0;
+        t += dt * 0.75 * speed * nearCovid;
+        if (t >= numFrames - 1) {
+          t = numFrames - 1;
+          playing = false;
+          playBtn.textContent = '▶ Replay';
+        }
+        syncScrubber();
+      }
+      renderRaceFrame();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // Event listeners
+  viewGroup.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-view]');
+    if (!b) return;
+    viewMode = b.dataset.view;
+    viewGroup.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+    raceView.classList.toggle('hidden', viewMode !== 'race');
+    lineView.classList.toggle('active', viewMode === 'line');
+    tooltip.classList.remove('visible');
+    if (viewMode === 'line') {
+      buildLineLegend();
+      renderLineChart();
+    }
+  });
+
+  scaleGroup.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-scale]');
+    if (!b) return;
+    scaleMode = b.dataset.scale;
+    scaleGroup.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+    if (viewMode === 'line') renderLineChart();
+  });
+
+  fahGroup.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-fah]');
+    if (!b) return;
+    fahMode = b.dataset.fah;
+    fahGroup.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+    renderProjectsTable();
+    if (viewMode === 'line') renderLineChart();
+  });
+
+  playBtn.addEventListener('click', () => {
+    if (t >= numFrames - 1) {
+      t = 0;
+      playing = true;
+      playBtn.textContent = '❚❚ Pause';
+      syncScrubber();
+      return;
+    }
+    playing = !playing;
+    playBtn.textContent = playing ? '❚❚ Pause' : '▶ Play';
+  });
+
+  restartBtn.addEventListener('click', () => {
+    t = 0;
+    playing = true;
+    playBtn.textContent = '❚❚ Pause';
+    syncScrubber();
+  });
+
+  scrubber.addEventListener('input', () => {
+    t = (Number(scrubber.value) / 1000) * (numFrames - 1);
+  });
+
+  speedGroup.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-speed]');
+    if (!b) return;
+    speed = Number(b.dataset.speed);
+    speedGroup.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+  });
+
+  themeBtn.addEventListener('click', () => {
+    const el = document.documentElement;
+    const isDark = el.getAttribute('data-theme') === 'dark';
+    el.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    themeBtn.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space' && viewMode === 'race') { e.preventDefault(); playBtn.click(); }
+    else if ((e.key === 'r' || e.key === 'R') && viewMode === 'race') { restartBtn.click(); }
+    else if (e.key === 'l' || e.key === 'L') {
+      const next = scaleMode === 'linear' ? 'log' : 'linear';
+      scaleGroup.querySelector(`button[data-scale="${next}"]`).click();
+    }
+  });
+
+  // Init
+  renderProjectsTable();
+  buildLineLegend();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
