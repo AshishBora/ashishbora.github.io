@@ -9,7 +9,7 @@
 All series in `FLOPS_HISTORY.json` are normalized to **TFLOPS** ($10^{12}$ floating-point operations per second; $1{,}000\text{ TFLOPS} = 1\text{ PFLOPS}$; $1{,}000{,}000\text{ TFLOPS} = 1\text{ ExaFLOPS}$).
 
 ### 1.1 BOINC Cobblestone-to-FLOPS Conversion
-For all BOINC projects (`SETI@home`, `Einstein@Home`, `PrimeGrid`, `World Community Grid`, `Rosetta@home`, `MilkyWay@Home`, `GPUGRID`, `Asteroids@home`, `Amicable Numbers`, `LHC@home`), throughput is derived from daily BOINC credit ("cobblestones") reported by **BOINCstats** and **Free-DC**:
+For all BOINC projects (`SETI@home`, `Einstein@Home`, `PrimeGrid`, `World Community Grid`, `Rosetta@home`, `MilkyWay@Home`, `GPUGRID`, `Asteroids@home`, `Amicable Numbers`, `LHC@home`, `Collatz Conjecture`, `Kessler@home`, `Climateprediction.net`, `POEM@Home`), throughput is derived from daily BOINC credit ("cobblestones") reported by **BOINCstats** and **Free-DC**:
 
 $$\text{TFLOPS} = \frac{\text{Recent Average Credit (credits/day)}}{200{,}000}$$
 
@@ -69,4 +69,13 @@ Every `(date, project)` cell in `FLOPS_HISTORY.json` carries a provenance tag:
 - **Mar–May 2020 (`rev 2020-04-30`, `rev 2021-06-07`):** Rosetta@home `1,799` (COVID-19 spike), Einstein@Home `1,725`, MilkyWay@Home `1,439`, GIMPS `968.1` (`1,350` mid-2020, `1,584` Apr 2021), Asteroids@home `323.8`, LHC@home `20.1` (`43.8` May 2020); SETI@home enters hibernation Mar 31, 2020 (`0 TFLOPS`).
 - **2022:** GIMPS `4,710 TFLOPS` (PrimeNet / Wikipedia).
 - **Mar 2023 (`rev 2023-06-29`):** GIMPS `5,296.9`, Einstein@Home `4,098.6`, PrimeGrid `2,973.1`, MilkyWay@Home `2,048.2`, Amicable Numbers `1,529.2`, GPUGRID `422.4`, WCG `293.2`, Asteroids@home `55.0`, Rosetta@home `44.3` *(corrected from missing decimal point in Wikipedia's `44307` typo)*, LHC@home `40.4 TFLOPS`.
-- **Dec 2026 (`GLOBAL_FLOPS_RANKING.md`, live `2026-12-30`):** GIMPS `19,823`, PrimeGrid `9,250`, Einstein@Home `7,250`, Amicable Numbers `5,250`, WCG `415.5`, MilkyWay@Home `154.5`, Asteroids@home `119.0`, LHC@home `12.7`, GPUGRID `0` (paused), Rosetta@home `0` (paused), SETI@home `0` (hibernated).
+- **Dec 2026 (`GLOBAL_FLOPS_RANKING.md`, live `2026-12-30`):** GIMPS `19,823`, PrimeGrid `9,250`, Einstein@Home `7,250`, Amicable Numbers `5,250`, Kessler@home `2,995` (launched Nov 2026, non-OSS), WCG `415.5`, MilkyWay@Home `154.5`, Asteroids@home `119.0`, Climateprediction.net `97.0` (restricted Met Office UM / OpenIFS), LHC@home `12.7`, GPUGRID `0` (paused), Rosetta@home `0` (paused), SETI@home `0` (hibernated), Collatz Conjecture `0` (retired Jun 2022), POEM@Home `0` (retired Oct 2016).
+
+### 3.3 Additional Historical Anchors (Collatz Conjecture, Climateprediction.net, POEM@Home, Kessler@home)
+- **Collatz Conjecture (2009–2022, Retired):** `623.4 TFLOPS` (Feb 2012, `rev 2012-06-30`), `2,344.1 TFLOPS` (Nov 2015, `rev 2016-06-14`), `6,379.0 TFLOPS` (Jul 2017, `rev 2018-06-17`), `18,532.0 TFLOPS` (Mar 2020, `rev 2020-04-30` — note high BOINC GPU credit-scaling factor on Collatz), retired June 2022 (`0 TFLOPS`).
+- **Climateprediction.net (2003–present, Closed / Restricted):** `~40 TFLOPS` (2005 BBC Climate Change Experiment era), `34.9 TFLOPS` (Feb 2012), `25.4 TFLOPS` (Jan 2016), `20.0 TFLOPS` (Mar 2020), `10.2 TFLOPS` (Mar 2023), `97.0 TFLOPS` (`2026-12-30` Free-DC live).
+- **POEM@Home (2007–2016, Retired):** `107.8 TFLOPS` (Feb 2012), `~728 TFLOPS` (2013 OpenCL GPU peak), `534.0 TFLOPS` (Nov 2015), officially retired October 2016 (`0 TFLOPS`).
+- **Kessler@home (Nov 2026–present, Closed / Restricted):** Public beta launched Nov 4, 2026 (`kesslerathome.org`); `2,995.0 TFLOPS` (`599M credits/day`, `2026-12-30` Free-DC live).
+
+### 3.4 Completeness Audit (Excluded Non-Science / Sub-PFLOPS Projects)
+All revisions of Wikipedia's *List of volunteer computing projects* (2009–2025) and live Free-DC rankings (`2026-12-30`) were audited for any other scientific or pure-math project exceeding ~1 PFLOPS historically. Cryptocurrency (`Bitcoin`, `Bitcoin Utopia`), non-scientific cipher/art/gaming projects (`distributed.net`, `Moo! Wrapper`, `Electric Sheep`, `Minecraft@Home`), and smaller sub-500 TFLOPS niche projects (`NFS@Home`, `NumberFields@Home`, `SRBase`, `SiDock@home`) are intentionally excluded to keep the visualization focused on the 16 historically major scientific and pure-math volunteer grids.

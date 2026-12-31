@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "title": "Open-Source Distributed & Citizen-Science Computing Power (2005\u20132026)",
+    "title": "Citizen-Science & Distributed Computing Power (2005\u20132026)",
     "units": "TFLOPS",
     "generated": "2026-12-31",
     "date_range": [
@@ -15,7 +15,8 @@
     },
     "notes": {
       "boinc_cobblestone": "BOINC projects are normalized via the standard cobblestone formula: 1 TFLOPS = 200,000 BOINC credits/day (Whetstone reference). Einstein@Home also self-reports CPU-equivalent FLOPS (36,058 TFLOPS in Dec 2026 vs 7,250 TFLOPS BOINC cobblestone).",
-      "folding_at_home": "Folding@home publishes both x86-equivalent FLOPS (default headline series, peaking at 2.43 ExaFLOPS in Apr 2020 and 19.86 PFLOPS in Dec 2026) and Native FLOPS (~1.50 ExaFLOPS in Apr 2020 and 9.93 PFLOPS in Dec 2026). Both are stored per frame via `tflops` (x86-equiv) and `native_tflops`."
+      "folding_at_home": "Folding@home publishes both x86-equivalent FLOPS (default headline series, peaking at 2.43 ExaFLOPS in Apr 2020 and 19.86 PFLOPS in Dec 2026) and Native FLOPS (~1.50 ExaFLOPS in Apr 2020 and 9.93 PFLOPS in Dec 2026). Both are stored per frame via `tflops` (x86-equiv) and `native_tflops`.",
+      "scope": "Covers all 16 major scientific and pure-mathematics volunteer computing projects (active and retired, open-source and closed/restricted) including every >=1 PFLOPS scientific/math project from 2005\u20132026. Cryptocurrency and non-scientific projects (Bitcoin, distributed.net, Moo! Wrapper, Minecraft@Home) are excluded."
     }
   },
   "domains": {
@@ -24,12 +25,16 @@
       "color": "#10b981"
     },
     "physics": {
-      "label": "Physics & Astronomy",
+      "label": "Physics & Space",
       "color": "#38bdf8"
     },
     "math": {
       "label": "Mathematics & Primes",
       "color": "#f59e0b"
+    },
+    "climate": {
+      "label": "Earth & Climate",
+      "color": "#06b6d4"
     }
   },
   "projects": [
@@ -42,7 +47,9 @@
       "description": "Biomolecular MD & protein folding (Core22/23 OpenMM, GROMACS). First distributed system to cross 1 PFLOPS (2007) and 1 ExaFLOPS (Apr 2020).",
       "color": "#10b981",
       "homepage": "https://foldingathome.org/",
-      "repo_url": "https://github.com/openmm/openmm"
+      "repo_url": "https://github.com/openmm/openmm",
+      "license_status": "Open Source",
+      "status": "active"
     },
     {
       "id": "gimps",
@@ -53,7 +60,9 @@
       "description": "Great Internet Mersenne Prime Search via PrimeNet. Surged in 2022\u20132026 via OpenCL GPU FFTs (GpuOwl/PRPLL).",
       "color": "#f59e0b",
       "homepage": "https://www.mersenne.org/",
-      "repo_url": "https://github.com/preda/gpuowl"
+      "repo_url": "https://github.com/preda/gpuowl",
+      "license_status": "Open Source",
+      "status": "active"
     },
     {
       "id": "primegrid",
@@ -64,7 +73,9 @@
       "description": "Generalized Fermat, LLR, Proth, and Sierpinski prime searches across consumer GPUs and AVX-512 CPUs.",
       "color": "#fb923c",
       "homepage": "https://www.primegrid.com/",
-      "repo_url": "https://github.com/galloty/genefer22"
+      "repo_url": "https://github.com/galloty/genefer22",
+      "license_status": "Open Source",
+      "status": "active"
     },
     {
       "id": "einstein_at_home",
@@ -75,7 +86,9 @@
       "description": "Gravitational-wave and radio/gamma-ray pulsar searches on LIGO, Arecibo, Fermi, and MeerKAT data.",
       "color": "#38bdf8",
       "homepage": "https://einsteinathome.org/",
-      "repo_url": "https://git.ligo.org/lscsoft/lalsuite"
+      "repo_url": "https://git.ligo.org/lscsoft/lalsuite",
+      "license_status": "Open Source",
+      "status": "active"
     },
     {
       "id": "amicable_numbers",
@@ -86,7 +99,9 @@
       "description": "Exhaustive GPU/CPU search for amicable number pairs up to 10^22.",
       "color": "#f43f5e",
       "homepage": "https://sech.me/boinc/Amicable/",
-      "repo_url": "https://github.com/SChernykh/Amicable"
+      "repo_url": "https://github.com/SChernykh/Amicable",
+      "license_status": "Open Source",
+      "status": "active"
     },
     {
       "id": "seti_at_home",
@@ -97,7 +112,9 @@
       "description": "UC Berkeley radio-telescope SETI analysis; flagship BOINC project until entering hibernation on March 31, 2020.",
       "color": "#6366f1",
       "homepage": "https://setiathome.berkeley.edu/",
-      "repo_url": "https://github.com/BOINC/boinc"
+      "repo_url": "https://github.com/BOINC/boinc",
+      "license_status": "Retired",
+      "status": "retired"
     },
     {
       "id": "world_community_grid",
@@ -108,7 +125,9 @@
       "description": "Humanitarian biomedical & clean-energy grid (OpenPandemics / AutoDock Vina, FightAIDS, Mapping Cancer Markers).",
       "color": "#14b8a6",
       "homepage": "https://www.worldcommunitygrid.org/",
-      "repo_url": "https://github.com/ccsb-scripps/AutoDock-Vina"
+      "repo_url": "https://github.com/ccsb-scripps/AutoDock-Vina",
+      "license_status": "Open Source",
+      "status": "active"
     },
     {
       "id": "rosetta_at_home",
@@ -119,7 +138,9 @@
       "description": "Baker Lab (UW) protein structure prediction & design. Spiked 14x during the April 2020 COVID-19 mobilization.",
       "color": "#34d399",
       "homepage": "https://boinc.bakerlab.org/rosetta/",
-      "repo_url": "https://github.com/RosettaCommons/rosetta"
+      "repo_url": "",
+      "license_status": "Closed / Restricted",
+      "status": "paused"
     },
     {
       "id": "milkyway_at_home",
@@ -130,7 +151,9 @@
       "description": "RPI galactic tidal-stream N-body modeling; early FP64 GPU powerhouse prior to Separation app retirement.",
       "color": "#818cf8",
       "homepage": "https://milkyway.cs.rpi.edu/",
-      "repo_url": "https://github.com/Milkyway-at-home/milkywayathome_client"
+      "repo_url": "https://github.com/Milkyway-at-home/milkywayathome_client",
+      "license_status": "Open Source",
+      "status": "active"
     },
     {
       "id": "gpugrid",
@@ -141,7 +164,9 @@
       "description": "First GPU-native BOINC project (launched as PS3GRID in 2007) for all-atom biomolecular simulations.",
       "color": "#059669",
       "homepage": "https://www.gpugrid.net/",
-      "repo_url": "https://github.com/Acellera/openmm"
+      "repo_url": "",
+      "license_status": "Closed / Restricted",
+      "status": "paused"
     },
     {
       "id": "asteroids_at_home",
@@ -152,7 +177,9 @@
       "description": "Charles University asteroid 3D shape and spin-state inversion from photometric lightcurves.",
       "color": "#0ea5e9",
       "homepage": "https://asteroidsathome.net/",
-      "repo_url": "https://github.com/AsteroidsAtHome/PeriodSearch"
+      "repo_url": "https://github.com/AsteroidsAtHome/PeriodSearch",
+      "license_status": "Open Source",
+      "status": "active"
     },
     {
       "id": "lhc_at_home",
@@ -163,7 +190,61 @@
       "description": "CERN accelerator beam-dynamics (SixTrack) and detector Monte Carlo (ATLAS/CMS/Geant4) volunteer grid.",
       "color": "#a78bfa",
       "homepage": "https://lhcathome.web.cern.ch/",
-      "repo_url": "https://github.com/Geant4/geant4"
+      "repo_url": "https://github.com/Geant4/geant4",
+      "license_status": "Open Source",
+      "status": "active"
+    },
+    {
+      "id": "collatz_conjecture",
+      "name": "Collatz Conjecture",
+      "short": "Collatz",
+      "domain": "math",
+      "launch_year": 2009,
+      "color": "#eab308",
+      "homepage": "https://en.wikipedia.org/wiki/Collatz_conjecture",
+      "repo_url": "",
+      "license_status": "Retired",
+      "status": "retired",
+      "description": "GPU-accelerated BOINC search testing the 3n+1 Collatz conjecture (2009\u20132022). Peaked at 18.5 PFLOPS (BOINC cobblestone) in Mar 2020 before retiring in Jun 2022."
+    },
+    {
+      "id": "kessler_at_home",
+      "name": "Kessler@home",
+      "short": "Kessler@home",
+      "domain": "physics",
+      "launch_year": 2026,
+      "color": "#22d3ee",
+      "homepage": "https://kesslerathome.org/",
+      "repo_url": "",
+      "license_status": "Closed / Restricted",
+      "status": "active",
+      "description": "Low Earth Orbit (LEO) orbital-debris & Kessler syndrome collision-cascade Monte Carlo simulations. Launched Nov 2026; reached 2,995 TFLOPS by Dec 2026."
+    },
+    {
+      "id": "climateprediction_net",
+      "name": "Climateprediction.net",
+      "short": "CPDN",
+      "domain": "climate",
+      "launch_year": 2003,
+      "color": "#06b6d4",
+      "homepage": "https://www.climateprediction.net/",
+      "repo_url": "",
+      "license_status": "Closed / Restricted",
+      "status": "active",
+      "description": "University of Oxford perturbed-physics climate ensemble project running licensed Met Office UM and ECMWF OpenIFS atmospheric models on volunteer CPUs."
+    },
+    {
+      "id": "poem_at_home",
+      "name": "POEM@Home",
+      "short": "POEM@Home",
+      "domain": "biology",
+      "launch_year": 2007,
+      "color": "#4ade80",
+      "homepage": "https://en.wikipedia.org/wiki/POEM@Home",
+      "repo_url": "",
+      "license_status": "Retired",
+      "status": "retired",
+      "description": "Karlsruhe Institute of Technology (KIT) biomolecular protein-folding project using an energy-function optimization model (2007\u20132016). Peaked ~728 TFLOPS on OpenCL GPUs."
     }
   ],
   "frames": [
@@ -218,6 +299,22 @@
           "tag": "published"
         },
         "amicable_numbers": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 40.0,
+          "tag": "published"
+        },
+        "poem_at_home": {
           "tflops": 0.0,
           "tag": "published"
         }
@@ -276,6 +373,22 @@
         "amicable_numbers": {
           "tflops": 0.0,
           "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 55.0,
+          "tag": "interpolated"
+        },
+        "poem_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
         }
       }
     },
@@ -332,6 +445,22 @@
         "amicable_numbers": {
           "tflops": 0.0,
           "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 52.0,
+          "tag": "interpolated"
+        },
+        "poem_at_home": {
+          "tflops": 5.0,
+          "tag": "interpolated"
         }
       }
     },
@@ -388,6 +517,22 @@
         "amicable_numbers": {
           "tflops": 0.0,
           "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 50.0,
+          "tag": "interpolated"
+        },
+        "poem_at_home": {
+          "tflops": 15.0,
+          "tag": "interpolated"
         }
       }
     },
@@ -444,6 +589,22 @@
         "amicable_numbers": {
           "tflops": 0.0,
           "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 40.0,
+          "tag": "interpolated"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 48.0,
+          "tag": "interpolated"
+        },
+        "poem_at_home": {
+          "tflops": 30.0,
+          "tag": "interpolated"
         }
       }
     },
@@ -500,6 +661,22 @@
         "amicable_numbers": {
           "tflops": 0.0,
           "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 210.0,
+          "tag": "interpolated"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 45.0,
+          "tag": "interpolated"
+        },
+        "poem_at_home": {
+          "tflops": 55.0,
+          "tag": "interpolated"
         }
       }
     },
@@ -556,6 +733,22 @@
         "amicable_numbers": {
           "tflops": 0.0,
           "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 420.0,
+          "tag": "interpolated"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 40.0,
+          "tag": "interpolated"
+        },
+        "poem_at_home": {
+          "tflops": 80.0,
+          "tag": "interpolated"
         }
       }
     },
@@ -612,6 +805,22 @@
         "amicable_numbers": {
           "tflops": 0.0,
           "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 623.4,
+          "tag": "archive_snapshot"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 34.9,
+          "tag": "archive_snapshot"
+        },
+        "poem_at_home": {
+          "tflops": 107.8,
+          "tag": "archive_snapshot"
         }
       }
     },
@@ -667,6 +876,22 @@
         },
         "amicable_numbers": {
           "tflops": 0.0,
+          "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 1100.0,
+          "tag": "interpolated"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 32.0,
+          "tag": "interpolated"
+        },
+        "poem_at_home": {
+          "tflops": 728.0,
           "tag": "published"
         }
       }
@@ -724,6 +949,22 @@
         "amicable_numbers": {
           "tflops": 0.0,
           "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 1650.0,
+          "tag": "interpolated"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 30.0,
+          "tag": "interpolated"
+        },
+        "poem_at_home": {
+          "tflops": 620.0,
+          "tag": "interpolated"
         }
       }
     },
@@ -780,6 +1021,22 @@
         "amicable_numbers": {
           "tflops": 0.0,
           "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 2344.1,
+          "tag": "archive_snapshot"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 27.5,
+          "tag": "interpolated"
+        },
+        "poem_at_home": {
+          "tflops": 534.0,
+          "tag": "archive_snapshot"
         }
       }
     },
@@ -836,13 +1093,29 @@
         "amicable_numbers": {
           "tflops": 0.0,
           "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 4200.0,
+          "tag": "interpolated"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 25.4,
+          "tag": "archive_snapshot"
+        },
+        "poem_at_home": {
+          "tflops": 310.0,
+          "tag": "interpolated"
         }
       }
     },
     {
       "date": "2017-06",
       "label": "Jun 2017",
-      "milestone": "Folding@home holds ~100 PFLOPS; Amicable Numbers launches (Jan 2017) with OpenCL GPU sieving.",
+      "milestone": "Folding@home holds ~100 PFLOPS; Collatz Conjecture surges to 6.38 PFLOPS; Amicable Numbers launches.",
       "values": {
         "folding_at_home": {
           "tflops": 100000.0,
@@ -892,6 +1165,22 @@
         "lhc_at_home": {
           "tflops": 9.5,
           "tag": "interpolated"
+        },
+        "collatz_conjecture": {
+          "tflops": 6379.0,
+          "tag": "archive_snapshot"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 24.0,
+          "tag": "interpolated"
+        },
+        "poem_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
         }
       }
     },
@@ -948,6 +1237,22 @@
         "lhc_at_home": {
           "tflops": 13.0,
           "tag": "interpolated"
+        },
+        "collatz_conjecture": {
+          "tflops": 5200.0,
+          "tag": "interpolated"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 22.5,
+          "tag": "interpolated"
+        },
+        "poem_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
         }
       }
     },
@@ -1004,13 +1309,29 @@
         "lhc_at_home": {
           "tflops": 16.5,
           "tag": "interpolated"
+        },
+        "collatz_conjecture": {
+          "tflops": 11800.0,
+          "tag": "interpolated"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 21.0,
+          "tag": "interpolated"
+        },
+        "poem_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
         }
       }
     },
     {
       "date": "2020-04",
       "label": "Apr 2020",
-      "milestone": "COVID-19 SURGE: Folding@home breaks 2.43 ExaFLOPS (1.50 EF native)! Rosetta@home spikes 14\u00d7 to 1.80 PF; SETI@home hibernates.",
+      "milestone": "COVID-19 SURGE: Folding@home breaks 2.43 ExaFLOPS (1.50 EF native)! Collatz peaks at 18.5 PF; Rosetta spikes 14\u00d7; SETI@home hibernates.",
       "values": {
         "folding_at_home": {
           "tflops": 2430000.0,
@@ -1058,6 +1379,22 @@
           "tag": "archive_snapshot"
         },
         "seti_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 18532.0,
+          "tag": "archive_snapshot"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 20.0,
+          "tag": "archive_snapshot"
+        },
+        "poem_at_home": {
           "tflops": 0.0,
           "tag": "published"
         }
@@ -1116,6 +1453,22 @@
         "seti_at_home": {
           "tflops": 0.0,
           "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 14500.0,
+          "tag": "interpolated"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 18.0,
+          "tag": "interpolated"
+        },
+        "poem_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
         }
       }
     },
@@ -1172,13 +1525,29 @@
         "seti_at_home": {
           "tflops": 0.0,
           "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 9800.0,
+          "tag": "interpolated"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 15.5,
+          "tag": "interpolated"
+        },
+        "poem_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
         }
       }
     },
     {
       "date": "2022-06",
       "label": "Jun 2022",
-      "milestone": "GpuOwl OpenCL FFTs propel GIMPS to 4.71 PFLOPS, overtaking Einstein@Home and PrimeGrid.",
+      "milestone": "GpuOwl OpenCL FFTs propel GIMPS to 4.71 PFLOPS; Collatz Conjecture retires after 13 years.",
       "values": {
         "folding_at_home": {
           "tflops": 65000.0,
@@ -1226,6 +1595,22 @@
           "tag": "interpolated"
         },
         "seti_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 12.8,
+          "tag": "interpolated"
+        },
+        "poem_at_home": {
           "tflops": 0.0,
           "tag": "published"
         }
@@ -1284,6 +1669,22 @@
         "seti_at_home": {
           "tflops": 0.0,
           "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 10.2,
+          "tag": "archive_snapshot"
+        },
+        "poem_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
         }
       }
     },
@@ -1338,6 +1739,22 @@
           "tag": "interpolated"
         },
         "seti_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 35.0,
+          "tag": "interpolated"
+        },
+        "poem_at_home": {
           "tflops": 0.0,
           "tag": "published"
         }
@@ -1396,6 +1813,22 @@
         "seti_at_home": {
           "tflops": 0.0,
           "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 65.0,
+          "tag": "interpolated"
+        },
+        "poem_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
         }
       }
     },
@@ -1452,13 +1885,29 @@
         "seti_at_home": {
           "tflops": 0.0,
           "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "kessler_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "climateprediction_net": {
+          "tflops": 82.0,
+          "tag": "interpolated"
+        },
+        "poem_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
         }
       }
     },
     {
       "date": "2026-12",
       "label": "Dec 2026",
-      "milestone": "Live Dec 2026 telemetry: GIMPS (19.82 PFLOPS) nearly ties Folding@home x86-eq (19.86 PF) and doubles F@H native (9.93 PF)!",
+      "milestone": "Live Dec 2026: GIMPS (19.82 PF) nearly ties F@H x86-eq (19.86 PF) & doubles F@H native; newcomer Kessler@home hits 3.0 PF!",
       "values": {
         "folding_at_home": {
           "tflops": 19858.0,
@@ -1506,6 +1955,22 @@
           "tag": "live_api"
         },
         "seti_at_home": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "collatz_conjecture": {
+          "tflops": 0.0,
+          "tag": "published"
+        },
+        "kessler_at_home": {
+          "tflops": 2995.0,
+          "tag": "live_api"
+        },
+        "climateprediction_net": {
+          "tflops": 97.0,
+          "tag": "live_api"
+        },
+        "poem_at_home": {
           "tflops": 0.0,
           "tag": "published"
         }
