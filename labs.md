@@ -296,7 +296,7 @@ description: "Interactive mathematical & combinatorial game simulators (Dynamica
 </style>
 
 <p class="labs-intro">
-  Interactive mathematical games, simulators, preprints, and machine-checked Lean 4 formalizations.
+  Interactive mathematical games, simulators, and preprints with machine-checked Lean 4 formalizations and automated logical/technical audits via <a href="https://openaireview.org" target="_blank" rel="noopener">OpenAIReview</a>.
 </p>
 
 <div class="labs-list">
