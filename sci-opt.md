@@ -2,7 +2,7 @@
 layout: page
 title: Scientific Library Speedups
 permalink: /sci-opt/
-description: "37 verified, bit-exact performance optimizations (1.2×–11,700× speedups) across 29 scientific & ML libraries using Triton GPU, CUDA, Rust, C++20/SIMD, Cython/OpenMP, and Lean 4 proofs."
+description: "38 verified, bit-exact performance optimizations (1.2×–11,700× speedups) across 30 scientific & ML libraries using Triton GPU, CUDA, Rust, C++20/SIMD, Cython/OpenMP, and Lean 4 proofs."
 ---
 
 High-impact, verified performance optimizations contributed to actively maintained open-source scientific libraries across **3D medical imaging, biology, glaucoma/ophthalmology, single-cell genomics, chemistry, combustion, materials science, physics, planetary/asteroid inversion, quantum computing & dynamics, convex optimization, neuroscience, and graph algorithms**.
@@ -50,6 +50,7 @@ Every optimization follows a strict verification loop: upfront AI/contribution-p
 | **RELION** *(Cryo-EM, CUDA GPU)* | Structural Biology / Cryo-EM (~20–60 PFLOPS) | Register accumulation, warp-shuffle reduction, 2D-tiled REF3D traversal & hoisted `sum_cc` in `diff2.cuh` | **1.39×–1.70×** A10G; **1.35×–1.55×** A100 (up to **1.90×** FP64); 16/16 wins | **25.6×–46× less SMEM** (`0 B` spills) | `≤ 2.37e-7` FP32 / `4.42e-16` FP64 | Open | [PR #1408](https://github.com/3dem/relion/pull/1408) |
 | **MMseqs2** *(AVX2 / AVX-512)* | Bioinformatics / Protein Search (~15–50 PFLOPS) | Templated `KmerGenerator::calculateArrayProduct` with fused AVX2/AVX-512 compare + mul-add & early exit | **1.35×–1.83×** `generateKmerList` (`-s 5.7` to `-s 7.5`); **+2%–5.7%** E2E search | Eliminates dead score writes & step-0 copy | 100% bit-exact (172M k-mers + profile) | Open | [PR #1214](https://github.com/soedinglab/MMseqs2/pull/1214) |
 | **vLLM** *(Triton GPU, 99.9k★)* | LLM Inference / Sampling | 2-stage split-vocab multi-CTA Triton `apply_min_p` + wide per-lane tiling (`min_p.py`) | **33.53×** A100 / **32.36×** A10G decode `B=1, V=256k` (**26.59×** Cold-L2; **9.32×** vs PR `#58907`) | 152 B–1 KB scratch | Bit-exact (`rtol=0, atol=0`, 65/65 tests) | Open | [PR #79363](https://github.com/vllm-project/vllm/pull/79363) |
+| **Liger-Kernel** *(Triton GPU, 6.8k★)* | ML / Diffusion Training | Vectorized Welford + Chan split-group fwd & channel-parallel algebraic-hoisted bwd (`group_norm.py`) | **34.28× FWD / 20.30× BWD / 24.01× E2E** A100 (**3.91×** vs PyTorch); **17.82× / 13.21×** A10G | Eliminates `BLOCK=65536` register spills | 11/11 pytest + 17/17 FP64 autograd PASS | Open | [PR #1957](https://github.com/linkedin/Liger-Kernel/pull/1957) |
 | **PlasmaPy** | Plasma Physics | Batched companion-matrix `eigvals` replacing nested `np.roots` loop in `hollweg()` | **7.4×** (`1.41 s → 0.19 s` on 316×316 grid) | −11 MB RSS | Bit-exact (`0.0`) | Open | [PR #3515](https://github.com/PlasmaPy/PlasmaPy/pull/3515) |
 | **Astropy** | Astrophysics | Lazy edge-slicing before `represent_as` & `array2string` for large `SkyCoord` printing (`#18963`) | **155× – 11,709×** (`2.16 s → 0.18 ms` on 200M stars) | **4.47 GB → 0 MB** extra RAM | 100% char-exact (405/405) | Parked on fork (Slack invite restricted) | [Fork branch](https://github.com/astropy/astropy/compare/main...AshishBora:astropy:perf/skycoord-summary-repr) |
 
