@@ -204,6 +204,7 @@ a.exp-badge.inst:hover {
         <span class="exp-badge">Biology &amp; Wetware</span>
         <a class="exp-badge inst" href="https://openorganelle.janelia.org/" target="_blank" rel="noopener">HHMI Janelia OpenOrganelle &#8599;</a>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-biology-fibsem-mercs %}">Are ER–mitochondria contact sites inside living cells actively tethered—or just unavoidable crowding?</a></h3>
       <p class="exp-desc">Across five mammalian whole-cell 3D FIB-SEM volumes, we show that naive spatial nulls allowing ghost ER interpenetration fabricate a massive −13.26 pp false exclusion artifact. Enforcing physical hard-core non-overlap and anisotropy-preserving rotations flips the sign to statistically robust active molecular tethering (+1.76 pp, 3.55×–4.95× across human cells), while contact budget scales isometrically with mitochondrial surface area.</p>
@@ -269,6 +270,7 @@ a.exp-badge.inst:hover {
         <span class="exp-badge">Astronomy</span>
         <a class="exp-badge inst" href="https://gwosc.org/" target="_blank" rel="noopener">LIGO/Virgo/KAGRA GWOSC &#8599;</a>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-astronomy-gw-echoes-o4a %}">Do LIGO's latest O4a black-hole mergers show any quantum-gravity 'echoes' bouncing off the horizon?</a></h3>
       <p class="exp-desc">Searching the top 25 real LIGO O4a binary black hole mergers with 6,250 off-source time-slides and 45,000 full-posterior-marginalized echo injections, we find no significant post-merger echoes (largest fluctuation GW231123 at p = 0.090) and set smooth 95% CLs upper bounds on horizon reflectivity of |R| &lt; 0.366 (templated) and &lt; 0.652 (unmodeled comb).</p>
@@ -293,6 +295,7 @@ a.exp-badge.inst:hover {
         <a class="exp-badge inst" href="https://www.ndbc.noaa.gov/" target="_blank" rel="noopener">NOAA NDBC &#8599;</a>
         <a class="exp-badge inst" href="https://argo.ucsd.edu/" target="_blank" rel="noopener">Argo Floats &#8599;</a>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 5/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-earth-mbari-whale-phenology %}">What do 11 years of deep-sea hydrophone recordings reveal about shifting blue-whale migrations off California?</a></h3>
       <p class="exp-desc">Fusing 11 years of Monterey Bay deep-sea audio with 85,806 hours of coastal winds and 4,087 drift-corrected Argo float profiles, we uncover a significant 11-year phenological advance toward earlier autumn calling (ρ = −0.773, p = 0.0053), a record Fall 2026 surge (+3.96 dB), and moderate positive coupling to subsurface temperature anomalies.</p>
@@ -575,6 +578,7 @@ a.exp-badge.inst:hover {
         <a class="exp-badge inst" href="https://intermagnet.org/" target="_blank" rel="noopener">INTERMAGNET &#8599;</a>
         <a class="exp-badge inst" href="https://network.satnogs.org/" target="_blank" rel="noopener">SatNOGS &#8599;</a>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-space-forbush-thermo %}">Can ground neutron monitors tell which solar superstorms will hit Earth's auroras and satellites hardest?</a></h3>
       <p class="exp-desc">Fusing four independent global instrument networks across Solar Cycle 25 storms, we contrasted the May 2024 G5 storm (classic two-step cosmic-ray rigidity hardening) against the Jan 2026 G4 storm—which carved a nearly 2× deeper cosmic-ray hole with an ultra-flat hard magnetic barrier and stronger peak auroral heating, confirmed even on sea-level-only stations. Across both superstorms, auroral heating and satellite drag led the cosmic-ray minimum by 4–6 hours.</p>
@@ -716,6 +720,7 @@ a.exp-badge.inst:hover {
         <a class="exp-badge inst" href="https://www.stsci.edu/" target="_blank" rel="noopener">NASA TESS &#8599;</a>
         <a class="exp-badge inst" href="https://www.ztf.caltech.edu/" target="_blank" rel="noopener">ZTF &#8599;</a>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 5/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-astronomy-white-dwarf-debris %}">Are dust clouds around dead stars permanent rings—or violent, short-lived asteroid smashups?</a></h3>
       <p class="exp-desc">Tracking 71 consecutive orbits of the white dwarf ZTF J0328–1219 in brand-new late-2026 NASA TESS 20-second data, we caught a real-time 3.8-fold transit collapse—from blocking 34.5% of the star's light down to 9.1% in just 27 days. By contrast, a companion system (WD 1054–226) held its 23.1-minute beat to within 0.04% over seven straight years, showing both violent disruption and long-lived stability exist in nature.</p>
@@ -901,6 +906,7 @@ a.exp-badge.inst:hover {
         <a class="exp-badge inst" href="http://rx.kiwisdr.com/" target="_blank" rel="noopener">KiwiSDR Network &#8599;</a>
         <a class="exp-badge inst" href="https://giro.uml.edu/" target="_blank" rel="noopener">GIRO Digisondes &#8599;</a>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 5/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-space-kiwisdr-atmospheric-waves %}">Can public GPS-locked shortwave radios across both hemispheres act as a phased-array camera for Earth's upper atmosphere?</a></h3>
       <p class="exp-desc">Synchronizing 23 strictly independent GPS-locked public KiwiSDR receivers across North America (winter) and Australia/New Zealand (summer Sporadic-E confirmed at 94% blanketing by live ionosondes) cut spatial aliasing sidelobes by 44%. Controlling for frequency scaling reversed raw scintillation trends, while high-resolution baseband IQ spectrograms proved drifting dual-skywave multipath over steep-incidence New Zealand skip-zone paths.</p>
@@ -924,6 +930,7 @@ a.exp-badge.inst:hover {
         <a class="exp-badge inst" href="https://www.stsci.edu/" target="_blank" rel="noopener">NASA TESS &#8599;</a>
         <a class="exp-badge inst" href="https://www.ztf.caltech.edu/" target="_blank" rel="noopener">ZTF &#8599;</a>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-astronomy-mdwarf-flares %}">Do rapid stellar flares on small red stars cluster in chains—and how much do 2-minute exposures blur them out?</a></h3>
       <p class="exp-desc">Scanning 4.18 million 20-second NASA TESS measurements across 23 M-dwarf stars (527 flares), we found zero flare clustering in fully-convective dwarfs and showed that apparent clustering on young AU Mic is partly confounded by starspot rotation (though a Hawkes cascade still improves fit). We also confirmed 72% of flares rise faster than 2 minutes—smearing peaks 1.7×–2.5×—and set energy-calibrated completeness limits across quiescent JWST hosts.</p>

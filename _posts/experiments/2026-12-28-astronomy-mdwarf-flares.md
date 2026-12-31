@@ -5,7 +5,7 @@ date: 2026-12-28 10:00:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instruments: [NASA TESS (20-s fast cadence)](https://mast.stsci.edu/) (4.18M cadences across 23 M-dwarfs) · [Working Preprint (PDF)]({{ "/assets/experiments/astronomy-mdwarf-flares/paper.pdf" | relative_url }}) · [aiXiv](https://aixiv.science/abs/aixiv.261231.000003) · [Remote Instruments Catalog](https://github.com/AshishBora/awesome-remote-instruments#radio-optical-astronomy) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instruments: [NASA TESS (20-s fast cadence)](https://mast.stsci.edu/) (4.18M cadences across 23 M-dwarfs) · [Working Preprint (PDF)]({{ "/assets/experiments/astronomy-mdwarf-flares/paper.pdf" | relative_url }}) · [aiXiv (6.0/10 · 1 review)](https://aixiv.science/abs/aixiv.261231.000003) · [Remote Instruments Catalog](https://github.com/AshishBora/awesome-remote-instruments#radio-optical-astronomy) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 The James Webb Space Telescope (JWST) searches for atmospheres on rocky planets orbiting small red M-dwarf stars, where sudden stellar flares can contaminate infrared spectra. When we control properly for stellar mass, starspot rotation, and brightness completeness across 20-second space-telescope data, do M-dwarf flares genuinely cluster in sympathetic chains—and how severely do standard 2-minute exposures underestimate their peaks?
