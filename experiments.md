@@ -179,7 +179,8 @@ a.exp-badge.inst:hover {
 </p>
 
 <div class="exp-filters" id="expFilters">
-  <button class="exp-filter-btn active" data-filter="all">All (32)</button>
+  <button class="exp-filter-btn active" data-filter="all">All (36)</button>
+  <button class="exp-filter-btn" data-filter="cross-domain">Cross-Domain (4)</button>
   <button class="exp-filter-btn" data-filter="biology">Biology &amp; Wetware (4)</button>
   <button class="exp-filter-btn" data-filter="quantum">Quantum Hardware (4)</button>
   <button class="exp-filter-btn" data-filter="astronomy">Astronomy (4)</button>
@@ -194,6 +195,106 @@ a.exp-badge.inst:hover {
 </div>
 
 <div class="exp-list">
+
+  <!-- Wave 7 — 1. Cross-Domain: CRC-6 Online Conformal Risk Control -->
+  <div class="exp-card" data-domain="cross-domain">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-30-joint-crc6-conformal-hardware %}">
+      <img src="{{ "/assets/experiments/joint-crc6-conformal-hardware/fig.png" | relative_url }}" alt="Cross-testbed marginal calibration error and active-regime miscoverage across 8 physical hardware streams" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Cross-Domain</span>
+        <a class="exp-badge inst" href="https://cloudgripper.org/" target="_blank" rel="noopener">KTH CloudGripper &#8599;</a>
+        <a class="exp-badge inst" href="https://www.iot-lab.info/" target="_blank" rel="noopener">FIT IoT-LAB &#8599;</a>
+        <a class="exp-badge inst" href="http://golem.fjfi.cvut.cz/" target="_blank" rel="noopener">GOLEM / MAST &#8599;</a>
+        <a class="exp-badge inst" href="https://www.auger.org/opendata" target="_blank" rel="noopener">Pierre Auger &#8599;</a>
+        <a class="exp-badge inst" href="https://www.designsafe-ci.org/" target="_blank" rel="noopener">NSF NHERI &#8599;</a>
+        <a class="exp-badge inst" href="https://quantum.ibm.com/" target="_blank" rel="noopener">IBM Quantum &#8599;</a>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-30-joint-crc6-conformal-hardware %}">Which self-calibrating safety algorithms actually survive real delays, clipping, and jamming across six physical hardware testbeds?</a></h3>
+      <p class="exp-desc">Uniting 73,046 real observations across 11 hardware streams and 6 testbeds under one frozen hyperparameter set, we prove an exact clipped-and-delayed conformal bound (0/44 violations) and map the hardware Pareto frontier: PID-ACI wins delayed marginal calibration, Contact-ACI wins delayed sharpness and burst control, and Alarm-Latched ACI boosts jamming TPR 8.9× while unlatching cleanly on permanent benign shifts.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-30-joint-crc6-conformal-hardware %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/joint-crc6-conformal-hardware/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 7 — 2. Cross-Domain: Wetware x Live BrainScaleS-2 x 100q IBM Heron -->
+  <div class="exp-card" data-domain="cross-domain">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-30-joint-criticality-staggered %}">
+      <img src="{{ "/assets/experiments/joint-criticality-staggered/fig.png" | relative_url }}" alt="Cross-substrate synchronization cascades, 4-color staggered suppression, and live BrainScaleS-2 power-rail control" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Cross-Domain</span>
+        <a class="exp-badge inst" href="https://www.ebrains.eu/" target="_blank" rel="noopener">EBRAINS BrainScaleS-2 &#8599;</a>
+        <a class="exp-badge inst" href="https://finalspark.com/" target="_blank" rel="noopener">FinalSpark &#8599;</a>
+        <a class="exp-badge inst" href="https://braingeneers.gi.ucsc.edu/" target="_blank" rel="noopener">UCSC Braingeneers &#8599;</a>
+        <a class="exp-badge inst" href="https://quantum.ibm.com/" target="_blank" rel="noopener">IBM Quantum &#8599;</a>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-30-joint-criticality-staggered %}">Can graph-colored staggered driving tame correlated burst avalanches across living brain organoids, 65 nm analog silicon, and 100-qubit quantum chips?</a></h3>
+      <p class="exp-desc">Across 16 live BrainScaleS-2 pools, 15 human brain organoids, and 100-qubit IBM Heron arrays, 4-color graph-staggered driving cuts burst clustering by −78.0% and spatial covariance C(1) by −85.7% (p = 3.05 × 10⁻⁵). An uncoupled power-rail control isolates 6.33× synaptic amplification, dead-zone homeostasis rescues 100% of super-additive 55.3% drift collapse, and ΔqBIC separates positive drift from pure organoid reverberation.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-30-joint-criticality-staggered %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/joint-criticality-staggered/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 7 — 3. Cross-Domain: Sun-to-Pampa-to-Seafloor Planetary Closure -->
+  <div class="exp-card" data-domain="cross-domain">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-30-joint-planetary-storm-closure %}">
+      <img src="{{ "/assets/experiments/joint-planetary-storm-closure/fig.png" | relative_url }}" alt="Planetary detectability boundary across six G3–G5 geomagnetic storms from L1 solar wind to seafloor cables and global fiber internet" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Cross-Domain</span>
+        <a class="exp-badge inst" href="https://omniweb.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA OMNI L1 &#8599;</a>
+        <a class="exp-badge inst" href="https://www.auger.org/opendata" target="_blank" rel="noopener">Pierre Auger &#8599;</a>
+        <a class="exp-badge inst" href="https://ooinet.oceanobservatories.org/" target="_blank" rel="noopener">NSF OOI &#8599;</a>
+        <a class="exp-badge inst" href="https://www.mbari.org/project/soundscape-listening-room/" target="_blank" rel="noopener">MBARI MARS &#8599;</a>
+        <a class="exp-badge inst" href="https://atlas.ripe.net/" target="_blank" rel="noopener">RIPE Atlas &#8599;</a>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-30-joint-planetary-storm-closure %}">How deep into Earth do giant solar storms actually penetrate—from L1 solar wind down to seafloor cables and the global fiber internet?</a></h3>
+      <p class="exp-desc">Fusing 9 physical instrument networks across six G3–G5 storms (2015–2026), we map a sharp planetary detectability boundary: Pierre Auger's 3,000 km² cosmic-ray scalers and polar NMDB couple tightly to ring-current −SYM-H (q = 0.0135), whereas seafloor observatories (0/26 BH-FDR, &lt; 1.57 dB/[100 nT/min]) and 356,932 live RIPE Atlas pings (0/21 positive GIC, ≤ +0.02 ms RTT) remain resiliently null.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-30-joint-planetary-storm-closure %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/joint-planetary-storm-closure/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave 7 — 4. Cross-Domain: NULL-UNIFIED-3D -->
+  <div class="exp-card" data-domain="cross-domain">
+    <a class="exp-thumb" href="{% post_url experiments/2026-12-30-joint-null-unified-3d %}">
+      <img src="{{ "/assets/experiments/joint-null-unified-3d/fig.png" | relative_url }}" alt="Jammed 3D local-patch hard-core D4 sign flip across whole-cell FIB-SEM and 128 nm Li-ion battery Nano-CT" />
+    </a>
+    <div class="exp-main">
+      <div class="exp-badges">
+        <span class="exp-badge">Cross-Domain</span>
+        <a class="exp-badge inst" href="https://openorganelle.janelia.org/" target="_blank" rel="noopener">OpenOrganelle &#8599;</a>
+        <a class="exp-badge inst" href="https://www.cryoetportal.org/" target="_blank" rel="noopener">CZII CryoET &#8599;</a>
+        <a class="exp-badge inst" href="https://www.psi.ch/en/user-office" target="_blank" rel="noopener">PSI SµS &#8599;</a>
+        <a class="exp-badge inst" href="https://www.isis.stfc.ac.uk/" target="_blank" rel="noopener">ISIS µSR &#8599;</a>
+        <a class="exp-badge inst" href="https://quantum.ibm.com/" target="_blank" rel="noopener">IBM Quantum &#8599;</a>
+        <span class="exp-badge preprint">Working Preprint</span>
+      </div>
+      <h3><a href="{% post_url experiments/2026-12-30-joint-null-unified-3d %}">Can one unified physical-null and Gaussian-process framework stop false discoveries across 3D cells, battery nano-CT, muons, organoids, and quantum chips?</a></h3>
+      <p class="exp-desc">Across five experimental modalities, FFT-exact jammed local-patch hard-core D4 cavity nulls lift 3D placement from 0% to 100% and flip ghost exclusion into active wetting/tethering in both mouse liver (+18.48 pp) and 128 nm Li-ion battery Nano-CT (+29.72 pp; 0/46 unplanted FPR, 91/91 planted power), while length-scale-constrained GP-ΔqBIC slashes Cryo-ET (0/14), µSR (0/14), and QPU (0/250) correlated-noise false positives to zero.</p>
+      <div class="exp-links">
+        <a class="exp-link primary" href="{% post_url experiments/2026-12-30-joint-null-unified-3d %}">Overview</a>
+        <a class="exp-link" href="{{ "/assets/experiments/joint-null-unified-3d/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
+      </div>
+    </div>
+  </div>
 
   <!-- Wave 6 — 1. Biology: HHMI Janelia OpenOrganelle FIB-SEM MERCs -->
   <div class="exp-card" data-domain="biology">
