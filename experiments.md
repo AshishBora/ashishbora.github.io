@@ -847,6 +847,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-space-kiwisdr-atmospheric-waves %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/space-es-mstid/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000002" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
