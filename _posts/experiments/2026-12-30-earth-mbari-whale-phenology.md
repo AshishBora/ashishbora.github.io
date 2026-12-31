@@ -5,7 +5,7 @@ date: 2026-12-30 14:20:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instrument: [MBARI MARS Deep-Sea Cabled Hydrophone](https://www.mbari.org/project/soundscape-listening-room/) (900 m depth) + NDBC Buoys + Global Argo Floats · [Working Preprint (PDF)]({{ "/assets/experiments/earth-mbari-whale-phenology/paper.pdf" | relative_url }}) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instrument: [MBARI MARS Deep-Sea Cabled Hydrophone](https://www.mbari.org/project/soundscape-listening-room/) (900 m depth) + NDBC Buoys + Global Argo Floats · [Working Preprint (PDF)]({{ "/assets/experiments/earth-mbari-whale-phenology/paper.pdf" | relative_url }}) · [aiXiv](https://aixiv.science/abs/aixiv.261231.000007) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 Are blue whales along the California coast shifting the timing and intensity of their autumn feeding migrations as ocean temperatures and coastal winds change—and how do we separate genuine ocean-warming responses from the drifting locations of robotic ocean floats?

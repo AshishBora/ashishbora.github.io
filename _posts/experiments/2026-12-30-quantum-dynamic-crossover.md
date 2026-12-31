@@ -5,7 +5,7 @@ date: 2026-12-30 14:35:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instrument: [IBM Quantum Open Plan](https://quantum.ibm.com/) (live 156-qubit `ibm_fez` and `ibm_kingston` Heron r2 processors) · [Working Preprint (PDF)]({{ "/assets/experiments/quantum-dynamic-crossover/paper.pdf" | relative_url }}) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instrument: [IBM Quantum Open Plan](https://quantum.ibm.com/) (live 156-qubit `ibm_fez` and `ibm_kingston` Heron r2 processors) · [Working Preprint (PDF)]({{ "/assets/experiments/quantum-dynamic-crossover/paper.pdf" | relative_url }}) · [aiXiv](https://aixiv.science/abs/aixiv.261231.000005) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 In theory, "dynamic circuits"—measuring helper qubits mid-flight and applying real-time classical feed-forward corrections—can prepare giant entangled GHZ states in constant depth, outperforming standard unitary circuits whose gate depth grows with qubit count. On today's real 156-qubit superconducting processors, at what system size <i>N</i>* does dynamic state preparation actually beat unitary preparation?

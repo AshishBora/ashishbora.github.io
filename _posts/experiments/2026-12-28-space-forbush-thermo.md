@@ -5,7 +5,7 @@ date: 2026-12-28 21:37:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instruments: [e-CALLISTO](https://www.e-callisto.org/), [NMDB](https://www.nmdb.eu/) (11 neutron monitors), [INTERMAGNET](https://intermagnet.org/), & [SatNOGS](https://satnogs.org/) · [Working Preprint (PDF)]({{ "/assets/experiments/space-forbush-thermo/paper.pdf" | relative_url }}) · [aiXiv (4.0/10 · 3 reviews)](https://aixiv.science/abs/aixiv.261229.000021) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instruments: [e-CALLISTO](https://www.e-callisto.org/), [NMDB](https://www.nmdb.eu/) (11 neutron monitors), [INTERMAGNET](https://intermagnet.org/), & [SatNOGS](https://satnogs.org/) · [Working Preprint (PDF)]({{ "/assets/experiments/space-forbush-thermo/paper.pdf" | relative_url }}) · [aiXiv](https://aixiv.science/abs/aixiv.261229.000021) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 When a giant coronal mass ejection (CME) slams into Earth, its magnetic shield temporarily blocks galactic cosmic rays ("Forbush decrease") while simultaneously driving auroral currents that heat and expand Earth's upper atmosphere. Can ground-based neutron monitors measuring the energy spectrum of that cosmic-ray drop distinguish different types of superstorms and track how they couple into auroral heating and satellite drag?

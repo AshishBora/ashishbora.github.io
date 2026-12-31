@@ -5,7 +5,7 @@ date: 2026-12-28 21:46:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instruments: [NSF OOI Regional Cabled Array](https://oceanobservatories.org/), [EarthScope / IRIS](https://www.earthscope.org/), & [NOAA NDBC](https://www.ndbc.noaa.gov/) · [Working Preprint (PDF)]({{ "/assets/experiments/earth-axial-seamount/paper.pdf" | relative_url }}) · [aiXiv (4.3/10 · 3 reviews)](https://aixiv.science/abs/aixiv.261229.000015) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instruments: [NSF OOI Regional Cabled Array](https://oceanobservatories.org/), [EarthScope / IRIS](https://www.earthscope.org/), & [NOAA NDBC](https://www.ndbc.noaa.gov/) · [Working Preprint (PDF)]({{ "/assets/experiments/earth-axial-seamount/paper.pdf" | relative_url }}) · [aiXiv](https://aixiv.science/abs/aixiv.261229.000015) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 Axial Seamount—an active underwater volcano 480 km off the Oregon coast wired directly to the internet with seafloor sensors—inflated past its 2015 eruption level and was forecast to erupt by late 2025, yet mysteriously slowed down by more than half in 2026 without erupting. Did the magma chamber safely bleed off stress through hydrothermal venting, or is the volcano still "cocked at a hair-trigger" (brittly supercritical)?

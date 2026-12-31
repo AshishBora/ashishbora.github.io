@@ -5,7 +5,7 @@ date: 2026-12-30 14:40:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instrument: [HHMI Janelia OpenOrganelle](https://openorganelle.janelia.org/) (whole-cell 3D FIB-SEM at 8–32 nm resolution) · [Working Preprint (PDF)]({{ "/assets/experiments/biology-fibsem-mercs/paper.pdf" | relative_url }}) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instrument: [HHMI Janelia OpenOrganelle](https://openorganelle.janelia.org/) (whole-cell 3D FIB-SEM at 8–32 nm resolution) · [Working Preprint (PDF)]({{ "/assets/experiments/biology-fibsem-mercs/paper.pdf" | relative_url }}) · [aiXiv](https://aixiv.science/abs/aixiv.261231.000004) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 Inside living mammalian cells, the endoplasmic reticulum (ER) and mitochondria frequently sit within `10–30 nm` of each other at specialized membrane contact sites (MERCs) that coordinate lipid exchange, calcium signaling, and mitochondrial division. Are those tight contacts genuinely held together by active molecular tethers—or are they just unavoidable random collisions inside a densely packed cell?

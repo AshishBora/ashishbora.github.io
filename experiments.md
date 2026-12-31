@@ -201,6 +201,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-30-biology-fibsem-mercs %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/biology-fibsem-mercs/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000004" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
@@ -221,6 +222,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-30-quantum-dynamic-crossover %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/quantum-dynamic-crossover/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000005" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
@@ -261,6 +263,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-30-astronomy-gw-echoes-o4a %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/astronomy-gw-echoes-o4a/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000006" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
@@ -281,6 +284,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-30-earth-mbari-whale-phenology %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/earth-mbari-whale-phenology/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000007" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
@@ -301,6 +305,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-30-plasma-auger-xmax-aci %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/plasma-auger-xmax-aci/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000008" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
@@ -321,6 +326,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-30-materials-operando-cathodes %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/materials-operando-cathodes/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000009" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
@@ -341,6 +347,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-30-space-flare-closure %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/space-flare-closure/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000010" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
@@ -361,6 +368,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-30-wireless-ripe-atlas-anycast %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/wireless-ripe-atlas-anycast/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000011" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
@@ -396,7 +404,6 @@ permalink: /experiments/
         <span class="exp-badge">Earth &amp; Ocean</span>
         <span class="exp-badge inst">NSF OOI Cabled Array + EarthScope + NOAA NDBC</span>
         <span class="exp-badge preprint">Working Preprint</span>
-        <span class="exp-badge aixiv-score">aiXiv Reviews: 4.3/10 (6, 3, 4)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-earth-axial-seamount %}">After slowing down in 2026 without erupting, is the Axial Seamount underwater volcano still cocked to blow?</a></h3>
       <p class="exp-desc">Across 12 years of live seafloor pressure gauges, 348,489 earthquakes, offshore wave buoys, and matched ocean-bottom seismometer/hydrophone waveforms, we removed winter storm-wave detection bias and tested whether Axial Seamount relaxed during its 58% uplift slowdown. Declustered tidal triggering stayed locked at +9.0%/kPa (+9.5%/kPa for larger quakes) and seafloor acoustic-to-seismic admittance held steady within ±0.002 dex—showing the caldera roof remains brittly supercritical.</p>
@@ -418,7 +425,7 @@ permalink: /experiments/
         <span class="exp-badge">Quantum Hardware</span>
         <span class="exp-badge inst">IBM Heron r2 (100q ibm_fez + ibm_kingston)</span>
         <span class="exp-badge preprint">Working Preprint</span>
-        <span class="exp-badge aixiv-score">aiXiv Reviews: 4.7/10 (6, 4, 4)</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 7/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-quantum-4color-dd %}">Can 4-color staggered pulses eliminate next-nearest-neighbor error leakage across 100 qubits for free?</a></h3>
       <p class="exp-desc">Across 147,456 live shots on two 100-qubit IBM Heron r2 chips, our exact pairwise-orthogonal 4-Color Distance-2 Staggered XY4 schedule eliminated the next-nearest-neighbor correlation rebound left behind by 2-coloring (−39.7% on ibm_fez, −59.6% on ibm_kingston) and cut excess burst clustering another 36%–46% with zero extra gates. A per-color breakdown proved Color 0 suffers zero marginal error penalty while Colors 1–3 account for 100% of the modest +0.18%–0.42% trade-off.</p>
@@ -462,7 +469,7 @@ permalink: /experiments/
         <span class="exp-badge">Astronomy</span>
         <span class="exp-badge inst">Global Meteor Network (1.98M multi-station orbits)</span>
         <span class="exp-badge preprint">Working Preprint</span>
-        <span class="exp-badge aixiv-score">aiXiv Reviews: 4.0/10 (6, 3, 3)</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 7/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-astronomy-gmn-interstellar %}">Are thousands of fast meteors really arriving from interstellar space—or are camera speed errors fooling us?</a></h3>
       <p class="exp-desc">Analyzing 1.98 million real 2025–2026 multi-station meteor orbits, known bound showers revealed that true velocity errors are 4×–11× larger than formal camera uncertainties—causing 200 bound Perseids to look interstellar. Once showers are removed and heavy-tailed errors are modeled, we find a clean null result setting a 95% upper bound below 0.031% overall and below 0.0118% (zero events) at 'Oumuamua/Borisov speeds, with no directional excess toward the Solar Apex or Local Interstellar Cloud.</p>
@@ -528,7 +535,6 @@ permalink: /experiments/
         <span class="exp-badge">Space &amp; Ionosphere</span>
         <span class="exp-badge inst">e-CALLISTO + 11 NMDB + 5 INTERMAGNET + SatNOGS</span>
         <span class="exp-badge preprint">Working Preprint</span>
-        <span class="exp-badge aixiv-score">aiXiv Reviews: 4.0/10 (6, 3, 3)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-space-forbush-thermo %}">Can ground neutron monitors tell which solar superstorms will hit Earth's auroras and satellites hardest?</a></h3>
       <p class="exp-desc">Fusing four independent global instrument networks across Solar Cycle 25 storms, we contrasted the May 2024 G5 storm (classic two-step cosmic-ray rigidity hardening) against the Jan 2026 G4 storm—which carved a nearly 2× deeper cosmic-ray hole with an ultra-flat hard magnetic barrier and stronger peak auroral heating, confirmed even on sea-level-only stations. Across both superstorms, auroral heating and satellite drag led the cosmic-ray minimum by 4–6 hours.</p>
@@ -572,7 +578,7 @@ permalink: /experiments/
         <span class="exp-badge">Materials</span>
         <span class="exp-badge inst">PSI SµS + ISIS µSR/WISH + ESRF ID22 + ANSTO</span>
         <span class="exp-badge preprint">Working Preprint</span>
-        <span class="exp-badge aixiv-score">aiXiv Reviews: 4.3/10 (7, 3, 3)</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-materials-musr-altermagnet %}">How can we stop false 'magnetism' calls in ultra-sensitive muon-spin experiments across major beamline facilities?</a></h3>
       <p class="exp-desc">Naive cosine fitting triggered 21.4% false-positive static-magnetism calls on non-ordered muon-spin controls from PSI and ISIS. Adding a physical underdamped coherence bound, a two-component dynamic null, and dispersion-calibrated model selection eliminated all false positives (0/14 real, 0/400 bootstrap) while resolving two muon stopping sites in ordered NaOsO3 and cleanly benchmarking thermal-shift-corrected ISIS WISH neutron sensitivity limits.</p>
@@ -660,7 +666,6 @@ permalink: /experiments/
         <span class="exp-badge">Astronomy</span>
         <span class="exp-badge inst">NASA TESS (20-s S100/108/109) + ZTF</span>
         <span class="exp-badge preprint">Working Preprint</span>
-        <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-astronomy-white-dwarf-debris %}">Are dust clouds around dead stars permanent rings—or violent, short-lived asteroid smashups?</a></h3>
       <p class="exp-desc">Tracking 71 consecutive orbits of the white dwarf ZTF J0328–1219 in brand-new late-2026 NASA TESS 20-second data, we caught a real-time 3.8-fold transit collapse—from blocking 34.5% of the star's light down to 9.1% in just 27 days. By contrast, a companion system (WD 1054–226) held its 23.1-minute beat to within 0.04% over seven straight years, showing both violent disruption and long-lived stability exist in nature.</p>
@@ -862,6 +867,7 @@ permalink: /experiments/
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-28-astronomy-mdwarf-flares %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/astronomy-mdwarf-flares/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000003" target="_blank" rel="noopener">aiXiv</a>
       </div>
     </div>
   </div>
