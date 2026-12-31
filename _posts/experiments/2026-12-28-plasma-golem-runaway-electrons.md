@@ -5,7 +5,7 @@ date: 2026-12-28 08:30:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instrument: [GOLEM Tokamak (CTU Prague)](http://golem.fjfi.cvut.cz/) (1,541 real discharges across 25 campaigns) · [Working Preprint (PDF)]({{ "/assets/experiments/plasma-golem/paper.pdf" | relative_url }}) · [aiXiv (6.0/10 · 1 review)](https://aixiv.science/abs/aixiv.261230.000019) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instrument: [GOLEM Tokamak (CTU Prague)](http://golem.fjfi.cvut.cz/) (1,541 real discharges across 25 campaigns) · [Working Preprint (PDF)]({{ "/assets/experiments/plasma-golem/paper.pdf" | relative_url }}) · [aiXiv (6.0/10 · 1 review)](https://aixiv.science/abs/aixiv.261230.000019) · [Remote Instruments Catalog](https://github.com/AshishBora/awesome-remote-instruments#plasma-physics-fusion-nuclear-particle-high-power-lasers) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 Inside a fusion tokamak, unmeasured week-to-week wall-conditioning drift causes machine-learning disruption and runaway-electron predictors to lose accuracy and safety coverage on future campaigns. Separating hydrogen, deuterium, and helium plasmas cleanly across 1,541 real discharges, how do magnetic fluctuations, fuel mass, and operating controls govern runaway electrons—and how can strictly causal predictors stay calibrated across unseen future campaigns?

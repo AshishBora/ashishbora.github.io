@@ -5,7 +5,7 @@ date: 2026-12-28 08:10:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instrument: [SatNOGS Global Network](https://network.satnogs.org/) (163 clock-vetted passes, 1.4 GB raw audio) · [Working Preprint (PDF)]({{ "/assets/experiments/space-drag/paper.pdf" | relative_url }}) · [aiXiv (5.0/10 · 1 review)](https://aixiv.science/abs/aixiv.261230.000018) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instrument: [SatNOGS Global Network](https://network.satnogs.org/) (163 clock-vetted passes, 1.4 GB raw audio) · [Working Preprint (PDF)]({{ "/assets/experiments/space-drag/paper.pdf" | relative_url }}) · [aiXiv (5.0/10 · 1 review)](https://aixiv.science/abs/aixiv.261230.000018) · [Remote Instruments Catalog](https://github.com/AshishBora/awesome-remote-instruments#space-orbital-testbeds-ionospheric-science) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 When a geomagnetic solar storm hits Earth, it heats and puffs up the thin upper atmosphere (thermosphere), causing low-Earth-orbit satellites to experience sudden extra drag. Standard satellite tracking updates (TLEs) lag by 12–48 hours. Can free, volunteer-run radio antennas on the ground measure this storm-driven atmospheric swelling *hours earlier*—even after separating background solar-EUV heating from storm heating?

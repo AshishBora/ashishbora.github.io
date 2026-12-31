@@ -5,7 +5,7 @@ date: 2026-12-28 21:36:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instrument: [KTH CloudGripper](https://cloudgripper.org/) (5 physical 5-DOF manipulation cells, 1,499 episodes) · [Working Preprint (PDF)]({{ "/assets/experiments/robotics-cloudgripper-cp/paper.pdf" | relative_url }}) · [aiXiv (4.7/10 · 3 reviews)](https://aixiv.science/abs/aixiv.261229.000022) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instrument: [KTH CloudGripper](https://cloudgripper.org/) (5 physical 5-DOF manipulation cells, 1,499 episodes) · [Working Preprint (PDF)]({{ "/assets/experiments/robotics-cloudgripper-cp/paper.pdf" | relative_url }}) · [aiXiv (4.7/10 · 3 reviews)](https://aixiv.science/abs/aixiv.261229.000022) · [Remote Instruments Catalog](https://github.com/AshishBora/awesome-remote-instruments#robotics-cyber-physical-systems) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 Even when two robot manipulation cells are built from the exact same hardware, subtle differences in belt tension, gripper pads, and friction cause visual manipulation policies to fail silently when moved to a new cell or a new object. Can an online self-calibrating uncertainty wrapper guarantee reliable failure bounds across unseen physical robot cells and objects?

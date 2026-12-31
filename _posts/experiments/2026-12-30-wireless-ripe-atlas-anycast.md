@@ -5,7 +5,7 @@ date: 2026-12-30 14:00:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instrument: [RIPE Atlas](https://atlas.ripe.net/) (8,053 live physical hardware probes worldwide) · [Working Preprint (PDF)]({{ "/assets/experiments/wireless-ripe-atlas-anycast/paper.pdf" | relative_url }}) · [aiXiv](https://aixiv.science/abs/aixiv.261231.000011) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instrument: [RIPE Atlas](https://atlas.ripe.net/) (8,053 live physical hardware probes worldwide) · [Working Preprint (PDF)]({{ "/assets/experiments/wireless-ripe-atlas-anycast/paper.pdf" | relative_url }}) · [aiXiv](https://aixiv.science/abs/aixiv.261231.000011) · [Remote Instruments Catalog](https://github.com/AshishBora/awesome-remote-instruments#wireless-rf-iot-networking-bare-metal-systems) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 Every time you visit a website, your query relies on "anycast" DNS root servers replicated in hundreds of cities worldwide—yet IPv4 and IPv6 packets from the exact same physical box can silently route to completely different continents. How closely do global IPv4 and IPv6 anycast topologies actually match, and do route flips happen together or independently?
