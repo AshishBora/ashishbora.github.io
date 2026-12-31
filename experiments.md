@@ -2,6 +2,7 @@
 layout: page
 title: Experiments
 permalink: /experiments/
+description: "32 real-instrument remote science studies across 11 disciplines (IBM QPUs, tokamaks, synchrotrons, telescopes, brain organoids, IoT/RF arrays, neuromorphic silicon) with open preprints on aiXiv."
 ---
 
 <style>
