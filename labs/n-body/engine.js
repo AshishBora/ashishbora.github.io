@@ -22,14 +22,14 @@
   'use strict';
 
   const BODY_COLORS = [
-    '#2563eb', // blue
-    '#e11d48', // rose
-    '#059669', // emerald
-    '#d97706', // amber
-    '#7c3aed', // violet
-    '#0891b2', // cyan
-    '#db2777', // pink
-    '#65a30d', // lime
+    '#ffd479', // luminous gold
+    '#6fd3c1', // luminous teal
+    '#86aef8', // sky blue
+    '#d597f2', // lavender
+    '#f2f0e9', // warm white
+    '#f59e7a', // coral
+    '#93e9be', // mint
+    '#fca5a5', // soft rose
   ];
 
   // Yoshida 4th-order symplectic coefficients
@@ -348,7 +348,7 @@
    */
   function stepRK45(bodies, dt, opts) {
     const mode = (opts && opts.mode) || 'newton';
-    const tol = (opts && opts.tol != null) ? opts.tol : 1e-9;
+    const tol = (opts && opts.tol != null) ? opts.tol : 1e-10;
     const n = bodies.length;
     const dim = mode === 'vortex' ? n * 2 : n * 6;
 
@@ -367,8 +367,8 @@
 
     let t = 0;
     let h = dt;
-    const hMin = Math.max(Math.abs(dt) * 1e-7, 1e-9);
-    const maxSubsteps = 2000;
+    const hMin = Math.max(Math.abs(dt) * 1e-8, 1e-10);
+    const maxSubsteps = 10000;
     let substeps = 0;
     const yt = new Float64Array(dim);
     const yNew = new Float64Array(dim);
@@ -813,6 +813,7 @@
         alpha: 1.0,
         integrator: 'yoshida4',
         dt: 0.002,
+        period: 6.32591398,
         is3D: false,
         softening: 0,
         viewRadius: 1.6,
@@ -832,6 +833,7 @@
         alpha: 1.0,
         integrator: 'yoshida4',
         dt: 0.002,
+        period: (2 * Math.PI) / vLag,
         is3D: false,
         softening: 0,
         viewRadius: 1.6,
@@ -860,6 +862,7 @@
         alpha: 1.0,
         integrator: 'yoshida4',
         dt: 0.002,
+        period: (2 * Math.PI) / wEuler,
         is3D: false,
         softening: 0,
         viewRadius: 1.7,
@@ -878,10 +881,11 @@
         mode: 'newton',
         alpha: 1.0,
         integrator: 'rk45',
-        dt: 0.005,
+        dt: 0.003,
+        period: 4 * Math.PI,
         is3D: false,
         softening: 0,
-        viewRadius: 2.2,
+        viewRadius: 2.3,
         description: 'Broucke (1975) & Hénon (1976) linearly stable equal-mass periodic orbit with non-zero angular momentum. Two bodies dance in a tight loop while the third orbits around them.',
         bodies: [
           { id: 1, m: 1, x: -0.9892620043, y: 0, z: 0, vx: 0, vy: 1.9169244185, vz: 0, color: BODY_COLORS[0] },
@@ -897,7 +901,8 @@
         mode: 'newton',
         alpha: 1.0,
         integrator: 'rk45',
-        dt: 0.005,
+        dt: 0.003,
+        period: 14.89431,
         is3D: false,
         softening: 0,
         viewRadius: 1.8,
@@ -916,10 +921,11 @@
         mode: 'newton',
         alpha: 1.0,
         integrator: 'rk45',
-        dt: 0.004,
+        dt: 0.002,
+        period: 6.23467,
         is3D: false,
         softening: 0,
-        viewRadius: 1.7,
+        viewRadius: 1.6,
         description: 'Šuvakov–Dmitrašinović (2013) Butterfly I periodic orbit with tight figure-wing loops and a symmetric palindrome syzygy word.',
         bodies: [
           { id: 1, m: 1, x: -1, y: 0, z: 0, vx: 0.306892758965492, vy: 0.125506782829762, vz: 0, color: BODY_COLORS[0] },
@@ -1033,6 +1039,7 @@
         alpha: 1.0,
         integrator: 'rk4',
         dt: 0.003,
+        period: (2 * Math.PI) / wSph,
         is3D: true,
         softening: 0,
         viewRadius: 1.45,

@@ -20,11 +20,11 @@
     bodies: [],
     initialDiag: null,
     trails: [],
-    maxTrail: 900,
+    maxTrail: 4500,
 
     // Shape sphere trail & syzygy word
     shapeTrail: [],
-    maxShapeTrail: 900,
+    maxShapeTrail: 3500,
     syzygyWord: [],
     lastShape: null,
 
@@ -32,6 +32,18 @@
     viewRadius: 1.6,
     physYaw: 0.65,
     physPitch: 0.42,
+
+    // Close-Up Encounter camera (exponentially smoothed)
+    closeup: {
+      initialized: false,
+      cx: 0,
+      cy: 0,
+      cz: 0,
+      halfW: 0.45,
+      pairA: 0,
+      pairB: 1,
+      rMin: 1.0,
+    },
 
     // Shape sphere camera
     shapeYaw: 0.55,
@@ -63,6 +75,11 @@
     physSub: document.getElementById('physSub'),
     physCanvas: document.getElementById('physCanvas'),
     physHint: document.getElementById('physHint'),
+
+    closeupCanvas: document.getElementById('closeupCanvas'),
+    closeupMag: document.getElementById('closeupMag'),
+    closeupPair: document.getElementById('closeupPair'),
+    closeupRmin: document.getElementById('closeupRmin'),
 
     diagLabel1: document.getElementById('diagLabel1'),
     diagVal1: document.getElementById('diagVal1'),
@@ -101,7 +118,7 @@
       alpha: state.alpha,
       integrator: state.integrator,
       softening: state.softening,
-      tol: 1e-9,
+      tol: 1e-10,
     };
   }
 
@@ -120,7 +137,6 @@
   function project3D(x, y, z, yaw, pitch, cx, cy, scale) {
     const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
     const cp = Math.cos(pitch), sp = Math.sin(pitch);
-    // Rotate around Z by yaw, then tilt by pitch
     const x1 = x * cyaw - y * syaw;
     const y1 = x * syaw + y * cyaw;
     const z1 = z;
@@ -128,7 +144,6 @@
     const y2 = y1 * cp - z1 * sp;
     const z2 = y1 * sp + z1 * cp;
 
-    // Gentle perspective
     const dist = 6.0;
     const persp = dist / (dist - y2 * 0.45);
     return {
@@ -138,10 +153,122 @@
     };
   }
 
+  function hexToRgba(hex, alpha) {
+    const h = hex.replace('#', '');
+    const r = parseInt(h.substring(0, 2), 16);
+    const g = parseInt(h.substring(2, 4), 16);
+    const b = parseInt(h.substring(4, 6), 16);
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+
+  /**
+   * Draw a luminous star-like point mass (crisp 3-4.5px core + subtle radial glow halo).
+   */
+  function drawStarBody(ctx, sx, sy, b, r, showLabel) {
+    // Soft radial glow halo
+    const glowR = r * 3.4;
+    const grad = ctx.createRadialGradient(sx, sy, r * 0.25, sx, sy, glowR);
+    grad.addColorStop(0, hexToRgba(b.color, 0.55));
+    grad.addColorStop(0.5, hexToRgba(b.color, 0.16));
+    grad.addColorStop(1, hexToRgba(b.color, 0));
+    ctx.beginPath();
+    ctx.arc(sx, sy, glowR, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Crisp solid point-mass core
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.fillStyle = b.color;
+    ctx.fill();
+
+    // Bright pinhole specular center
+    ctx.beginPath();
+    ctx.arc(sx, sy, Math.max(1.1, r * 0.36), 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+
+    if (showLabel) {
+      ctx.fillStyle = 'rgba(236, 234, 228, 0.88)';
+      ctx.font = '600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const lbl = state.mode === 'vortex' ? (b.m >= 0 ? `+${b.id}` : `−${b.id}`) : String(b.id);
+      ctx.fillText(lbl, sx + r + 4, sy - r - 1);
+    }
+  }
+
+  /**
+   * Draw smooth fading hairline trail using 5 alpha bands.
+   */
+  function drawFadingTrail(ctx, trail, color, mapPoint, lineWidth) {
+    const len = trail.length;
+    if (len < 2) return;
+    const bands = 5;
+    const bandSize = Math.max(1, Math.floor((len - 1) / bands));
+    ctx.lineWidth = lineWidth || 1.25;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    for (let band = 0; band < bands; band++) {
+      const start = band * bandSize;
+      const end = band === bands - 1 ? len - 1 : Math.min(len - 1, (band + 1) * bandSize);
+      if (end <= start) continue;
+      const frac = (band + 1) / bands;
+      ctx.strokeStyle = hexToRgba(color, 0.08 + 0.72 * frac * frac);
+      ctx.beginPath();
+      for (let i = start; i <= end; i++) {
+        const pt = mapPoint(trail[i]);
+        if (i === start) ctx.moveTo(pt.sx, pt.sy);
+        else ctx.lineTo(pt.sx, pt.sy);
+      }
+      ctx.stroke();
+    }
+  }
+
+  /**
+   * Draw a clean editorial scale bar in the bottom-left corner of a canvas.
+   */
+  function drawScaleBar(ctx, cssH, scalePxPerUnit) {
+    if (!Number.isFinite(scalePxPerUnit) || scalePxPerUnit <= 0) return;
+    const targetPx = 76;
+    const rawUnits = targetPx / scalePxPerUnit;
+    const mag = Math.pow(10, Math.floor(Math.log10(rawUnits)));
+    const norm = rawUnits / mag;
+    let nice;
+    if (norm < 1.5) nice = 1;
+    else if (norm < 3.5) nice = 2;
+    else if (norm < 7.5) nice = 5;
+    else nice = 10;
+    const units = nice * mag;
+    const barPx = units * scalePxPerUnit;
+
+    const x0 = 14;
+    const y0 = cssH - 16;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(236, 234, 228, 0.65)';
+    ctx.fillStyle = 'rgba(155, 160, 177, 0.9)';
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0 - 4);
+    ctx.lineTo(x0, y0);
+    ctx.lineTo(x0 + barPx, y0);
+    ctx.lineTo(x0 + barPx, y0 - 4);
+    ctx.stroke();
+
+    const label = units >= 1 ? units.toFixed(units % 1 === 0 ? 0 : 1) : units.toPrecision(1);
+    ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(`${label} u`, x0, y0 - 6);
+    ctx.restore();
+  }
+
   function clearTrails() {
     state.trails = state.bodies.map((b) => [{ x: b.x, y: b.y, z: b.z }]);
     state.shapeTrail = [];
     state.syzygyWord = [];
+    state.closeup.initialized = false;
     state.lastShape = state.bodies.length === 3 ? E.computeShapeSphere(state.bodies) : null;
     if (state.lastShape) {
       state.shapeTrail.push({ x: state.lastShape.x, y: state.lastShape.y, z: state.lastShape.z });
@@ -174,10 +301,12 @@
       : (state.is3D ? 'Physical Space (3D Rotatable)' : 'Physical Space (2D)');
     el.physSub.textContent = state.is3D
       ? 'Drag to orbit 3D camera · Scroll to zoom'
-      : 'Drag bodies to reposition · Shift+drag to set velocity · Scroll to zoom';
+      : 'Drag bodies · Shift+drag velocity · Scroll to zoom';
     el.massColHeader.textContent = state.mode === 'vortex' ? 'Γ' : 'm';
 
-    el.shapeDisabled.hidden = state.bodies.length === 3;
+    const isThree = state.bodies.length === 3;
+    el.shapeDisabled.hidden = isThree;
+    el.shapeDisabled.style.display = isThree ? 'none' : 'flex';
   }
 
   function loadPreset(presetId) {
@@ -229,7 +358,7 @@
   // --- Syzygy Ticker ---
   function renderSyzygyTicker() {
     if (state.syzygyWord.length === 0) {
-      el.syzygyTicker.innerHTML = '<span style="color:#94a3b8">waiting for collinear crossing...</span>';
+      el.syzygyTicker.innerHTML = '<span style="color:#9ba0b1">waiting...</span>';
       return;
     }
     const recent = state.syzygyWord.slice(-40);
@@ -446,7 +575,7 @@
     }
 
     const w = screenToWorld2D(ev.clientX, ev.clientY);
-    let best = -1, bestDist = 22 / w.scale;
+    let best = -1, bestDist = 20 / w.scale;
     state.bodies.forEach((b, i) => {
       const d = Math.hypot(b.x - w.x, b.y - w.y);
       if (d < bestDist) {
@@ -519,12 +648,52 @@
   });
   el.shapeCanvas.addEventListener('pointerup', () => { shapeDrag.active = false; });
 
-  // --- Agekyan-Anosova Map Interaction & Rendering ---
+  // --- Close-Up Encounter Tracker ---
+  function updateCloseupCamera() {
+    const n = state.bodies.length;
+    if (n < 2) return;
+    let bestI = 0, bestJ = 1, bestD = Infinity;
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const bi = state.bodies[i], bj = state.bodies[j];
+        const d = Math.hypot(bi.x - bj.x, bi.y - bj.y, bi.z - bj.z);
+        if (d < bestD) {
+          bestD = d;
+          bestI = i;
+          bestJ = j;
+        }
+      }
+    }
+    const bi = state.bodies[bestI], bj = state.bodies[bestJ];
+    const tx = 0.5 * (bi.x + bj.x);
+    const ty = 0.5 * (bi.y + bj.y);
+    const tz = 0.5 * (bi.z + bj.z);
+    const targetHalfW = Math.max(0.022, Math.min(state.viewRadius * 0.42, bestD * 1.45 + 0.02));
+
+    const cu = state.closeup;
+    cu.pairA = bestI;
+    cu.pairB = bestJ;
+    cu.rMin = bestD;
+
+    if (!cu.initialized) {
+      cu.cx = tx; cu.cy = ty; cu.cz = tz;
+      cu.halfW = targetHalfW;
+      cu.initialized = true;
+    } else {
+      const kPos = 0.14;
+      const kZoom = 0.10;
+      cu.cx += (tx - cu.cx) * kPos;
+      cu.cy += (ty - cu.cy) * kPos;
+      cu.cz += (tz - cu.cz) * kPos;
+      cu.halfW += (targetHalfW - cu.halfW) * kZoom;
+    }
+  }
+
+  // --- Agekyan-Anosova Map Interaction & Rendering (Cosmic Editorial Theme) ---
   function aaLayout(cssW, cssH) {
     const padL = 36, padR = 22, padT = 18, padB = 26;
     const availW = Math.max(10, cssW - padL - padR);
     const availH = Math.max(10, cssH - padT - padB);
-    // xi in [0, 0.5], eta in [0, sqrt(3)/2 ≈ 0.866]
     const scale = Math.min(availW / 0.55, availH / 0.92);
     const originX = padL + (availW - 0.5 * scale) / 2;
     const originY = cssH - padB;
@@ -532,21 +701,20 @@
   }
 
   function drawAgekyanAnosova() {
-    const { w, h, dpr, cssW, cssH } = resizeCanvas(el.aaCanvas);
+    const { dpr, cssW, cssH } = resizeCanvas(el.aaCanvas);
     const ctx = el.aaCanvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, cssW, cssH);
+    ctx.fillStyle = '#0b0d14';
+    ctx.fillRect(0, 0, cssW, cssH);
 
     const { originX, originY, scale } = aaLayout(cssW, cssH);
     const toX = (xi) => originX + xi * scale;
     const toY = (eta) => originY - eta * scale;
 
-    // Fill domain D
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(toX(0), toY(0));
     ctx.lineTo(toX(0.5), toY(0));
-    // Arc centered at (-0.5, 0) with radius 1 from angle 0 to pi/3
     const steps = 60;
     for (let i = 0; i <= steps; i++) {
       const ang = (i / steps) * (Math.PI / 3);
@@ -557,18 +725,18 @@
     ctx.closePath();
 
     const grad = ctx.createLinearGradient(toX(0), toY(0.866), toX(0.5), toY(0));
-    grad.addColorStop(0, '#dbeafe');
-    grad.addColorStop(0.55, '#eff6ff');
-    grad.addColorStop(1, '#fee2e2');
+    grad.addColorStop(0, 'rgba(134, 174, 248, 0.22)');
+    grad.addColorStop(0.55, 'rgba(111, 211, 193, 0.14)');
+    grad.addColorStop(1, 'rgba(255, 212, 121, 0.22)');
     ctx.fillStyle = grad;
     ctx.fill();
-    ctx.strokeStyle = '#2563eb';
-    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = 'rgba(255, 212, 121, 0.72)';
+    ctx.lineWidth = 1.4;
     ctx.stroke();
     ctx.restore();
 
     // Subtle grid lines
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.strokeStyle = 'rgba(155, 160, 177, 0.16)';
     ctx.lineWidth = 1;
     for (let xi = 0.1; xi < 0.5; xi += 0.1) {
       const maxE = Math.sqrt(Math.max(0, 1 - (xi + 0.5) * (xi + 0.5)));
@@ -579,22 +747,21 @@
     }
 
     // Landmarks
-    ctx.fillStyle = '#0f172a';
-    ctx.font = '600 10.5px -apple-system, sans-serif';
-    ctx.fillText('Equilateral (L₊)', toX(0) + 6, toY(Math.sqrt(3) / 2) + 4);
+    ctx.fillStyle = '#eceae4';
+    ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillText('L₊ Equilateral', toX(0) + 6, toY(Math.sqrt(3) / 2) + 4);
     ctx.fillText('Euler', toX(0) - 4, toY(0) + 14);
-    ctx.fillText('Binary C₂₃', toX(0.5) - 24, toY(0) + 14);
+    ctx.fillText('C₂₃ Binary', toX(0.5) - 26, toY(0) + 14);
 
-    // Selected point
     if (state.aaPoint) {
       const px = toX(state.aaPoint.xi);
       const py = toY(state.aaPoint.eta);
       ctx.beginPath();
-      ctx.arc(px, py, 5.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#e11d48';
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffd479';
       ctx.fill();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#0b0d14';
+      ctx.lineWidth = 1.8;
       ctx.stroke();
     }
   }
@@ -615,8 +782,7 @@
     const ctx = el.physCanvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Deep slate background
-    ctx.fillStyle = '#0b1120';
+    ctx.fillStyle = '#0b0d14';
     ctx.fillRect(0, 0, cssW, cssH);
 
     const cx = cssW / 2;
@@ -624,11 +790,9 @@
     const scale = Math.min(cssW, cssH) / (2 * state.viewRadius);
 
     if (state.is3D) {
-      // 3D wireframe sphere if in curved S^2 mode, else 3D coordinate axes
       if (state.mode === 'sphere') {
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+        ctx.strokeStyle = 'rgba(155, 160, 177, 0.16)';
         ctx.lineWidth = 1;
-        // Latitude circles
         for (const lat of [-0.5, 0, 0.5]) {
           const r = Math.sqrt(1 - lat * lat);
           ctx.beginPath();
@@ -640,54 +804,48 @@
           }
           ctx.stroke();
         }
-        // Meridians
         for (let m = 0; m < 6; m++) {
           const phi = (m / 6) * Math.PI;
           ctx.beginPath();
           for (let i = 0; i <= 64; i++) {
             const th = (i / 64) * Math.PI * 2;
-            const x = Math.cos(th) * Math.cos(phi);
-            const y = Math.cos(th) * Math.sin(phi);
-            const z = Math.sin(th);
-            const p = project3D(x, y, z, state.physYaw, state.physPitch, cx, cy, scale);
+            const p = project3D(Math.cos(th) * Math.cos(phi), Math.cos(th) * Math.sin(phi), Math.sin(th), state.physYaw, state.physPitch, cx, cy, scale);
             if (i === 0) ctx.moveTo(p.sx, p.sy);
             else ctx.lineTo(p.sx, p.sy);
           }
           ctx.stroke();
         }
-        // Outer silhouette circle
-        ctx.strokeStyle = 'rgba(94, 234, 212, 0.35)';
-        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = 'rgba(111, 211, 193, 0.35)';
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
         ctx.arc(cx, cy, scale, 0, Math.PI * 2);
         ctx.stroke();
       } else {
-        // 3D Axes
         const axes = [
-          { v: [1.2, 0, 0], c: 'rgba(248,113,113,0.45)', l: 'x' },
-          { v: [0, 1.2, 0], c: 'rgba(74,222,128,0.45)', l: 'y' },
-          { v: [0, 0, 1.2], c: 'rgba(96,165,250,0.45)', l: 'z' },
+          { v: [1.2, 0, 0], c: 'rgba(245,158,122,0.42)', l: 'x' },
+          { v: [0, 1.2, 0], c: 'rgba(111,211,193,0.42)', l: 'y' },
+          { v: [0, 0, 1.2], c: 'rgba(134,174,248,0.42)', l: 'z' },
         ];
         const o = project3D(0, 0, 0, state.physYaw, state.physPitch, cx, cy, scale);
         axes.forEach((ax) => {
           const p = project3D(ax.v[0], ax.v[1], ax.v[2], state.physYaw, state.physPitch, cx, cy, scale);
           ctx.strokeStyle = ax.c;
-          ctx.lineWidth = 1.2;
+          ctx.lineWidth = 1.1;
           ctx.beginPath();
           ctx.moveTo(o.sx, o.sy);
           ctx.lineTo(p.sx, p.sy);
           ctx.stroke();
           ctx.fillStyle = ax.c;
-          ctx.font = '600 11px sans-serif';
+          ctx.font = '600 10.5px ui-monospace, monospace';
           ctx.fillText(ax.l, p.sx + 4, p.sy + 4);
         });
       }
     } else {
-      // 2D Subtle Grid
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      // Faint editorial coordinate grid
+      ctx.strokeStyle = 'rgba(155, 160, 177, 0.08)';
       ctx.lineWidth = 1;
       const step = state.viewRadius > 4 ? 1.0 : 0.5;
-      const maxG = Math.ceil(state.viewRadius * 1.5);
+      const maxG = Math.ceil(state.viewRadius * 1.6);
       for (let g = -maxG; g <= maxG; g += step) {
         const gx = cx + g * scale;
         const gy = cy - g * scale;
@@ -698,36 +856,41 @@
         ctx.moveTo(0, gy); ctx.lineTo(cssW, gy);
         ctx.stroke();
       }
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+      ctx.strokeStyle = 'rgba(155, 160, 177, 0.18)';
       ctx.beginPath();
       ctx.moveTo(0, cy); ctx.lineTo(cssW, cy);
       ctx.moveTo(cx, 0); ctx.lineTo(cx, cssH);
       ctx.stroke();
     }
 
-    // Draw trails
-    state.trails.forEach((trail, idx) => {
-      if (trail.length < 2) return;
-      const color = state.bodies[idx] ? state.bodies[idx].color : '#60a5fa';
-      ctx.lineWidth = 1.8;
-      ctx.strokeStyle = color;
-      ctx.globalAlpha = 0.72;
-      ctx.beginPath();
-      for (let i = 0; i < trail.length; i++) {
-        const pt = trail[i];
-        let sx, sy;
-        if (state.is3D) {
-          const p = project3D(pt.x, pt.y, pt.z, state.physYaw, state.physPitch, cx, cy, scale);
-          sx = p.sx; sy = p.sy;
-        } else {
-          sx = cx + pt.x * scale;
-          sy = cy - pt.y * scale;
-        }
-        if (i === 0) ctx.moveTo(sx, sy);
-        else ctx.lineTo(sx, sy);
+    // Subtle dashed reticle showing exact region framed in Close-Up Encounter View
+    if (state.closeup.initialized && state.bodies.length >= 2) {
+      const cu = state.closeup;
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(255, 212, 121, 0.44)';
+      ctx.lineWidth = 1.1;
+      if (state.is3D) {
+        const p = project3D(cu.cx, cu.cy, cu.cz, state.physYaw, state.physPitch, cx, cy, scale);
+        const halfPx = Math.max(10, cu.halfW * scale);
+        ctx.strokeRect(p.sx - halfPx, p.sy - halfPx, halfPx * 2, halfPx * 2);
+      } else {
+        const rx = cx + cu.cx * scale;
+        const ry = cy - cu.cy * scale;
+        const halfPx = Math.max(8, cu.halfW * scale);
+        ctx.strokeRect(rx - halfPx, ry - halfPx, halfPx * 2, halfPx * 2);
       }
-      ctx.stroke();
-      ctx.globalAlpha = 1.0;
+      ctx.restore();
+    }
+
+    // Smooth fading hairline orbital trails
+    const mapPt = state.is3D
+      ? (pt) => project3D(pt.x, pt.y, pt.z, state.physYaw, state.physPitch, cx, cy, scale)
+      : (pt) => ({ sx: cx + pt.x * scale, sy: cy - pt.y * scale });
+
+    state.trails.forEach((trail, idx) => {
+      const color = state.bodies[idx] ? state.bodies[idx].color : '#86aef8';
+      drawFadingTrail(ctx, trail, color, mapPt, 1.25);
     });
 
     // Draw bodies (depth-sorted in 3D)
@@ -741,45 +904,91 @@
     if (state.is3D) drawList.sort((a, b) => a.depth - b.depth);
 
     drawList.forEach(({ b, sx, sy }) => {
-      const r = Math.max(5.5, Math.min(13, 6.5 + 2.5 * Math.cbrt(Math.abs(b.m))));
-      // Velocity vector when paused (2D)
+      const r = Math.max(3.0, Math.min(4.5, 3.2 + 0.7 * Math.cbrt(Math.abs(b.m))));
       if (!state.running && !state.is3D && (b.vx !== 0 || b.vy !== 0)) {
-        const vx = sx + b.vx * scale * 0.35;
-        const vy = sy - b.vy * scale * 0.35;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(236, 234, 228, 0.65)';
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(sx, sy);
-        ctx.lineTo(vx, vy);
+        ctx.lineTo(sx + b.vx * scale * 0.35, sy - b.vy * scale * 0.35);
         ctx.stroke();
       }
-      // Glow
-      ctx.beginPath();
-      ctx.arc(sx, sy, r + 3.5, 0, Math.PI * 2);
-      ctx.fillStyle = b.color;
-      ctx.globalAlpha = 0.25;
-      ctx.fill();
-      ctx.globalAlpha = 1.0;
-
-      // Body circle
-      ctx.beginPath();
-      ctx.arc(sx, sy, r, 0, Math.PI * 2);
-      ctx.fillStyle = b.color;
-      ctx.fill();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      // Label
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 10px -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const lbl = state.mode === 'vortex' ? (b.m >= 0 ? `+${b.id}` : `−${b.id}`) : String(b.id);
-      ctx.fillText(lbl, sx, sy + 0.5);
+      drawStarBody(ctx, sx, sy, b, r, true);
     });
 
+    // Scale bar in bottom-left
+    drawScaleBar(ctx, cssH, scale);
+
     el.physHint.textContent = `t = ${state.time.toFixed(2)}`;
+  }
+
+  // --- Rendering: Close-Up Encounter View ---
+  function drawCloseupView() {
+    const { dpr, cssW, cssH } = resizeCanvas(el.closeupCanvas);
+    const ctx = el.closeupCanvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    ctx.fillStyle = '#0b0d14';
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    if (!state.closeup.initialized || state.bodies.length < 2) return;
+
+    const cu = state.closeup;
+    const cx = cssW / 2;
+    const cy = cssH / 2;
+    const scale = Math.min(cssW, cssH) / (2 * cu.halfW);
+
+    // Subtle crosshair reticle
+    ctx.strokeStyle = 'rgba(155, 160, 177, 0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, cy); ctx.lineTo(cssW, cy);
+    ctx.moveTo(cx, 0); ctx.lineTo(cx, cssH);
+    ctx.stroke();
+
+    const mapPt = state.is3D
+      ? (pt) => project3D(pt.x - cu.cx, pt.y - cu.cy, pt.z - cu.cz, state.physYaw, state.physPitch, cx, cy, scale)
+      : (pt) => ({ sx: cx + (pt.x - cu.cx) * scale, sy: cy - (pt.y - cu.cy) * scale });
+
+    // Subtle dashed separation chord between the closest pair
+    const ba = state.bodies[cu.pairA];
+    const bb = state.bodies[cu.pairB];
+    if (ba && bb) {
+      const pa = mapPt(ba);
+      const pb = mapPt(bb);
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = 'rgba(255, 212, 121, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pa.sx, pa.sy);
+      ctx.lineTo(pb.sx, pb.sy);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Fading trails (recent slice for crispness & speed)
+    state.trails.forEach((trail, idx) => {
+      const color = state.bodies[idx] ? state.bodies[idx].color : '#86aef8';
+      const recent = trail.length > 900 ? trail.slice(-900) : trail;
+      drawFadingTrail(ctx, recent, color, mapPt, 1.35);
+    });
+
+    // Crisp star bodies
+    state.bodies.forEach((b) => {
+      const p = mapPt(b);
+      if (p.sx < -20 || p.sx > cssW + 20 || p.sy < -20 || p.sy > cssH + 20) return;
+      const r = Math.max(3.2, Math.min(4.6, 3.4 + 0.7 * Math.cbrt(Math.abs(b.m))));
+      drawStarBody(ctx, p.sx, p.sy, b, r, true);
+    });
+
+    drawScaleBar(ctx, cssH, scale);
+
+    // Update live magnification & r_min header/footer
+    const mag = state.viewRadius / cu.halfW;
+    el.closeupMag.textContent = `${mag >= 100 ? mag.toFixed(0) : mag.toFixed(1)}×`;
+    el.closeupPair.textContent = `pair (${ba ? ba.id : 1}, ${bb ? bb.id : 2})`;
+    el.closeupRmin.textContent = `r_min = ${cu.rMin < 0.01 ? cu.rMin.toExponential(2) : cu.rMin.toFixed(4)}`;
   }
 
   // --- Rendering: Montgomery Shape Sphere (S^2) ---
@@ -788,7 +997,7 @@
     const ctx = el.shapeCanvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = '#0b0d14';
     ctx.fillRect(0, 0, cssW, cssH);
 
     if (state.bodies.length !== 3) return;
@@ -799,20 +1008,19 @@
 
     const proj = (x, y, z) => project3D(x, y, z, state.shapeYaw, state.shapePitch, cx, cy, R);
 
-    // Sphere silhouette
     const sphereGrad = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
-    sphereGrad.addColorStop(0, 'rgba(30, 58, 138, 0.32)');
-    sphereGrad.addColorStop(1, 'rgba(15, 23, 42, 0.85)');
+    sphereGrad.addColorStop(0, 'rgba(134, 174, 248, 0.16)');
+    sphereGrad.addColorStop(1, 'rgba(11, 13, 20, 0.92)');
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.fillStyle = sphereGrad;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(155, 160, 177, 0.28)';
+    ctx.lineWidth = 1.1;
     ctx.stroke();
 
     // Meridians
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    ctx.strokeStyle = 'rgba(155, 160, 177, 0.12)';
     ctx.lineWidth = 1;
     for (let m = 0; m < 6; m++) {
       const phi = (m / 6) * Math.PI;
@@ -827,8 +1035,8 @@
     }
 
     // Highlighted Syzygy Equator (z = 0)
-    ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(255, 212, 121, 0.58)';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     for (let i = 0; i <= 72; i++) {
       const th = (i / 72) * Math.PI * 2;
@@ -838,7 +1046,7 @@
     }
     ctx.stroke();
 
-    // Landmarks: Collision Punctures C12, C23, C31 and Lagrange Poles L+, L-
+    // Landmarks
     const lm = E.getShapeSphereLandmarks(state.bodies);
     const drawMarker = (pt, fill, stroke, radius, textColor) => {
       const p = proj(pt.x, pt.y, pt.z);
@@ -848,47 +1056,32 @@
       ctx.fillStyle = fill;
       ctx.fill();
       ctx.strokeStyle = stroke;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.3;
       ctx.stroke();
       ctx.fillStyle = textColor;
-      ctx.font = '700 10.5px -apple-system, sans-serif';
+      ctx.font = '600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillText(pt.label, p.sx + radius + 3, p.sy);
       ctx.globalAlpha = 1.0;
     };
 
-    drawMarker(lm.C12, '#0f172a', '#f43f5e', 4.5, '#fda4af');
-    drawMarker(lm.C23, '#0f172a', '#f43f5e', 4.5, '#fda4af');
-    drawMarker(lm.C31, '#0f172a', '#f43f5e', 4.5, '#fda4af');
-    drawMarker(lm.Lplus, '#f59e0b', '#fef3c7', 4.5, '#fde68a');
-    drawMarker(lm.Lminus, '#f59e0b', '#fef3c7', 4.5, '#fde68a');
+    drawMarker(lm.C12, '#0b0d14', '#f59e7a', 3.8, '#f59e7a');
+    drawMarker(lm.C23, '#0b0d14', '#f59e7a', 3.8, '#f59e7a');
+    drawMarker(lm.C31, '#0b0d14', '#f59e7a', 3.8, '#f59e7a');
+    drawMarker(lm.Lplus, '#ffd479', '#eceae4', 3.8, '#ffd479');
+    drawMarker(lm.Lminus, '#ffd479', '#eceae4', 3.8, '#ffd479');
 
-    // Shape trajectory trail
+    // Fading shape trajectory trail
     if (state.shapeTrail.length > 1) {
-      ctx.lineWidth = 1.9;
-      ctx.strokeStyle = '#38bdf8';
-      ctx.beginPath();
-      for (let i = 0; i < state.shapeTrail.length; i++) {
-        const pt = state.shapeTrail[i];
-        const p = proj(pt.x, pt.y, pt.z);
-        if (i === 0) ctx.moveTo(p.sx, p.sy);
-        else ctx.lineTo(p.sx, p.sy);
-      }
-      ctx.stroke();
+      drawFadingTrail(ctx, state.shapeTrail, '#6fd3c1', (pt) => proj(pt.x, pt.y, pt.z), 1.5);
     }
 
     // Current shape point
     const curr = state.lastShape || E.computeShapeSphere(state.bodies);
     if (curr) {
       const p = proj(curr.x, curr.y, curr.z);
-      ctx.beginPath();
-      ctx.arc(p.sx, p.sy, 5.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#38bdf8';
-      ctx.fill();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      drawStarBody(ctx, p.sx, p.sy, { color: '#6fd3c1', id: '' }, 3.8, false);
     }
   }
 
@@ -941,7 +1134,7 @@
     el.diagDrift3.className = 'diag-drift';
 
     el.diagLabel4.textContent = 'Min Dist / N';
-    el.diagVal4.textContent = `${d.minDist < 100 ? d.minDist.toFixed(3) : '—'} (N=${state.bodies.length})`;
+    el.diagVal4.textContent = `${d.minDist < 100 ? d.minDist.toFixed(4) : '—'} (N=${state.bodies.length})`;
     el.diagDrift4.textContent = `${state.integrator.toUpperCase()} · dt=${state.dt}`;
   }
 
@@ -951,9 +1144,8 @@
   function tick() {
     if (state.running) {
       const opts = getOpts();
-      // Target ~0.016 * speed simulation time per frame
       const targetDt = 0.016 * state.speed;
-      const substeps = Math.max(1, Math.min(20, Math.round(targetDt / state.dt)));
+      const substeps = Math.max(4, Math.min(32, Math.round(targetDt / state.dt)));
       const h = targetDt / substeps;
 
       for (let s = 0; s < substeps; s++) {
@@ -962,6 +1154,13 @@
 
         E.step(state.bodies, h, opts);
         state.time += h;
+
+        for (let i = 0; i < state.bodies.length; i++) {
+          if (!state.trails[i]) state.trails[i] = [];
+          const b = state.bodies[i];
+          state.trails[i].push({ x: b.x, y: b.y, z: b.z });
+          if (state.trails[i].length > state.maxTrail) state.trails[i].shift();
+        }
 
         if (state.bodies.length === 3) {
           const currShape = E.computeShapeSphere(state.bodies);
@@ -974,23 +1173,17 @@
             }
           }
           state.lastShape = currShape;
+          if (currShape) {
+            state.shapeTrail.push({ x: currShape.x, y: currShape.y, z: currShape.z });
+            if (state.shapeTrail.length > state.maxShapeTrail) state.shapeTrail.shift();
+          }
         }
-      }
-
-      // Record trails
-      for (let i = 0; i < state.bodies.length; i++) {
-        if (!state.trails[i]) state.trails[i] = [];
-        const b = state.bodies[i];
-        state.trails[i].push({ x: b.x, y: b.y, z: b.z });
-        if (state.trails[i].length > state.maxTrail) state.trails[i].shift();
-      }
-      if (state.bodies.length === 3 && state.lastShape) {
-        state.shapeTrail.push({ x: state.lastShape.x, y: state.lastShape.y, z: state.lastShape.z });
-        if (state.shapeTrail.length > state.maxShapeTrail) state.shapeTrail.shift();
       }
     }
 
+    updateCloseupCamera();
     drawPhysicalSpace();
+    drawCloseupView();
     drawShapeSphere();
     frameCount++;
     if (frameCount % 3 === 0) {

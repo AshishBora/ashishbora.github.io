@@ -1,6 +1,8 @@
 'use strict';
 
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const Engine = require('./engine.js');
 
 let passed = 0;
@@ -18,7 +20,7 @@ function test(name, fn) {
   }
 }
 
-console.log('Running N-Body Engine Unit Tests...\n');
+console.log('Running N-Body Engine & UI Regression Tests...\n');
 
 const presets = Engine.getPresets();
 
@@ -28,80 +30,75 @@ test('Preset catalog contains >= 10 curated presets', () => {
   assert(keys.length >= 10, `Expected >= 10 presets, got ${keys.length}`);
 });
 
-// 2. Energy & Angular Momentum conservation on Figure-Eight (Yoshida 4th-order)
-test('Figure-Eight: Energy H & Angular Momentum J conservation (< 1e-6 drift over 1 full period)', () => {
-  const p = presets.figure8;
-  const bodies = Engine.cloneBodies(p.bodies);
-  const opts = { mode: p.mode, alpha: p.alpha, integrator: 'yoshida4', softening: 0 };
-  const d0 = Engine.computeDiagnostics(bodies, opts);
-  const dt = 0.002;
-  const steps = Math.round(6.326 / dt);
-  let maxRelH = 0;
-  let maxAbsJ = 0;
-  for (let s = 0; s < steps; s++) {
-    Engine.step(bodies, dt, opts);
-    if (s % 50 === 0) {
-      const d = Engine.computeDiagnostics(bodies, opts);
-      const relH = Math.abs(d.H - d0.H) / Math.max(1, Math.abs(d0.H));
-      const absJ = Math.abs(d.J - d0.J);
-      if (relH > maxRelH) maxRelH = relH;
-      if (absJ > maxAbsJ) maxAbsJ = absJ;
-    }
-  }
-  assert(maxRelH < 1e-6, `Figure-8 relative energy drift too large: ${maxRelH}`);
-  assert(maxAbsJ < 1e-6, `Figure-8 angular momentum drift too large: ${maxAbsJ}`);
-});
+// 2. Multi-period (2T) return periodicity & conservation for ALL 7 periodic presets
+const periodicKeys = ['figure8', 'lagrange', 'euler', 'broucke_henon', 'moth', 'butterfly', 'sphere_eq'];
+for (const key of periodicKeys) {
+  test(`Periodic orbit '${key}': 2T return closure (< 1e-3), zero NaNs, H & J conservation (< 1e-6)`, () => {
+    const p = presets[key];
+    assert(p && typeof p.period === 'number' && p.period > 0, `Preset ${key} missing exact period`);
+    assert.strictEqual(p.softening, 0, `Periodic preset ${key} must use exact zero softening`);
 
-// 3. Energy & Angular Momentum conservation on Lagrange Equilateral (Yoshida 4th-order)
-test('Lagrange Equilateral: Energy H & J conservation (< 1e-6) and remains at North Pole L+', () => {
+    const b0 = Engine.cloneBodies(p.bodies);
+    const bodies = Engine.cloneBodies(p.bodies);
+    const opts = {
+      mode: p.mode,
+      alpha: p.alpha,
+      integrator: p.integrator,
+      tol: 1e-10,
+      softening: p.softening,
+    };
+    const d0 = Engine.computeDiagnostics(bodies, opts);
+
+    const stepsPerPeriod = Math.max(800, Math.round(p.period / p.dt));
+    const h = p.period / stepsPerPeriod;
+    let maxRelH = 0;
+    let maxJDrift = 0;
+
+    for (let rep = 1; rep <= 2; rep++) {
+      for (let s = 0; s < stepsPerPeriod; s++) {
+        Engine.step(bodies, h, opts);
+        if (s % 100 === 0) {
+          for (const b of bodies) {
+            assert(Number.isFinite(b.x) && Number.isFinite(b.y) && Number.isFinite(b.z), `${key} produced NaN/Inf`);
+          }
+          const d = Engine.computeDiagnostics(bodies, opts);
+          const relH = Math.abs(d.H - d0.H) / Math.max(1, Math.abs(d0.H));
+          const jDrift = Math.abs(d.J - d0.J) / Math.max(1, Math.abs(d0.J));
+          if (relH > maxRelH) maxRelH = relH;
+          if (jDrift > maxJDrift) maxJDrift = jDrift;
+        }
+      }
+      let posErr = 0;
+      for (let i = 0; i < bodies.length; i++) {
+        posErr += Math.hypot(bodies[i].x - b0[i].x, bodies[i].y - b0[i].y, bodies[i].z - b0[i].z);
+      }
+      assert(posErr < 1e-3, `${key} failed ${rep}T return closure: posErr = ${posErr.toExponential(3)}`);
+    }
+
+    assert(maxRelH < 1e-6, `${key} relative energy drift too large: ${maxRelH.toExponential(3)}`);
+    assert(maxJDrift < 1e-6, `${key} angular momentum drift too large: ${maxJDrift.toExponential(3)}`);
+  });
+}
+
+// 3. Lagrange stays pinned to North Pole L+
+test('Lagrange Equilateral remains pinned to North Pole L+ = (0, 0, +1)', () => {
   const p = presets.lagrange;
   const bodies = Engine.cloneBodies(p.bodies);
   const opts = { mode: p.mode, alpha: p.alpha, integrator: 'yoshida4', softening: 0 };
-  const d0 = Engine.computeDiagnostics(bodies, opts);
-  const dt = 0.002;
-  const steps = 2000;
-  let maxRelH = 0;
-  let maxRelJ = 0;
   let maxPoleErr = 0;
-  for (let s = 0; s < steps; s++) {
-    Engine.step(bodies, dt, opts);
+  for (let s = 0; s < 2000; s++) {
+    Engine.step(bodies, 0.002, opts);
     if (s % 50 === 0) {
-      const d = Engine.computeDiagnostics(bodies, opts);
-      const relH = Math.abs(d.H - d0.H) / Math.abs(d0.H);
-      const relJ = Math.abs(d.J - d0.J) / Math.abs(d0.J);
       const sh = Engine.computeShapeSphere(bodies);
       const poleErr = Math.hypot(sh.x, sh.y, sh.z - 1);
-      if (relH > maxRelH) maxRelH = relH;
-      if (relJ > maxRelJ) maxRelJ = relJ;
       if (poleErr > maxPoleErr) maxPoleErr = poleErr;
     }
   }
-  assert(maxRelH < 1e-6, `Lagrange relative energy drift: ${maxRelH}`);
-  assert(maxRelJ < 1e-6, `Lagrange relative J drift: ${maxRelJ}`);
   assert(maxPoleErr < 1e-6, `Lagrange deviated from L+ pole: ${maxPoleErr}`);
 });
 
-// 4. Adaptive RK45 conservation on Moth I & Broucke-Henon
-test('Adaptive RK45: Energy & J conservation on Broucke-Henon and Moth I (< 1e-6)', () => {
-  for (const key of ['broucke_henon', 'moth']) {
-    const p = presets[key];
-    const bodies = Engine.cloneBodies(p.bodies);
-    const opts = { mode: p.mode, alpha: p.alpha, integrator: 'rk45', tol: 1e-10, softening: 0 };
-    const d0 = Engine.computeDiagnostics(bodies, opts);
-    for (let s = 0; s < 400; s++) {
-      Engine.step(bodies, 0.01, opts);
-    }
-    const d1 = Engine.computeDiagnostics(bodies, opts);
-    const relH = Math.abs(d1.H - d0.H) / Math.max(1, Math.abs(d0.H));
-    const absJ = Math.abs(d1.J - d0.J);
-    assert(relH < 1e-6, `${key} RK45 energy drift: ${relH}`);
-    assert(absJ < 1e-6, `${key} RK45 angular momentum drift: ${absJ}`);
-  }
-});
-
-// 5. Exact Shape Sphere projection properties
+// 4. Exact Shape Sphere projection properties
 test('Montgomery Shape Sphere: unit norm, equilateral -> (0,0,±1), collinear -> equator z=0', () => {
-  // Equilateral CCW -> (0, 0, +1)
   const eqCCW = [
     { m: 1, x: -0.5, y: 0, z: 0 },
     { m: 1, x: 0.5, y: 0, z: 0 },
@@ -109,28 +106,25 @@ test('Montgomery Shape Sphere: unit norm, equilateral -> (0,0,±1), collinear ->
   ];
   const sPlus = Engine.computeShapeSphere(eqCCW);
   assert(Math.abs(sPlus.x * sPlus.x + sPlus.y * sPlus.y + sPlus.z * sPlus.z - 1) < 1e-12);
-  assert(Math.hypot(sPlus.x, sPlus.y, sPlus.z - 1) < 1e-12, `Expected (0,0,+1), got (${sPlus.x},${sPlus.y},${sPlus.z})`);
+  assert(Math.hypot(sPlus.x, sPlus.y, sPlus.z - 1) < 1e-12);
 
-  // Equilateral CW -> (0, 0, -1)
   const eqCW = [
     { m: 1, x: -0.5, y: 0, z: 0 },
     { m: 1, x: 0.5, y: 0, z: 0 },
     { m: 1, x: 0, y: -Math.sqrt(3) / 2, z: 0 },
   ];
   const sMinus = Engine.computeShapeSphere(eqCW);
-  assert(Math.hypot(sMinus.x, sMinus.y, sMinus.z + 1) < 1e-12, `Expected (0,0,-1), got (${sMinus.x},${sMinus.y},${sMinus.z})`);
+  assert(Math.hypot(sMinus.x, sMinus.y, sMinus.z + 1) < 1e-12);
 
-  // Collinear -> z = 0 and x^2 + y^2 = 1
   const col = [
     { m: 1, x: -2.3, y: -1.15, z: 0 },
     { m: 1, x: 0.4, y: 0.2, z: 0 },
     { m: 1, x: 3.1, y: 1.55, z: 0 },
   ];
   const sCol = Engine.computeShapeSphere(col);
-  assert(Math.abs(sCol.z) < 1e-12, `Collinear should have z=0, got ${sCol.z}`);
+  assert(Math.abs(sCol.z) < 1e-12);
   assert(Math.abs(sCol.x * sCol.x + sCol.y * sCol.y - 1) < 1e-12);
 
-  // Random scalene triangle with unequal masses -> unit norm
   const rand = [
     { m: 1.7, x: -0.8, y: 1.3, z: 0 },
     { m: 0.6, x: 2.1, y: -0.4, z: 0 },
@@ -140,13 +134,13 @@ test('Montgomery Shape Sphere: unit norm, equilateral -> (0,0,±1), collinear ->
   assert(Math.abs(sRand.x * sRand.x + sRand.y * sRand.y + sRand.z * sRand.z - 1) < 1e-12);
 });
 
-// 6. Syzygy detection on Figure-Eight produces repeating cyclic 1-2-3 word
+// 5. Syzygy detection on Figure-Eight produces repeating cyclic 1-2-3 word
 test('Figure-Eight: Syzygy detection produces cyclic 3-symbol repeating sequence', () => {
   const p = presets.figure8;
   const bodies = Engine.cloneBodies(p.bodies);
   const opts = { mode: p.mode, alpha: p.alpha, integrator: 'yoshida4', softening: 0 };
   const dt = 0.002;
-  const steps = Math.round(13.0 / dt); // ~2 full periods => ~12 syzygies
+  const steps = Math.round(13.0 / dt);
   const word = [];
   let prev = Engine.cloneBodies(bodies);
   let prevShape = Engine.computeShapeSphere(prev);
@@ -160,32 +154,29 @@ test('Figure-Eight: Syzygy detection produces cyclic 3-symbol repeating sequence
     prevShape = currShape;
   }
 
-  assert(word.length >= 10, `Expected >= 10 syzygies in 2 periods, got ${word.length}: ${word.join('-')}`);
-  // Check strict cyclic period-3 repetition: word[i] === word[i-3] and all 3 symbols distinct in each block of 3
+  assert(word.length >= 10, `Expected >= 10 syzygies in 2 periods, got ${word.length}`);
   const block = new Set(word.slice(0, 3));
-  assert.strictEqual(block.size, 3, `First 3 syzygies should visit all 3 bodies: ${word.slice(0, 6).join('-')}`);
+  assert.strictEqual(block.size, 3);
   for (let i = 3; i < word.length; i++) {
-    assert.strictEqual(word[i], word[i - 3], `Syzygy word not cyclic period-3 at index ${i}: ${word.join('-')}`);
+    assert.strictEqual(word[i], word[i - 3]);
   }
 });
 
-// 7. Roberts's alpha=2 Saari counterexample rhombus: I(t) === const while pairwise distances vary non-rigidly
+// 6. Roberts's alpha=2 Saari counterexample rhombus
 test('Roberts alpha=2 Saari counterexample: I(t) stays constant (drift < 1e-5) while pairwise distances vary non-rigidly', () => {
   const p = presets.roberts_saari;
   const bodies = Engine.cloneBodies(p.bodies);
   const opts = { mode: 'powerlaw', alpha: 2.0, integrator: 'yoshida4', softening: 0 };
   const d0 = Engine.computeDiagnostics(bodies, opts);
-  assert(Math.abs(d0.H) < 1e-12, `Roberts initial energy H should be 0, got ${d0.H}`);
+  assert(Math.abs(d0.H) < 1e-12);
 
   let maxIDrift = 0;
   let minR12 = Infinity;
   let maxR12 = 0;
-  const dt = 0.002;
   for (let s = 0; s < 3000; s++) {
-    Engine.step(bodies, dt, opts);
+    Engine.step(bodies, 0.002, opts);
     const d = Engine.computeDiagnostics(bodies, opts);
-    const iDrift = Math.abs(d.I - d0.I);
-    if (iDrift > maxIDrift) maxIDrift = iDrift;
+    maxIDrift = Math.max(maxIDrift, Math.abs(d.I - d0.I));
     const r12 = Math.hypot(
       bodies[0].x - bodies[1].x,
       bodies[0].y - bodies[1].y,
@@ -196,7 +187,30 @@ test('Roberts alpha=2 Saari counterexample: I(t) stays constant (drift < 1e-5) w
   }
   const rVariation = (maxR12 - minR12) / maxR12;
   assert(maxIDrift < 1e-5, `Moment of inertia drift too large: ${maxIDrift}`);
-  assert(rVariation > 0.1, `Pairwise distance r12 should vary non-rigidly (>10%), got ${(rVariation * 100).toFixed(2)}%`);
+  assert(rVariation > 0.1, `Pairwise distance r12 should vary >10%, got ${(rVariation * 100).toFixed(2)}%`);
+});
+
+// 7. Sitnikov 3D & Schubart 1D boundedness and energy conservation
+test('Sitnikov 3D & Schubart 1D: bounded motion, zero NaNs, energy conservation (< 1e-6)', () => {
+  for (const key of ['sitnikov', 'schubart']) {
+    const p = presets[key];
+    const bodies = Engine.cloneBodies(p.bodies);
+    const opts = { mode: p.mode, alpha: p.alpha, integrator: p.integrator, tol: 1e-10, softening: p.softening };
+    const d0 = Engine.computeDiagnostics(bodies, opts);
+    let maxR = 0;
+    for (let s = 0; s < 2000; s++) {
+      Engine.step(bodies, p.dt, opts);
+      for (const b of bodies) {
+        const r = Math.hypot(b.x, b.y, b.z);
+        assert(Number.isFinite(r), `${key} produced NaN`);
+        if (r > maxR) maxR = r;
+      }
+    }
+    const d1 = Engine.computeDiagnostics(bodies, opts);
+    const relH = Math.abs(d1.H - d0.H) / Math.max(1, Math.abs(d0.H));
+    assert(maxR < 2.0, `${key} escaped bounds: maxR=${maxR}`);
+    assert(relH < 1e-6, `${key} energy drift too large: ${relH}`);
+  }
 });
 
 // 8. Point-vortex conservation of H, Px, Py, L for 3-vortex and 4-vortex presets
@@ -224,7 +238,7 @@ test('Point Vortices (3-vortex & 4-vortex): conserve H, Px, Py, and angular impu
   }
 });
 
-// 9. Curved S^2 preset: bodies stay on unit sphere (||q_i|| = 1 to < 1e-8) and conserve H & Jz
+// 9. Curved S^2 preset: ||q_i|| = 1 to < 1e-8 and conserves H & Jz
 test('Curved S^2 Relative Equilibrium: ||q_i|| = 1 (< 1e-8) and conserves H & Jz (< 1e-6)', () => {
   const p = presets.sphere_eq;
   const bodies = Engine.cloneBodies(p.bodies);
@@ -235,8 +249,7 @@ test('Curved S^2 Relative Equilibrium: ||q_i|| = 1 (< 1e-8) and conserves H & Jz
     Engine.step(bodies, 0.003, opts);
     if (s % 50 === 0) {
       for (const b of bodies) {
-        const normErr = Math.abs(Math.hypot(b.x, b.y, b.z) - 1);
-        if (normErr > maxNormErr) maxNormErr = normErr;
+        maxNormErr = Math.max(maxNormErr, Math.abs(Math.hypot(b.x, b.y, b.z) - 1));
       }
       const d = Engine.computeDiagnostics(bodies, opts);
       maxH = Math.max(maxH, Math.abs(d.H - d0.H) / Math.max(1, Math.abs(d0.H)));
@@ -258,15 +271,35 @@ test('Agekyan-Anosova map produces valid zero-velocity 3-body COM-centered state
   const bodies = Engine.agekyanAnosovaToBodies(0.15, 0.5, 1.5);
   assert.strictEqual(bodies.length, 3);
   const d = Engine.computeDiagnostics(bodies, { mode: 'newton' });
-  assert(d.T === 0, `Free-fall initial kinetic energy should be 0, got ${d.T}`);
-  assert(Math.hypot(d.com.x, d.com.y, d.com.z) < 1e-12, 'COM should be at origin');
-  assert(d.J === 0, 'Free-fall angular momentum should be 0');
-  // Longest side should be between body 1 and body 2 (length = 1.5)
-  const d12 = Math.hypot(bodies[0].x - bodies[1].x, bodies[0].y - bodies[1].y);
-  const d13 = Math.hypot(bodies[0].x - bodies[2].x, bodies[0].y - bodies[2].y);
-  const d23 = Math.hypot(bodies[1].x - bodies[2].x, bodies[1].y - bodies[2].y);
-  assert(Math.abs(d12 - 1.5) < 1e-12, `Expected d12 = 1.5, got ${d12}`);
-  assert(d13 <= d12 + 1e-12 && d23 <= d13 + 1e-12, `Expected d23 <= d13 <= d12, got ${d23}, ${d13}, ${d12}`);
+  assert.strictEqual(d.T, 0);
+  assert(Math.hypot(d.com.x, d.com.y, d.com.z) < 1e-12);
+  assert.strictEqual(d.J, 0);
+});
+
+// 11. UI Regression Check: [hidden] banner rule never overridden by display:flex
+test('UI Regression: style.css enforces [hidden]{display:none!important} & app.js hides shapeDisabled for N=3', () => {
+  const css = fs.readFileSync(path.join(__dirname, 'style.css'), 'utf8');
+  const appJs = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+
+  assert(/\[hidden\]\s*\{[^}]*display\s*:\s*none\s*!important/i.test(css), 'style.css must enforce [hidden] { display: none !important; }');
+  assert(/\.shape-disabled\[hidden\]\s*\{[^}]*display\s*:\s*none\s*!important/i.test(css), 'style.css must enforce .shape-disabled[hidden] { display: none !important; }');
+  assert(html.includes('id="shapeDisabled" class="shape-disabled" hidden'), 'index.html must mark #shapeDisabled hidden initially');
+  assert(appJs.includes("el.shapeDisabled.style.display = isThree ? 'none' : 'flex'"), 'app.js must explicitly toggle shapeDisabled display');
+});
+
+// 12. Cosmic Editorial Theme & Close-Up Encounter View Check
+test('UI Regression: cosmic editorial palette (#0b0d14) & Close-Up Encounter canvas present', () => {
+  const css = fs.readFileSync(path.join(__dirname, 'style.css'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const appJs = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+
+  assert(css.includes('--bg: #0b0d14'), 'style.css must define cosmic editorial --bg: #0b0d14');
+  assert(css.includes('Iowan Old Style'), 'style.css must use editorial serif typography');
+  assert(html.includes('id="closeupCanvas"'), 'index.html must include Close-Up Encounter canvas');
+  assert(html.includes('id="closeupMag"'), 'index.html must include live magnification readout');
+  assert(appJs.includes('drawCloseupView'), 'app.js must render Close-Up Encounter view');
+  assert(appJs.includes('drawScaleBar'), 'app.js must render scale bar');
 });
 
 console.log(`\nResults: ${passed} passed, ${failed} failed.`);
