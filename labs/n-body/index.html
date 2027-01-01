@@ -12,7 +12,7 @@
       <a class="back-link" href="/labs/" title="Back to Labs">&larr; Labs</a>
       <div class="title-block">
         <div class="game-title">N-Body &amp; Montgomery Shape Space</div>
-        <div id="statusText" class="status-text">Chenciner–Montgomery Figure-Eight choreography</div>
+        <div id="statusText" class="status-text">Šuvakov–Dmitrašinović Moth I choreography</div>
       </div>
       <div id="modePill" class="meta-pill newton">Newtonian 1/r</div>
     </header>
@@ -23,11 +23,11 @@
           <span>Preset</span>
           <select id="presetSelect" aria-label="Orbit preset">
             <optgroup label="Newtonian 3-Body">
-              <option value="figure8" selected>Figure-Eight Choreography</option>
+              <option value="figure8">Figure-Eight Choreography</option>
               <option value="lagrange">Lagrange Equilateral</option>
               <option value="euler">Euler Collinear</option>
               <option value="broucke_henon">Broucke–Hénon Periodic</option>
-              <option value="moth">Moth I Choreography</option>
+              <option value="moth" selected>Moth I Choreography</option>
               <option value="butterfly">Butterfly I Orbit</option>
               <option value="sitnikov">Sitnikov 3D Oscillatory</option>
               <option value="schubart">Schubart 1D Collinear</option>
@@ -87,7 +87,7 @@
         <button id="btn3D" class="btn" type="button" title="Toggle rotatable 3D projection">3D View</button>
         <label class="inline-slider" for="speedSlider">
           <span>Speed</span>
-          <input id="speedSlider" type="range" min="0.2" max="4.0" step="0.1" value="1.0" />
+          <input id="speedSlider" type="range" min="0.2" max="5.0" step="0.1" value="1.0" />
           <output id="speedVal">1.0&times;</output>
         </label>
       </div>
@@ -152,6 +152,10 @@
             </div>
             <div class="closeup-wrap">
               <canvas id="closeupCanvas"></canvas>
+              <div id="closeupDisabled" class="closeup-disabled" hidden>
+                <div>Close-Up Off</div>
+                <button id="btnTurnOnCloseup" class="btn primary" type="button">Turn On</button>
+              </div>
             </div>
             <div class="closeup-footer">
               <span id="closeupPair">pair (1, 2)</span>

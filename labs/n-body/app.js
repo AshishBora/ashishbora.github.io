@@ -14,7 +14,13 @@
           <li><strong>Gold Equator (Syzygy):</strong> Collinear "eclipse" alignments where all 3 bodies lie on a straight line. Each crossing appends the middle body's number to the live <strong>Syzygy Word</strong>.</li>
           <li><strong>Three Marked Equator Dots (C₁₂, C₂₃, C₃₁):</strong> Binary collisions where two bodies coincide.</li>
         </ul>
-        <p>Periodic choreographies like the Figure-Eight trace closed loops that weave cleanly around these three collision punctures.</p>
+        <p>Periodic choreographies like the Figure-Eight and Moth I trace closed loops that weave cleanly around these three collision punctures.</p>
+        <div class="modal-links">
+          <span class="modal-links-label">Wikipedia:</span>
+          <a href="https://en.wikipedia.org/wiki/Three-body_problem" target="_blank" rel="noopener noreferrer">Three-body problem</a>
+          <a href="https://en.wikipedia.org/wiki/Syzygy_(astronomy)" target="_blank" rel="noopener noreferrer">Syzygy (astronomy)</a>
+          <a href="https://en.wikipedia.org/wiki/N-body_choreography" target="_blank" rel="noopener noreferrer">N-body choreography</a>
+        </div>
       `,
     },
     aa: {
@@ -26,13 +32,19 @@
           <li><strong>Body 3</strong> is placed wherever you click inside the wedge <strong>(&xi;, &eta;) &isin; D</strong>, then all three are centered at their center of mass and released from rest.</li>
         </ul>
         <p>Clicking across the wedge lets you explore how tiny changes in the initial triangle lead to chaotic scatterings, close binary encounters, and escapes.</p>
+        <div class="modal-links">
+          <span class="modal-links-label">Wikipedia:</span>
+          <a href="https://en.wikipedia.org/wiki/Three-body_problem" target="_blank" rel="noopener noreferrer">Three-body problem</a>
+          <a href="https://en.wikipedia.org/wiki/N-body_problem" target="_blank" rel="noopener noreferrer">N-body problem</a>
+          <a href="https://en.wikipedia.org/wiki/Chaos_theory" target="_blank" rel="noopener noreferrer">Chaos theory</a>
+        </div>
       `,
     },
   };
 
   // --- Application State ---
   const state = {
-    presetId: 'figure8',
+    presetId: 'moth',
     mode: 'newton',
     alpha: 1.0,
     integrator: 'yoshida4',
@@ -133,6 +145,8 @@
     rightTopPair: document.getElementById('rightTopPair'),
     closeupCard: document.getElementById('closeupCard'),
     closeupCanvas: document.getElementById('closeupCanvas'),
+    closeupDisabled: document.getElementById('closeupDisabled'),
+    btnTurnOnCloseup: document.getElementById('btnTurnOnCloseup'),
     closeupMag: document.getElementById('closeupMag'),
     closeupPair: document.getElementById('closeupPair'),
     closeupRmin: document.getElementById('closeupRmin'),
@@ -388,8 +402,10 @@
   }
 
   function syncCloseupVisibility() {
-    el.closeupCard.hidden = !state.showCloseup;
-    el.rightTopPair.classList.toggle('single-top', !state.showCloseup);
+    // Gray out Close-Up in place rather than collapsing layout
+    el.closeupCard.classList.toggle('is-off', !state.showCloseup);
+    el.closeupDisabled.hidden = state.showCloseup;
+    el.closeupDisabled.style.display = state.showCloseup ? 'none' : 'flex';
     el.btnCloseupToggle.textContent = state.showCloseup ? 'Close-Up: On' : 'Close-Up: Off';
     el.btnCloseupToggle.classList.toggle('active', state.showCloseup);
   }
@@ -458,6 +474,7 @@
     state.is3D = p.is3D;
     state.softening = p.softening || 0;
     state.defaultViewRadius = p.viewRadius || 1.6;
+    state.showCloseup = Boolean(p.defaultCloseup);
     resetCameraView();
     state.time = 0;
     state.aaPoint = null;
@@ -482,6 +499,7 @@
     state.is3D = false;
     state.softening = 0.005;
     state.defaultViewRadius = 1.8;
+    state.showCloseup = true;
     resetCameraView();
     state.time = 0;
     state.aaPoint = { xi, eta };
@@ -752,6 +770,11 @@
 
   el.btnCloseCloseup.addEventListener('click', () => {
     state.showCloseup = false;
+    syncCloseupVisibility();
+  });
+
+  el.btnTurnOnCloseup.addEventListener('click', () => {
+    state.showCloseup = true;
     syncCloseupVisibility();
   });
 
@@ -1443,7 +1466,8 @@
   function tick() {
     if (state.running && state.bodies.length >= 2) {
       const opts = getOpts();
-      const targetDt = 0.016 * state.speed;
+      // Calibrated 5x calmer base speed (1.0x equals previous 0.2x)
+      const targetDt = 0.0032 * state.speed;
       const substeps = Math.max(4, Math.min(32, Math.round(targetDt / state.dt)));
       const h = targetDt / substeps;
 
@@ -1496,8 +1520,8 @@
     drawAgekyanAnosova();
   });
 
-  // Boot
-  loadPreset('figure8');
+  // Boot on Moth I choreography
+  loadPreset('moth');
   updateDiagnostics();
   requestAnimationFrame(tick);
 })();

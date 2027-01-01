@@ -517,6 +517,32 @@ html, body {
   display: none !important;
 }
 
+/* Grayed-out Close-Up state (keeps layout stable in place) */
+.side-card.is-off .card-header,
+.side-card.is-off .closeup-footer {
+  opacity: 0.52;
+}
+
+.closeup-disabled {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 16px;
+  background: rgba(11, 13, 20, 0.84);
+  backdrop-filter: grayscale(1);
+  color: var(--dim);
+  font-size: 13.5px;
+}
+
+.closeup-disabled[hidden] {
+  display: none !important;
+}
+
 /* Live Syzygy Word Ticker */
 .syzygy-bar {
   display: flex;
@@ -772,6 +798,33 @@ html, body {
 
 .modal-body strong {
   color: var(--gold);
+}
+
+.modal-links {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 13px;
+}
+
+.modal-links-label {
+  color: var(--dim);
+  font-weight: 600;
+}
+
+.modal-links a {
+  color: var(--blue);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(134, 174, 248, 0.45);
+}
+
+.modal-links a:hover {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
 }
 
 /* Responsive narrow viewport */

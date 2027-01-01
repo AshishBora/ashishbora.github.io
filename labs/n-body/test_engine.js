@@ -319,12 +319,22 @@ test('UI Regression: items 1-8 (no main reticle box, alpha=1 default, potential/
   assert(html.includes('id="btnPlaceMode"') && html.includes('id="btnClearAll"') && appJs.includes('placePreview'), 'Must include Custom Place & Drag Velocity mode');
   // 6. Pan + Reset View
   assert(html.includes('id="btnResetView"') && appJs.includes('state.panX'), 'Must include 2D pan and Reset View button');
-  // 7. Close-Up toggle
-  assert(html.includes('id="btnCloseupToggle"') && html.includes('id="btnCloseCloseup"') && appJs.includes('single-top'), 'Must include Close-Up panel hide/show toggle');
-  // 8. [?] Explainers for Shape Sphere & Agekyan-Anosova
+  // 7. Close-Up toggle (grays out in place without collapsing layout)
+  assert(html.includes('id="btnCloseupToggle"') && html.includes('id="btnCloseCloseup"') && html.includes('id="closeupDisabled"') && html.includes('id="btnTurnOnCloseup"'), 'Must include in-place Close-Up gray-out overlay and toggle');
+  assert(appJs.includes("el.closeupCard.classList.toggle('is-off', !state.showCloseup)"), 'Close-Up off state must dim card in place');
+  // 8. [?] Explainers for Shape Sphere & Agekyan-Anosova + Wikipedia links
   assert(html.includes('id="btnHelpShape"') && html.includes('id="btnHelpAA"') && html.includes('id="helpModal"'), 'Must include [?] explainer buttons and modal');
+  assert(appJs.includes('https://en.wikipedia.org/wiki/Three-body_problem') && appJs.includes('https://en.wikipedia.org/wiki/Syzygy_(astronomy)') && appJs.includes('https://en.wikipedia.org/wiki/N-body_choreography'), 'Shape Sphere explainer must include all 3 Wikipedia links');
+  assert(appJs.includes('https://en.wikipedia.org/wiki/N-body_problem') && appJs.includes('https://en.wikipedia.org/wiki/Chaos_theory'), 'Agekyan-Anosova explainer must include Wikipedia links');
   // 10. Smooth continuous trail fade (32 fine overlapping buckets, 0.02 -> 0.85)
   assert(appJs.includes('Math.min(len - 1, 32)') && appJs.includes('0.02 + 0.83 * frac * frac'), 'Must use 32-bucket seamless quadratic trail fade');
+  // Polish items: default preset Moth I, 5x calmer speed calibration, per-preset defaultCloseup
+  assert(html.includes('<option value="moth" selected>') && appJs.includes("loadPreset('moth')"), 'Default preset on load must be Moth I');
+  assert(appJs.includes('0.0032 * state.speed') && html.includes('max="5.0"'), 'Speed must be calibrated 5x calmer (0.0032 * speed, max 5.0)');
+  const expectedTrue = ['moth', 'butterfly', 'broucke_henon', 'schubart', 'sitnikov', 'vortex4'];
+  const expectedFalse = ['figure8', 'lagrange', 'euler', 'roberts_saari', 'vortex3', 'vortex_crystal', 'sphere_eq', 'square4', 'solar5', 'klemperer6', 'saturn7'];
+  for (const k of expectedTrue) assert.strictEqual(presets[k].defaultCloseup, true, `Preset ${k} should have defaultCloseup: true`);
+  for (const k of expectedFalse) assert.strictEqual(presets[k].defaultCloseup, false, `Preset ${k} should have defaultCloseup: false`);
 });
 
 // 14. Item #9: 4-Body Vortex Crystal (Paper 2 Witness) rigid rotation
