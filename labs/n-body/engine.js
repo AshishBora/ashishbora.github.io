@@ -910,7 +910,173 @@
       }),
     ];
 
+    // Helper: shift gravitational system to exact zero COM & zero total momentum
+    function centerComAndMomentum(list) {
+      let tm = 0, cx = 0, cy = 0, cz = 0, vx = 0, vy = 0, vz = 0;
+      for (const b of list) {
+        tm += b.m;
+        cx += b.m * b.x; cy += b.m * b.y; cz += b.m * (b.z || 0);
+        vx += b.m * b.vx; vy += b.m * b.vy; vz += b.m * (b.vz || 0);
+      }
+      if (tm > 0) {
+        for (const b of list) {
+          b.x -= cx / tm; b.y -= cy / tm; b.z = (b.z || 0) - cz / tm;
+          b.vx -= vx / tm; b.vy -= vy / tm; b.vz = (b.vz || 0) - vz / tm;
+        }
+      }
+      return list;
+    }
+
+    // 2-Body Eccentric Binary (5:1): a=1.2, e=0.55 at apocenter
+    const bin5A = 1.2, bin5E = 0.55, bin5M1 = 5, bin5M2 = 1;
+    const bin5R = bin5A * (1 + bin5E);
+    const bin5V = Math.sqrt(((bin5M1 + bin5M2) / bin5A) * ((1 - bin5E) / (1 + bin5E)));
+    const bin5Bodies = centerComAndMomentum([
+      { id: 1, m: bin5M1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[0] },
+      { id: 2, m: bin5M2, x: bin5R, y: 0, z: 0, vx: 0, vy: bin5V, vz: 0, color: BODY_COLORS[1] },
+    ]);
+
+    // 2-Body Star + Elliptical Planet (20:1): a=1.4, e=0.65 at apocenter
+    const pl20A = 1.4, pl20E = 0.65, pl20M1 = 20, pl20M2 = 1;
+    const pl20R = pl20A * (1 + pl20E);
+    const pl20V = Math.sqrt(((pl20M1 + pl20M2) / pl20A) * ((1 - pl20E) / (1 + pl20E)));
+    const pl20Bodies = centerComAndMomentum([
+      { id: 1, m: pl20M1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[0] },
+      { id: 2, m: pl20M2, x: pl20R, y: 0, z: 0, vx: 0, vy: pl20V, vz: 0, color: BODY_COLORS[1] },
+    ]);
+
+    // 3-Body Burrau's Pythagorean (3:4:5), scaled by 0.5, exact COM at (0,0)
+    const burrauBodies = centerComAndMomentum([
+      { id: 1, m: 3, x: 0.5, y: 1.5, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[0] },
+      { id: 2, m: 4, x: -1.0, y: -0.5, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[1] },
+      { id: 3, m: 5, x: 0.5, y: -0.5, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[2] },
+    ]);
+
+    // 3-Body Trojan L4 Equilibrium (25:1:0.01), L=1.6, exact rigid rotation
+    const trojL = 1.6, trojM1 = 25, trojM2 = 1, trojM3 = 0.01;
+    const trojW = Math.sqrt((trojM1 + trojM2 + trojM3) / (trojL * trojL * trojL));
+    const trojBodies = centerComAndMomentum([
+      { id: 1, m: trojM1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[0] },
+      { id: 2, m: trojM2, x: trojL, y: 0, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[1] },
+      { id: 3, m: trojM3, x: trojL * 0.5, y: trojL * sqrt3 * 0.5, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[2] },
+    ]);
+    for (const b of trojBodies) {
+      b.vx = -trojW * b.y;
+      b.vy = trojW * b.x;
+    }
+
+    // 3-Body Hierarchical Sun-Planet-Moon (20:0.5:0.005)
+    const spmM = 20, spmMp = 0.5, spmMm = 0.005, spmR = 1.8, spmRm = 0.14;
+    const spmVp = Math.sqrt((spmM + spmMp + spmMm) / spmR);
+    const spmVm = Math.sqrt((spmMp + spmMm) / spmRm);
+    const spmBodies = centerComAndMomentum([
+      { id: 1, m: spmM, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[0] },
+      { id: 2, m: spmMp, x: spmR, y: 0, z: 0, vx: 0, vy: spmVp, vz: 0, color: BODY_COLORS[1] },
+      { id: 3, m: spmMm, x: spmR + spmRm, y: 0, z: 0, vx: 0, vy: spmVp + spmVm, vz: 0, color: BODY_COLORS[2] },
+    ]);
+
+    // 4-Body Circumbinary Planets (5:3:0.05:0.02)
+    const cbM1 = 5, cbM2 = 3, cbAb = 0.7, cbMb = cbM1 + cbM2;
+    const cbVb = Math.sqrt(cbMb / cbAb);
+    const cbR3 = 1.85, cbA3 = 1.1, cbV3 = Math.sqrt(cbMb / cbR3);
+    const cbR4 = 2.65, cbA4 = 3.9, cbV4 = Math.sqrt(cbMb / cbR4);
+    const cbBodies = centerComAndMomentum([
+      { id: 1, m: cbM1, x: -(cbM2 / cbMb) * cbAb, y: 0, z: 0, vx: 0, vy: -(cbM2 / cbMb) * cbVb, vz: 0, color: BODY_COLORS[0] },
+      { id: 2, m: cbM2, x: (cbM1 / cbMb) * cbAb, y: 0, z: 0, vx: 0, vy: (cbM1 / cbMb) * cbVb, vz: 0, color: BODY_COLORS[1] },
+      { id: 3, m: 0.05, x: cbR3 * Math.cos(cbA3), y: cbR3 * Math.sin(cbA3), z: 0, vx: -cbV3 * Math.sin(cbA3), vy: cbV3 * Math.cos(cbA3), vz: 0, color: BODY_COLORS[2] },
+      { id: 4, m: 0.02, x: cbR4 * Math.cos(cbA4), y: cbR4 * Math.sin(cbA4), z: 0, vx: -cbV4 * Math.sin(cbA4), vy: cbV4 * Math.cos(cbA4), vz: 0, color: BODY_COLORS[3] },
+    ]);
+
+    // 5-Body Nested Binary + Outer Trio (4:2:1:0.6:0.4) built in exact Jacobi coordinates
+    const trM1 = 4, trM2 = 2, trAb = 0.18, trM12 = trM1 + trM2;
+    const trVb = Math.sqrt(trM12 / trAb);
+    const trapeziumBodies = [
+      { id: 1, m: trM1, x: -(trM2 / trM12) * trAb, y: 0, z: 0, vx: 0, vy: -(trM2 / trM12) * trVb, vz: 0, color: BODY_COLORS[0] },
+      { id: 2, m: trM2, x: (trM1 / trM12) * trAb, y: 0, z: 0, vx: 0, vy: (trM1 / trM12) * trVb, vz: 0, color: BODY_COLORS[1] },
+    ];
+    {
+      const trOuter = [
+        { m: 1.0, r: 0.70, ang: 0.5 },
+        { m: 0.6, r: 1.50, ang: 2.6 },
+        { m: 0.4, r: 2.95, ang: 4.7 },
+      ];
+      let mPrev = trM12;
+      trOuter.forEach((o, i) => {
+        const mTot = mPrev + o.m;
+        const vRel = Math.sqrt(mTot / o.r);
+        const rx = o.r * Math.cos(o.ang), ry = o.r * Math.sin(o.ang);
+        const vx = -vRel * Math.sin(o.ang), vy = vRel * Math.cos(o.ang);
+        for (const b of trapeziumBodies) {
+          b.x -= (o.m / mTot) * rx; b.y -= (o.m / mTot) * ry;
+          b.vx -= (o.m / mTot) * vx; b.vy -= (o.m / mTot) * vy;
+        }
+        trapeziumBodies.push({
+          id: i + 3,
+          m: o.m,
+          x: (mPrev / mTot) * rx,
+          y: (mPrev / mTot) * ry,
+          z: 0,
+          vx: (mPrev / mTot) * vx,
+          vy: (mPrev / mTot) * vy,
+          vz: 0,
+          color: BODY_COLORS[(i + 2) % BODY_COLORS.length],
+        });
+        mPrev = mTot;
+      });
+    }
+
+    // 4-Vortex Chaotic Bounded: 4 unequal positive vortices centered at vorticity center (sum Gamma_i q_i = 0)
+    // Positive-definite angular impulse L = sum Gamma_i r_i^2 guarantees strict boundedness for all t!
+    const v4Raw = [
+      { id: 1, m: 2.0, x: -0.75, y: -0.25 },
+      { id: 2, m: 1.5, x: 0.85, y: -0.40 },
+      { id: 3, m: 1.2, x: 0.15, y: 0.85 },
+      { id: 4, m: 0.9, x: -0.25, y: 0.25 },
+    ];
+    {
+      let tg = 0, vx = 0, vy = 0;
+      for (const b of v4Raw) { tg += b.m; vx += b.m * b.x; vy += b.m * b.y; }
+      for (const b of v4Raw) { b.x -= vx / tg; b.y -= vy / tg; }
+    }
+    const vortex4Bodies = v4Raw.map((b, i) => ({
+      id: b.id, m: b.m, x: b.x, y: b.y, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[i],
+    }));
+
     return {
+      binary_5to1: {
+        id: 'binary_5to1',
+        name: '2-Body Eccentric Binary (5:1)',
+        shortName: 'Binary 5:1',
+        category: 'Newtonian 2-Body',
+        mode: 'newton',
+        alpha: 1.0,
+        integrator: 'yoshida4',
+        dt: 0.002,
+        period: 2 * Math.PI * Math.sqrt((bin5A * bin5A * bin5A) / (bin5M1 + bin5M2)),
+        is3D: false,
+        defaultCloseup: false,
+        softening: 0,
+        viewRadius: 1.8,
+        description: 'Unequal-mass 5:1 eccentric Kepler binary (a = 1.2, e = 0.55) launched from apocenter around the exact center of mass.',
+        bodies: bin5Bodies,
+      },
+      planet_20to1: {
+        id: 'planet_20to1',
+        name: '2-Body Star + Elliptical Planet (20:1)',
+        shortName: 'Star + Planet 20:1',
+        category: 'Newtonian 2-Body',
+        mode: 'newton',
+        alpha: 1.0,
+        integrator: 'yoshida4',
+        dt: 0.002,
+        period: 2 * Math.PI * Math.sqrt((pl20A * pl20A * pl20A) / (pl20M1 + pl20M2)),
+        is3D: false,
+        defaultCloseup: false,
+        softening: 0,
+        viewRadius: 2.6,
+        description: 'Heavy star (M = 20) with a 20:1 elliptical planet (a = 1.4, e = 0.65) demonstrating reflex stellar wobble around the barycenter.',
+        bodies: pl20Bodies,
+      },
       figure8: {
         id: 'figure8',
         name: 'Figure-Eight Choreography',
@@ -1086,6 +1252,55 @@
           { id: 3, m: 1, x: 1.0, y: 0, z: 0, vx: -0.35, vy: 0, vz: 0, color: BODY_COLORS[2] },
         ],
       },
+      burrau: {
+        id: 'burrau',
+        name: "Burrau's Pythagorean (3:4:5)",
+        shortName: 'Burrau 3:4:5',
+        category: 'Newtonian 3-Body',
+        mode: 'newton',
+        alpha: 1.0,
+        integrator: 'rk45',
+        dt: 0.003,
+        is3D: false,
+        defaultCloseup: true,
+        softening: 0,
+        viewRadius: 3.5,
+        description: "Burrau's (1913) classic unequal-mass benchmark: masses 3, 4, 5 placed at the vertices of a 3-4-5 right triangle and released from rest into chaotic close encounters.",
+        bodies: burrauBodies,
+      },
+      trojan_l4: {
+        id: 'trojan_l4',
+        name: 'Trojan L4 Equilibrium (25:1:0.01)',
+        shortName: 'Trojan L4 25:1:0.01',
+        category: 'Newtonian 3-Body',
+        mode: 'newton',
+        alpha: 1.0,
+        integrator: 'yoshida4',
+        dt: 0.002,
+        period: (2 * Math.PI) / trojW,
+        is3D: false,
+        defaultCloseup: false,
+        softening: 0,
+        viewRadius: 2.2,
+        description: 'Exact Lagrange equilateral triangle with mass ratio 25:1:0.01 (μ = 0.03845 < Routh stability bound 0.03852), rotating rigidly in linear stability.',
+        bodies: trojBodies,
+      },
+      sun_planet_moon: {
+        id: 'sun_planet_moon',
+        name: 'Hierarchical Sun–Planet–Moon (20:0.5:0.005)',
+        shortName: 'Sun–Planet–Moon',
+        category: 'Newtonian 3-Body',
+        mode: 'newton',
+        alpha: 1.0,
+        integrator: 'rk45',
+        dt: 0.002,
+        is3D: false,
+        defaultCloseup: true,
+        softening: 0,
+        viewRadius: 2.4,
+        description: 'Hierarchical 3-body system: Sun (20), Planet (0.5) at R = 1.8, and Moon (0.005) orbiting well inside the Planet Hill sphere (r = 0.14 < 0.365).',
+        bodies: spmBodies,
+      },
       roberts_saari: {
         id: 'roberts_saari',
         name: 'Roberts α=2 Saari Counterexample',
@@ -1129,7 +1344,7 @@
       },
       vortex4: {
         id: 'vortex4',
-        name: '4-Vortex Chaotic Mixed-Sign',
+        name: '4-Vortex Chaotic Bounded',
         shortName: '4-Vortex Chaotic',
         category: 'Point Vortices',
         mode: 'vortex',
@@ -1139,14 +1354,9 @@
         is3D: false,
         defaultCloseup: true,
         softening: 0,
-        viewRadius: 2.0,
-        description: 'Four point vortices with mixed-sign circulations Γ = (+1.6, +1.0, −1.1, +0.9). Four vortices break Liouville integrability, exhibiting chaotic braiding and dipole excursions while strictly conserving H, Pₓ, Pᵧ, and L.',
-        bodies: [
-          { id: 1, m: 1.6, x: -0.85, y: -0.25, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[0] },
-          { id: 2, m: 1.0, x: 0.85, y: -0.45, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[1] },
-          { id: 3, m: -1.1, x: 0.15, y: 0.75, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[2] },
-          { id: 4, m: 0.9, x: -0.2, y: 0.15, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[3] },
-        ],
+        viewRadius: 1.8,
+        description: 'Four unequal positive vortices Γ = (+2.0, +1.5, +1.2, +0.9) centered at their vorticity center. Non-integrable 4-vortex chaos mathematically confined to the arena by positive-definite angular impulse L.',
+        bodies: vortex4Bodies,
       },
       vortex_crystal: {
         id: 'vortex_crystal',
@@ -1204,9 +1414,41 @@
         is3D: false,
         defaultCloseup: false,
         softening: 0,
-        viewRadius: 3.0,
+        viewRadius: 3.2,
         description: 'Central star (M = 10) surrounded by 4 planets at r = 0.7, 1.15, 1.75, 2.5 in circular Keplerian orbits shifted to zero center-of-mass momentum.',
         bodies: solarBodies,
+      },
+      circumbinary4: {
+        id: 'circumbinary4',
+        name: '4-Body Circumbinary Planets (5:3:0.05:0.02)',
+        shortName: 'Circumbinary 4-Body',
+        category: 'Many-Body N > 3',
+        mode: 'newton',
+        alpha: 1.0,
+        integrator: 'yoshida4',
+        dt: 0.002,
+        is3D: false,
+        defaultCloseup: false,
+        softening: 0,
+        viewRadius: 3.3,
+        description: 'Inner circular binary (5:3, sep 0.7) orbited by two Tatooine-style circumbinary planets at R = 1.85 and 2.65 around the exact barycenter.',
+        bodies: cbBodies,
+      },
+      trapezium5: {
+        id: 'trapezium5',
+        name: '5-Body Nested Binary + Outer Trio (4:2:1:0.6:0.4)',
+        shortName: 'Nested Binary + Trio',
+        category: 'Many-Body N > 3',
+        mode: 'newton',
+        alpha: 1.0,
+        integrator: 'rk45',
+        dt: 0.002,
+        is3D: false,
+        defaultCloseup: true,
+        softening: 0,
+        viewRadius: 4.3,
+        description: 'Unequal-mass 5-body Jacobi hierarchy (4:2:1:0.6:0.4): tight inner binary orbited by three Hill-spaced outer companions staying bounded inside the arena.',
+        bodies: trapeziumBodies,
       },
       klemperer6: {
         id: 'klemperer6',
@@ -1221,7 +1463,7 @@
         is3D: false,
         defaultCloseup: false,
         softening: 0,
-        viewRadius: 1.75,
+        viewRadius: 2.0,
         description: 'Klemperer (1962) alternating 6-body rosette: 3 heavy (M₁ = 2) and 3 light (M₂ = 0.5) masses on concentric radii solved to machine precision so all 6 rotate rigidly.',
         bodies: klempererBodies,
       },

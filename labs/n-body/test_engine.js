@@ -330,9 +330,9 @@ test('UI Regression: items 1-8 (no main reticle box, alpha=1 default, potential/
   assert(appJs.includes('Math.min(len - 1, 32)') && appJs.includes('0.02 + 0.83 * frac * frac'), 'Must use 32-bucket seamless quadratic trail fade');
   // Polish items: default preset Moth I, 5x calmer speed calibration, per-preset defaultCloseup
   assert(html.includes('<option value="moth" selected>') && appJs.includes("loadPreset('moth')"), 'Default preset on load must be Moth I');
-  assert(appJs.includes('0.0032 * state.speed') && html.includes('max="5.0"'), 'Speed must be calibrated 5x calmer (0.0032 * speed, max 5.0)');
-  const expectedTrue = ['moth', 'butterfly', 'broucke_henon', 'schubart', 'sitnikov', 'vortex4'];
-  const expectedFalse = ['figure8', 'lagrange', 'euler', 'roberts_saari', 'vortex3', 'vortex_crystal', 'sphere_eq', 'square4', 'solar5', 'klemperer6', 'saturn7'];
+  assert(appJs.includes('0.0032 * state.speed') && html.includes('max="10.0"'), 'Speed must be calibrated 5x calmer (0.0032 * speed, max 10.0)');
+  const expectedTrue = ['moth', 'butterfly', 'broucke_henon', 'schubart', 'sitnikov', 'vortex4', 'burrau', 'sun_planet_moon', 'trapezium5'];
+  const expectedFalse = ['binary_5to1', 'planet_20to1', 'figure8', 'lagrange', 'euler', 'trojan_l4', 'roberts_saari', 'vortex3', 'vortex_crystal', 'sphere_eq', 'square4', 'circumbinary4', 'solar5', 'klemperer6', 'saturn7'];
   for (const k of expectedTrue) assert.strictEqual(presets[k].defaultCloseup, true, `Preset ${k} should have defaultCloseup: true`);
   for (const k of expectedFalse) assert.strictEqual(presets[k].defaultCloseup, false, `Preset ${k} should have defaultCloseup: false`);
   // Close-Up log-scale zoom damping (deadband 0.20, rate cap 0.25/s) + Lock Zoom toggle
@@ -420,6 +420,60 @@ test('5-Body Mini Solar System: zero NaN, bounded planets, H & J conservation (<
   const relJ = Math.abs(d1.J - d0.J) / Math.max(1, Math.abs(d0.J));
   assert(relH < 1e-6, `Solar5 energy drift: ${relH}`);
   assert(relJ < 1e-6, `Solar5 J drift: ${relJ}`);
+});
+
+// 17. Varied mass-ratio presets (N=2, N=3, N>3): COM/momentum centering, conservation & periodicity
+test('Varied mass-ratio presets (7 new): exact COM/momentum (< 1e-9), conservation (< 1e-6), zero NaN', () => {
+  const newKeys = ['binary_5to1', 'planet_20to1', 'burrau', 'trojan_l4', 'sun_planet_moon', 'circumbinary4', 'trapezium5'];
+  for (const key of newKeys) {
+    const p = presets[key];
+    assert(p, `Missing preset ${key}`);
+    const bodies = Engine.cloneBodies(p.bodies);
+    // Exact COM & zero total momentum
+    let tm = 0, cx = 0, cy = 0, vx = 0, vy = 0;
+    for (const b of bodies) {
+      tm += b.m; cx += b.m * b.x; cy += b.m * b.y; vx += b.m * b.vx; vy += b.m * b.vy;
+    }
+    assert(Math.hypot(cx / tm, cy / tm) < 1e-9, `${key} COM not centered: (${cx/tm}, ${cy/tm})`);
+    assert(Math.hypot(vx / tm, vy / tm) < 1e-9, `${key} momentum not zero: (${vx/tm}, ${vy/tm})`);
+
+    const opts = { mode: p.mode, alpha: p.alpha, integrator: p.integrator, tol: 1e-10, softening: p.softening };
+    const d0 = Engine.computeDiagnostics(bodies, opts);
+    const steps = 1500;
+    for (let s = 0; s < steps; s++) {
+      Engine.step(bodies, p.dt, opts);
+    }
+    for (const b of bodies) {
+      assert(Number.isFinite(b.x) && Number.isFinite(b.y), `${key} produced NaN`);
+    }
+    const d1 = Engine.computeDiagnostics(bodies, opts);
+    const relH = Math.abs(d1.H - d0.H) / Math.max(1, Math.abs(d0.H));
+    const relJ = Math.abs(d1.J - d0.J) / Math.max(1, Math.abs(d0.J));
+    assert(relH < 1e-6, `${key} energy drift: ${relH}`);
+    assert(relJ < 1e-6, `${key} angular momentum drift: ${relJ}`);
+  }
+});
+
+// 18. Arena containment for ALL N >= 4 presets over t = 0..15
+test('Arena containment: ALL N >= 4 presets stay within 0.88 * viewRadius over t = 0..15', () => {
+  const n4Keys = ['roberts_saari', 'vortex4', 'vortex_crystal', 'square4', 'circumbinary4', 'solar5', 'trapezium5', 'klemperer6', 'saturn7'];
+  for (const key of n4Keys) {
+    const p = presets[key];
+    const bodies = Engine.cloneBodies(p.bodies);
+    const opts = { mode: p.mode, alpha: p.alpha, integrator: p.integrator, tol: 1e-10, softening: p.softening };
+    let maxXY = 0;
+    const steps = Math.round(15 / p.dt);
+    for (let s = 0; s < steps; s++) {
+      Engine.step(bodies, p.dt, opts);
+      if (s % 5 === 0) {
+        for (const b of bodies) {
+          maxXY = Math.max(maxXY, Math.abs(b.x), Math.abs(b.y));
+        }
+      }
+    }
+    const ratio = maxXY / p.viewRadius;
+    assert(ratio < 0.88, `Preset '${key}' exited arena: maxXY=${maxXY.toFixed(3)}, viewRadius=${p.viewRadius} (ratio=${ratio.toFixed(2)})`);
+  }
 });
 
 console.log(`\nResults: ${passed} passed, ${failed} failed.`);

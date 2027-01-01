@@ -22,6 +22,10 @@
         <label class="inline-select" for="presetSelect">
           <span>Preset</span>
           <select id="presetSelect" aria-label="Orbit preset">
+            <optgroup label="Newtonian 2-Body (Mass Ratios)">
+              <option value="binary_5to1">2-Body Eccentric Binary (5:1)</option>
+              <option value="planet_20to1">2-Body Star + Elliptical Planet (20:1)</option>
+            </optgroup>
             <optgroup label="Newtonian 3-Body">
               <option value="figure8">Figure-Eight Choreography</option>
               <option value="lagrange">Lagrange Equilateral</option>
@@ -31,10 +35,15 @@
               <option value="butterfly">Butterfly I Orbit</option>
               <option value="sitnikov">Sitnikov 3D Oscillatory</option>
               <option value="schubart">Schubart 1D Collinear</option>
+              <option value="burrau">Burrau's Pythagorean (3:4:5)</option>
+              <option value="trojan_l4">Trojan L4 Equilibrium (25:1:0.01)</option>
+              <option value="sun_planet_moon">Sun–Planet–Moon (20:0.5:0.005)</option>
             </optgroup>
             <optgroup label="Many-Body (N > 3)">
               <option value="square4">4-Body Rotating Square</option>
+              <option value="circumbinary4">4-Body Circumbinary Planets (5:3:0.05:0.02)</option>
               <option value="solar5">5-Body Mini Solar System</option>
+              <option value="trapezium5">5-Body Nested Binary + Trio (4:2:1:0.6:0.4)</option>
               <option value="klemperer6">6-Body Klemperer Rosette</option>
               <option value="saturn7">7-Body Maxwell Saturn Ring</option>
             </optgroup>
@@ -87,7 +96,7 @@
         <button id="btn3D" class="btn" type="button" title="Toggle rotatable 3D projection">3D View</button>
         <label class="inline-slider" for="speedSlider">
           <span>Speed</span>
-          <input id="speedSlider" type="range" min="0.2" max="5.0" step="0.1" value="1.0" />
+          <input id="speedSlider" type="range" min="0.2" max="10.0" step="0.1" value="1.0" />
           <output id="speedVal">1.0&times;</output>
         </label>
       </div>
