@@ -217,6 +217,7 @@ a.exp-badge.inst:hover {
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-30-joint-crc6-conformal-hardware %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/joint-crc6-conformal-hardware/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.270101.000002" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -241,6 +242,7 @@ a.exp-badge.inst:hover {
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-30-joint-criticality-staggered %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/joint-criticality-staggered/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.270101.000005" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -266,6 +268,7 @@ a.exp-badge.inst:hover {
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-30-joint-planetary-storm-closure %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/joint-planetary-storm-closure/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.270101.000004" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -291,6 +294,7 @@ a.exp-badge.inst:hover {
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-30-joint-null-unified-3d %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/joint-null-unified-3d/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.270101.000003" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -357,6 +361,7 @@ a.exp-badge.inst:hover {
       <div class="exp-links">
         <a class="exp-link primary" href="{% post_url experiments/2026-12-30-engineering-tallwood-modal-memory %}">Overview</a>
         <a class="exp-link" href="{{ "/assets/experiments/engineering-tallwood-modal-memory/paper.pdf" | relative_url }}">Preprint (PDF)</a>
+        <a class="exp-link" href="https://aixiv.science/abs/aixiv.270101.000001" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#engineering-energy-smart-grid-hardware-in-the-loop-labs" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
