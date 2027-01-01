@@ -706,10 +706,14 @@ description: "Interactive mathematical & combinatorial game simulators (Dynamica
     <div class="game-papers">
       <ul class="game-papers-list">
         <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/n-body/nbody-convex-uniqueness.pdf" | relative_url }}">Do four positive masses always determine a unique convex central configuration&mdash;even when we change the gravity exponent &alpha;?</a></div>
+          <p class="game-paper-summary">Attacking Albouy&ndash;Cabral&ndash;Santos (2012, Problems 9 &amp; 11&ndash;13), we eliminated the Dziobek multiplier on any rhombus to obtain <em>m</em><sub>1</sub>/<em>m</em><sub>2</sub> = (1 &minus; <em>u</em><sub>2</sub>)/(1 &minus; <em>u</em><sub>1</sub>) and proved strict monotonicity purely from ordered-field algebra (zero calculus!), establishing global uniqueness for every positive mass ratio and every power law 1/<em>r</em><sup>&alpha;</sup> (&alpha; &ge; 0), plus equal-mass square rigidity and bisected-diagonal kite symmetry rigidity. <span class="game-paper-inline-links"><a href="{{ "/assets/n-body/nbody-convex-uniqueness.pdf" | relative_url }}">PDF</a></span></p>
+        </li>
+        <li class="game-paper-item">
           <div class="game-paper-title"><a href="{{ "/assets/n-body/nbody-robust-turing.pdf" | relative_url }}">Can unbounded three-body dynamics like Sitnikov's horseshoe compute robustly under noise&mdash;or are horseshoes just zero-measure oracles?</a></div>
           <p class="game-paper-summary">Building on our compact-volume obstruction, we proved that (1) an abstract unbounded symplectic lattice model (det = 1, zero Lyapunov exponent) simulates arbitrary Minsky 2-counter machines forever under uniform noise |&delta;<sub><em>i</em></sub>| &le; 1/4 with zero error growth (so Liouville conservation alone is not the barrier); (2) Sitnikov's unconstrained shift &#x2115;<sup>&#x2115;</sup> fails noise-robustness on every open cylinder; and (3) smooth <em>L</em>-Lipschitz zero-testing strictly requires collision singularities or a saddle-center transition strip of width <em>w</em> &ge; &Delta;/<em>L</em>. <span class="game-paper-inline-links"><a href="{{ "/assets/n-body/nbody-robust-turing.pdf" | relative_url }}">PDF</a></span></p>
         </li>
-        <li class="game-paper-item">
+        <li class="game-paper-item extra-paper">
           <div class="game-paper-title"><a href="{{ "/assets/n-body/nbody-pspace-thresholds.pdf" | relative_url }}">When can continuous <em>N</em>-body motion be predicted in polynomial space&mdash;and where does it cross into EXPSPACE?</a></div>
           <p class="game-paper-summary">Addressing Open Problem 2 of Doron-Arad &amp; Mossel, we pinpointed the exact threshold separating PSPACE from EXPSPACE in continuous gravitational prediction: streaming integration collapses to polynomial space whenever either the integrated Lipschitz action &Lambda; = &sum;<em>h</em><sub><em>k</em></sub><em>L</em><sub><em>k</em></sub> is polynomial or symplectic cancellation keeps the linearized variational cocycle bounded by 2<sup>poly(|<em>I</em>|)</sup> (via an exact nonlinear Duhamel bootstrap 4<em>C</em>&sup2;<em>QS</em>(<em>E</em><sub>0</sub> + <em>S</em>&delta;) &le; 1), whereas <em>S</em> = 2<sup><em>n</em></sup> hyperbolic scattering encounters force &Omega;(2<sup><em>n</em></sup>) bits of precision. <span class="game-paper-inline-links"><a href="{{ "/assets/n-body/nbody-pspace-thresholds.pdf" | relative_url }}">PDF</a></span></p>
         </li>
@@ -726,7 +730,7 @@ description: "Interactive mathematical & combinatorial game simulators (Dynamica
           <p class="game-paper-summary">Extending Doron-Arad &amp; Mossel's PSPACE-hardness of planar 3-body prediction, we proved an exact trace-parabolicity law (1/<em>u</em><sub>1</sub> + 1/<em>u</em><sub>2</sub> = 1) showing that parabolic shears arise universally across power-law 1/<em>r</em><sup>&alpha;</sup>, logarithmic point-vortex, and curved <em>S</em>&sup2;/<em>H</em>&sup2; scattering maps. Every rational realization has reduced numerator &ge; 27&mdash;making an irrational quartic strictly unavoidable for unit-reciprocal SL<sub>2</sub>(&#x2124;) torsion&mdash;while shear strength <em>c</em> &ge; 2 hits a Sanov free-group barrier (<em>F</em><sub>2</sub>), and a discrete Alekseev&ndash;Gr&ouml;bner quadratic bootstrap yields a matching PSPACE upper bound for bounded-cocycle scattering maps. <span class="game-paper-inline-links"><a href="{{ "/assets/n-body/nbody-parabolic-shears.pdf" | relative_url }}">PDF</a></span></p>
         </li>
       </ul>
-      <button type="button" class="papers-more-btn" data-more-label="Show 3 more papers" data-less-label="Show fewer">Show 3 more papers</button>
+      <button type="button" class="papers-more-btn" data-more-label="Show 4 more papers" data-less-label="Show fewer">Show 4 more papers</button>
     </div>
   </article>
 
