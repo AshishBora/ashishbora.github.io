@@ -706,18 +706,23 @@ description: "Interactive mathematical & combinatorial game simulators (Dynamica
     <div class="game-papers">
       <ul class="game-papers-list">
         <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/n-body/nbody-pspace-thresholds.pdf" | relative_url }}">When can continuous <em>N</em>-body motion be predicted in polynomial space&mdash;and where does it cross into EXPSPACE?</a></div>
+          <p class="game-paper-summary">Addressing Open Problem 2 of Doron-Arad &amp; Mossel, we pinpointed the exact threshold separating PSPACE from EXPSPACE in continuous gravitational prediction: streaming integration collapses to polynomial space whenever either the integrated Lipschitz action &Lambda; = &sum;<em>h</em><sub><em>k</em></sub><em>L</em><sub><em>k</em></sub> is polynomial or symplectic cancellation keeps the linearized variational cocycle bounded by 2<sup>poly(|<em>I</em>|)</sup> (via an exact nonlinear Duhamel bootstrap 4<em>C</em>&sup2;<em>QS</em>(<em>E</em><sub>0</sub> + <em>S</em>&delta;) &le; 1), whereas <em>S</em> = 2<sup><em>n</em></sup> hyperbolic scattering encounters force &Omega;(2<sup><em>n</em></sup>) bits of precision. <span class="game-paper-inline-links"><a href="{{ "/assets/n-body/nbody-pspace-thresholds.pdf" | relative_url }}">PDF</a></span></p>
+        </li>
+        <li class="game-paper-item">
           <div class="game-paper-title"><a href="{{ "/assets/n-body/nbody-symplectic-barriers.pdf" | relative_url }}">If three bodies can already solve PSPACE puzzles in fixed time, what stops them from running forever as a universal Turing machine?</a></div>
           <p class="game-paper-summary">We proved both sides of the divide: any Minsky 2-counter machine embeds <em>exactly</em> into a piecewise-linear area-preserving (symplectic) map in 4 dimensions&mdash;matching the exact Poincar&eacute;-section dimension of planar 3-body motion&mdash;via conjugate dyadic pairs (2<sup>&minus;<em>c</em></sup>, 2<sup><em>c</em></sup>). Yet three sharp barriers (exponential dyadic precision depletion at <em>k</em> &ge; <em>B</em>, finite-grid ultimate periodicity within <em>N</em> steps, and a finite-capacity Liouville volume packing bound) prove that noise-robust Turing completeness in Hamiltonian 3-body dynamics strictly requires <em>unbounded</em> phase space. <span class="game-paper-inline-links"><a href="{{ "/assets/n-body/nbody-symplectic-barriers.pdf" | relative_url }}">PDF</a></span></p>
         </li>
-        <li class="game-paper-item">
+        <li class="game-paper-item extra-paper">
           <div class="game-paper-title"><a href="{{ "/assets/n-body/nbody-dziobek-realizability.pdf" | relative_url }}">Which 4-body shapes can spin rigidly under gravity&mdash;and why can fluid vortices realize shapes that positive masses never can?</a></div>
           <p class="game-paper-summary">Via an exact Dziobek algebraic sign-coherence identity (<em>T</em><sub>4</sub><em>T</em><sub>3</sub> = <em>w</em><sub>12</sub>&sup2;<em>C</em>&sup2;), we proved that every non-degenerate Dziobek-compatible 4-point shape is unconditionally realizable by signed fluid vortices (uniquely up to scale), whereas positive gravitational masses obey a sharp force-law-invariant rhombus dichotomy: positive masses exist for any power law 1/<em>r</em><sup>&alpha;</sup> (&alpha; &gt; 0) iff 1/3 &lt; <em>y</em>&sup2;/<em>x</em>&sup2; &lt; 3, while outside [1/3, 3] the shape survives as a mixed-sign 4-vortex crystal. <span class="game-paper-inline-links"><a href="{{ "/assets/n-body/nbody-dziobek-realizability.pdf" | relative_url }}">PDF</a></span></p>
         </li>
-        <li class="game-paper-item">
+        <li class="game-paper-item extra-paper">
           <div class="game-paper-title"><a href="{{ "/assets/n-body/nbody-parabolic-shears.pdf" | relative_url }}">Is gravitational computation unique to Newton's 1/<em>r</em>&sup2; law&mdash;and why did the PSPACE-hardness proof need an irrational quartic root?</a></div>
           <p class="game-paper-summary">Extending Doron-Arad &amp; Mossel's PSPACE-hardness of planar 3-body prediction, we proved an exact trace-parabolicity law (1/<em>u</em><sub>1</sub> + 1/<em>u</em><sub>2</sub> = 1) showing that parabolic shears arise universally across power-law 1/<em>r</em><sup>&alpha;</sup>, logarithmic point-vortex, and curved <em>S</em>&sup2;/<em>H</em>&sup2; scattering maps. Every rational realization has reduced numerator &ge; 27&mdash;making an irrational quartic strictly unavoidable for unit-reciprocal SL<sub>2</sub>(&#x2124;) torsion&mdash;while shear strength <em>c</em> &ge; 2 hits a Sanov free-group barrier (<em>F</em><sub>2</sub>), and a discrete Alekseev&ndash;Gr&ouml;bner quadratic bootstrap yields a matching PSPACE upper bound for bounded-cocycle scattering maps. <span class="game-paper-inline-links"><a href="{{ "/assets/n-body/nbody-parabolic-shears.pdf" | relative_url }}">PDF</a></span></p>
         </li>
       </ul>
+      <button type="button" class="papers-more-btn" data-more-label="Show 2 more papers" data-less-label="Show fewer">Show 2 more papers</button>
     </div>
   </article>
 
