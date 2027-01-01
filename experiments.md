@@ -211,6 +211,7 @@ a.exp-badge.inst:hover {
         <a class="exp-badge inst" href="https://www.designsafe-ci.org/" target="_blank" rel="noopener">NSF NHERI &#8599;</a>
         <a class="exp-badge inst" href="https://quantum.ibm.com/" target="_blank" rel="noopener">IBM Quantum &#8599;</a>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-joint-crc6-conformal-hardware %}">Which self-calibrating safety algorithms actually survive real delays, clipping, and jamming across six physical hardware testbeds?</a></h3>
       <p class="exp-desc">Uniting 73,046 real observations across 11 hardware streams and 6 testbeds under one frozen hyperparameter set, we prove an exact clipped-and-delayed conformal bound (0/44 violations) and map the hardware Pareto frontier: PID-ACI wins delayed marginal calibration, Contact-ACI wins delayed sharpness and burst control, and Alarm-Latched ACI boosts jamming TPR 8.9× while unlatching cleanly on permanent benign shifts.</p>
@@ -236,6 +237,7 @@ a.exp-badge.inst:hover {
         <a class="exp-badge inst" href="https://braingeneers.gi.ucsc.edu/" target="_blank" rel="noopener">UCSC Braingeneers &#8599;</a>
         <a class="exp-badge inst" href="https://quantum.ibm.com/" target="_blank" rel="noopener">IBM Quantum &#8599;</a>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 7/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-joint-criticality-staggered %}">Can graph-colored staggered driving tame correlated burst avalanches across living brain organoids, 65 nm analog silicon, and 100-qubit quantum chips?</a></h3>
       <p class="exp-desc">Across 16 live BrainScaleS-2 pools, 15 human brain organoids, and 100-qubit IBM Heron arrays, 4-color graph-staggered driving cuts burst clustering by −78.0% and spatial covariance C(1) by −85.7% (p = 3.05 × 10⁻⁵). An uncoupled power-rail control isolates 6.33× synaptic amplification, dead-zone homeostasis rescues 100% of super-additive 55.3% drift collapse, and ΔqBIC separates positive drift from pure organoid reverberation.</p>
@@ -262,6 +264,7 @@ a.exp-badge.inst:hover {
         <a class="exp-badge inst" href="https://www.mbari.org/project/soundscape-listening-room/" target="_blank" rel="noopener">MBARI MARS &#8599;</a>
         <a class="exp-badge inst" href="https://atlas.ripe.net/" target="_blank" rel="noopener">RIPE Atlas &#8599;</a>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-joint-planetary-storm-closure %}">How deep into Earth do giant solar storms actually penetrate—from L1 solar wind down to seafloor cables and the global fiber internet?</a></h3>
       <p class="exp-desc">Fusing 9 physical instrument networks across six G3–G5 storms (2015–2026), we map a sharp planetary detectability boundary: Pierre Auger's 3,000 km² cosmic-ray scalers and polar NMDB couple tightly to ring-current −SYM-H (q = 0.0135), whereas seafloor observatories (0/26 BH-FDR, &lt; 1.57 dB/[100 nT/min]) and 356,932 live RIPE Atlas pings (0/21 positive GIC, ≤ +0.02 ms RTT) remain resiliently null.</p>
@@ -288,6 +291,7 @@ a.exp-badge.inst:hover {
         <a class="exp-badge inst" href="https://www.isis.stfc.ac.uk/" target="_blank" rel="noopener">ISIS µSR &#8599;</a>
         <a class="exp-badge inst" href="https://quantum.ibm.com/" target="_blank" rel="noopener">IBM Quantum &#8599;</a>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-joint-null-unified-3d %}">Can one unified physical-null and Gaussian-process framework stop false discoveries across 3D cells, battery nano-CT, muons, organoids, and quantum chips?</a></h3>
       <p class="exp-desc">Across five experimental modalities, FFT-exact jammed local-patch hard-core D4 cavity nulls lift 3D placement from 0% to 100% and flip ghost exclusion into active wetting/tethering in both mouse liver (+18.48 pp) and 128 nm Li-ion battery Nano-CT (+29.72 pp; 0/46 unplanted FPR, 91/91 planted power), while length-scale-constrained GP-ΔqBIC slashes Cryo-ET (0/14), µSR (0/14), and QPU (0/250) correlated-noise false positives to zero.</p>
@@ -333,6 +337,7 @@ a.exp-badge.inst:hover {
         <span class="exp-badge">Quantum Hardware</span>
         <a class="exp-badge inst" href="https://quantum.ibm.com/" target="_blank" rel="noopener">IBM Quantum (ibm_fez &amp; ibm_kingston) &#8599;</a>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 7/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-quantum-dynamic-crossover %}">Do 'dynamic' mid-circuit measurements actually beat standard quantum circuits at 100 qubits?</a></h3>
       <p class="exp-desc">Running live 2D heavy-hex GHZ state-preparation benchmarks up to 100 qubits across two 156-qubit IBM Heron r2 processors, we show that the dynamic-vs-unitary crossover has not yet arrived (N* &gt; 100). Unitary preparation maintains strictly higher fidelity across the entire 100-qubit regime, delivering 2.20× higher certified 24-qubit genuine multipartite entanglement (0.569 vs. 0.258).</p>
@@ -355,6 +360,7 @@ a.exp-badge.inst:hover {
         <span class="exp-badge">Engineering &amp; HIL</span>
         <a class="exp-badge inst" href="https://www.designsafe-ci.org/" target="_blank" rel="noopener">NSF NHERI@UCSD LHPOST6 &#8599;</a>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-engineering-tallwood-modal-memory %}">Does a 10-story wooden skyscraper retain subtle structural 'memory' after surviving real earthquakes?</a></h3>
       <p class="exp-desc">Analyzing 4.59 GB of 6-DOF shake-table telemetry across all 22 earthquake and white-noise tests of the full-scale 10-story TallWood building, exact hardware-triggered sample-0 alignment recovers textbook 11-level mode shapes (MAC ≥ 0.9994) while isolating a persistent −1.53% Y-axis frequency shift (p &lt; 0.002) and −1.50% post-repair stiffness memory.</p>
@@ -425,6 +431,7 @@ a.exp-badge.inst:hover {
         <span class="exp-badge">Plasma &amp; Fusion</span>
         <a class="exp-badge inst" href="https://www.auger.org/opendata" target="_blank" rel="noopener">Pierre Auger Observatory &#8599;</a>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-plasma-auger-xmax-aci %}">Can 24/7 ground water-tank arrays predict ultra-high-energy cosmic-ray composition with self-calibrating error bars?</a></h3>
       <p class="exp-desc">Across 81,155 real Pierre Auger cosmic-ray showers paired with 5-minute weather telemetry, strictly forward-chaining surface-detector curvature and lateral-distribution features boost shower-depth (Xmax) R² by +64%, while Rolling Online ACI locks empirical uncertainty coverage within 0.25–0.71 pp across multi-year atmospheric drift.</p>
@@ -449,6 +456,7 @@ a.exp-badge.inst:hover {
         <a class="exp-badge inst" href="https://neutrons.ornl.gov/powgen" target="_blank" rel="noopener">ORNL POWGEN &#8599;</a>
         <a class="exp-badge inst" href="https://www.esrf.fr/" target="_blank" rel="noopener">Synchrotron HAXPES &#8599;</a>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 5/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-materials-operando-cathodes %}">How often do battery X-ray beamline fits mistake instrument artifacts for real cathode phase transitions?</a></h3>
       <p class="exp-desc">Benchmarking 162 operando Na-ion XRD scans, ORNL POWGEN neutron diffraction, and K-ion HAXPES spectra, we show naive peak fitting without Kα2 doublet modeling inflates false phase-split calls by 3.6× (16.0% → 57.4%), while constrained doublet modeling achieves 0/200 false positives and links lattice-strain asymmetry to 25.0× capacity fade over 29 cycles.</p>
@@ -474,6 +482,7 @@ a.exp-badge.inst:hover {
         <a class="exp-badge inst" href="https://intermagnet.org/" target="_blank" rel="noopener">INTERMAGNET &#8599;</a>
         <a class="exp-badge inst" href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">GOES-18 &#8599;</a>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-space-flare-closure %}">Can backyard citizen-science radio receivers match professional GPS networks on solar-flare physics?</a></h3>
       <p class="exp-desc">Co-registering 168 HamSCI Grape 2 HF Doppler logs, 58 NOAA CORS GNSS receivers, 50 INTERMAGNET magnetometers, and GOES-18 X-ray curves across 8 sunlit M-class flares and 8 quiet controls, we verify tight closure on the exact theoretical Appleton–Hartree 44.8 proportionality (r = 0.892, ρ = 0.810, p = 0.0028).</p>
@@ -496,6 +505,7 @@ a.exp-badge.inst:hover {
         <span class="exp-badge">Wireless &amp; IoT</span>
         <a class="exp-badge inst" href="https://atlas.ripe.net/" target="_blank" rel="noopener">RIPE Atlas &#8599;</a>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-wireless-ripe-atlas-anycast %}">Do IPv4 and IPv6 traffic from the exact same physical location take different paths across the global DNS root backbone?</a></h3>
       <p class="exp-desc">Measuring 345 MB of live dual-stack probes across 8,053 physical RIPE Atlas boxes (98.5%–99.7% root geolocation coverage), we resolve a speed-of-light Simpson's paradox where F-root beats L-root at every matched distance band and prove that 85.5% (K-root) and 68.2% (F-root) of IPv4 vs. IPv6 anycast route flips occur completely independently.</p>
@@ -543,6 +553,7 @@ a.exp-badge.inst:hover {
         <a class="exp-badge inst" href="https://www.earthscope.org/" target="_blank" rel="noopener">EarthScope &#8599;</a>
         <a class="exp-badge inst" href="https://www.ndbc.noaa.gov/" target="_blank" rel="noopener">NOAA NDBC &#8599;</a>
         <span class="exp-badge preprint">Working Preprint</span>
+        <span class="exp-badge aixiv-score">aiXiv Review: 7/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-earth-axial-seamount %}">After slowing down in 2026 without erupting, is the Axial Seamount underwater volcano still cocked to blow?</a></h3>
       <p class="exp-desc">Across 12 years of live seafloor pressure gauges, 348,489 earthquakes, offshore wave buoys, and matched ocean-bottom seismometer/hydrophone waveforms, we removed winter storm-wave detection bias and tested whether Axial Seamount relaxed during its 58% uplift slowdown. Declustered tidal triggering stayed locked at +9.0%/kPa (+9.5%/kPa for larger quakes) and seafloor acoustic-to-seismic admittance held steady within ±0.002 dex—showing the caldera roof remains brittly supercritical.</p>
