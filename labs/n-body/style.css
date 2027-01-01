@@ -293,6 +293,12 @@ html, body {
   color: var(--gold);
 }
 
+.mini-btn.active {
+  border-color: rgba(255, 212, 121, 0.55);
+  background: rgba(255, 212, 121, 0.16);
+  color: var(--gold);
+}
+
 .help-btn {
   display: inline-flex;
   align-items: center;

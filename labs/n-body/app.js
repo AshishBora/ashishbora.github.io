@@ -81,9 +81,10 @@
     physYaw: 0.65,
     physPitch: 0.42,
 
-    // Close-Up Encounter camera (exponentially smoothed)
+    // Close-Up Encounter camera (log-scale rate-limited zoom + damped center)
     closeup: {
       initialized: false,
+      lockZoom: false,
       cx: 0,
       cy: 0,
       cz: 0,
@@ -147,6 +148,7 @@
     closeupCanvas: document.getElementById('closeupCanvas'),
     closeupDisabled: document.getElementById('closeupDisabled'),
     btnTurnOnCloseup: document.getElementById('btnTurnOnCloseup'),
+    btnLockCloseupZoom: document.getElementById('btnLockCloseupZoom'),
     closeupMag: document.getElementById('closeupMag'),
     closeupPair: document.getElementById('closeupPair'),
     closeupRmin: document.getElementById('closeupRmin'),
@@ -408,6 +410,8 @@
     el.closeupDisabled.style.display = state.showCloseup ? 'none' : 'flex';
     el.btnCloseupToggle.textContent = state.showCloseup ? 'Close-Up: On' : 'Close-Up: Off';
     el.btnCloseupToggle.classList.toggle('active', state.showCloseup);
+    el.btnLockCloseupZoom.classList.toggle('active', state.closeup.lockZoom);
+    el.btnLockCloseupZoom.textContent = state.closeup.lockZoom ? 'Zoom Locked' : 'Lock Zoom';
   }
 
   function syncModeUI() {
@@ -475,6 +479,7 @@
     state.softening = p.softening || 0;
     state.defaultViewRadius = p.viewRadius || 1.6;
     state.showCloseup = Boolean(p.defaultCloseup);
+    state.closeup.lockZoom = false;
     resetCameraView();
     state.time = 0;
     state.aaPoint = null;
@@ -500,6 +505,7 @@
     state.softening = 0.005;
     state.defaultViewRadius = 1.8;
     state.showCloseup = true;
+    state.closeup.lockZoom = false;
     resetCameraView();
     state.time = 0;
     state.aaPoint = { xi, eta };
@@ -778,6 +784,11 @@
     syncCloseupVisibility();
   });
 
+  el.btnLockCloseupZoom.addEventListener('click', () => {
+    state.closeup.lockZoom = !state.closeup.lockZoom;
+    syncCloseupVisibility();
+  });
+
   el.btn3D.addEventListener('click', () => {
     state.is3D = !state.is3D;
     if (state.is3D && state.placeMode) state.placeMode = false;
@@ -969,8 +980,8 @@
   });
   el.shapeCanvas.addEventListener('pointerup', () => { shapeDrag.active = false; });
 
-  // --- Close-Up Encounter Tracker ---
-  function updateCloseupCamera() {
+  // --- Close-Up Encounter Tracker (log-scale rate-limited zoom + damped center) ---
+  function updateCloseupCamera(dtSec) {
     const n = state.bodies.length;
     if (n < 2) return;
     let bestI = 0, bestJ = 1, bestD = Infinity;
@@ -1001,12 +1012,26 @@
       cu.halfW = targetHalfW;
       cu.initialized = true;
     } else {
-      const kPos = 0.14;
-      const kZoom = 0.10;
+      const dt = Math.min(0.05, Math.max(0.001, dtSec || 0.016));
+      // Gentle frame-rate-independent exponential center damping
+      const kPos = 1 - Math.exp(-2.8 * dt);
       cu.cx += (tx - cu.cx) * kPos;
       cu.cy += (ty - cu.cy) * kPos;
       cu.cz += (tz - cu.cz) * kPos;
-      cu.halfW += (targetHalfW - cu.halfW) * kZoom;
+
+      // Log-scale zoom damping with deadband (0.20) & strict rate cap (±0.25/s)
+      if (!cu.lockZoom) {
+        const currentZoom = state.viewRadius / cu.halfW;
+        const targetZoom = state.viewRadius / targetHalfW;
+        const logDiff = Math.log(targetZoom / currentZoom);
+        if (Math.abs(logDiff) > 0.20) {
+          const excess = logDiff - Math.sign(logDiff) * 0.20;
+          const maxStep = 0.25 * dt;
+          const deltaLog = Math.max(-maxStep, Math.min(maxStep, excess));
+          const nextZoom = currentZoom * Math.exp(deltaLog);
+          cu.halfW = state.viewRadius / nextZoom;
+        }
+      }
     }
   }
 
@@ -1462,8 +1487,13 @@
 
   // --- Main Animation Loop ---
   let frameCount = 0;
+  let lastFrameTs = performance.now();
 
-  function tick() {
+  function tick(now) {
+    const ts = typeof now === 'number' ? now : performance.now();
+    const dtSec = Math.min(0.05, Math.max(0.001, (ts - lastFrameTs) / 1000));
+    lastFrameTs = ts;
+
     if (state.running && state.bodies.length >= 2) {
       const opts = getOpts();
       // Calibrated 5x calmer base speed (1.0x equals previous 0.2x)
@@ -1504,7 +1534,7 @@
       }
     }
 
-    updateCloseupCamera();
+    updateCloseupCamera(dtSec);
     drawPhysicalSpace();
     drawCloseupView();
     drawShapeSphere();

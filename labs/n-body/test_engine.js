@@ -335,6 +335,9 @@ test('UI Regression: items 1-8 (no main reticle box, alpha=1 default, potential/
   const expectedFalse = ['figure8', 'lagrange', 'euler', 'roberts_saari', 'vortex3', 'vortex_crystal', 'sphere_eq', 'square4', 'solar5', 'klemperer6', 'saturn7'];
   for (const k of expectedTrue) assert.strictEqual(presets[k].defaultCloseup, true, `Preset ${k} should have defaultCloseup: true`);
   for (const k of expectedFalse) assert.strictEqual(presets[k].defaultCloseup, false, `Preset ${k} should have defaultCloseup: false`);
+  // Close-Up log-scale zoom damping (deadband 0.20, rate cap 0.25/s) + Lock Zoom toggle
+  assert(html.includes('id="btnLockCloseupZoom"'), 'index.html must include #btnLockCloseupZoom toggle');
+  assert(appJs.includes('Math.abs(logDiff) > 0.20') && appJs.includes('0.25 * dt'), 'Close-Up zoom must use log-scale deadband 0.20 and ±0.25/s rate cap');
 });
 
 // 14. Item #9: 4-Body Vortex Crystal (Paper 2 Witness) rigid rotation
