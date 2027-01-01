@@ -4,6 +4,32 @@
   const E = window.NBodyEngine;
   const PRESETS = E.getPresets();
 
+  const EXPLAINERS = {
+    shape: {
+      title: 'Montgomery Shape Space (S²)',
+      html: `
+        <p>Every configuration of <strong>3 bodies</strong> forms a triangle. If we ignore overall position, rotation, and scale, the space of all possible triangle shapes is a <strong>2-sphere (S²)</strong>.</p>
+        <ul>
+          <li><strong>North &amp; South Poles (L₊, L₋):</strong> Equilateral triangles (counter-clockwise and clockwise orientations).</li>
+          <li><strong>Gold Equator (Syzygy):</strong> Collinear "eclipse" alignments where all 3 bodies lie on a straight line. Each crossing appends the middle body's number to the live <strong>Syzygy Word</strong>.</li>
+          <li><strong>Three Marked Equator Dots (C₁₂, C₂₃, C₃₁):</strong> Binary collisions where two bodies coincide.</li>
+        </ul>
+        <p>Periodic choreographies like the Figure-Eight trace closed loops that weave cleanly around these three collision punctures.</p>
+      `,
+    },
+    aa: {
+      title: 'Agekyan–Anosova Free-Fall Map',
+      html: `
+        <p>This curvilinear wedge parameterizes <strong>every possible 3-body triangle dropped from rest</strong> (zero initial velocity, equal masses) up to scaling, rotation, and relabeling:</p>
+        <ul>
+          <li><strong>Bodies 1 &amp; 2</strong> are fixed along the horizontal axis at <strong>(&minus;0.5, 0)</strong> and <strong>(+0.5, 0)</strong> (the longest side of the triangle).</li>
+          <li><strong>Body 3</strong> is placed wherever you click inside the wedge <strong>(&xi;, &eta;) &isin; D</strong>, then all three are centered at their center of mass and released from rest.</li>
+        </ul>
+        <p>Clicking across the wedge lets you explore how tiny changes in the initial triangle lead to chaotic scatterings, close binary encounters, and escapes.</p>
+      `,
+    },
+  };
+
   // --- Application State ---
   const state = {
     presetId: 'figure8',
@@ -17,6 +43,13 @@
     is3D: false,
     time: 0,
 
+    // Custom Place-Body mode
+    placeMode: false,
+    customSnapshot: null,
+
+    // Close-Up panel visibility
+    showCloseup: true,
+
     bodies: [],
     initialDiag: null,
     trails: [],
@@ -28,8 +61,11 @@
     syzygyWord: [],
     lastShape: null,
 
-    // Physical space camera
+    // Physical space camera (pan + zoom + 3D orbit)
     viewRadius: 1.6,
+    defaultViewRadius: 1.6,
+    panX: 0,
+    panY: 0,
     physYaw: 0.65,
     physPitch: 0.42,
 
@@ -53,6 +89,16 @@
     aaPoint: null,
   };
 
+  // Live placement preview while dragging in Place mode
+  const placePreview = {
+    active: false,
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    dragPx: 0,
+  };
+
   // --- DOM Elements ---
   const el = {
     statusText: document.getElementById('statusText'),
@@ -62,12 +108,20 @@
     alphaWrap: document.getElementById('alphaWrap'),
     alphaSlider: document.getElementById('alphaSlider'),
     alphaVal: document.getElementById('alphaVal'),
+    alphaBtn1: document.getElementById('alphaBtn1'),
     alphaBtn2: document.getElementById('alphaBtn2'),
+    lawClarifier: document.getElementById('lawClarifier'),
+    alphaLawFormula: document.getElementById('alphaLawFormula'),
     integratorSelect: document.getElementById('integratorSelect'),
     btnPlay: document.getElementById('btnPlay'),
     btnReset: document.getElementById('btnReset'),
+    btnPlaceMode: document.getElementById('btnPlaceMode'),
+    btnClearAll: document.getElementById('btnClearAll'),
     btnClearTrails: document.getElementById('btnClearTrails'),
+    btnCloseupToggle: document.getElementById('btnCloseupToggle'),
+    btnCloseCloseup: document.getElementById('btnCloseCloseup'),
     btn3D: document.getElementById('btn3D'),
+    btnResetView: document.getElementById('btnResetView'),
     speedSlider: document.getElementById('speedSlider'),
     speedVal: document.getElementById('speedVal'),
 
@@ -76,6 +130,8 @@
     physCanvas: document.getElementById('physCanvas'),
     physHint: document.getElementById('physHint'),
 
+    rightTopPair: document.getElementById('rightTopPair'),
+    closeupCard: document.getElementById('closeupCard'),
     closeupCanvas: document.getElementById('closeupCanvas'),
     closeupMag: document.getElementById('closeupMag'),
     closeupPair: document.getElementById('closeupPair'),
@@ -109,6 +165,13 @@
     bodyTableBody: document.getElementById('bodyTableBody'),
     btnAddBody: document.getElementById('btnAddBody'),
     btnZeroCom: document.getElementById('btnZeroCom'),
+
+    btnHelpShape: document.getElementById('btnHelpShape'),
+    btnHelpAA: document.getElementById('btnHelpAA'),
+    helpModal: document.getElementById('helpModal'),
+    helpModalTitle: document.getElementById('helpModalTitle'),
+    helpModalBody: document.getElementById('helpModalBody'),
+    btnCloseHelp: document.getElementById('btnCloseHelp'),
   };
 
   // --- Helpers ---
@@ -165,7 +228,6 @@
    * Draw a luminous star-like point mass (crisp 3-4.5px core + subtle radial glow halo).
    */
   function drawStarBody(ctx, sx, sy, b, r, showLabel) {
-    // Soft radial glow halo
     const glowR = r * 3.4;
     const grad = ctx.createRadialGradient(sx, sy, r * 0.25, sx, sy, glowR);
     grad.addColorStop(0, hexToRgba(b.color, 0.55));
@@ -176,46 +238,75 @@
     ctx.fillStyle = grad;
     ctx.fill();
 
-    // Crisp solid point-mass core
     ctx.beginPath();
     ctx.arc(sx, sy, r, 0, Math.PI * 2);
     ctx.fillStyle = b.color;
     ctx.fill();
 
-    // Bright pinhole specular center
     ctx.beginPath();
     ctx.arc(sx, sy, Math.max(1.1, r * 0.36), 0, Math.PI * 2);
     ctx.fillStyle = '#ffffff';
     ctx.fill();
 
     if (showLabel) {
-      ctx.fillStyle = 'rgba(236, 234, 228, 0.88)';
-      ctx.font = '600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = 'rgba(236, 234, 228, 0.94)';
+      ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       const lbl = state.mode === 'vortex' ? (b.m >= 0 ? `+${b.id}` : `−${b.id}`) : String(b.id);
-      ctx.fillText(lbl, sx + r + 4, sy - r - 1);
+      ctx.fillText(lbl, sx + r + 5, sy - r - 1);
     }
   }
 
-  /**
-   * Draw smooth fading hairline trail using 5 alpha bands.
-   */
+  function drawVelocityArrow(ctx, x0, y0, x1, y1, color, speedLabel) {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const len = Math.hypot(dx, dy);
+    if (len < 2) return;
+    const ux = dx / len, uy = dy / len;
+    const head = Math.min(10, Math.max(6, len * 0.22));
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - ux * head - uy * head * 0.5, y1 - uy * head + ux * head * 0.5);
+    ctx.lineTo(x1 - ux * head + uy * head * 0.5, y1 - uy * head - ux * head * 0.5);
+    ctx.closePath();
+    ctx.fill();
+
+    if (speedLabel) {
+      ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(speedLabel, x1 + 6, y1 - 4);
+    }
+    ctx.restore();
+  }
+
   function drawFadingTrail(ctx, trail, color, mapPoint, lineWidth) {
     const len = trail.length;
     if (len < 2) return;
-    const bands = 5;
-    const bandSize = Math.max(1, Math.floor((len - 1) / bands));
-    ctx.lineWidth = lineWidth || 1.25;
+    // 32 fine overlapping opacity buckets with quadratic ease-in (0.02 -> 0.85) for seamless fade
+    const bands = Math.min(len - 1, 32);
+    ctx.lineWidth = lineWidth || 1.3;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
     for (let band = 0; band < bands; band++) {
-      const start = band * bandSize;
-      const end = band === bands - 1 ? len - 1 : Math.min(len - 1, (band + 1) * bandSize);
+      const start = Math.floor((band * (len - 1)) / bands);
+      const end = Math.floor(((band + 1) * (len - 1)) / bands);
       if (end <= start) continue;
-      const frac = (band + 1) / bands;
-      ctx.strokeStyle = hexToRgba(color, 0.08 + 0.72 * frac * frac);
+      const frac = (band + 0.5) / bands;
+      const alpha = 0.02 + 0.83 * frac * frac;
+      ctx.strokeStyle = hexToRgba(color, alpha);
       ctx.beginPath();
       for (let i = start; i <= end; i++) {
         const pt = mapPoint(trail[i]);
@@ -226,12 +317,9 @@
     }
   }
 
-  /**
-   * Draw a clean editorial scale bar in the bottom-left corner of a canvas.
-   */
   function drawScaleBar(ctx, cssH, scalePxPerUnit) {
     if (!Number.isFinite(scalePxPerUnit) || scalePxPerUnit <= 0) return;
-    const targetPx = 76;
+    const targetPx = 82;
     const rawUnits = targetPx / scalePxPerUnit;
     const mag = Math.pow(10, Math.floor(Math.log10(rawUnits)));
     const norm = rawUnits / mag;
@@ -246,21 +334,21 @@
     const x0 = 14;
     const y0 = cssH - 16;
     ctx.save();
-    ctx.strokeStyle = 'rgba(236, 234, 228, 0.65)';
-    ctx.fillStyle = 'rgba(155, 160, 177, 0.9)';
-    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = 'rgba(236, 234, 228, 0.72)';
+    ctx.fillStyle = 'rgba(236, 234, 228, 0.88)';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(x0, y0 - 4);
+    ctx.moveTo(x0, y0 - 5);
     ctx.lineTo(x0, y0);
     ctx.lineTo(x0 + barPx, y0);
-    ctx.lineTo(x0 + barPx, y0 - 4);
+    ctx.lineTo(x0 + barPx, y0 - 5);
     ctx.stroke();
 
     const label = units >= 1 ? units.toFixed(units % 1 === 0 ? 0 : 1) : units.toPrecision(1);
-    ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'bottom';
-    ctx.fillText(`${label} u`, x0, y0 - 6);
+    ctx.fillText(`${label} u`, x0, y0 - 7);
     ctx.restore();
   }
 
@@ -277,49 +365,100 @@
   }
 
   function resetDiagnosticsBaseline() {
-    state.initialDiag = E.computeDiagnostics(state.bodies, getOpts());
+    state.initialDiag = state.bodies.length > 0 ? E.computeDiagnostics(state.bodies, getOpts()) : null;
+  }
+
+  function updateAlphaClarifier() {
+    const a = state.alpha;
+    const fExp = a + 1;
+    let desc = '';
+    if (Math.abs(a - 1.0) < 1e-6) desc = ' (Newtonian inverse-square)';
+    else if (Math.abs(a - 2.0) < 1e-6) desc = ' (inverse-cube force)';
+    el.alphaLawFormula.textContent = `Potential U ∝ 1/r^${a.toFixed(2)} → Force F ∝ 1/r^${fExp.toFixed(2)}${desc}`;
+  }
+
+  function updatePlaceStatus() {
+    if (state.placeMode) {
+      const nextId = state.bodies.length + 1;
+      el.statusText.textContent = `Place Mode: Click to place Body ${nextId}, drag to set velocity — press Play when ready`;
+      el.statusText.classList.add('place-active');
+    } else {
+      el.statusText.classList.remove('place-active');
+    }
+  }
+
+  function syncCloseupVisibility() {
+    el.closeupCard.hidden = !state.showCloseup;
+    el.rightTopPair.classList.toggle('single-top', !state.showCloseup);
+    el.btnCloseupToggle.textContent = state.showCloseup ? 'Close-Up: On' : 'Close-Up: Off';
+    el.btnCloseupToggle.classList.toggle('active', state.showCloseup);
   }
 
   function syncModeUI() {
     el.modeBtns.forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.mode === state.mode);
     });
-    el.alphaWrap.hidden = state.mode !== 'powerlaw';
+    const isPower = state.mode === 'powerlaw';
+    el.alphaWrap.hidden = !isPower;
+    el.lawClarifier.hidden = !isPower;
     el.alphaSlider.value = String(state.alpha);
     el.alphaVal.textContent = state.alpha.toFixed(2);
+    updateAlphaClarifier();
     el.integratorSelect.value = state.integrator;
 
     el.modePill.className = `meta-pill ${state.mode}`;
-    if (state.mode === 'newton') el.modePill.textContent = 'Newtonian 1/r';
-    else if (state.mode === 'powerlaw') el.modePill.textContent = `Power-Law 1/r^${state.alpha.toFixed(2)}`;
+    if (state.mode === 'newton') el.modePill.textContent = 'U ∝ 1/r (F ∝ 1/r²)';
+    else if (state.mode === 'powerlaw') el.modePill.textContent = `U ∝ 1/r^${state.alpha.toFixed(2)} (F ∝ 1/r^${(state.alpha + 1).toFixed(2)})`;
     else if (state.mode === 'vortex') el.modePill.textContent = 'Point Vortices (Γ)';
     else if (state.mode === 'sphere') el.modePill.textContent = 'Curved S² (cot d)';
 
     el.btn3D.classList.toggle('active', state.is3D);
+    el.btnPlaceMode.classList.toggle('warn-active', state.placeMode);
+    el.btnPlaceMode.textContent = state.placeMode ? 'Placing Bodies…' : 'Place Bodies';
+    el.btnClearAll.hidden = !state.placeMode;
+    el.physCanvas.classList.toggle('placing', state.placeMode);
+
     el.physTitle.textContent = state.mode === 'sphere'
       ? 'Physical Space — Unit Sphere S² (3D)'
       : (state.is3D ? 'Physical Space (3D Rotatable)' : 'Physical Space (2D)');
-    el.physSub.textContent = state.is3D
-      ? 'Drag to orbit 3D camera · Scroll to zoom'
-      : 'Drag bodies · Shift+drag velocity · Scroll to zoom';
+    if (state.placeMode) {
+      el.physSub.textContent = 'Click to place next body · Drag to set velocity · Release to confirm';
+    } else if (state.is3D) {
+      el.physSub.textContent = 'Drag to orbit 3D · Shift+drag to pan · Scroll to zoom';
+    } else {
+      el.physSub.textContent = 'Drag background to pan · Drag body to move · Shift+drag velocity · Scroll to zoom';
+    }
     el.massColHeader.textContent = state.mode === 'vortex' ? 'Γ' : 'm';
 
     const isThree = state.bodies.length === 3;
     el.shapeDisabled.hidden = isThree;
     el.shapeDisabled.style.display = isThree ? 'none' : 'flex';
+    syncCloseupVisibility();
+    updatePlaceStatus();
+  }
+
+  function resetCameraView() {
+    state.panX = 0;
+    state.panY = 0;
+    state.viewRadius = state.defaultViewRadius;
+    state.physYaw = 0.65;
+    state.physPitch = 0.42;
   }
 
   function loadPreset(presetId) {
     const p = PRESETS[presetId];
     if (!p) return;
     state.presetId = presetId;
+    state.placeMode = false;
+    state.customSnapshot = null;
     state.mode = p.mode;
     state.alpha = p.alpha;
     state.integrator = p.integrator;
     state.dt = p.dt;
     state.is3D = p.is3D;
     state.softening = p.softening || 0;
-    state.viewRadius = p.viewRadius || 1.6;
+    state.defaultViewRadius = p.viewRadius || 1.6;
+    resetCameraView();
     state.time = 0;
     state.aaPoint = null;
     state.bodies = E.cloneBodies(p.bodies);
@@ -334,13 +473,16 @@
   }
 
   function launchAgekyanAnosova(xi, eta) {
+    state.placeMode = false;
+    state.customSnapshot = null;
     state.mode = 'newton';
     state.alpha = 1.0;
     state.integrator = 'rk45';
     state.dt = 0.005;
     state.is3D = false;
     state.softening = 0.005;
-    state.viewRadius = 1.8;
+    state.defaultViewRadius = 1.8;
+    resetCameraView();
     state.time = 0;
     state.aaPoint = { xi, eta };
     state.bodies = E.agekyanAnosovaToBodies(xi, eta, 1.5);
@@ -355,10 +497,33 @@
     drawAgekyanAnosova();
   }
 
+  // --- Explainer Modal ---
+  function openExplainer(key) {
+    const info = EXPLAINERS[key];
+    if (!info) return;
+    el.helpModalTitle.textContent = info.title;
+    el.helpModalBody.innerHTML = info.html;
+    el.helpModal.hidden = false;
+  }
+
+  function closeExplainer() {
+    el.helpModal.hidden = true;
+  }
+
+  el.btnHelpShape.addEventListener('click', () => openExplainer('shape'));
+  el.btnHelpAA.addEventListener('click', () => openExplainer('aa'));
+  el.btnCloseHelp.addEventListener('click', closeExplainer);
+  el.helpModal.addEventListener('click', (ev) => {
+    if (ev.target === el.helpModal) closeExplainer();
+  });
+  window.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && !el.helpModal.hidden) closeExplainer();
+  });
+
   // --- Syzygy Ticker ---
   function renderSyzygyTicker() {
     if (state.syzygyWord.length === 0) {
-      el.syzygyTicker.innerHTML = '<span style="color:#9ba0b1">waiting...</span>';
+      el.syzygyTicker.innerHTML = '<span style="color:#a5abc0">waiting...</span>';
       return;
     }
     const recent = state.syzygyWord.slice(-40);
@@ -398,6 +563,7 @@
     if (!Number.isFinite(val) || !state.bodies[idx]) return;
     state.bodies[idx][inp.dataset.field] = val;
     if (state.mode === 'sphere') E.projectToSphere(state.bodies);
+    if (state.customSnapshot) state.customSnapshot = E.cloneBodies(state.bodies);
     clearTrails();
     resetDiagnosticsBaseline();
   });
@@ -405,10 +571,11 @@
   el.bodyTableBody.addEventListener('click', (ev) => {
     const btn = ev.target.closest('[data-del]');
     if (!btn) return;
-    if (state.bodies.length <= 2) return;
+    if (state.bodies.length <= 1) return;
     const idx = Number(btn.dataset.del);
     state.bodies.splice(idx, 1);
     state.bodies.forEach((b, i) => { b.id = i + 1; });
+    if (state.customSnapshot) state.customSnapshot = E.cloneBodies(state.bodies);
     syncModeUI();
     clearTrails();
     resetDiagnosticsBaseline();
@@ -432,6 +599,7 @@
     };
     state.bodies.push(newB);
     if (state.mode === 'sphere') E.projectToSphere(state.bodies);
+    if (state.customSnapshot) state.customSnapshot = E.cloneBodies(state.bodies);
     syncModeUI();
     clearTrails();
     resetDiagnosticsBaseline();
@@ -452,6 +620,7 @@
         b.vx -= vx / tm; b.vy -= vy / tm; b.vz -= vz / tm;
       }
     }
+    if (state.customSnapshot) state.customSnapshot = E.cloneBodies(state.bodies);
     clearTrails();
     resetDiagnosticsBaseline();
     renderBodyTable();
@@ -467,7 +636,10 @@
       const newMode = btn.dataset.mode;
       if (newMode === state.mode) return;
       state.mode = newMode;
-      if (newMode === 'powerlaw' && state.alpha === 1.0) state.alpha = 2.0;
+      // Default power-law exponent starts at alpha = 1 (Newtonian 1/r potential)
+      if (newMode === 'powerlaw') {
+        state.alpha = 1.0;
+      }
       if (newMode === 'vortex' || newMode === 'sphere') {
         state.integrator = 'rk4';
       } else if (state.integrator === 'rk4') {
@@ -490,6 +662,12 @@
     resetDiagnosticsBaseline();
   });
 
+  el.alphaBtn1.addEventListener('click', () => {
+    state.alpha = 1.0;
+    syncModeUI();
+    resetDiagnosticsBaseline();
+  });
+
   el.alphaBtn2.addEventListener('click', () => {
     state.alpha = 2.0;
     syncModeUI();
@@ -502,26 +680,89 @@
   });
 
   el.btnPlay.addEventListener('click', () => {
+    if (state.placeMode && !state.running) {
+      // Pressing Play exits Place mode and runs the placed configuration
+      state.placeMode = false;
+      state.running = true;
+      el.btnPlay.textContent = 'Pause';
+      if (state.customSnapshot) {
+        el.statusText.textContent = `Running custom ${state.bodies.length}-body configuration (Reset restores initial placement)`;
+      }
+      syncModeUI();
+      return;
+    }
     state.running = !state.running;
     el.btnPlay.textContent = state.running ? 'Pause' : 'Play';
     if (!state.running) renderBodyTable();
   });
 
   el.btnReset.addEventListener('click', () => {
-    if (state.aaPoint) {
+    if (state.customSnapshot) {
+      state.bodies = E.cloneBodies(state.customSnapshot);
+      state.time = 0;
+      state.placeMode = false;
+      clearTrails();
+      resetDiagnosticsBaseline();
+      syncModeUI();
+      renderBodyTable();
+      el.statusText.textContent = `Restored custom ${state.bodies.length}-body initial conditions`;
+    } else if (state.aaPoint) {
       launchAgekyanAnosova(state.aaPoint.xi, state.aaPoint.eta);
     } else {
       loadPreset(state.presetId);
     }
   });
 
+  el.btnPlaceMode.addEventListener('click', () => {
+    state.placeMode = !state.placeMode;
+    if (state.placeMode) {
+      state.running = false;
+      el.btnPlay.textContent = 'Play';
+      if (state.is3D) state.is3D = false;
+      if (state.mode === 'sphere') state.mode = 'newton';
+      state.customSnapshot = E.cloneBodies(state.bodies);
+      clearTrails();
+    } else if (state.customSnapshot) {
+      el.statusText.textContent = `Custom ${state.bodies.length}-body configuration ready — press Play to run`;
+    } else {
+      const p = PRESETS[state.presetId];
+      if (p) el.statusText.textContent = p.description;
+    }
+    syncModeUI();
+  });
+
+  el.btnClearAll.addEventListener('click', () => {
+    state.bodies = [];
+    state.time = 0;
+    state.customSnapshot = [];
+    clearTrails();
+    resetDiagnosticsBaseline();
+    syncModeUI();
+    renderBodyTable();
+  });
+
   el.btnClearTrails.addEventListener('click', () => {
     clearTrails();
   });
 
+  el.btnCloseupToggle.addEventListener('click', () => {
+    state.showCloseup = !state.showCloseup;
+    syncCloseupVisibility();
+  });
+
+  el.btnCloseCloseup.addEventListener('click', () => {
+    state.showCloseup = false;
+    syncCloseupVisibility();
+  });
+
   el.btn3D.addEventListener('click', () => {
     state.is3D = !state.is3D;
+    if (state.is3D && state.placeMode) state.placeMode = false;
     syncModeUI();
+  });
+
+  el.btnResetView.addEventListener('click', () => {
+    resetCameraView();
   });
 
   el.speedSlider.addEventListener('input', () => {
@@ -548,8 +789,8 @@
     renderBodyTable();
   });
 
-  // --- Physical Canvas Pointer Interaction ---
-  const physDrag = { active: false, mode: null, bodyIdx: -1, lastX: 0, lastY: 0 };
+  // --- Physical Canvas Pointer Interaction (Place, Body Drag, 2D Pan, 3D Orbit) ---
+  const physDrag = { active: false, mode: null, bodyIdx: -1, lastX: 0, lastY: 0, startX: 0, startY: 0 };
 
   function screenToWorld2D(clientX, clientY) {
     const rect = el.physCanvas.getBoundingClientRect();
@@ -557,8 +798,8 @@
     const cy = rect.height / 2;
     const scale = Math.min(rect.width, rect.height) / (2 * state.viewRadius);
     return {
-      x: (clientX - rect.left - cx) / scale,
-      y: -(clientY - rect.top - cy) / scale,
+      x: (clientX - rect.left - cx) / scale + state.panX,
+      y: -(clientY - rect.top - cy) / scale + state.panY,
       scale,
     };
   }
@@ -568,14 +809,32 @@
     physDrag.active = true;
     physDrag.lastX = ev.clientX;
     physDrag.lastY = ev.clientY;
+    physDrag.startX = ev.clientX;
+    physDrag.startY = ev.clientY;
 
-    if (state.is3D) {
-      physDrag.mode = 'orbit';
+    // Priority 1: Custom Place-Body mode (2D)
+    if (state.placeMode && !state.is3D) {
+      const w = screenToWorld2D(ev.clientX, ev.clientY);
+      physDrag.mode = 'place';
+      placePreview.active = true;
+      placePreview.x = w.x;
+      placePreview.y = w.y;
+      placePreview.vx = 0;
+      placePreview.vy = 0;
+      placePreview.dragPx = 0;
       return;
     }
 
+    // Priority 2: 3D mode (Shift+drag pans, normal drag orbits)
+    if (state.is3D) {
+      physDrag.mode = ev.shiftKey ? 'pan' : 'orbit';
+      if (physDrag.mode === 'pan') el.physCanvas.classList.add('panning');
+      return;
+    }
+
+    // Priority 3: 2D body hit-test vs background pan
     const w = screenToWorld2D(ev.clientX, ev.clientY);
-    let best = -1, bestDist = 20 / w.scale;
+    let best = -1, bestDist = 18 / w.scale;
     state.bodies.forEach((b, i) => {
       const d = Math.hypot(b.x - w.x, b.y - w.y);
       if (d < bestDist) {
@@ -587,7 +846,8 @@
       physDrag.bodyIdx = best;
       physDrag.mode = ev.shiftKey ? 'vel' : 'pos';
     } else {
-      physDrag.mode = null;
+      physDrag.mode = 'pan';
+      el.physCanvas.classList.add('panning');
     }
   });
 
@@ -598,28 +858,66 @@
     physDrag.lastX = ev.clientX;
     physDrag.lastY = ev.clientY;
 
-    if (physDrag.mode === 'orbit') {
+    if (physDrag.mode === 'place' && placePreview.active) {
+      const w = screenToWorld2D(ev.clientX, ev.clientY);
+      placePreview.dragPx = Math.hypot(ev.clientX - physDrag.startX, ev.clientY - physDrag.startY);
+      if (placePreview.dragPx >= 5) {
+        placePreview.vx = (w.x - placePreview.x) * 1.35;
+        placePreview.vy = (w.y - placePreview.y) * 1.35;
+      } else {
+        placePreview.vx = 0;
+        placePreview.vy = 0;
+      }
+    } else if (physDrag.mode === 'orbit') {
       state.physYaw += dx * 0.009;
       state.physPitch = Math.max(-1.45, Math.min(1.45, state.physPitch + dy * 0.009));
+    } else if (physDrag.mode === 'pan') {
+      const rect = el.physCanvas.getBoundingClientRect();
+      const scale = Math.min(rect.width, rect.height) / (2 * state.viewRadius);
+      state.panX -= dx / scale;
+      state.panY += dy / scale;
     } else if (physDrag.mode === 'pos' && physDrag.bodyIdx >= 0) {
       const w = screenToWorld2D(ev.clientX, ev.clientY);
       state.bodies[physDrag.bodyIdx].x = w.x;
       state.bodies[physDrag.bodyIdx].y = w.y;
+      if (state.customSnapshot) state.customSnapshot = E.cloneBodies(state.bodies);
       clearTrails();
       resetDiagnosticsBaseline();
     } else if (physDrag.mode === 'vel' && physDrag.bodyIdx >= 0) {
       const w = screenToWorld2D(ev.clientX, ev.clientY);
       const b = state.bodies[physDrag.bodyIdx];
-      b.vx = (w.x - b.x) * 1.5;
-      b.vy = (w.y - b.y) * 1.5;
+      b.vx = (w.x - b.x) * 1.35;
+      b.vy = (w.y - b.y) * 1.35;
+      if (state.customSnapshot) state.customSnapshot = E.cloneBodies(state.bodies);
       resetDiagnosticsBaseline();
     }
   });
 
   el.physCanvas.addEventListener('pointerup', () => {
-    if (physDrag.mode === 'pos' || physDrag.mode === 'vel') {
+    if (physDrag.mode === 'place' && placePreview.active) {
+      const idx = state.bodies.length;
+      const newBody = {
+        id: idx + 1,
+        m: 1.0,
+        x: placePreview.x,
+        y: placePreview.y,
+        z: 0,
+        vx: placePreview.dragPx >= 5 ? placePreview.vx : 0,
+        vy: placePreview.dragPx >= 5 ? placePreview.vy : 0,
+        vz: 0,
+        color: E.BODY_COLORS[idx % E.BODY_COLORS.length],
+      };
+      state.bodies.push(newBody);
+      state.customSnapshot = E.cloneBodies(state.bodies);
+      placePreview.active = false;
+      clearTrails();
+      resetDiagnosticsBaseline();
+      syncModeUI();
+      renderBodyTable();
+    } else if (physDrag.mode === 'pos' || physDrag.mode === 'vel') {
       renderBodyTable();
     }
+    el.physCanvas.classList.remove('panning');
     physDrag.active = false;
     physDrag.mode = null;
     physDrag.bodyIdx = -1;
@@ -628,7 +926,7 @@
   el.physCanvas.addEventListener('wheel', (ev) => {
     ev.preventDefault();
     const factor = ev.deltaY > 0 ? 1.08 : 0.92;
-    state.viewRadius = Math.max(0.5, Math.min(12.0, state.viewRadius * factor));
+    state.viewRadius = Math.max(0.35, Math.min(18.0, state.viewRadius * factor));
   }, { passive: false });
 
   // --- Shape Sphere Pointer Interaction ---
@@ -689,9 +987,9 @@
     }
   }
 
-  // --- Agekyan-Anosova Map Interaction & Rendering (Cosmic Editorial Theme) ---
+  // --- Agekyan-Anosova Map Interaction & Rendering ---
   function aaLayout(cssW, cssH) {
-    const padL = 36, padR = 22, padT = 18, padB = 26;
+    const padL = 42, padR = 26, padT = 22, padB = 30;
     const availW = Math.max(10, cssW - padL - padR);
     const availH = Math.max(10, cssH - padT - padB);
     const scale = Math.min(availW / 0.55, availH / 0.92);
@@ -725,18 +1023,17 @@
     ctx.closePath();
 
     const grad = ctx.createLinearGradient(toX(0), toY(0.866), toX(0.5), toY(0));
-    grad.addColorStop(0, 'rgba(134, 174, 248, 0.22)');
-    grad.addColorStop(0.55, 'rgba(111, 211, 193, 0.14)');
-    grad.addColorStop(1, 'rgba(255, 212, 121, 0.22)');
+    grad.addColorStop(0, 'rgba(134, 174, 248, 0.24)');
+    grad.addColorStop(0.55, 'rgba(111, 211, 193, 0.15)');
+    grad.addColorStop(1, 'rgba(255, 212, 121, 0.24)');
     ctx.fillStyle = grad;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 212, 121, 0.72)';
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = 'rgba(255, 212, 121, 0.78)';
+    ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.restore();
 
-    // Subtle grid lines
-    ctx.strokeStyle = 'rgba(155, 160, 177, 0.16)';
+    ctx.strokeStyle = 'rgba(165, 171, 192, 0.18)';
     ctx.lineWidth = 1;
     for (let xi = 0.1; xi < 0.5; xi += 0.1) {
       const maxE = Math.sqrt(Math.max(0, 1 - (xi + 0.5) * (xi + 0.5)));
@@ -746,18 +1043,17 @@
       ctx.stroke();
     }
 
-    // Landmarks
     ctx.fillStyle = '#eceae4';
-    ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillText('L₊ Equilateral', toX(0) + 6, toY(Math.sqrt(3) / 2) + 4);
-    ctx.fillText('Euler', toX(0) - 4, toY(0) + 14);
-    ctx.fillText('C₂₃ Binary', toX(0.5) - 26, toY(0) + 14);
+    ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillText('L₊ Equilateral', toX(0) + 8, toY(Math.sqrt(3) / 2) + 4);
+    ctx.fillText('Euler', toX(0) - 6, toY(0) + 17);
+    ctx.fillText('C₂₃ Binary', toX(0.5) - 34, toY(0) + 17);
 
     if (state.aaPoint) {
       const px = toX(state.aaPoint.xi);
       const py = toY(state.aaPoint.eta);
       ctx.beginPath();
-      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.arc(px, py, 5.5, 0, Math.PI * 2);
       ctx.fillStyle = '#ffd479';
       ctx.fill();
       ctx.strokeStyle = '#0b0d14';
@@ -788,17 +1084,19 @@
     const cx = cssW / 2;
     const cy = cssH / 2;
     const scale = Math.min(cssW, cssH) / (2 * state.viewRadius);
+    const originSx = cx - state.panX * scale;
+    const originSy = cy + state.panY * scale;
 
     if (state.is3D) {
       if (state.mode === 'sphere') {
-        ctx.strokeStyle = 'rgba(155, 160, 177, 0.16)';
+        ctx.strokeStyle = 'rgba(165, 171, 192, 0.17)';
         ctx.lineWidth = 1;
         for (const lat of [-0.5, 0, 0.5]) {
           const r = Math.sqrt(1 - lat * lat);
           ctx.beginPath();
           for (let i = 0; i <= 64; i++) {
             const th = (i / 64) * Math.PI * 2;
-            const p = project3D(r * Math.cos(th), r * Math.sin(th), lat, state.physYaw, state.physPitch, cx, cy, scale);
+            const p = project3D(r * Math.cos(th), r * Math.sin(th), lat, state.physYaw, state.physPitch, originSx, originSy, scale);
             if (i === 0) ctx.moveTo(p.sx, p.sy);
             else ctx.lineTo(p.sx, p.sy);
           }
@@ -809,7 +1107,7 @@
           ctx.beginPath();
           for (let i = 0; i <= 64; i++) {
             const th = (i / 64) * Math.PI * 2;
-            const p = project3D(Math.cos(th) * Math.cos(phi), Math.cos(th) * Math.sin(phi), Math.sin(th), state.physYaw, state.physPitch, cx, cy, scale);
+            const p = project3D(Math.cos(th) * Math.cos(phi), Math.cos(th) * Math.sin(phi), Math.sin(th), state.physYaw, state.physPitch, originSx, originSy, scale);
             if (i === 0) ctx.moveTo(p.sx, p.sy);
             else ctx.lineTo(p.sx, p.sy);
           }
@@ -818,112 +1116,115 @@
         ctx.strokeStyle = 'rgba(111, 211, 193, 0.35)';
         ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.arc(cx, cy, scale, 0, Math.PI * 2);
+        ctx.arc(originSx, originSy, scale, 0, Math.PI * 2);
         ctx.stroke();
       } else {
         const axes = [
-          { v: [1.2, 0, 0], c: 'rgba(245,158,122,0.42)', l: 'x' },
-          { v: [0, 1.2, 0], c: 'rgba(111,211,193,0.42)', l: 'y' },
-          { v: [0, 0, 1.2], c: 'rgba(134,174,248,0.42)', l: 'z' },
+          { v: [1.2, 0, 0], c: 'rgba(245,158,122,0.52)', l: 'x' },
+          { v: [0, 1.2, 0], c: 'rgba(111,211,193,0.52)', l: 'y' },
+          { v: [0, 0, 1.2], c: 'rgba(134,174,248,0.52)', l: 'z' },
         ];
-        const o = project3D(0, 0, 0, state.physYaw, state.physPitch, cx, cy, scale);
+        const o = project3D(0, 0, 0, state.physYaw, state.physPitch, originSx, originSy, scale);
         axes.forEach((ax) => {
-          const p = project3D(ax.v[0], ax.v[1], ax.v[2], state.physYaw, state.physPitch, cx, cy, scale);
+          const p = project3D(ax.v[0], ax.v[1], ax.v[2], state.physYaw, state.physPitch, originSx, originSy, scale);
           ctx.strokeStyle = ax.c;
-          ctx.lineWidth = 1.1;
+          ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.moveTo(o.sx, o.sy);
           ctx.lineTo(p.sx, p.sy);
           ctx.stroke();
           ctx.fillStyle = ax.c;
-          ctx.font = '600 10.5px ui-monospace, monospace';
-          ctx.fillText(ax.l, p.sx + 4, p.sy + 4);
+          ctx.font = '600 13px ui-monospace, monospace';
+          ctx.fillText(ax.l, p.sx + 5, p.sy + 4);
         });
       }
     } else {
-      // Faint editorial coordinate grid
-      ctx.strokeStyle = 'rgba(155, 160, 177, 0.08)';
+      // Faint editorial coordinate grid respecting pan
+      ctx.strokeStyle = 'rgba(165, 171, 192, 0.09)';
       ctx.lineWidth = 1;
-      const step = state.viewRadius > 4 ? 1.0 : 0.5;
-      const maxG = Math.ceil(state.viewRadius * 1.6);
-      for (let g = -maxG; g <= maxG; g += step) {
-        const gx = cx + g * scale;
-        const gy = cy - g * scale;
+      const step = state.viewRadius > 5 ? 1.0 : (state.viewRadius > 2.2 ? 0.5 : 0.25);
+      const minX = Math.floor((state.panX - (cssW / 2) / scale) / step) * step;
+      const maxX = Math.ceil((state.panX + (cssW / 2) / scale) / step) * step;
+      const minY = Math.floor((state.panY - (cssH / 2) / scale) / step) * step;
+      const maxY = Math.ceil((state.panY + (cssH / 2) / scale) / step) * step;
+
+      for (let gxW = minX; gxW <= maxX + 1e-9; gxW += step) {
+        const gx = cx + (gxW - state.panX) * scale;
         ctx.beginPath();
         ctx.moveTo(gx, 0); ctx.lineTo(gx, cssH);
         ctx.stroke();
+      }
+      for (let gyW = minY; gyW <= maxY + 1e-9; gyW += step) {
+        const gy = cy - (gyW - state.panY) * scale;
         ctx.beginPath();
         ctx.moveTo(0, gy); ctx.lineTo(cssW, gy);
         ctx.stroke();
       }
-      ctx.strokeStyle = 'rgba(155, 160, 177, 0.18)';
+      ctx.strokeStyle = 'rgba(165, 171, 192, 0.2)';
       ctx.beginPath();
-      ctx.moveTo(0, cy); ctx.lineTo(cssW, cy);
-      ctx.moveTo(cx, 0); ctx.lineTo(cx, cssH);
+      ctx.moveTo(0, originSy); ctx.lineTo(cssW, originSy);
+      ctx.moveTo(originSx, 0); ctx.lineTo(originSx, cssH);
       ctx.stroke();
-    }
-
-    // Subtle dashed reticle showing exact region framed in Close-Up Encounter View
-    if (state.closeup.initialized && state.bodies.length >= 2) {
-      const cu = state.closeup;
-      ctx.save();
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = 'rgba(255, 212, 121, 0.44)';
-      ctx.lineWidth = 1.1;
-      if (state.is3D) {
-        const p = project3D(cu.cx, cu.cy, cu.cz, state.physYaw, state.physPitch, cx, cy, scale);
-        const halfPx = Math.max(10, cu.halfW * scale);
-        ctx.strokeRect(p.sx - halfPx, p.sy - halfPx, halfPx * 2, halfPx * 2);
-      } else {
-        const rx = cx + cu.cx * scale;
-        const ry = cy - cu.cy * scale;
-        const halfPx = Math.max(8, cu.halfW * scale);
-        ctx.strokeRect(rx - halfPx, ry - halfPx, halfPx * 2, halfPx * 2);
-      }
-      ctx.restore();
     }
 
     // Smooth fading hairline orbital trails
     const mapPt = state.is3D
-      ? (pt) => project3D(pt.x, pt.y, pt.z, state.physYaw, state.physPitch, cx, cy, scale)
-      : (pt) => ({ sx: cx + pt.x * scale, sy: cy - pt.y * scale });
+      ? (pt) => project3D(pt.x, pt.y, pt.z, state.physYaw, state.physPitch, originSx, originSy, scale)
+      : (pt) => ({ sx: cx + (pt.x - state.panX) * scale, sy: cy - (pt.y - state.panY) * scale });
 
     state.trails.forEach((trail, idx) => {
       const color = state.bodies[idx] ? state.bodies[idx].color : '#86aef8';
-      drawFadingTrail(ctx, trail, color, mapPt, 1.25);
+      drawFadingTrail(ctx, trail, color, mapPt, 1.3);
     });
 
     // Draw bodies (depth-sorted in 3D)
     const drawList = state.bodies.map((b, idx) => {
       if (state.is3D) {
-        const p = project3D(b.x, b.y, b.z, state.physYaw, state.physPitch, cx, cy, scale);
+        const p = project3D(b.x, b.y, b.z, state.physYaw, state.physPitch, originSx, originSy, scale);
         return { b, idx, sx: p.sx, sy: p.sy, depth: p.depth };
       }
-      return { b, idx, sx: cx + b.x * scale, sy: cy - b.y * scale, depth: 0 };
+      return { b, idx, sx: cx + (b.x - state.panX) * scale, sy: cy - (b.y - state.panY) * scale, depth: 0 };
     });
     if (state.is3D) drawList.sort((a, b) => a.depth - b.depth);
 
     drawList.forEach(({ b, sx, sy }) => {
       const r = Math.max(3.0, Math.min(4.5, 3.2 + 0.7 * Math.cbrt(Math.abs(b.m))));
-      if (!state.running && !state.is3D && (b.vx !== 0 || b.vy !== 0)) {
-        ctx.strokeStyle = 'rgba(236, 234, 228, 0.65)';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.lineTo(sx + b.vx * scale * 0.35, sy - b.vy * scale * 0.35);
-        ctx.stroke();
+      if ((!state.running || state.placeMode) && !state.is3D && (b.vx !== 0 || b.vy !== 0)) {
+        drawVelocityArrow(
+          ctx,
+          sx,
+          sy,
+          sx + (b.vx / 1.35) * scale,
+          sy - (b.vy / 1.35) * scale,
+          'rgba(236, 234, 228, 0.72)',
+          null
+        );
       }
       drawStarBody(ctx, sx, sy, b, r, true);
     });
 
-    // Scale bar in bottom-left
-    drawScaleBar(ctx, cssH, scale);
+    // Live Place-Body drag preview (new body + velocity arrow + live speed readout)
+    if (placePreview.active && !state.is3D) {
+      const nextIdx = state.bodies.length;
+      const color = E.BODY_COLORS[nextIdx % E.BODY_COLORS.length];
+      const sx = cx + (placePreview.x - state.panX) * scale;
+      const sy = cy - (placePreview.y - state.panY) * scale;
+      if (placePreview.dragPx >= 5) {
+        const ex = sx + (placePreview.vx / 1.35) * scale;
+        const ey = sy - (placePreview.vy / 1.35) * scale;
+        const spd = Math.hypot(placePreview.vx, placePreview.vy);
+        drawVelocityArrow(ctx, sx, sy, ex, ey, color, `|v| = ${spd.toFixed(2)}`);
+      }
+      drawStarBody(ctx, sx, sy, { id: nextIdx + 1, m: 1, color }, 3.9, true);
+    }
 
+    drawScaleBar(ctx, cssH, scale);
     el.physHint.textContent = `t = ${state.time.toFixed(2)}`;
   }
 
   // --- Rendering: Close-Up Encounter View ---
   function drawCloseupView() {
+    if (!state.showCloseup) return;
     const { dpr, cssW, cssH } = resizeCanvas(el.closeupCanvas);
     const ctx = el.closeupCanvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -938,8 +1239,7 @@
     const cy = cssH / 2;
     const scale = Math.min(cssW, cssH) / (2 * cu.halfW);
 
-    // Subtle crosshair reticle
-    ctx.strokeStyle = 'rgba(155, 160, 177, 0.12)';
+    ctx.strokeStyle = 'rgba(165, 171, 192, 0.12)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, cy); ctx.lineTo(cssW, cy);
@@ -950,7 +1250,6 @@
       ? (pt) => project3D(pt.x - cu.cx, pt.y - cu.cy, pt.z - cu.cz, state.physYaw, state.physPitch, cx, cy, scale)
       : (pt) => ({ sx: cx + (pt.x - cu.cx) * scale, sy: cy - (pt.y - cu.cy) * scale });
 
-    // Subtle dashed separation chord between the closest pair
     const ba = state.bodies[cu.pairA];
     const bb = state.bodies[cu.pairB];
     if (ba && bb) {
@@ -958,7 +1257,7 @@
       const pb = mapPt(bb);
       ctx.save();
       ctx.setLineDash([3, 3]);
-      ctx.strokeStyle = 'rgba(255, 212, 121, 0.35)';
+      ctx.strokeStyle = 'rgba(255, 212, 121, 0.38)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(pa.sx, pa.sy);
@@ -967,14 +1266,12 @@
       ctx.restore();
     }
 
-    // Fading trails (recent slice for crispness & speed)
     state.trails.forEach((trail, idx) => {
       const color = state.bodies[idx] ? state.bodies[idx].color : '#86aef8';
       const recent = trail.length > 900 ? trail.slice(-900) : trail;
       drawFadingTrail(ctx, recent, color, mapPt, 1.35);
     });
 
-    // Crisp star bodies
     state.bodies.forEach((b) => {
       const p = mapPt(b);
       if (p.sx < -20 || p.sx > cssW + 20 || p.sy < -20 || p.sy > cssH + 20) return;
@@ -984,7 +1281,6 @@
 
     drawScaleBar(ctx, cssH, scale);
 
-    // Update live magnification & r_min header/footer
     const mag = state.viewRadius / cu.halfW;
     el.closeupMag.textContent = `${mag >= 100 ? mag.toFixed(0) : mag.toFixed(1)}×`;
     el.closeupPair.textContent = `pair (${ba ? ba.id : 1}, ${bb ? bb.id : 2})`;
@@ -1015,12 +1311,11 @@
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.fillStyle = sphereGrad;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(155, 160, 177, 0.28)';
-    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = 'rgba(165, 171, 192, 0.3)';
+    ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    // Meridians
-    ctx.strokeStyle = 'rgba(155, 160, 177, 0.12)';
+    ctx.strokeStyle = 'rgba(165, 171, 192, 0.13)';
     ctx.lineWidth = 1;
     for (let m = 0; m < 6; m++) {
       const phi = (m / 6) * Math.PI;
@@ -1034,9 +1329,8 @@
       ctx.stroke();
     }
 
-    // Highlighted Syzygy Equator (z = 0)
-    ctx.strokeStyle = 'rgba(255, 212, 121, 0.58)';
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = 'rgba(255, 212, 121, 0.62)';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     for (let i = 0; i <= 72; i++) {
       const th = (i / 72) * Math.PI * 2;
@@ -1046,7 +1340,6 @@
     }
     ctx.stroke();
 
-    // Landmarks
     const lm = E.getShapeSphereLandmarks(state.bodies);
     const drawMarker = (pt, fill, stroke, radius, textColor) => {
       const p = proj(pt.x, pt.y, pt.z);
@@ -1056,37 +1349,43 @@
       ctx.fillStyle = fill;
       ctx.fill();
       ctx.strokeStyle = stroke;
-      ctx.lineWidth = 1.3;
+      ctx.lineWidth = 1.4;
       ctx.stroke();
       ctx.fillStyle = textColor;
-      ctx.font = '600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(pt.label, p.sx + radius + 3, p.sy);
+      ctx.fillText(pt.label, p.sx + radius + 4, p.sy);
       ctx.globalAlpha = 1.0;
     };
 
-    drawMarker(lm.C12, '#0b0d14', '#f59e7a', 3.8, '#f59e7a');
-    drawMarker(lm.C23, '#0b0d14', '#f59e7a', 3.8, '#f59e7a');
-    drawMarker(lm.C31, '#0b0d14', '#f59e7a', 3.8, '#f59e7a');
-    drawMarker(lm.Lplus, '#ffd479', '#eceae4', 3.8, '#ffd479');
-    drawMarker(lm.Lminus, '#ffd479', '#eceae4', 3.8, '#ffd479');
+    drawMarker(lm.C12, '#0b0d14', '#f59e7a', 4.0, '#f59e7a');
+    drawMarker(lm.C23, '#0b0d14', '#f59e7a', 4.0, '#f59e7a');
+    drawMarker(lm.C31, '#0b0d14', '#f59e7a', 4.0, '#f59e7a');
+    drawMarker(lm.Lplus, '#ffd479', '#eceae4', 4.0, '#ffd479');
+    drawMarker(lm.Lminus, '#ffd479', '#eceae4', 4.0, '#ffd479');
 
-    // Fading shape trajectory trail
     if (state.shapeTrail.length > 1) {
       drawFadingTrail(ctx, state.shapeTrail, '#6fd3c1', (pt) => proj(pt.x, pt.y, pt.z), 1.5);
     }
 
-    // Current shape point
     const curr = state.lastShape || E.computeShapeSphere(state.bodies);
     if (curr) {
       const p = proj(curr.x, curr.y, curr.z);
-      drawStarBody(ctx, p.sx, p.sy, { color: '#6fd3c1', id: '' }, 3.8, false);
+      drawStarBody(ctx, p.sx, p.sy, { color: '#6fd3c1', id: '' }, 4.0, false);
     }
   }
 
   // --- Diagnostics HUD ---
   function updateDiagnostics() {
+    if (state.bodies.length === 0) {
+      el.diagVal1.textContent = '—'; el.diagDrift1.textContent = 'place bodies';
+      el.diagVal2.textContent = '—'; el.diagDrift2.textContent = '—';
+      el.diagVal3.textContent = '—'; el.diagDrift3.textContent = '—';
+      el.diagVal4.textContent = 'N = 0'; el.diagDrift4.textContent = '—';
+      return;
+    }
+
     const d = E.computeDiagnostics(state.bodies, getOpts());
     const d0 = state.initialDiag || d;
 
@@ -1142,7 +1441,7 @@
   let frameCount = 0;
 
   function tick() {
-    if (state.running) {
+    if (state.running && state.bodies.length >= 2) {
       const opts = getOpts();
       const targetDt = 0.016 * state.speed;
       const substeps = Math.max(4, Math.min(32, Math.round(targetDt / state.dt)));

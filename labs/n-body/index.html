@@ -32,10 +32,17 @@
               <option value="sitnikov">Sitnikov 3D Oscillatory</option>
               <option value="schubart">Schubart 1D Collinear</option>
             </optgroup>
-            <optgroup label="Power-Law 1/r^α">
+            <optgroup label="Many-Body (N > 3)">
+              <option value="square4">4-Body Rotating Square</option>
+              <option value="solar5">5-Body Mini Solar System</option>
+              <option value="klemperer6">6-Body Klemperer Rosette</option>
+              <option value="saturn7">7-Body Maxwell Saturn Ring</option>
+            </optgroup>
+            <optgroup label="Power-Law Potential U ∝ 1/r^α">
               <option value="roberts_saari">Roberts α=2 Saari Rhombus (4-Body)</option>
             </optgroup>
             <optgroup label="Point Vortices">
+              <option value="vortex_crystal">4-Body Vortex Crystal (Paper 2 Witness)</option>
               <option value="vortex3">3-Vortex Integrable Triangle</option>
               <option value="vortex4">4-Vortex Chaotic Mixed-Sign</option>
             </optgroup>
@@ -45,18 +52,19 @@
           </select>
         </label>
 
-        <div class="seg-group" role="group" aria-label="Force law and geometry">
-          <button class="seg-btn active" data-mode="newton" type="button">1/r</button>
-          <button class="seg-btn" data-mode="powerlaw" type="button">1/r<sup>&alpha;</sup></button>
-          <button class="seg-btn" data-mode="vortex" type="button">Vortices</button>
-          <button class="seg-btn" data-mode="sphere" type="button">S&sup2;</button>
+        <div class="seg-group" role="group" aria-label="Potential and geometry">
+          <button class="seg-btn active" data-mode="newton" type="button" title="Newtonian 1/r potential (1/r² inverse-square force)">U &prop; 1/r</button>
+          <button class="seg-btn" data-mode="powerlaw" type="button" title="Power-law potential U ∝ 1/r^α producing Force F ∝ 1/r^(α+1)">U &prop; 1/r<sup>&alpha;</sup></button>
+          <button class="seg-btn" data-mode="vortex" type="button" title="2D logarithmic point vortices with signed circulations Γ">Vortices</button>
+          <button class="seg-btn" data-mode="sphere" type="button" title="Unit sphere S² with cotangent potential">S&sup2;</button>
         </div>
 
         <label id="alphaWrap" class="inline-slider" for="alphaSlider" hidden>
           <span>&alpha;</span>
-          <input id="alphaSlider" type="range" min="0.1" max="3.0" step="0.05" value="2.0" />
-          <output id="alphaVal">2.00</output>
-          <button id="alphaBtn2" class="mini-btn" type="button" title="Set α = 2 (inverse-cube)">2</button>
+          <input id="alphaSlider" type="range" min="0.1" max="3.0" step="0.05" value="1.0" />
+          <output id="alphaVal">1.00</output>
+          <button id="alphaBtn1" class="mini-btn" type="button" title="Set α = 1 (Newtonian 1/r potential, 1/r² force)">1</button>
+          <button id="alphaBtn2" class="mini-btn" type="button" title="Set α = 2 (1/r² potential, 1/r³ inverse-cube force)">2</button>
         </label>
 
         <label class="inline-select" for="integratorSelect">
@@ -72,7 +80,10 @@
       <div class="config-group">
         <button id="btnPlay" class="btn primary" type="button">Pause</button>
         <button id="btnReset" class="btn" type="button">Reset</button>
+        <button id="btnPlaceMode" class="btn" type="button" title="Click to place bodies and drag to set their initial velocity">Place Bodies</button>
+        <button id="btnClearAll" class="btn" type="button" hidden title="Remove all bodies to start a fresh custom configuration">Clear All</button>
         <button id="btnClearTrails" class="btn" type="button">Clear Trails</button>
+        <button id="btnCloseupToggle" class="btn active" type="button" title="Show or hide the Close-Up Encounter panel">Close-Up: On</button>
         <button id="btn3D" class="btn" type="button" title="Toggle rotatable 3D projection">3D View</button>
         <label class="inline-slider" for="speedSlider">
           <span>Speed</span>
@@ -80,14 +91,24 @@
           <output id="speedVal">1.0&times;</output>
         </label>
       </div>
+
+      <div id="lawClarifier" class="law-clarifier" hidden>
+        <span id="alphaLawFormula" class="law-formula">Potential U &prop; 1/r&sup1; &rarr; Force F &prop; 1/r&sup2; (Newtonian inverse-square)</span>
+        <span class="law-examples">&alpha; = 1: Newtonian 1/r potential &harr; 1/r&sup2; force &nbsp;|&nbsp; &alpha; = 2: 1/r&sup2; potential &harr; 1/r&sup3; inverse-cube force</span>
+      </div>
     </div>
 
     <div class="main-split">
       <!-- Left: Physical Space Canvas + Live Diagnostics -->
       <section class="stage-card">
         <div class="card-header">
-          <span id="physTitle" class="card-title">Physical Space (2D)</span>
-          <span id="physSub" class="card-sub">Drag bodies &middot; Shift+drag velocity &middot; Scroll to zoom</span>
+          <div class="header-left">
+            <span id="physTitle" class="card-title">Physical Space (2D)</span>
+            <span id="physSub" class="card-sub">Drag background to pan &middot; Drag body to move &middot; Scroll to zoom</span>
+          </div>
+          <div class="header-right">
+            <button id="btnResetView" class="mini-btn" type="button" title="Reset pan, zoom, and camera angle">Reset View</button>
+          </div>
         </div>
         <div class="canvas-wrap">
           <canvas id="physCanvas"></canvas>
@@ -119,12 +140,15 @@
 
       <!-- Right: Close-Up Encounter View + Montgomery Shape Sphere + Bottom Tabs -->
       <div class="right-col">
-        <div class="right-top-pair">
+        <div id="rightTopPair" class="right-top-pair">
           <!-- Close-Up Encounter View -->
-          <section class="side-card">
+          <section id="closeupCard" class="side-card">
             <div class="card-header">
               <span class="card-title">Close-Up Encounter</span>
-              <span id="closeupMag" class="card-meta-mono">1.0&times;</span>
+              <div class="header-right">
+                <span id="closeupMag" class="card-meta-mono">1.0&times;</span>
+                <button id="btnCloseCloseup" class="mini-btn" type="button" title="Hide Close-Up panel">&times;</button>
+              </div>
             </div>
             <div class="closeup-wrap">
               <canvas id="closeupCanvas"></canvas>
@@ -138,7 +162,10 @@
           <!-- Montgomery Shape Sphere -->
           <section class="side-card">
             <div class="card-header">
-              <span class="card-title">Shape Sphere (S&sup2;)</span>
+              <div class="header-left">
+                <span class="card-title">Shape Sphere (S&sup2;)</span>
+                <button id="btnHelpShape" class="help-btn" type="button" aria-label="Explain Montgomery Shape Space" title="What is the Montgomery Shape Sphere?">?</button>
+              </div>
               <span class="card-sub">Drag to rotate</span>
             </div>
             <div class="shape-wrap">
@@ -151,7 +178,7 @@
             <div class="syzygy-bar">
               <span class="syzygy-label">Syzygy:</span>
               <div id="syzygyTicker" class="syzygy-ticker">
-                <span style="color:#9ba0b1">waiting...</span>
+                <span style="color:#a5abc0">waiting...</span>
               </div>
             </div>
           </section>
@@ -159,9 +186,12 @@
 
         <section class="side-card">
           <div class="tab-bar">
-            <div class="seg-group" role="tablist">
-              <button id="tabAA" class="seg-btn active" type="button" role="tab">Agekyan–Anosova Map</button>
-              <button id="tabBodies" class="seg-btn" type="button" role="tab">Edit Bodies</button>
+            <div class="header-left">
+              <div class="seg-group" role="tablist">
+                <button id="tabAA" class="seg-btn active" type="button" role="tab">Agekyan–Anosova Map</button>
+                <button id="tabBodies" class="seg-btn" type="button" role="tab">Edit Bodies</button>
+              </div>
+              <button id="btnHelpAA" class="help-btn" type="button" aria-label="Explain Agekyan-Anosova Map" title="What is the Agekyan–Anosova Map?">?</button>
             </div>
             <span id="rightTabHint" class="card-sub">Click domain D to launch 3-body free-fall</span>
           </div>
@@ -207,6 +237,17 @@
           </div>
         </section>
       </div>
+    </div>
+  </div>
+
+  <!-- Dismissible Explainer Modal -->
+  <div id="helpModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="helpModalTitle" class="modal-title">Explainer</span>
+        <button id="btnCloseHelp" class="mini-btn" type="button" aria-label="Close">&times; Close</button>
+      </div>
+      <div id="helpModalBody" class="modal-body"></div>
     </div>
   </div>
 

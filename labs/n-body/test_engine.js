@@ -302,5 +302,112 @@ test('UI Regression: cosmic editorial palette (#0b0d14) & Close-Up Encounter can
   assert(appJs.includes('drawScaleBar'), 'app.js must render scale bar');
 });
 
+// 13. UI Regression Check for Items 1-8 (no reticle box, default alpha=1, potential/force note, Place mode, pan, Close-Up toggle, [?] explainers)
+test('UI Regression: items 1-8 (no main reticle box, alpha=1 default, potential/force note, Place mode, pan, Close-Up toggle, [?] explainers)', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const appJs = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+
+  // 1. No dotted reticle box in drawPhysicalSpace
+  const physFn = appJs.slice(appJs.indexOf('function drawPhysicalSpace()'), appJs.indexOf('function drawCloseupView()'));
+  assert(!physFn.includes('strokeRect'), 'Main canvas must not draw a jumping reticle box');
+  // 3. Default alpha = 1 in HTML and JS
+  assert(html.includes('id="alphaSlider"') && html.includes('value="1.0"'), 'alphaSlider default value must be 1.0');
+  assert(appJs.includes("if (newMode === 'powerlaw') {\n        state.alpha = 1.0;"), 'Switching to powerlaw mode must default alpha to 1.0');
+  // 4. Potential vs Force clarification
+  assert(html.includes('id="lawClarifier"') && appJs.includes('Potential U ∝ 1/r^'), 'Must clarify Potential U ∝ 1/r^α vs Force F ∝ 1/r^(α+1)');
+  // 5. Custom Place & Drag Velocity mode
+  assert(html.includes('id="btnPlaceMode"') && html.includes('id="btnClearAll"') && appJs.includes('placePreview'), 'Must include Custom Place & Drag Velocity mode');
+  // 6. Pan + Reset View
+  assert(html.includes('id="btnResetView"') && appJs.includes('state.panX'), 'Must include 2D pan and Reset View button');
+  // 7. Close-Up toggle
+  assert(html.includes('id="btnCloseupToggle"') && html.includes('id="btnCloseCloseup"') && appJs.includes('single-top'), 'Must include Close-Up panel hide/show toggle');
+  // 8. [?] Explainers for Shape Sphere & Agekyan-Anosova
+  assert(html.includes('id="btnHelpShape"') && html.includes('id="btnHelpAA"') && html.includes('id="helpModal"'), 'Must include [?] explainer buttons and modal');
+  // 10. Smooth continuous trail fade (32 fine overlapping buckets, 0.02 -> 0.85)
+  assert(appJs.includes('Math.min(len - 1, 32)') && appJs.includes('0.02 + 0.83 * frac * frac'), 'Must use 32-bucket seamless quadratic trail fade');
+});
+
+// 14. Item #9: 4-Body Vortex Crystal (Paper 2 Witness) rigid rotation
+test('4-Body Vortex Crystal (Paper 2 Witness): rigid rotation over 1 full period (all 6 pairwise distances constant < 1e-5)', () => {
+  const p = presets.vortex_crystal;
+  const bodies = Engine.cloneBodies(p.bodies);
+  const opts = { mode: 'vortex', integrator: 'rk4', softening: 0 };
+  const d0 = Engine.computeDiagnostics(bodies, opts);
+  const pairDists = (bs) => {
+    const out = [];
+    for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
+      out.push(Math.hypot(bs[i].x - bs[j].x, bs[i].y - bs[j].y));
+    }
+    return out;
+  };
+  const dist0 = pairDists(bodies);
+  const steps = Math.round(p.period / p.dt);
+  const h = p.period / steps;
+  let maxDistDrift = 0;
+  for (let s = 0; s < steps; s++) {
+    Engine.step(bodies, h, opts);
+    if (s % 50 === 0) {
+      const dist = pairDists(bodies);
+      for (let k = 0; k < dist.length; k++) {
+        maxDistDrift = Math.max(maxDistDrift, Math.abs(dist[k] - dist0[k]));
+      }
+    }
+  }
+  const d1 = Engine.computeDiagnostics(bodies, opts);
+  assert(maxDistDrift < 1e-5, `Vortex crystal pairwise distance drift too large: ${maxDistDrift}`);
+  assert(Math.abs(d1.H - d0.H) < 1e-6, `Vortex crystal H drift: ${Math.abs(d1.H - d0.H)}`);
+  assert(Math.abs(d1.L - d0.L) < 1e-6, `Vortex crystal L drift: ${Math.abs(d1.L - d0.L)}`);
+});
+
+// 15. Item #9: 4-Body Square, 6-Body Klemperer Rosette, 7-Body Maxwell Saturn Ring rigid rotation & conservation
+for (const key of ['square4', 'klemperer6', 'saturn7']) {
+  test(`Many-Body rigid equilibrium '${key}': rigid pairwise distances (< 1e-5) and H & J conservation (< 1e-6)`, () => {
+    const p = presets[key];
+    const bodies = Engine.cloneBodies(p.bodies);
+    const opts = { mode: 'newton', integrator: 'yoshida4', softening: 0 };
+    const d0 = Engine.computeDiagnostics(bodies, opts);
+    const r0 = bodies.map((b) => Math.hypot(b.x, b.y));
+    const steps = Math.min(2000, Math.round(p.period / p.dt));
+    const h = p.dt;
+    let maxRadDrift = 0;
+    for (let s = 0; s < steps; s++) {
+      Engine.step(bodies, h, opts);
+      if (s % 100 === 0) {
+        for (let i = 0; i < bodies.length; i++) {
+          const r = Math.hypot(bodies[i].x, bodies[i].y);
+          assert(Number.isFinite(r), `${key} produced NaN`);
+          maxRadDrift = Math.max(maxRadDrift, Math.abs(r - r0[i]));
+        }
+      }
+    }
+    const d1 = Engine.computeDiagnostics(bodies, opts);
+    const relH = Math.abs(d1.H - d0.H) / Math.max(1, Math.abs(d0.H));
+    const relJ = Math.abs(d1.J - d0.J) / Math.max(1, Math.abs(d0.J));
+    assert(maxRadDrift < 1e-5, `${key} radial drift too large: ${maxRadDrift}`);
+    assert(relH < 1e-6, `${key} energy drift: ${relH}`);
+    assert(relJ < 1e-6, `${key} J drift: ${relJ}`);
+  });
+}
+
+// 16. Item #9: 5-Body Mini Solar System stability & conservation
+test('5-Body Mini Solar System: zero NaN, bounded planets, H & J conservation (< 1e-6)', () => {
+  const p = presets.solar5;
+  const bodies = Engine.cloneBodies(p.bodies);
+  const opts = { mode: 'newton', integrator: 'yoshida4', softening: 0 };
+  const d0 = Engine.computeDiagnostics(bodies, opts);
+  for (let s = 0; s < 2500; s++) {
+    Engine.step(bodies, p.dt, opts);
+  }
+  for (const b of bodies) {
+    const r = Math.hypot(b.x, b.y, b.z);
+    assert(Number.isFinite(r) && r < 4.0, `Solar5 body escaped or NaN: r=${r}`);
+  }
+  const d1 = Engine.computeDiagnostics(bodies, opts);
+  const relH = Math.abs(d1.H - d0.H) / Math.max(1, Math.abs(d0.H));
+  const relJ = Math.abs(d1.J - d0.J) / Math.max(1, Math.abs(d0.J));
+  assert(relH < 1e-6, `Solar5 energy drift: ${relH}`);
+  assert(relJ < 1e-6, `Solar5 J drift: ${relJ}`);
+});
+
 console.log(`\nResults: ${passed} passed, ${failed} failed.`);
 if (failed > 0) process.exit(1);

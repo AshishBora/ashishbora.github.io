@@ -795,13 +795,120 @@
     const cSph = 1 - 1.5 * rhoSph * rhoSph; // -1/8
     const wSph = Math.sqrt(3 / Math.pow(1 - cSph * cSph, 1.5));
 
-    // Sitnikov 3D primaries: m1 = m2 = 0.5 on elliptical Kepler orbit (e = 0.4, a = 0.5 => r_peri = 0.3)
-    // For two equal masses m each at +/- r: a_1 = m / (2r)^2 = m / (4 r^2) => mu_eff = m / 4 = 0.125
-    // At perihelion r_p = a(1-e) = 0.3, v_p = sqrt(mu_eff * (1+e) / (a*(1-e))) = sqrt(0.125 * 1.4 / 0.3)
+    // Sitnikov 3D primaries: m1 = m2 = 0.5 on elliptical Kepler orbit (e = 0.35, a = 0.5 => r_peri = 0.325)
     const sitE = 0.35;
     const sitA = 0.5;
     const sitRp = sitA * (1 - sitE);
     const sitVp = Math.sqrt(0.125 * (1 + sitE) / sitRp);
+
+    // 4-Body Rotating Square: exact omega = sqrt(1/4 + 1/sqrt(2))
+    const wSq4 = Math.sqrt(0.25 + 1 / Math.SQRT2);
+
+    // 5-Body Mini Solar System: M=10 star + 4 Keplerian planets shifted to zero COM & momentum
+    const solarRaw = [
+      { m: 10.0, r: 0, ang: 0 },
+      { m: 0.015, r: 0.7, ang: 0.2 },
+      { m: 0.025, r: 1.15, ang: 1.8 },
+      { m: 0.04, r: 1.75, ang: 3.6 },
+      { m: 0.02, r: 2.5, ang: 5.1 },
+    ];
+    const solarBodies = solarRaw.map((p, idx) => {
+      const v = p.r > 0 ? Math.sqrt(10.0 / p.r) : 0;
+      return {
+        id: idx + 1,
+        m: p.m,
+        x: p.r * Math.cos(p.ang),
+        y: p.r * Math.sin(p.ang),
+        z: 0,
+        vx: -v * Math.sin(p.ang),
+        vy: v * Math.cos(p.ang),
+        vz: 0,
+        color: BODY_COLORS[idx % BODY_COLORS.length],
+      };
+    });
+    {
+      let tm = 0, cx = 0, cy = 0, vx = 0, vy = 0;
+      for (const b of solarBodies) {
+        tm += b.m; cx += b.m * b.x; cy += b.m * b.y; vx += b.m * b.vx; vy += b.m * b.vy;
+      }
+      for (const b of solarBodies) {
+        b.x -= cx / tm; b.y -= cy / tm; b.vx -= vx / tm; b.vy -= vy / tm;
+      }
+    }
+
+    // 6-Body Klemperer Rosette: 3 heavy (M1=2.0, R1=1.0) + 3 light (M2=0.5, R2=rho)
+    // Solve a1(1, rho)/1 = a2(1, rho)/rho to machine precision via 60-step bisection
+    const M1K = 2.0, M2K = 0.5;
+    function klempererRadialOmega2(rho) {
+      const pts = [];
+      for (let k = 0; k < 6; k++) {
+        const th = (k * Math.PI) / 3;
+        const isHeavy = k % 2 === 0;
+        const r = isHeavy ? 1.0 : rho;
+        pts.push({ m: isHeavy ? M1K : M2K, x: r * Math.cos(th), y: r * Math.sin(th) });
+      }
+      function inwardAcc(idx, r) {
+        const bi = pts[idx];
+        const ux = bi.x / r, uy = bi.y / r;
+        let ar = 0;
+        for (let j = 0; j < 6; j++) {
+          if (j === idx) continue;
+          const dx = pts[j].x - bi.x, dy = pts[j].y - bi.y;
+          const d2 = dx * dx + dy * dy;
+          const d3 = d2 * Math.sqrt(d2);
+          ar += pts[j].m * (-(dx * ux + dy * uy)) / d3;
+        }
+        return ar;
+      }
+      return { w1sq: inwardAcc(0, 1.0) / 1.0, w2sq: inwardAcc(1, rho) / rho };
+    }
+    let rhoLo = 0.65, rhoHi = 1.65;
+    for (let iter = 0; iter < 60; iter++) {
+      const mid = 0.5 * (rhoLo + rhoHi);
+      const { w1sq, w2sq } = klempererRadialOmega2(mid);
+      // As rho increases, w2sq decreases relative to w1sq
+      if (w1sq - w2sq < 0) rhoLo = mid;
+      else rhoHi = mid;
+    }
+    const rhoK = 0.5 * (rhoLo + rhoHi);
+    const wKlemperer = Math.sqrt(klempererRadialOmega2(rhoK).w1sq);
+    const klempererBodies = [0, 1, 2, 3, 4, 5].map((k) => {
+      const th = (k * Math.PI) / 3;
+      const isHeavy = k % 2 === 0;
+      const r = isHeavy ? 1.0 : rhoK;
+      return {
+        id: k + 1,
+        m: isHeavy ? M1K : M2K,
+        x: r * Math.cos(th),
+        y: r * Math.sin(th),
+        z: 0,
+        vx: -wKlemperer * r * Math.sin(th),
+        vy: wKlemperer * r * Math.cos(th),
+        vz: 0,
+        color: BODY_COLORS[k % BODY_COLORS.length],
+      };
+    });
+
+    // 7-Body Maxwell Saturn Ring: M0=20 + 6 ring moons m=0.05 at R=1.6
+    const M0Sat = 20.0, mSat = 0.05, RSat = 1.6;
+    const wSat = Math.sqrt((M0Sat + mSat * (1.25 + 1 / sqrt3)) / (RSat * RSat * RSat));
+    const saturnBodies = [
+      { id: 1, m: M0Sat, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[0] },
+      ...[0, 1, 2, 3, 4, 5].map((k) => {
+        const th = (k * Math.PI) / 3;
+        return {
+          id: k + 2,
+          m: mSat,
+          x: RSat * Math.cos(th),
+          y: RSat * Math.sin(th),
+          z: 0,
+          vx: -wSat * RSat * Math.sin(th),
+          vy: wSat * RSat * Math.cos(th),
+          vz: 0,
+          color: BODY_COLORS[(k + 1) % BODY_COLORS.length],
+        };
+      }),
+    ];
 
     return {
       figure8: {
@@ -1029,6 +1136,95 @@
           { id: 3, m: -1.1, x: 0.15, y: 0.75, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[2] },
           { id: 4, m: 0.9, x: -0.2, y: 0.15, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[3] },
         ],
+      },
+      vortex_crystal: {
+        id: 'vortex_crystal',
+        name: '4-Body Vortex Crystal (Paper 2 Witness)',
+        shortName: '4-Vortex Crystal',
+        category: 'Point Vortices',
+        mode: 'vortex',
+        alpha: 1.0,
+        integrator: 'rk4',
+        dt: 0.005,
+        period: (40 * Math.PI * Math.PI) / 39,
+        is3D: false,
+        softening: 0,
+        viewRadius: 2.6,
+        description: 'Exact Lean-verified 4-vortex rhombus crystal: (±1, 0) with Γ = +11 and (0, ±2) with Γ = −4. Rotates rigidly at exact ω = 39/(20π) with all 6 pairwise distances strictly constant.',
+        bodies: [
+          { id: 1, m: 11, x: 1, y: 0, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[0] },
+          { id: 2, m: 11, x: -1, y: 0, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[1] },
+          { id: 3, m: -4, x: 0, y: 2, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[2] },
+          { id: 4, m: -4, x: 0, y: -2, z: 0, vx: 0, vy: 0, vz: 0, color: BODY_COLORS[3] },
+        ],
+      },
+      square4: {
+        id: 'square4',
+        name: '4-Body Rotating Square',
+        shortName: '4-Body Square',
+        category: 'Many-Body N > 3',
+        mode: 'newton',
+        alpha: 1.0,
+        integrator: 'yoshida4',
+        dt: 0.002,
+        period: (2 * Math.PI) / wSq4,
+        is3D: false,
+        softening: 0,
+        viewRadius: 1.6,
+        description: 'Four equal unit masses at (±1, 0) and (0, ±1) in exact circular relative equilibrium with ω = √(1/4 + 1/√2).',
+        bodies: [
+          { id: 1, m: 1, x: 1, y: 0, z: 0, vx: 0, vy: wSq4, vz: 0, color: BODY_COLORS[0] },
+          { id: 2, m: 1, x: 0, y: 1, z: 0, vx: -wSq4, vy: 0, vz: 0, color: BODY_COLORS[1] },
+          { id: 3, m: 1, x: -1, y: 0, z: 0, vx: 0, vy: -wSq4, vz: 0, color: BODY_COLORS[2] },
+          { id: 4, m: 1, x: 0, y: -1, z: 0, vx: wSq4, vy: 0, vz: 0, color: BODY_COLORS[3] },
+        ],
+      },
+      solar5: {
+        id: 'solar5',
+        name: '5-Body Mini Solar System',
+        shortName: '5-Body Solar System',
+        category: 'Many-Body N > 3',
+        mode: 'newton',
+        alpha: 1.0,
+        integrator: 'yoshida4',
+        dt: 0.002,
+        is3D: false,
+        softening: 0,
+        viewRadius: 3.0,
+        description: 'Central star (M = 10) surrounded by 4 planets at r = 0.7, 1.15, 1.75, 2.5 in circular Keplerian orbits shifted to zero center-of-mass momentum.',
+        bodies: solarBodies,
+      },
+      klemperer6: {
+        id: 'klemperer6',
+        name: '6-Body Klemperer Rosette',
+        shortName: '6-Body Klemperer',
+        category: 'Many-Body N > 3',
+        mode: 'newton',
+        alpha: 1.0,
+        integrator: 'yoshida4',
+        dt: 0.002,
+        period: (2 * Math.PI) / wKlemperer,
+        is3D: false,
+        softening: 0,
+        viewRadius: 1.75,
+        description: 'Klemperer (1962) alternating 6-body rosette: 3 heavy (M₁ = 2) and 3 light (M₂ = 0.5) masses on concentric radii solved to machine precision so all 6 rotate rigidly.',
+        bodies: klempererBodies,
+      },
+      saturn7: {
+        id: 'saturn7',
+        name: '7-Body Maxwell Saturn Ring',
+        shortName: '7-Body Saturn Ring',
+        category: 'Many-Body N > 3',
+        mode: 'newton',
+        alpha: 1.0,
+        integrator: 'yoshida4',
+        dt: 0.002,
+        period: (2 * Math.PI) / wSat,
+        is3D: false,
+        softening: 0,
+        viewRadius: 2.2,
+        description: 'Maxwell (1859) stable planetary ring: central planet M₀ = 20 with 6 ring moons (m = 0.05) on a regular hexagon (M₀/m = 400 > Maxwell stability bound 0.43·6³ ≈ 93).',
+        bodies: saturnBodies,
       },
       sphere_eq: {
         id: 'sphere_eq',
