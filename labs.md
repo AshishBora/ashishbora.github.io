@@ -682,6 +682,34 @@ description: "Interactive mathematical & combinatorial game simulators (Dynamica
     </div>
   </article>
 
+  <!-- N-Body & Shape Space Simulator -->
+  <article class="game-card">
+    <a class="game-thumb" href="{{ "/labs/n-body/" | relative_url }}" aria-label="Launch N-Body & Shape Space Simulator">
+      <svg viewBox="0 0 134 102" aria-hidden="true">
+        <rect x="6" y="6" width="122" height="90" rx="10" fill="#0f172a"/>
+        <path d="M 67 51 C 48 22, 22 24, 22 51 C 22 78, 48 80, 67 51 C 86 22, 112 24, 112 51 C 112 78, 86 80, 67 51 Z" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-opacity="0.85"/>
+        <circle cx="24" cy="46" r="5.5" fill="#f43f5e"/>
+        <circle cx="110" cy="56" r="5.5" fill="#22c55e"/>
+        <circle cx="67" cy="51" r="5.5" fill="#fbbf24"/>
+      </svg>
+    </a>
+    <div class="game-main">
+      <h3><a href="{{ "/labs/n-body/" | relative_url }}">N-Body &amp; Shape Space Simulator</a></h3>
+      <p>Interactive 2D/3D <em>N</em>-body laboratory featuring a live Montgomery Shape Sphere, syzygy word ticker, Newtonian &amp; 1/<em>r</em><sup>&alpha;</sup> potentials (including Roberts's &alpha; = 2 Saari counterexample), logarithmic point vortices, curved <em>S</em>&sup2; gravity, and the Agekyan&ndash;Anosova free-fall map.</p>
+      <div class="game-play-row">
+        <a class="game-play-btn" href="{{ "/labs/n-body/" | relative_url }}">Launch N-Body Lab &rarr;</a>
+      </div>
+    </div>
+    <div class="game-papers">
+      <ul class="game-papers-list">
+        <li class="game-paper-item">
+          <div class="game-paper-title">Research in progress</div>
+          <p class="game-paper-summary">Building on Doron-Arad &amp; Mossel's PSPACE-hardness of planar 3-body prediction: universal parabolic-shear generation across 1/<em>r</em><sup>&alpha;</sup>, point-vortex, and curved <em>S</em>&sup2;/<em>H</em>&sup2; scattering maps, exact rationality obstructions, Sanov free-group barriers, and PSPACE-completeness.</p>
+        </li>
+      </ul>
+    </div>
+  </article>
+
   <!-- Counting Monotonic Subsequences in a Data Stream -->
   <article class="game-card">
     <div class="game-thumb">

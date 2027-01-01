@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>N-Body &amp; Shape Space Simulator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="top-bar">
+      <a class="back-link" href="/labs/" title="Back to Labs">&larr; Labs</a>
+      <div class="title-block">
+        <div class="game-title">N-Body &amp; Montgomery Shape Space</div>
+        <div id="statusText" class="status-text">Chenciner–Montgomery Figure-Eight choreography</div>
+      </div>
+      <div id="modePill" class="meta-pill newton">Newtonian 1/r</div>
+    </header>
+
+    <div class="config-bar" role="toolbar" aria-label="Simulator controls">
+      <div class="config-group">
+        <label class="inline-select" for="presetSelect">
+          <span>Preset</span>
+          <select id="presetSelect" aria-label="Orbit preset">
+            <optgroup label="Newtonian 3-Body">
+              <option value="figure8" selected>Figure-Eight Choreography</option>
+              <option value="lagrange">Lagrange Equilateral</option>
+              <option value="euler">Euler Collinear</option>
+              <option value="broucke_henon">Broucke–Hénon Periodic</option>
+              <option value="moth">Moth I Choreography</option>
+              <option value="butterfly">Butterfly I Orbit</option>
+              <option value="sitnikov">Sitnikov 3D Oscillatory</option>
+              <option value="schubart">Schubart 1D Collinear</option>
+            </optgroup>
+            <optgroup label="Power-Law 1/r^α">
+              <option value="roberts_saari">Roberts α=2 Saari Rhombus (4-Body)</option>
+            </optgroup>
+            <optgroup label="Point Vortices">
+              <option value="vortex3">3-Vortex Integrable Triangle</option>
+              <option value="vortex4">4-Vortex Chaotic Mixed-Sign</option>
+            </optgroup>
+            <optgroup label="Curved Geometry">
+              <option value="sphere_eq">Curved S² Relative Equilibrium</option>
+            </optgroup>
+          </select>
+        </label>
+
+        <div class="seg-group" role="group" aria-label="Force law and geometry">
+          <button class="seg-btn active" data-mode="newton" type="button">1/r</button>
+          <button class="seg-btn" data-mode="powerlaw" type="button">1/r<sup>&alpha;</sup></button>
+          <button class="seg-btn" data-mode="vortex" type="button">Vortices</button>
+          <button class="seg-btn" data-mode="sphere" type="button">S&sup2;</button>
+        </div>
+
+        <label id="alphaWrap" class="inline-slider" for="alphaSlider" hidden>
+          <span>&alpha;</span>
+          <input id="alphaSlider" type="range" min="0.1" max="3.0" step="0.05" value="2.0" />
+          <output id="alphaVal">2.00</output>
+          <button id="alphaBtn2" class="mini-btn" type="button" title="Set α = 2 (inverse-cube)">2</button>
+        </label>
+
+        <label class="inline-select" for="integratorSelect">
+          <span>Integrator</span>
+          <select id="integratorSelect" aria-label="Numerical integrator">
+            <option value="yoshida4" selected>Yoshida 4 (Symplectic)</option>
+            <option value="rk45">RK45 (Adaptive)</option>
+            <option value="rk4">RK4 (Fixed)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="config-group">
+        <button id="btnPlay" class="btn primary" type="button">Pause</button>
+        <button id="btnReset" class="btn" type="button">Reset</button>
+        <button id="btnClearTrails" class="btn" type="button">Clear Trails</button>
+        <button id="btn3D" class="btn" type="button" title="Toggle rotatable 3D projection">3D View</button>
+        <label class="inline-slider" for="speedSlider">
+          <span>Speed</span>
+          <input id="speedSlider" type="range" min="0.2" max="4.0" step="0.1" value="1.0" />
+          <output id="speedVal">1.0&times;</output>
+        </label>
+      </div>
+    </div>
+
+    <div class="main-split">
+      <!-- Left: Physical Space Canvas + Live Diagnostics -->
+      <section class="stage-card">
+        <div class="card-header">
+          <span id="physTitle" class="card-title">Physical Space (2D)</span>
+          <span id="physSub" class="card-sub">Drag bodies to reposition &middot; Shift+drag to set velocity &middot; Scroll to zoom</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="physCanvas"></canvas>
+          <div id="physHint" class="canvas-hint">t = 0.00</div>
+        </div>
+        <div class="diag-bar" aria-label="Conservation diagnostics">
+          <div class="diag-item">
+            <div id="diagLabel1" class="diag-label">Energy H</div>
+            <div id="diagVal1" class="diag-val">0.000000</div>
+            <div id="diagDrift1" class="diag-drift">&Delta; = 0.00e+0</div>
+          </div>
+          <div class="diag-item">
+            <div id="diagLabel2" class="diag-label">Ang. Mom. J</div>
+            <div id="diagVal2" class="diag-val">0.000000</div>
+            <div id="diagDrift2" class="diag-drift">&Delta; = 0.00e+0</div>
+          </div>
+          <div class="diag-item">
+            <div id="diagLabel3" class="diag-label">Inertia I(t)</div>
+            <div id="diagVal3" class="diag-val">0.000000</div>
+            <div id="diagDrift3" class="diag-drift">&Delta;I = 0.00e+0</div>
+          </div>
+          <div class="diag-item">
+            <div id="diagLabel4" class="diag-label">Min Dist / Bodies</div>
+            <div id="diagVal4" class="diag-val">N = 3</div>
+            <div id="diagDrift4" class="diag-drift">dt = 0.002</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Montgomery Shape Sphere + Agekyan-Anosova / Body Editor -->
+      <div class="right-col">
+        <section class="side-card">
+          <div class="card-header">
+            <span class="card-title">Montgomery Shape Sphere (S&sup2;)</span>
+            <span class="card-sub">Drag to rotate &middot; Equator = Syzygy &middot; L&plusmn; = Equilateral</span>
+          </div>
+          <div class="shape-wrap">
+            <canvas id="shapeCanvas"></canvas>
+            <div id="shapeDisabled" class="shape-disabled" hidden>
+              Montgomery Shape Sphere is defined for N = 3 bodies.<br />
+              Switch to a 3-body preset or edit bodies to N = 3.
+            </div>
+          </div>
+          <div class="syzygy-bar">
+            <span class="syzygy-label">Syzygy Word:</span>
+            <div id="syzygyTicker" class="syzygy-ticker">
+              <span style="color:#94a3b8">waiting for collinear crossing...</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="side-card">
+          <div class="tab-bar">
+            <div class="seg-group" role="tablist">
+              <button id="tabAA" class="seg-btn active" type="button" role="tab">Agekyan–Anosova Map</button>
+              <button id="tabBodies" class="seg-btn" type="button" role="tab">Edit Bodies</button>
+            </div>
+            <span id="rightTabHint" class="card-sub">Click domain D to launch 3-body free-fall</span>
+          </div>
+
+          <!-- Tab 1: Agekyan-Anosova Free-Fall Map -->
+          <div id="paneAA" class="tab-pane">
+            <div class="aa-wrap">
+              <canvas id="aaCanvas"></canvas>
+            </div>
+            <div class="aa-footer">
+              <span id="aaCoords">Click any (&xi;, &eta;) &isin; D</span>
+              <span>v&#x2080; = 0 &middot; m&#x2081;=m&#x2082;=m&#x2083;=1</span>
+            </div>
+          </div>
+
+          <!-- Tab 2: Bodies Editor -->
+          <div id="paneBodies" class="tab-pane" hidden>
+            <div class="editor-scroll">
+              <table class="body-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th id="massColHeader">m</th>
+                    <th>x</th>
+                    <th>y</th>
+                    <th>z</th>
+                    <th>vx</th>
+                    <th>vy</th>
+                    <th>vz</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="bodyTableBody"></tbody>
+              </table>
+            </div>
+            <div class="editor-actions">
+              <div style="display:flex;gap:6px;">
+                <button id="btnAddBody" class="mini-btn" type="button">+ Add Body</button>
+                <button id="btnZeroCom" class="mini-btn" type="button">Center COM</button>
+              </div>
+              <span class="card-sub">Edits apply immediately</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
