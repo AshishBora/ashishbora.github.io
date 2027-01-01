@@ -699,12 +699,15 @@ description: "Interactive mathematical & combinatorial game simulators (Dynamica
       <div class="game-play-row">
         <a class="game-play-btn" href="{{ "/labs/n-body/" | relative_url }}">Launch N-Body Lab &rarr;</a>
       </div>
+      <div class="game-resources">
+        <div><a href="https://github.com/AshishBora/n-body-lean">Lean 4 Formalization</a></div>
+      </div>
     </div>
     <div class="game-papers">
       <ul class="game-papers-list">
         <li class="game-paper-item">
-          <div class="game-paper-title">Research in progress</div>
-          <p class="game-paper-summary">Building on Doron-Arad &amp; Mossel's PSPACE-hardness of planar 3-body prediction: universal parabolic-shear generation across 1/<em>r</em><sup>&alpha;</sup>, point-vortex, and curved <em>S</em>&sup2;/<em>H</em>&sup2; scattering maps, exact rationality obstructions, Sanov free-group barriers, and PSPACE-completeness.</p>
+          <div class="game-paper-title"><a href="{{ "/assets/n-body/nbody-parabolic-shears.pdf" | relative_url }}">Is gravitational computation unique to Newton's 1/<em>r</em>&sup2; law&mdash;and why did the PSPACE-hardness proof need an irrational quartic root?</a></div>
+          <p class="game-paper-summary">Extending Doron-Arad &amp; Mossel's PSPACE-hardness of planar 3-body prediction, we proved an exact trace-parabolicity law (1/<em>u</em><sub>1</sub> + 1/<em>u</em><sub>2</sub> = 1) showing that parabolic shears arise universally across power-law 1/<em>r</em><sup>&alpha;</sup>, logarithmic point-vortex, and curved <em>S</em>&sup2;/<em>H</em>&sup2; scattering maps. Every rational realization has reduced numerator &ge; 27&mdash;making an irrational quartic strictly unavoidable for unit-reciprocal SL<sub>2</sub>(&#x2124;) torsion&mdash;while shear strength <em>c</em> &ge; 2 hits a Sanov free-group barrier (<em>F</em><sub>2</sub>), and a discrete Alekseev&ndash;Gr&ouml;bner quadratic bootstrap yields a matching PSPACE upper bound for bounded-cocycle scattering maps. <span class="game-paper-inline-links"><a href="{{ "/assets/n-body/nbody-parabolic-shears.pdf" | relative_url }}">PDF</a></span></p>
         </li>
       </ul>
     </div>
