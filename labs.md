@@ -335,7 +335,7 @@ description: "Interactive mathematical & combinatorial game simulators (Dynamica
           <p class="game-paper-summary">Surprisingly, treewidth tightly bounds ancilla cost from above: every graph of treewidth &le; 3 (even non-planar <em>K</em><sub>3,3</sub>) needs zero ancillas before jumping discontinuously to &Theta;(<em>n</em>) at treewidth 4. Meanwhile, a single local-Clifford operation on a tree (preserving rank-width 1!) explodes ancilla cost from 0 to <em>m</em>&sup2;/2 (exact leading constant 1/2 for <em>K</em><sub><em>m</em>,<em>m</em></sub>). <span class="game-paper-inline-links"><a href="{{ "/assets/reduce-it/treewidth-rankwidth-mod2-ydelta.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.11088">Hexagon</a></span></p>
         </li>
         <li class="game-paper-item">
-          <div class="game-paper-title"><a href="{{ "/assets/reduce-it/electroid-planarity-threshold.pdf" | relative_url }}">At what exact size do tangled networks become impossible to untangle with triangle&ndash;star moves?</a></div>
+          <div class="game-paper-title"><a href="{{ "/assets/reduce-it/electroid-planarity-threshold.pdf" | relative_url }}">At what exact size do tangled networks become impossible to untangle with Y&ndash;&Delta; moves?</a></div>
           <p class="game-paper-summary">Every planar network&mdash;and even every 5-vertex non-planar network&mdash;reduces to a single point under electrical series, parallel, and Y&ndash;&Delta; moves. We proved that 6 vertices is the exact threshold: the 6-vertex bipartite graph <em>K</em><sub>3,3</sub> and its higher-genus cousins form permanent obstructions. <span class="game-paper-inline-links"><a href="{{ "/assets/reduce-it/electroid-planarity-threshold.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.04231">Hexagon</a></span></p>
         </li>
         <li class="game-paper-item extra-paper">
@@ -347,7 +347,7 @@ description: "Interactive mathematical & combinatorial game simulators (Dynamica
           <p class="game-paper-summary">Embedding a network on a torus lets edges wrap around the handle, defeating standard planar reductions. We characterized exact toroidal annular-slice obstructions and proved how adding a single apex vertex controls reducibility. <span class="game-paper-inline-links"><a href="{{ "/assets/reduce-it/surface-apex-ydelta.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.04628">Hexagon</a></span></p>
         </li>
         <li class="game-paper-item extra-paper">
-          <div class="game-paper-title"><a href="{{ "/assets/reduce-it/feynman-delta-yy.pdf" | relative_url }}">Do triangle&ndash;star moves also simplify particle-physics Feynman diagrams in 6 dimensions?</a></div>
+          <div class="game-paper-title"><a href="{{ "/assets/reduce-it/feynman-delta-yy.pdf" | relative_url }}">Do Y&ndash;&Delta; moves also simplify particle-physics Feynman diagrams in 6 dimensions?</a></div>
           <p class="game-paper-summary">In 6D &phi;&sup3; quantum field theory, Feynman diagrams transform under a cubic analogue of Y&ndash;&Delta; moves called &Delta;&ndash;YY swaps. We formalized exact algebraic identities and reduction obstructions governing when these diagrams simplify. <span class="game-paper-inline-links"><a href="{{ "/assets/reduce-it/feynman-delta-yy.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.04631">Hexagon</a></span></p>
         </li>
         <li class="game-paper-item extra-paper">
