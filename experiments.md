@@ -111,6 +111,37 @@ a.exp-badge.inst:hover {
   color: #047857;
   border-color: #a7f3d0;
 }
+.exp-badge.src-live {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+.exp-badge.src-open {
+  background: #f0f9ff;
+  color: #0369a1;
+  border-color: #bae6fd;
+}
+.exp-badge.src-comp {
+  background: #f5f3ff;
+  color: #6d28d9;
+  border-color: #ddd6fe;
+}
+.exp-source-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: -10px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.exp-filter-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  margin-right: 4px;
+}
 .exp-badge.aixiv-score {
   background: #fef3c7;
   color: #92400e;
@@ -194,15 +225,24 @@ a.exp-badge.inst:hover {
   <button class="exp-filter-btn" data-filter="engineering">Engineering &amp; HIL (1)</button>
 </div>
 
+<div class="exp-source-filters" id="expSourceFilters">
+  <span class="exp-filter-label">Data Source:</span>
+  <button class="exp-filter-btn active" data-source-filter="all">All (36)</button>
+  <button class="exp-filter-btn" data-source-filter="live">Live Hardware (9)</button>
+  <button class="exp-filter-btn" data-source-filter="open-data">Open Instrument Data (26)</button>
+  <button class="exp-filter-btn" data-source-filter="computational">Computational Study (1)</button>
+</div>
+
 <div class="exp-list">
 
   <!-- Wave 7 — 1. Cross-Domain: CRC-6 Online Conformal Risk Control -->
-  <div class="exp-card" data-domain="cross-domain">
+  <div class="exp-card" data-source="open-data" data-domain="cross-domain">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-30-joint-crc6-conformal-hardware %}">
       <img src="{{ "/assets/experiments/joint-crc6-conformal-hardware/fig.png" | relative_url }}" alt="Cross-testbed marginal calibration error and active-regime miscoverage across 8 physical hardware streams" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Cross-Domain</span>
         <a class="exp-badge inst" href="https://cloudgripper.org/" target="_blank" rel="noopener">KTH CloudGripper &#8599;</a>
         <a class="exp-badge inst" href="https://www.iot-lab.info/" target="_blank" rel="noopener">FIT IoT-LAB &#8599;</a>
@@ -210,7 +250,6 @@ a.exp-badge.inst:hover {
         <a class="exp-badge inst" href="https://www.auger.org/opendata" target="_blank" rel="noopener">Pierre Auger &#8599;</a>
         <a class="exp-badge inst" href="https://www.designsafe-ci.org/" target="_blank" rel="noopener">NSF NHERI &#8599;</a>
         <a class="exp-badge inst" href="https://quantum.ibm.com/" target="_blank" rel="noopener">IBM Quantum &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-joint-crc6-conformal-hardware %}">Which self-calibrating safety algorithms actually survive real delays, clipping, and jamming across six physical hardware testbeds?</a></h3>
@@ -227,18 +266,18 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 7 — 2. Cross-Domain: Wetware x Live BrainScaleS-2 x 100q IBM Heron -->
-  <div class="exp-card" data-domain="cross-domain">
+  <div class="exp-card" data-source="open-data" data-domain="cross-domain">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-30-joint-criticality-staggered %}">
       <img src="{{ "/assets/experiments/joint-criticality-staggered/fig.png" | relative_url }}" alt="Cross-substrate synchronization cascades, 4-color staggered suppression, and live BrainScaleS-2 power-rail control" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Cross-Domain</span>
         <a class="exp-badge inst" href="https://www.ebrains.eu/" target="_blank" rel="noopener">EBRAINS BrainScaleS-2 &#8599;</a>
         <a class="exp-badge inst" href="https://finalspark.com/" target="_blank" rel="noopener">FinalSpark &#8599;</a>
         <a class="exp-badge inst" href="https://braingeneers.gi.ucsc.edu/" target="_blank" rel="noopener">UCSC Braingeneers &#8599;</a>
         <a class="exp-badge inst" href="https://quantum.ibm.com/" target="_blank" rel="noopener">IBM Quantum &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 7/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-joint-criticality-staggered %}">Can graph-colored staggered driving tame correlated burst avalanches across living brain organoids, 65 nm analog silicon, and 100-qubit quantum chips?</a></h3>
@@ -255,19 +294,19 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 7 — 3. Cross-Domain: Sun-to-Pampa-to-Seafloor Planetary Closure -->
-  <div class="exp-card" data-domain="cross-domain">
+  <div class="exp-card" data-source="open-data" data-domain="cross-domain">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-30-joint-planetary-storm-closure %}">
       <img src="{{ "/assets/experiments/joint-planetary-storm-closure/fig.png" | relative_url }}" alt="Planetary detectability boundary across six G3–G5 geomagnetic storms from L1 solar wind to seafloor cables and global fiber internet" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Cross-Domain</span>
         <a class="exp-badge inst" href="https://omniweb.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA OMNI L1 &#8599;</a>
         <a class="exp-badge inst" href="https://www.auger.org/opendata" target="_blank" rel="noopener">Pierre Auger &#8599;</a>
         <a class="exp-badge inst" href="https://ooinet.oceanobservatories.org/" target="_blank" rel="noopener">NSF OOI &#8599;</a>
         <a class="exp-badge inst" href="https://www.mbari.org/project/soundscape-listening-room/" target="_blank" rel="noopener">MBARI MARS &#8599;</a>
         <a class="exp-badge inst" href="https://atlas.ripe.net/" target="_blank" rel="noopener">RIPE Atlas &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-joint-planetary-storm-closure %}">How deep into Earth do giant solar storms actually penetrate—from L1 solar wind down to seafloor cables and the global fiber internet?</a></h3>
@@ -284,19 +323,19 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 7 — 4. Cross-Domain: NULL-UNIFIED-3D -->
-  <div class="exp-card" data-domain="cross-domain">
+  <div class="exp-card" data-source="open-data" data-domain="cross-domain">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-30-joint-null-unified-3d %}">
       <img src="{{ "/assets/experiments/joint-null-unified-3d/fig.png" | relative_url }}" alt="Jammed 3D local-patch hard-core D4 sign flip across whole-cell FIB-SEM and 128 nm Li-ion battery Nano-CT" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Cross-Domain</span>
         <a class="exp-badge inst" href="https://openorganelle.janelia.org/" target="_blank" rel="noopener">OpenOrganelle &#8599;</a>
         <a class="exp-badge inst" href="https://www.cryoetportal.org/" target="_blank" rel="noopener">CZII CryoET &#8599;</a>
         <a class="exp-badge inst" href="https://www.psi.ch/en/user-office" target="_blank" rel="noopener">PSI SµS &#8599;</a>
         <a class="exp-badge inst" href="https://www.isis.stfc.ac.uk/" target="_blank" rel="noopener">ISIS µSR &#8599;</a>
         <a class="exp-badge inst" href="https://quantum.ibm.com/" target="_blank" rel="noopener">IBM Quantum &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-joint-null-unified-3d %}">Can one unified physical-null and Gaussian-process framework stop false discoveries across 3D cells, battery nano-CT, muons, organoids, and quantum chips?</a></h3>
@@ -313,15 +352,15 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 6 — 1. Biology: HHMI Janelia OpenOrganelle FIB-SEM MERCs -->
-  <div class="exp-card" data-domain="biology">
+  <div class="exp-card" data-source="open-data" data-domain="biology">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-30-biology-fibsem-mercs %}">
       <img src="{{ "/assets/experiments/biology-fibsem-mercs/fig.png" | relative_url }}" alt="Hard-core non-overlapping spatial nulls flip ghost exclusion to active molecular tethering across whole-cell FIB-SEM volumes" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Biology &amp; Wetware</span>
         <a class="exp-badge inst" href="https://openorganelle.janelia.org/" target="_blank" rel="noopener">HHMI Janelia OpenOrganelle &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-biology-fibsem-mercs %}">Are ER–mitochondria contact sites inside living cells actively tethered—or just unavoidable crowding?</a></h3>
@@ -338,15 +377,15 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 6 — 2. Quantum: 100q Dynamic vs. Unitary GHZ Crossover -->
-  <div class="exp-card" data-domain="quantum">
+  <div class="exp-card" data-source="live" data-domain="quantum">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-30-quantum-dynamic-crossover %}">
       <img src="{{ "/assets/experiments/quantum-dynamic-crossover/fig.png" | relative_url }}" alt="Live 100-qubit IBM Heron r2 dynamic vs. unitary GHZ state-preparation crossover benchmark" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-live">Live Hardware</span>
         <span class="exp-badge">Quantum Hardware</span>
         <a class="exp-badge inst" href="https://quantum.ibm.com/" target="_blank" rel="noopener">IBM Quantum (ibm_fez &amp; ibm_kingston) &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 7/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-quantum-dynamic-crossover %}">Do 'dynamic' mid-circuit measurements actually beat standard quantum circuits at 100 qubits?</a></h3>
@@ -363,15 +402,15 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 6 — 3. Engineering & HIL: 10-Story TallWood Shake Table -->
-  <div class="exp-card" data-domain="engineering">
+  <div class="exp-card" data-source="open-data" data-domain="engineering">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-30-engineering-tallwood-modal-memory %}">
       <img src="{{ "/assets/experiments/engineering-tallwood-modal-memory/fig.png" | relative_url }}" alt="10-story NHERI@UCSD TallWood fundamental modal frequency memory across 22 shake-table tests" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Engineering &amp; HIL</span>
         <a class="exp-badge inst" href="https://www.designsafe-ci.org/" target="_blank" rel="noopener">NSF NHERI@UCSD LHPOST6 &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-engineering-tallwood-modal-memory %}">Does a 10-story wooden skyscraper retain subtle structural 'memory' after surviving real earthquakes?</a></h3>
@@ -388,15 +427,15 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 6 — 4. Astronomy: LIGO O4a Black-Hole Horizon Echoes -->
-  <div class="exp-card" data-domain="astronomy">
+  <div class="exp-card" data-source="open-data" data-domain="astronomy">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-30-astronomy-gw-echoes-o4a %}">
       <img src="{{ "/assets/experiments/astronomy-gw-echoes-o4a/fig.png" | relative_url }}" alt="Full-posterior-marginalized 95% CLs upper bounds on black-hole horizon reflectivity in LIGO O4a" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Astronomy</span>
         <a class="exp-badge inst" href="https://gwosc.org/" target="_blank" rel="noopener">LIGO/Virgo/KAGRA GWOSC &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-astronomy-gw-echoes-o4a %}">Do LIGO's latest O4a black-hole mergers show any quantum-gravity 'echoes' bouncing off the horizon?</a></h3>
@@ -413,17 +452,17 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 6 — 5. Earth & Ocean: MBARI MARS 11-Yr Blue-Whale Phenology -->
-  <div class="exp-card" data-domain="earth">
+  <div class="exp-card" data-source="open-data" data-domain="earth">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-30-earth-mbari-whale-phenology %}">
       <img src="{{ "/assets/experiments/earth-mbari-whale-phenology/fig.png" | relative_url }}" alt="11-year MBARI MARS deep-sea blue-whale acoustic phenology and Fall 2026 surge" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Earth &amp; Ocean</span>
         <a class="exp-badge inst" href="https://www.mbari.org/project/soundscape-listening-room/" target="_blank" rel="noopener">MBARI MARS Hydrophone &#8599;</a>
         <a class="exp-badge inst" href="https://www.ndbc.noaa.gov/" target="_blank" rel="noopener">NOAA NDBC &#8599;</a>
         <a class="exp-badge inst" href="https://argo.ucsd.edu/" target="_blank" rel="noopener">Argo Floats &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 5/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-earth-mbari-whale-phenology %}">What do 11 years of deep-sea hydrophone recordings reveal about shifting blue-whale migrations off California?</a></h3>
@@ -440,15 +479,15 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 6 — 6. Plasma & Astroparticle: Pierre Auger Xmax Conformal -->
-  <div class="exp-card" data-domain="plasma">
+  <div class="exp-card" data-source="open-data" data-domain="plasma">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-30-plasma-auger-xmax-aci %}">
       <img src="{{ "/assets/experiments/plasma-auger-xmax-aci/fig.png" | relative_url }}" alt="Pierre Auger forward-chaining Xmax feature ablation and Rolling Online ACI coverage stability" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Plasma &amp; Fusion</span>
         <a class="exp-badge inst" href="https://www.auger.org/opendata" target="_blank" rel="noopener">Pierre Auger Observatory &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-plasma-auger-xmax-aci %}">Can 24/7 ground water-tank arrays predict ultra-high-energy cosmic-ray composition with self-calibrating error bars?</a></h3>
@@ -465,17 +504,17 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 6 — 7. Materials: SSRL + POWGEN + HAXPES Operando Cathodes -->
-  <div class="exp-card" data-domain="materials">
+  <div class="exp-card" data-source="open-data" data-domain="materials">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-30-materials-operando-cathodes %}">
       <img src="{{ "/assets/experiments/materials-operando-cathodes/fig.png" | relative_url }}" alt="162-scan operando Na-ion cathode XRD phase-splitting and doublet-model bootstrap benchmark" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Materials</span>
         <a class="exp-badge inst" href="https://www-ssrl.slac.stanford.edu/" target="_blank" rel="noopener">SSRL Beamline 2-1 &#8599;</a>
         <a class="exp-badge inst" href="https://neutrons.ornl.gov/powgen" target="_blank" rel="noopener">ORNL POWGEN &#8599;</a>
         <a class="exp-badge inst" href="https://www.esrf.fr/" target="_blank" rel="noopener">Synchrotron HAXPES &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 5/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-materials-operando-cathodes %}">How often do battery X-ray beamline fits mistake instrument artifacts for real cathode phase transitions?</a></h3>
@@ -492,18 +531,18 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 6 — 8. Space & Ionosphere: HamSCI Grape 2 + CORS Solar-Flare Closure -->
-  <div class="exp-card" data-domain="space">
+  <div class="exp-card" data-source="open-data" data-domain="space">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-30-space-flare-closure %}">
       <img src="{{ "/assets/experiments/space-flare-closure/fig.png" | relative_url }}" alt="Appleton-Hartree solar-flare closure between HamSCI Grape 2 HF Doppler and NOAA CORS GNSS TEC rates" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Space &amp; Ionosphere</span>
         <a class="exp-badge inst" href="https://pswsnetwork.eng.ua.edu/" target="_blank" rel="noopener">HamSCI Grape 2 &#8599;</a>
         <a class="exp-badge inst" href="https://geodesy.noaa.gov/CORS/" target="_blank" rel="noopener">NOAA CORS GNSS &#8599;</a>
         <a class="exp-badge inst" href="https://intermagnet.org/" target="_blank" rel="noopener">INTERMAGNET &#8599;</a>
         <a class="exp-badge inst" href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">GOES-18 &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-space-flare-closure %}">Can backyard citizen-science radio receivers match professional GPS networks on solar-flare physics?</a></h3>
@@ -520,15 +559,15 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 6 — 9. Wireless & IoT: RIPE Atlas DNS Root Anycast -->
-  <div class="exp-card" data-domain="wireless">
+  <div class="exp-card" data-source="open-data" data-domain="wireless">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-30-wireless-ripe-atlas-anycast %}">
       <img src="{{ "/assets/experiments/wireless-ripe-atlas-anycast/fig.png" | relative_url }}" alt="Speed-of-light distance-matched DNS root anycast latency and IPv4 vs. IPv6 topology comparison across 8,053 RIPE Atlas probes" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Wireless &amp; IoT</span>
         <a class="exp-badge inst" href="https://atlas.ripe.net/" target="_blank" rel="noopener">RIPE Atlas &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-30-wireless-ripe-atlas-anycast %}">Do IPv4 and IPv6 traffic from the exact same physical location take different paths across the global DNS root backbone?</a></h3>
@@ -545,16 +584,16 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Biology: Glaucoma RGC Neuroprotection Multi-Omics Repurposing -->
-  <div class="exp-card" data-domain="biology">
+  <div class="exp-card" data-source="computational" data-domain="biology">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-29-biology-glaucoma-neuroprotection %}">
       <img src="{{ "/assets/experiments/biology-glaucoma-neuroprotection/fig.png" | relative_url }}" alt="2D ONH transcriptional orthogonality, single-cell RGC regeneration enrichment, and NAM x SS-31 dose-sparing isobologram" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-comp">Computational Study</span>
         <span class="exp-badge">Biology &amp; Wetware</span>
         <a class="exp-badge inst" href="https://platform.opentargets.org/" target="_blank" rel="noopener">Open Targets &#8599;</a>
         <a class="exp-badge inst" href="https://www.ncbi.nlm.nih.gov/geo/" target="_blank" rel="noopener">NCBI GEO Single-Cell Atlases &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-29-biology-glaucoma-neuroprotection %}">Can safety-gated multi-omics uncover low-dose combination therapies that protect optic nerve cells in glaucoma without liver toxicity?</a></h3>
       <p class="exp-desc">Integrating IOP-independent human glaucoma genetics, chronic RGC and optic nerve head (ONH) transcriptomics, 30,163 single RGCs, and 139,978 human ONH nuclei, we show that while nicotinamide reverses 89–90% of RGC soma disease genes, it leaves ~40% of chronic ONH glial/fibrosis genes unrescued—with Endothelin-2 (EDN2) as the #1 nicotinamide-resistant gene. We nominate untested low-dose NAM + aprocitentan/macitentan synergy (0.0%–2.7% antagonism), cardiolipin stabilization (CRLS1/COX7A2L GWAS; +18.8 pp ODE Bliss synergy), and local ocular Flindokalner (KCNMA1 +2.3× in regenerating RGCs), while documenting four high-value safety/PK kills.</p>
@@ -568,17 +607,17 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 5 — 1. Earth & Ocean: Axial Seamount Stalled Eruption Criticality -->
-  <div class="exp-card" data-domain="earth">
+  <div class="exp-card" data-source="open-data" data-domain="earth">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-earth-axial-seamount %}">
       <img src="{{ "/assets/experiments/earth-axial-seamount/fig.png" | relative_url }}" alt="Axial Seamount 12-year seafloor uplift and sustained brittle tidal stress sensitivity" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Earth &amp; Ocean</span>
         <a class="exp-badge inst" href="https://ooinet.oceanobservatories.org/" target="_blank" rel="noopener">NSF OOI Cabled Array &#8599;</a>
         <a class="exp-badge inst" href="https://www.earthscope.org/" target="_blank" rel="noopener">EarthScope &#8599;</a>
         <a class="exp-badge inst" href="https://www.ndbc.noaa.gov/" target="_blank" rel="noopener">NOAA NDBC &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 7/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-earth-axial-seamount %}">After slowing down in 2026 without erupting, is the Axial Seamount underwater volcano still cocked to blow?</a></h3>
@@ -595,15 +634,15 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 5 — 2. Quantum: 100q 4-Color Distance-2 Staggered XY4 DD -->
-  <div class="exp-card" data-domain="quantum">
+  <div class="exp-card" data-source="live" data-domain="quantum">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-quantum-4color-dd %}">
       <img src="{{ "/assets/experiments/quantum-4color-dd/fig.png" | relative_url }}" alt="4-Color Distance-2 Staggered XY4 across 100 qubits on ibm_fez and ibm_kingston" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-live">Live Hardware</span>
         <span class="exp-badge">Quantum Hardware</span>
         <a class="exp-badge inst" href="https://quantum.ibm.com/" target="_blank" rel="noopener">IBM Quantum (ibm_fez &amp; ibm_kingston) &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 7/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-quantum-4color-dd %}">Can 4-color staggered pulses eliminate next-nearest-neighbor error leakage across 100 qubits for free?</a></h3>
@@ -620,15 +659,15 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 5 — 3. Biology: CZII Cryo-ET Missing-Wedge Ribosome Crowding -->
-  <div class="exp-card" data-domain="biology">
+  <div class="exp-card" data-source="open-data" data-domain="biology">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-biology-cryoet-crowding %}">
       <img src="{{ "/assets/experiments/biology-cryoet-crowding/fig.png" | relative_url }}" alt="Missing-wedge anisotropy across 229 real cryo-ET tomograms" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Biology &amp; Wetware</span>
         <a class="exp-badge inst" href="https://www.cryoetportal.org/" target="_blank" rel="noopener">CZII CryoET Data Portal &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Reviews: 4.3/10 (6, 4, 3)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-biology-cryoet-crowding %}">How much of the 3D ribosome crowding seen inside frozen cells is real biology—and how much is a microscope illusion?</a></h3>
@@ -645,15 +684,15 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 5 — 4. Astronomy: GMN 1.98M Orbits Interstellar Meteoroid Flux -->
-  <div class="exp-card" data-domain="astronomy">
+  <div class="exp-card" data-source="open-data" data-domain="astronomy">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-astronomy-gmn-interstellar %}">
       <img src="{{ "/assets/experiments/astronomy-gmn-interstellar/fig.png" | relative_url }}" alt="Interstellar meteoroid flux upper bounds and shower velocity-error calibration across 1.98M GMN orbits" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Astronomy</span>
         <a class="exp-badge inst" href="https://globalmeteornetwork.org/" target="_blank" rel="noopener">Global Meteor Network &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 7/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-astronomy-gmn-interstellar %}">Are thousands of fast meteors really arriving from interstellar space—or are camera speed errors fooling us?</a></h3>
@@ -670,16 +709,16 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 5 — 5. Plasma: Cross-Tokamak MAST + GOLEM Conformal Disruption Safety -->
-  <div class="exp-card" data-domain="plasma">
+  <div class="exp-card" data-source="open-data" data-domain="plasma">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-plasma-cross-tokamak-aci %}">
       <img src="{{ "/assets/experiments/plasma-cross-tokamak-aci/fig.png" | relative_url }}" alt="Cross-tokamak ITPA current-quench scaling and zero-shot Online ACI transfer between GOLEM and MAST" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Plasma &amp; Fusion</span>
         <a class="exp-badge inst" href="https://mastapp.site/" target="_blank" rel="noopener">UKAEA FAIR-MAST &#8599;</a>
         <a class="exp-badge inst" href="http://golem.fjfi.cvut.cz/" target="_blank" rel="noopener">GOLEM Tokamak &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Reviews: 5.0/10 (6, 4)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-plasma-cross-tokamak-aci %}">Can AI disruption safety guarantees survive jumping between two completely different fusion reactors?</a></h3>
@@ -696,15 +735,15 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 5 — 6. Wireless: Live 3-City FIT IoT-LAB 1-5% TSCH Power & Inter-City Transfer -->
-  <div class="exp-card" data-domain="wireless">
+  <div class="exp-card" data-source="live" data-domain="wireless">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-wireless-tsch-diurnal %}">
       <img src="{{ "/assets/experiments/wireless-tsch-diurnal/fig.png" | relative_url }}" alt="Real 1% to 100% TSCH hardware OML power draw across three French FIT IoT-LAB cities" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-live">Live Hardware</span>
         <span class="exp-badge">Wireless &amp; IoT</span>
         <a class="exp-badge inst" href="https://www.iot-lab.info/" target="_blank" rel="noopener">FIT IoT-LAB &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Reviews: 4.7/10 (7, 3, 4)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-wireless-tsch-diurnal %}">How much battery does radio-jamming detection really cost on sleeping IoT sensors across three cities?</a></h3>
@@ -721,19 +760,19 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 5 — 7. Space: Four-Instrument Forbush-Thermosphere Superstorm Closure -->
-  <div class="exp-card" data-domain="space">
+  <div class="exp-card" data-source="open-data" data-domain="space">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-space-forbush-thermo %}">
       <img src="{{ "/assets/experiments/space-forbush-thermo/fig.png" | relative_url }}" alt="Four-instrument Sun-to-Thermosphere closure across May 2024 G5, Jan 2026 G4, and Oct 2026 G3 storms" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Space &amp; Ionosphere</span>
         <a class="exp-badge inst" href="https://omniweb.gsfc.nasa.gov/" target="_blank" rel="noopener">NASA OMNI L1 &#8599;</a>
         <a class="exp-badge inst" href="https://www.e-callisto.org/" target="_blank" rel="noopener">e-CALLISTO &#8599;</a>
         <a class="exp-badge inst" href="https://www.nmdb.eu/nest/" target="_blank" rel="noopener">NMDB &#8599;</a>
         <a class="exp-badge inst" href="https://intermagnet.org/" target="_blank" rel="noopener">INTERMAGNET &#8599;</a>
         <a class="exp-badge inst" href="https://network.satnogs.org/" target="_blank" rel="noopener">SatNOGS &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-space-forbush-thermo %}">Can ground neutron monitors tell which solar superstorms will hit Earth's auroras and satellites hardest?</a></h3>
@@ -750,15 +789,15 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 5 — 8. Robotics: KTH CloudGripper Contact-Phase Conformal Risk Control -->
-  <div class="exp-card" data-domain="robotics">
+  <div class="exp-card" data-source="open-data" data-domain="robotics">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-robotics-cloudgripper-cp %}">
       <img src="{{ "/assets/experiments/robotics-cloudgripper-cp/fig.png" | relative_url }}" alt="Contact-Phase Calibration Paradox and Contact-ACI across 6 KTH CloudGripper transfers" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Robotics</span>
         <a class="exp-badge inst" href="https://cloudgripper.org/" target="_blank" rel="noopener">KTH CloudGripper &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Reviews: 4.7/10 (6, 4, 4)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-robotics-cloudgripper-cp %}">Why do vision-guided robot arms fail silently across 'identical' cells—and how does contact-phase calibration fix it?</a></h3>
@@ -775,17 +814,17 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 5 — 9. Materials: PSI/ISIS µSR & Multi-Facility Neutron/Synchrotron Magnetism -->
-  <div class="exp-card" data-domain="materials">
+  <div class="exp-card" data-source="open-data" data-domain="materials">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-materials-musr-altermagnet %}">
       <img src="{{ "/assets/experiments/materials-musr-altermagnet/fig.png" | relative_url }}" alt="Three-regime µSR model selection across PSI and ISIS beamlines" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Materials</span>
         <a class="exp-badge inst" href="https://www.psi.ch/en/user-office" target="_blank" rel="noopener">PSI SµS &#8599;</a>
         <a class="exp-badge inst" href="https://www.isis.stfc.ac.uk/" target="_blank" rel="noopener">ISIS µSR &amp; WISH &#8599;</a>
         <a class="exp-badge inst" href="https://www.esrf.fr/" target="_blank" rel="noopener">ESRF ID22 &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-materials-musr-altermagnet %}">How can we stop false 'magnetism' calls in ultra-sensitive muon-spin experiments across major beamline facilities?</a></h3>
@@ -802,15 +841,15 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- Wave 5 — 10. Neuromorphic: Live BrainScaleS-2 Active vs. Passive Dendrites -->
-  <div class="exp-card" data-domain="neuromorphic">
+  <div class="exp-card" data-source="live" data-domain="neuromorphic">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-29-neuromorphic-bss2-dendrites %}">
       <img src="{{ "/assets/experiments/neuromorphic-bss2-dendrites/fig.png" | relative_url }}" alt="Live BrainScaleS-2 MADC dendritic plateau traces and 192-pair latch-up audit" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-live">Live Hardware</span>
         <span class="exp-badge">Neuromorphic</span>
         <a class="exp-badge inst" href="https://www.ebrains.eu/" target="_blank" rel="noopener">EBRAINS BrainScaleS-2 &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Reviews: 5.0/10 (7, 4, 4)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-29-neuromorphic-bss2-dendrites %}">Do artificial 'dendrites' actually help analog brain chips compute better—or does transistor mismatch break them?</a></h3>
@@ -827,16 +866,16 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- 1. Biology: Living Human Brain Organoids -->
-  <div class="exp-card" data-domain="biology">
+  <div class="exp-card" data-source="open-data" data-domain="biology">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-biology-organoid-criticality %}">
       <img src="{{ "/assets/experiments/biology-organoid-criticality/fig.png" | relative_url }}" alt="Cross-platform convergence to a universal reverberating regime across 52 living human brain organoids" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Biology &amp; Wetware</span>
         <a class="exp-badge inst" href="https://finalspark.com/" target="_blank" rel="noopener">FinalSpark Neuroplatform &#8599;</a>
         <a class="exp-badge inst" href="https://braingeneers.gi.ucsc.edu/" target="_blank" rel="noopener">UCSC Braingeneers &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 7/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-biology-organoid-criticality %}">Do living human brain organoids truly self-organize near a critical tipping point—or is it an electrode artifact?</a></h3>
@@ -853,15 +892,15 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- 2. Quantum: 100q Bipartite Staggered DD & Floquet DTC -->
-  <div class="exp-card" data-domain="quantum">
+  <div class="exp-card" data-source="live" data-domain="quantum">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-quantum-xy4-correlation-paradox %}">
       <img src="{{ "/assets/experiments/quantum-xy4-paradox/fig.png" | relative_url }}" alt="100-qubit Bipartite Staggered-Sublattice XY4 proof-of-fix on IBM Heron r2" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-live">Live Hardware</span>
         <span class="exp-badge">Quantum Hardware</span>
         <a class="exp-badge inst" href="https://quantum.ibm.com/" target="_blank" rel="noopener">IBM Quantum (ibm_fez &amp; ibm_kingston) &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-quantum-xy4-correlation-paradox %}">Do standard quantum error-suppression pulses accidentally create correlated errors across 100 qubits—and when does a staggered fix work?</a></h3>
@@ -878,16 +917,16 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- 3. Astronomy: White Dwarf Debris -->
-  <div class="exp-card" data-domain="astronomy">
+  <div class="exp-card" data-source="open-data" data-domain="astronomy">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-astronomy-white-dwarf-debris %}">
       <img src="{{ "/assets/experiments/astronomy-wd-debris/fig.png" | relative_url }}" alt="20-second orbit-by-orbit transit river plot of ZTF J0328-1219 in late-2026 TESS" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Astronomy</span>
         <a class="exp-badge inst" href="https://www.stsci.edu/" target="_blank" rel="noopener">NASA TESS &#8599;</a>
         <a class="exp-badge inst" href="https://www.ztf.caltech.edu/" target="_blank" rel="noopener">ZTF &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 5/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-astronomy-white-dwarf-debris %}">Are dust clouds around dead stars permanent rings—or violent, short-lived asteroid smashups?</a></h3>
@@ -904,16 +943,16 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- 4. Materials: Synchrotron Hidden Symmetry Atlas -->
-  <div class="exp-card" data-domain="materials">
+  <div class="exp-card" data-source="open-data" data-domain="materials">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-materials-synchrotron-symmetry %}">
       <img src="{{ "/assets/experiments/materials-synchrotron-symmetry/fig.png" | relative_url }}" alt="Purely c-axis-selective amino-acid microstrain across 625 Diamond I11 calcite crystals" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Materials</span>
         <a class="exp-badge inst" href="https://www.esrf.fr/" target="_blank" rel="noopener">ESRF ID22 &#8599;</a>
         <a class="exp-badge inst" href="https://www.diamond.ac.uk/" target="_blank" rel="noopener">Diamond Light Source I11 &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-materials-synchrotron-symmetry %}">Can synchrotron X-rays automatically separate hidden crystal symmetry-breaking from directional internal strain?</a></h3>
@@ -930,15 +969,15 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- 5. Neuromorphic: Live Heidelberg BrainScaleS-2 -->
-  <div class="exp-card" data-domain="neuromorphic">
+  <div class="exp-card" data-source="live" data-domain="neuromorphic">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-neuromorphic-brainscales2 %}">
       <img src="{{ "/assets/experiments/neuromorphic-brainscales2/fig.png" | relative_url }}" alt="Controlled 4-way live BrainScaleS-2 operating-point crossover across 6 physical sub-arrays" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-live">Live Hardware</span>
         <span class="exp-badge">Neuromorphic</span>
         <a class="exp-badge inst" href="https://www.ebrains.eu/" target="_blank" rel="noopener">EBRAINS BrainScaleS-2 &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 7/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-neuromorphic-brainscales2 %}">When does firing-rate homeostasis heal a mismatched 65 nm analog brain chip—and when does it destroy selectivity?</a></h3>
@@ -955,15 +994,15 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- 6. Space: SatNOGS Thermospheric Drag -->
-  <div class="exp-card" data-domain="space">
+  <div class="exp-card" data-source="open-data" data-domain="space">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-space-thermospheric-drag %}">
       <img src="{{ "/assets/experiments/space-drag/fig.png" | relative_url }}" alt="Two-storm SatNOGS thermospheric drag inversion with bootstrap confidence bands" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Space &amp; Ionosphere</span>
         <a class="exp-badge inst" href="https://network.satnogs.org/" target="_blank" rel="noopener">SatNOGS Global Network &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 5/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-space-thermospheric-drag %}">Can volunteer-run radio antennas detect solar-storm atmospheric swelling faster than official satellite tracking?</a></h3>
@@ -980,15 +1019,15 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- 6. Plasma: Unified GOLEM Tokamak -->
-  <div class="exp-card" data-domain="plasma">
+  <div class="exp-card" data-source="open-data" data-domain="plasma">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-plasma-golem-runaway-electrons %}">
       <img src="{{ "/assets/experiments/plasma-golem/fig.png" | relative_url }}" alt="Forward-chaining disruption forecasting and rolling-window Online ACI across 1,541 GOLEM discharges" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Plasma &amp; Fusion</span>
         <a class="exp-badge inst" href="http://golem.fjfi.cvut.cz/" target="_blank" rel="noopener">GOLEM Tokamak &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-plasma-golem-runaway-electrons %}">Can physics features and online self-calibration keep fusion reactor predictions reliable as the reactor walls drift?</a></h3>
@@ -1005,15 +1044,15 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- 7. Wireless: Multi-Site FIT IoT-LAB -->
-  <div class="exp-card" data-domain="wireless">
+  <div class="exp-card" data-source="live" data-domain="wireless">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-wireless-iotlab-jamming %}">
       <img src="{{ "/assets/experiments/wireless-iotlab-jamming/fig.png" | relative_url }}" alt="Hardware OML energy Pareto frontier and duty-cycled TSCH overhead scaling on FIT IoT-LAB" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-live">Live Hardware</span>
         <span class="exp-badge">Wireless &amp; IoT</span>
         <a class="exp-badge inst" href="https://www.iot-lab.info/" target="_blank" rel="noopener">FIT IoT-LAB &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-wireless-iotlab-jamming %}">Can a tiny battery-powered sensor tell stealthy radio jamming apart from everyday Bluetooth traffic across different buildings?</a></h3>
@@ -1030,15 +1069,15 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- 8. Robotics: Outdoor Aerial 5G Online Conformal Risk Control -->
-  <div class="exp-card" data-domain="robotics">
+  <div class="exp-card" data-source="open-data" data-domain="robotics">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-robotics-aerpaw-5g-uav %}">
       <img src="{{ "/assets/experiments/robotics-aerpaw-5g-uav/fig.png" | relative_url }}" alt="Multi-step lookahead 5G NR data-muling goodput and burst-outage suppression" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Robotics</span>
         <a class="exp-badge inst" href="https://aerpaw.org/" target="_blank" rel="noopener">NSF AERPAW &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-robotics-aerpaw-5g-uav %}">Can online self-calibrating safety margins stop outdoor 5G drones from suffering long wireless blackouts?</a></h3>
@@ -1055,15 +1094,15 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- 9. Quantum: 54q IBM MCM Shielding -->
-  <div class="exp-card" data-domain="quantum">
+  <div class="exp-card" data-source="live" data-domain="quantum">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-quantum-ibm-mcm-shielding %}">
       <img src="{{ "/assets/experiments/quantum-ibm-mcm/fig.png" | relative_url }}" alt="IBM Heron r2 MCM dynamical decoupling results" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-live">Live Hardware</span>
         <span class="exp-badge">Quantum Hardware</span>
         <a class="exp-badge inst" href="https://quantum.ibm.com/" target="_blank" rel="noopener">IBM Quantum (ibm_fez &amp; ibm_kingston) &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 5/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-quantum-ibm-mcm-shielding %}">Can we stop a quantum computer from losing information while measuring its qubits mid-calculation?</a></h3>
@@ -1080,16 +1119,16 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- 10. Space: Bi-Hemispheric KiwiSDR Array -->
-  <div class="exp-card" data-domain="space">
+  <div class="exp-card" data-source="live" data-domain="space">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-space-kiwisdr-atmospheric-waves %}">
       <img src="{{ "/assets/experiments/space-es-mstid/fig.png" | relative_url }}" alt="De-clustered bi-hemispheric KiwiSDR controls and baseband IQ diagnostics" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-live">Live Hardware</span>
         <span class="exp-badge">Space &amp; Ionosphere</span>
         <a class="exp-badge inst" href="http://rx.kiwisdr.com/" target="_blank" rel="noopener">KiwiSDR Network &#8599;</a>
         <a class="exp-badge inst" href="https://giro.uml.edu/" target="_blank" rel="noopener">GIRO Digisondes &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 5/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-space-kiwisdr-atmospheric-waves %}">Can public GPS-locked shortwave radios across both hemispheres act as a phased-array camera for Earth's upper atmosphere?</a></h3>
@@ -1106,16 +1145,16 @@ a.exp-badge.inst:hover {
   </div>
 
   <!-- 11. Astronomy: 20-s M-Dwarf Flares -->
-  <div class="exp-card" data-domain="astronomy">
+  <div class="exp-card" data-source="open-data" data-domain="astronomy">
     <a class="exp-thumb" href="{% post_url experiments/2026-12-28-astronomy-mdwarf-flares %}">
       <img src="{{ "/assets/experiments/astronomy-mdwarf-flares/fig.png" | relative_url }}" alt="Injection-recovery energy completeness and flare frequency limits across 22 M-dwarf stars" />
     </a>
     <div class="exp-main">
       <div class="exp-badges">
+        <span class="exp-badge src-open">Open Instrument Data</span>
         <span class="exp-badge">Astronomy</span>
         <a class="exp-badge inst" href="https://www.stsci.edu/" target="_blank" rel="noopener">NASA TESS &#8599;</a>
         <a class="exp-badge inst" href="https://www.ztf.caltech.edu/" target="_blank" rel="noopener">ZTF &#8599;</a>
-        <span class="exp-badge preprint">Working Preprint</span>
         <span class="exp-badge aixiv-score">aiXiv Review: 6/10 (1 review)</span>
       </div>
       <h3><a href="{% post_url experiments/2026-12-28-astronomy-mdwarf-flares %}">Do rapid stellar flares on small red stars cluster in chains—and how much do 2-minute exposures blur them out?</a></h3>
@@ -1135,20 +1174,39 @@ a.exp-badge.inst:hover {
 
 <script>
 (function() {
-  var btns = document.querySelectorAll('#expFilters .exp-filter-btn');
+  var domainBtns = document.querySelectorAll('#expFilters .exp-filter-btn');
+  var sourceBtns = document.querySelectorAll('#expSourceFilters .exp-filter-btn');
   var cards = document.querySelectorAll('.exp-card');
-  btns.forEach(function(btn) {
+  var activeDomain = 'all';
+  var activeSource = 'all';
+
+  function applyFilters() {
+    cards.forEach(function(card) {
+      var dOk = (activeDomain === 'all' || card.getAttribute('data-domain') === activeDomain);
+      var sOk = (activeSource === 'all' || card.getAttribute('data-source') === activeSource);
+      if (dOk && sOk) {
+        card.classList.remove('hidden');
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+  }
+
+  domainBtns.forEach(function(btn) {
     btn.addEventListener('click', function() {
-      btns.forEach(function(b) { b.classList.remove('active'); });
+      domainBtns.forEach(function(b) { b.classList.remove('active'); });
       btn.classList.add('active');
-      var filter = btn.getAttribute('data-filter');
-      cards.forEach(function(card) {
-        if (filter === 'all' || card.getAttribute('data-domain') === filter) {
-          card.classList.remove('hidden');
-        } else {
-          card.classList.add('hidden');
-        }
-      });
+      activeDomain = btn.getAttribute('data-filter');
+      applyFilters();
+    });
+  });
+
+  sourceBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      sourceBtns.forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      activeSource = btn.getAttribute('data-source-filter');
+      applyFilters();
     });
   });
 })();
