@@ -355,7 +355,7 @@ description: "Interactive mathematical & physics simulators (N-Body & Shape Spac
           <p class="game-paper-summary">Embedding a network on a torus lets edges wrap around the handle, defeating standard planar reductions. We characterized exact toroidal annular-slice obstructions and proved how adding a single apex vertex controls reducibility. <span class="game-paper-inline-links"><a href="{{ "/assets/reduce-it/surface-apex-ydelta.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.04628">Hexagon</a></span></p>
         </li>
       </ul>
-      <button type="button" class="papers-more-btn" data-more-label="Show 4 more papers" data-less-label="Show fewer">Show 4 more papers</button>
+      <button type="button" class="papers-more-btn" data-more-label="Show 5 more papers" data-less-label="Show fewer">Show 5 more papers</button>
     </div>
   </article>
 
@@ -386,10 +386,14 @@ description: "Interactive mathematical & physics simulators (N-Body & Shape Spac
     <div class="game-papers">
       <ul class="game-papers-list">
         <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/sprouts/dyck-misere-quotient.pdf" | relative_url }}">Does Mis&egrave;re Brussels Sprouts stay finite on Dyck's surface <em>N</em><sub>3</sub>&mdash;and why does adding a third crosscap shatter the Klein-bottle algebra?</a></div>
+          <p class="game-paper-summary">Resolving our open problem on higher non-orientable genus, we proved that the Mis&egrave;re quotient of Surface Brussels Sprouts on Dyck's surface <em>N</em><sub>3</sub> is finite of exact order 174 (<em>Q</em><sub>174</sub>, with 25 <em>P</em>-elements and kernel (&#x2124;/2&#x2124;)&sup2;), yielding a closed-form 4-invariant &Phi;<sub>3</sub> and linear-time outcome decision. Adding <em>N</em><sub>3</sub> shatters both the projective-plane identity (<em>RP</em>&sup2;,[1,1])=(<em>RP</em>&sup2;,[2])&sup2; and the Klein-bottle identity (<em>K</em>&sup2;,[1,1,1])=(<em>K</em>&sup2;,[1,2])&sup2;&mdash;re-splitting the <em>Q</em><sub>16</sub> submonoid to exact order 28&mdash;while (<em>N</em><sub>4</sub>,[2,3]) strictly escapes <em>Q</em><sub>174</sub>. <span class="game-paper-inline-links"><a href="{{ "/assets/sprouts/dyck-misere-quotient.pdf" | relative_url }}">PDF</a></span></p>
+        </li>
+        <li class="game-paper-item">
           <div class="game-paper-title"><a href="{{ "/assets/sprouts/brussels-misere-quotient.pdf" | relative_url }}">Does playing Brussels Sprouts on a Klein bottle vs. a sphere detect the surface's topology&mdash;and generate a wild algebraic monoid?</a></div>
           <p class="game-paper-summary">Across every compact surface <em>S</em><sub><em>g</em></sub> and <em>N</em><sub><em>h</em></sub>, Normal-play Surface Brussels Sprouts acts as an exact Euler-characteristic parity detector (&chi;(<em>S</em>) mod 2). Under Mis&egrave;re play, however, the Klein bottle separates from all orientable surfaces and generates an exact order-16 wild Plambeck&ndash;Siegel Mis&egrave;re quotient <em>Q</em><sub>16</sub> inside a strict 5-tier topological hierarchy through Dyck's surface <em>N</em><sub>3</sub>. <span class="game-paper-inline-links"><a href="{{ "/assets/sprouts/brussels-misere-quotient.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.11200">Hexagon</a></span></p>
         </li>
-        <li class="game-paper-item">
+        <li class="game-paper-item extra-paper">
           <div class="game-paper-title"><a href="{{ "/assets/sprouts/chains-fk-period3.pdf" | relative_url }}">Do long chains of Sprouts spots repeat in a hidden period-3 winning rhythm?</a></div>
           <p class="game-paper-summary">In combinatorial game theory, periodic Sprague&ndash;Grundy ("nimber") sequences solve arbitrarily large positions at once. We proved exact period-3 nimber behavior for length-3/2 chain families through <em>F</em><sub>30</sub>. <span class="game-paper-inline-links"><a href="{{ "/assets/sprouts/chains-fk-period3.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06822">Hexagon</a></span></p>
         </li>
@@ -410,7 +414,7 @@ description: "Interactive mathematical & physics simulators (N-Body & Shape Spac
           <p class="game-paper-summary">It was natural to expect that giving players arbitrarily high genus would make Sprouts outcomes settle into a simple asymptotic regime. We disproved naive limit-genus conjectures with explicit orientable surface counterexamples. <span class="game-paper-inline-links"><a href="{{ "/assets/sprouts/surface-sprouts-limit-genus.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06821">Hexagon</a></span></p>
         </li>
       </ul>
-      <button type="button" class="papers-more-btn" data-more-label="Show 4 more papers" data-less-label="Show fewer">Show 4 more papers</button>
+      <button type="button" class="papers-more-btn" data-more-label="Show 5 more papers" data-less-label="Show fewer">Show 5 more papers</button>
     </div>
   </article>
 
@@ -473,7 +477,7 @@ description: "Interactive mathematical & physics simulators (N-Body & Shape Spac
           <p class="game-paper-summary">In Surrounding Cops &amp; Robbers, cops must occupy every neighbor of the robber simultaneously. We constructed an explicit 24-vertex planar graph requiring 6 cops and analyzed the sharp 6-vs-7 planar threshold. <span class="game-paper-inline-links"><a href="{{ "/assets/pursuit-evasion/surrounding-planar-6v7.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.06934">Hexagon</a></span></p>
         </li>
       </ul>
-      <button type="button" class="papers-more-btn" data-more-label="Show 4 more papers" data-less-label="Show fewer">Show 4 more papers</button>
+      <button type="button" class="papers-more-btn" data-more-label="Show 5 more papers" data-less-label="Show fewer">Show 5 more papers</button>
     </div>
   </article>
 
@@ -739,7 +743,7 @@ description: "Interactive mathematical & physics simulators (N-Body & Shape Spac
           <p class="game-paper-summary">Consolidating our algebraic scattering-template and computation-barrier theorems, we proved the reciprocal parabolic-shear identity (1/<em>u</em><sub>1</sub> + 1/<em>u</em><sub>2</sub> = 1 for <em>u</em><sub>1</sub>, <em>u</em><sub>2</sub> &gt; 0), an arithmetic rationality obstruction (reduced numerator &ge; 27) and Sanov <em>F</em><sub>2</sub> barrier at <em>c</em> &ge; 2, discrete stability bit-budget and sensitivity bounds, branchwise area-preserving 4D Minsky encodings (injective iff reversible), and five sharp obstructions to initial-perturbation-robust Newtonian computation. <span class="game-paper-inline-links"><a href="{{ "/assets/n-body/nbody-monograph-a-complexity.pdf" | relative_url }}">PDF</a></span></p>
         </li>
       </ul>
-      <button type="button" class="papers-more-btn" data-more-label="Show 4 more papers" data-less-label="Show fewer">Show 4 more papers</button>
+      <button type="button" class="papers-more-btn" data-more-label="Show 5 more papers" data-less-label="Show fewer">Show 5 more papers</button>
     </div>
   </article>
 
