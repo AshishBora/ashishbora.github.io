@@ -465,5 +465,23 @@ test('Track 2B: Trapped Knight on Rectangular R_4 traps cleanly', () => {
   assert.ok(res.steps > 100 && res.steps < 5000);
 });
 
+test('Start Square n0: Trapped Knight basin coalescence (n0=3,5,7 -> 2740 steps, sq 3915) & Stendhal skip', () => {
+  for (const n0 of [3, 5, 7]) {
+    const res = runTrappedLeaper(2, 1, 10000, 'z2', 2, n0);
+    assert.strictEqual(res.trapped, true);
+    assert.strictEqual(res.steps, 2740, `n0=${n0} steps expected 2740`);
+    assert.strictEqual(res.finalSquare, 3915, `n0=${n0} finalSquare expected 3915`);
+  }
+  const sim = new StendhalSim({
+    players: [{ name: 'Knight', a: 2, b: 1 }],
+    enmity: [[true]],
+    lattice: 'z2',
+    startSquare: 2,
+  });
+  sim.advanceToShell(15);
+  assert.strictEqual(sim.getCellXY(0, 0), -1, 'Origin should be skipped when startSquare=2');
+  assert.strictEqual(sim.getCellXY(1, 0), 0, 'Square 2 = (1,0) should be placed');
+});
+
 console.log(`\nResults: ${passed} passed, ${failed} failed.`);
 if (failed > 0) process.exit(1);

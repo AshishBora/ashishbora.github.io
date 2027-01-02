@@ -714,24 +714,31 @@
       const rawLat = config.lattice;
       this.lattice = (rawLat === 'n2' || rawLat === 'rect' || rawLat === 'diamond') ? rawLat : 'z2';
       this.barLength = Math.max(1, Math.trunc(config.barLength || 2));
+      this.startSquare = Math.max(1, Math.trunc(config.startSquare || 1));
       this.tolerance = Math.max(1, Math.trunc(config.tolerance || 1));
 
       this.maxRadius = config.maxRadius || 1200;
       const seedMaxR = Array.isArray(config.initialSeeds)
         ? config.initialSeeds.reduce((acc, s) => Math.max(acc, Math.abs(s.x || 0), Math.abs(s.y || 0)), 0)
         : 0;
-      const initR = Math.max(32, config.initialRadius || 64, this.maxReach + 8, this.barLength + 8, seedMaxR + this.maxReach + 8);
+      const startEstR = Math.ceil(Math.sqrt(this.startSquare)) + 4;
+      const initR = Math.max(32, config.initialRadius || 64, this.maxReach + 8, this.barLength + 8, seedMaxR + this.maxReach + 8, startEstR);
       this._allocGrid(initR);
 
       this.walkers = [];
       this.counts = new Int32Array(this.numPlayers);
       this.firstTerms = [];
+      const advInit = (this.lattice === 'n2') ? advanceFqWalker
+        : (this.lattice === 'rect') ? advanceRectWalker
+        : (this.lattice === 'diamond') ? advanceDiamondWalker
+        : advanceWalker;
       for (let i = 0; i < this.numPlayers; i++) {
         let w;
         if (this.lattice === 'n2') w = createFqWalker();
         else if (this.lattice === 'rect') w = createRectWalker(this.barLength);
         else if (this.lattice === 'diamond') w = createDiamondWalker();
         else w = createWalker();
+        for (let s = 1; s < this.startSquare; s++) advInit(w);
         this.walkers.push(w);
         this.firstTerms.push([]);
       }
@@ -1332,13 +1339,14 @@
    * @param {number} [maxSteps=25000]
    * @param {string} [spiralType='square']
    */
-  function runTrappedLeaper(a, b, maxSteps, latticeOrSpiral, barLen) {
+  function runTrappedLeaper(a, b, maxSteps, latticeOrSpiral, barLen, startSquare) {
     a = Math.abs(Math.trunc(a));
     b = Math.abs(Math.trunc(b));
     const lattice = (latticeOrSpiral === 'n2' || latticeOrSpiral === 'rect' || latticeOrSpiral === 'diamond')
       ? latticeOrSpiral : 'z2';
     const isN2 = (lattice === 'n2');
     const bar = Math.max(1, Math.trunc(barLen || 2));
+    const startSq = Math.max(1, Math.trunc(startSquare || 1));
     const limit = Math.max(1, Math.trunc(maxSteps || 25000));
     const moves = getLeaperMoves(a, b);
     const moveCount = moves.length;
@@ -1350,8 +1358,15 @@
     }
     const maxReach = Math.max(1, a, b);
 
+    const startXY = (lattice === 'n2') ? fqToXY(startSq - 1)
+      : (lattice === 'rect') ? rectToXY(startSq - 1, bar)
+      : (lattice === 'diamond') ? diamondToXY(startSq - 1)
+      : spiralToXY(startSq - 1);
+    let x = startXY[0];
+    let y = startXY[1];
+
     // Dynamic centered flat Uint8Array visited grid for O(1) lookup
-    let R = Math.max(64, maxReach + 16);
+    let R = Math.max(64, maxReach + 16, Math.max(Math.abs(x), Math.abs(y)) + maxReach + 16);
     let S = (R << 1) + 1;
     let visited = new Uint8Array(S * S);
 
@@ -1369,16 +1384,14 @@
       visited = newVis;
     }
 
-    const xs = [0];
-    const ys = [0];
-    const seq = [1]; // 1-indexed spiral label: index(0,0) + 1 === 1
-    visited[R * S + R] = 1;
+    const xs = [x];
+    const ys = [y];
+    const seq = [startSq]; // 1-indexed spiral label
+    visited[(y + R) * S + (x + R)] = 1;
 
-    let x = 0;
-    let y = 0;
     let trapped = false;
-    let maxSquare = 1;
-    let maxRadius = 0;
+    let maxSquare = startSq;
+    let maxRadius = Math.max(Math.abs(x), Math.abs(y));
 
     for (let step = 0; step < limit; step++) {
       const needR = Math.max(Math.abs(x), Math.abs(y)) + maxReach + 2;
