@@ -5,7 +5,7 @@ date: 2026-12-30 14:30:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instrument: [NSF NHERI@UCSD LHPOST6](https://nheri.ucsd.edu/) (6-DOF full-scale outdoor shake table, 10-story TallWood building) · [Working Preprint (PDF)]({{ "/assets/experiments/engineering-tallwood-modal-memory/paper.pdf" | relative_url }}) · [Remote Instruments Catalog](https://github.com/AshishBora/awesome-remote-instruments#engineering-energy-smart-grid-hardware-in-the-loop-labs) · [aiXiv (6.0/10 · 1 review)](https://aixiv.science/abs/aixiv.270101.000001) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instrument: [NSF NHERI@UCSD LHPOST6](https://nheri.ucsd.edu/) (6-DOF full-scale outdoor shake table, 10-story TallWood building) · [Working Preprint (PDF)]({{ "/assets/experiments/engineering-tallwood-modal-memory/paper.pdf" | relative_url }}) · [Remote Instruments Catalog](https://github.com/AshishBora/awesome-remote-instruments#engineering-energy-smart-grid-hardware-in-the-loop-labs) · [aiXiv (6.0/10 · 1 review)](https://aixiv.science/abs/aixiv.270101.000001) · [Code](https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/engineering-tallwood-modal-memory) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 Mass-timber skyscrapers are engineered to rock and self-center during major earthquakes without collapsing. After a full-scale 10-story wooden building survives a sequence of severe earthquakes, does its internal stiffness snap back completely—or does it retain subtle, permanent "modal memory" detectable from low-amplitude ambient vibrations?

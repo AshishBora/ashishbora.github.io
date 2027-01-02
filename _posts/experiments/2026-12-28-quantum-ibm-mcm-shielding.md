@@ -5,7 +5,7 @@ date: 2026-12-28 08:20:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instruments: [IBM Quantum Heron r2 (`ibm_fez` & `ibm_kingston`)](https://quantum.ibm.com/) (up to 54 qubits) · [Working Preprint (PDF)]({{ "/assets/experiments/quantum-ibm-mcm/paper.pdf" | relative_url }}) · [aiXiv (5.0/10 · 1 review)](https://aixiv.science/abs/aixiv.261230.000022) · [Remote Instruments Catalog](https://github.com/AshishBora/awesome-remote-instruments#quantum-computing-quantum-hardware-real-qpus) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instruments: [IBM Quantum Heron r2 (`ibm_fez` & `ibm_kingston`)](https://quantum.ibm.com/) (up to 54 qubits) · [Working Preprint (PDF)]({{ "/assets/experiments/quantum-ibm-mcm/paper.pdf" | relative_url }}) · [aiXiv (5.0/10 · 1 review)](https://aixiv.science/abs/aixiv.261230.000022) · [Remote Instruments Catalog](https://github.com/AshishBora/awesome-remote-instruments#quantum-computing-quantum-hardware-real-qpus) · [Code](https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/quantum-ibm-mcm) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 Future error-corrected quantum computers must measure *some* qubits in the middle of a calculation without disturbing the *other* ("spectator") qubits still computing. We probed a finite-depth monitored U(1) charge-sharpening crossover on real superconducting chips (up to 54 qubits) to dissect why mid-circuit measurements leak charge and test what spectator dynamical decoupling actually fixes.
