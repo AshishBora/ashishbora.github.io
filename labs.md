@@ -789,6 +789,55 @@ description: "Interactive mathematical & physics simulators (N-Body & Shape Spac
     </div>
   </article>
 
+  <!-- Formalized ML & Inference Theory (AmbientGAN, CSGM, Edge Conductance) -->
+  <article class="game-card">
+    <div class="game-thumb">
+      <svg viewBox="0 0 140 112" aria-hidden="true">
+        <rect width="140" height="112" fill="#f8fafc"/>
+        <circle cx="48" cy="52" r="24" fill="none" stroke="#2563eb" stroke-width="2" opacity="0.85"/>
+        <line x1="18" y1="74" x2="78" y2="30" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="4 2"/>
+        <line x1="20" y1="34" x2="76" y2="70" stroke="#0d9488" stroke-width="1.8" stroke-dasharray="4 2"/>
+        <circle cx="102" cy="34" r="5" fill="#2563eb"/>
+        <circle cx="120" cy="54" r="5" fill="#0d9488"/>
+        <circle cx="96" cy="72" r="5" fill="#e11d48"/>
+        <line x1="102" y1="34" x2="120" y2="54" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="120" y1="54" x2="96" y2="72" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="96" y1="72" x2="102" y2="34" stroke="#64748b" stroke-width="1.5"/>
+        <text x="70" y="100" font-size="8.5" font-weight="600" fill="#475569" text-anchor="middle">ML Theory &amp; Lean 4</text>
+      </svg>
+    </div>
+    <div class="game-main">
+      <h3>Formalized ML &amp; Inference Theory</h3>
+      <p>Zero-dependency Lean 4 formalizations and theoretical extensions of our earlier papers on AmbientGAN, Compressed Sensing using Generative Models (CSGM), and MCMC Edge Conductance.</p>
+      <div class="game-resources">
+        <div><a href="https://github.com/AshishBora/ambient-gan/tree/master/lean">AmbientGAN Lean 4</a></div>
+        <div><a href="https://github.com/AshishBora/csgm/tree/master/lean">CSGM Lean 4</a></div>
+        <div><a href="https://github.com/AshishBora/edge-conductance-mcmc/tree/main/lean">Edge Conductance Lean 4</a></div>
+      </div>
+    </div>
+    <div class="game-papers">
+      <ul class="game-papers-list">
+        <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/ambientgan/identifiability_note.pdf" | relative_url }}">Can you uniquely recover an image distribution from random 1D Radon projections or lossy measurements?</a></div>
+          <p class="game-paper-summary">Settling all five unproved AmbientGAN measurement models, we constructed a 3-line rank-1 vs. rank-3 Gaussian Radon counterexample showing 1-angle projections are not unique, proved a sharp 2-angle Gaussian uniqueness threshold (while non-Gaussians stay non-unique for any fixed <em>m</em> angles), and repaired Theorem 5.4 via an exact Kronecker inverse. <span class="game-paper-inline-links"><a href="{{ "/assets/ambientgan/identifiability_note.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.08318">Hexagon</a></span></p>
+        </li>
+        <li class="game-paper-item">
+          <div class="game-paper-title"><a href="{{ "/assets/ambientgan/simplicial_coding_radon.pdf" | relative_url }}">Which simplicial, coding-theoretic, and exterior-algebra structures separate stable partial-observation recovery from blind spots?</a></div>
+          <p class="game-paper-summary">Connecting lossy-measurement identifiability to Boolean harmonic analysis, binary linear codes, and exterior algebra (&Lambda;&sup2; &#8477;<sup><em>d</em></sup>), we proved simplicial <em>f</em>-vector TV stability cancelling the 2<sup><em>n</em></sup> curse, dual-distance blind-spot obstructions, and a unified (<em>d</em>, <em>k</em>, <em>m</em>) moment threshold at <em>r</em> = <em>mk</em> linking 2D AmbientGAN and 3D cryo-EM. <span class="game-paper-inline-links"><a href="{{ "/assets/ambientgan/simplicial_coding_radon.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.11074">Hexagon</a></span></p>
+        </li>
+        <li class="game-paper-item extra-paper">
+          <div class="game-paper-title"><a href="{{ "/assets/csgm/tropical-matroid-srec.pdf" | relative_url }}">How do tropical rational geometry and matroid bottleneck rank sharpen compressed sensing sample complexity for generative models?</a></div>
+          <p class="game-paper-summary">Extending our Lean 4 formalization of CSGM (ICML 2017) to tropical rational generators, we proved Tropical S-REC bounds (&le; (<em>M</em>+1)<sup><em>k</em></sup> subspaces), matroid bottleneck-rank collapse yielding exponential separation over Lemma 4.2, Stanley acyclic-orientation <em>k</em>! covers for graphic arrangements, and a Steinitz <em>m</em> &ge; <em>k</em> zero-slack barrier. <span class="game-paper-inline-links"><a href="{{ "/assets/csgm/tropical-matroid-srec.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.11062">Hexagon</a></span></p>
+        </li>
+        <li class="game-paper-item extra-paper">
+          <div class="game-paper-title"><a href="{{ "/assets/edge_conductance/curvature_bridge.pdf" | relative_url }}">How does Ollivier&ndash;Ricci curvature bound graph conductance and accelerate MCMC edge-conductance estimation?</a></div>
+          <p class="game-paper-summary">Extending our Lean 4 formalization of Edge Conductance Estimation (Allerton 2016), we proved an unconditional curvature&ndash;conductance sandwich (exact on unit-edge-length <em>K<sub>n</sub></em>), a Foster&ndash;Betti curvature ceiling linked to uniform spanning tree inclusion, and a quadratic <em>L<sub>ij</sub></em>&sup2; sample-complexity speedup for <code>VisitBeforeReturn</code>. <span class="game-paper-inline-links"><a href="{{ "/assets/edge_conductance/curvature_bridge.pdf" | relative_url }}">PDF</a> &middot; <a href="https://hexagonmath.org/2612.11070">Hexagon</a></span></p>
+        </li>
+      </ul>
+      <button type="button" class="papers-more-btn" data-more-label="Show 2 more papers" data-less-label="Show fewer">Show 2 more papers</button>
+    </div>
+  </article>
+
 </div>
 
 <script>

@@ -245,10 +245,7 @@ permalink: /publications/
         <div class="pub-links">
           <a class="pub-link" href="https://openreview.net/forum?id=Hy7fDog0b">Paper</a>
           <a class="pub-link" href="https://github.com/AshishBora/ambient-gan">Code</a>
-          <a class="pub-link" href="/assets/ambientgan/identifiability_note.pdf">Identifiability Note (2026)</a>
-          <a class="pub-link" href="https://hexagonmath.org/2612.08318">Hexagon</a>
-          <a class="pub-link" href="/assets/ambientgan/simplicial_coding_radon.pdf">Simplicial, Coding &amp; Radon Note (2026)</a>
-          <a class="pub-link" href="https://hexagonmath.org/2612.11074">Hexagon</a>
+          <a class="pub-link" href="https://github.com/AshishBora/ambient-gan/blob/master/erratum.pdf">Erratum (PDF)</a>
         </div>
       </div>
     </article>
@@ -286,8 +283,6 @@ permalink: /publications/
           <a class="pub-link" href="/assets/csgm/paper.pdf">Paper</a>
           <a class="pub-link" href="https://arxiv.org/abs/1703.03208">arXiv</a>
           <a class="pub-link" href="https://github.com/AshishBora/csgm">Code</a>
-          <a class="pub-link" href="/assets/csgm/tropical-matroid-srec.pdf">Tropical &amp; Matroid S-REC (2026)</a>
-          <a class="pub-link" href="https://hexagonmath.org/2612.11062">Hexagon</a>
           <a class="pub-link" href="{{ "/assets/csgm/slides_google_ashish.pdf" | relative_url }}">Slides</a>
           <a class="pub-link" href="{{ "/assets/csgm/poster_icml.pdf" | relative_url }}">Poster</a>
         </div>
@@ -531,8 +526,6 @@ permalink: /publications/
         <div class="pub-links">
           <a class="pub-link" href="/assets/edge_conductance/paper.pdf">Paper</a>
           <a class="pub-link" href="https://github.com/AshishBora/edge-conductance-mcmc">Code</a>
-          <a class="pub-link" href="/assets/edge_conductance/curvature_bridge.pdf">Curvature Bridge (2026)</a>
-          <a class="pub-link" href="https://hexagonmath.org/2612.11070" target="_blank" rel="noopener">Hexagon</a>
           <a class="pub-link" href="{% post_url research/2015-12-05-edge-conductance-mcmc %}">Blogpost</a>
           <a class="pub-link" href="/assets/edge_conductance/presentation.pdf">Slides</a>
           <a class="pub-link" href="/assets/edge_conductance/poster.pdf">Poster</a>
