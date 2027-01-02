@@ -734,10 +734,12 @@
     </div>
 
     <!-- Lattice / Spiral Geometry Toggle (shared across both modes) -->
-    <div class="mode-tabs" role="group" aria-label="Spiral Geometry" style="grid-template-columns:repeat(4,1fr);">
-      <button class="mode-tab active" id="btnLatZ2" title="Full-plane counterclockwise square spiral (ℤ²)">Square</button>
+    <div class="mode-tabs" role="group" aria-label="Spiral Geometry" style="grid-template-columns:repeat(3,1fr);">
+      <button class="mode-tab active" id="btnLatZ2" title="Full-plane counterclockwise square spiral (ℤ²)">Square ℤ²</button>
+      <button class="mode-tab" id="btnLatN2" title="First-quadrant boustrophedon square-shell spiral (ℕ², A319290)">Quad ℕ²</button>
+      <button class="mode-tab" id="btnLatDiagOW" title="Quad Diag (One-Way): Cantor antidiagonal enumeration of ℕ² (x = d→0)">Diag (1-Way)</button>
+      <button class="mode-tab" id="btnLatDiagZZ" title="Quad Diag (Zigzag): Boustrophedon Cantor antidiagonal enumeration of ℕ²">Diag (Zigzag)</button>
       <button class="mode-tab" id="btnLatRect" title="Rectangular spiral R_n starting with line 1,2,...,n">Rect Rₙ</button>
-      <button class="mode-tab" id="btnLatN2" title="First-quadrant boustrophedon spiral (ℕ², A319290)">Quad ℕ²</button>
       <button class="mode-tab" id="btnLatDiamond" title="ℓ₁-Diamond spiral (|x|+|y| = d)">Diamond</button>
     </div>
 
@@ -1066,6 +1068,11 @@
     fqToXY,
     xyToFq,
     fqCellsUpToShell,
+    diagOneWayToXY,
+    xyToDiagOneWay,
+    diagZigzagToXY,
+    xyToDiagZigzag,
+    diagCellsUpToShell,
     rectToXY,
     xyToRect,
     diamondToXY,
@@ -1222,6 +1229,8 @@
     btnLatZ2: document.getElementById('btnLatZ2'),
     btnLatRect: document.getElementById('btnLatRect'),
     btnLatN2: document.getElementById('btnLatN2'),
+    btnLatDiagOW: document.getElementById('btnLatDiagOW'),
+    btnLatDiagZZ: document.getElementById('btnLatDiagZZ'),
     btnLatDiamond: document.getElementById('btnLatDiamond'),
     rectBarPanel: document.getElementById('rectBarPanel'),
     barLenSlider: document.getElementById('barLenSlider'),
@@ -1610,12 +1619,15 @@
     });
 
     const isN2 = state.lattice === 'n2';
+    const isDiag = state.lattice === 'quad_diag_oneway' || state.lattice === 'quad_diag_zigzag';
     const isDiamond = state.lattice === 'diamond';
-    const estRadius = isN2
-      ? Math.min(1000, Math.ceil(Math.sqrt(targetN)) + 20)
-      : isDiamond
-        ? Math.min(1000, Math.ceil(Math.sqrt(targetN / 2)) + 20)
-        : Math.min(1000, Math.ceil(Math.sqrt(targetN) / 2) + state.barLength + 20);
+    const estRadius = isDiag
+      ? Math.min(1500, Math.ceil(Math.sqrt(2 * targetN)) + 20)
+      : isN2
+        ? Math.min(1000, Math.ceil(Math.sqrt(targetN)) + 20)
+        : isDiamond
+          ? Math.min(1000, Math.ceil(Math.sqrt(targetN / 2)) + 20)
+          : Math.min(1000, Math.ceil(Math.sqrt(targetN) / 2) + state.barLength + 20);
     state.sim = new StendhalSim({
       players: state.players,
       enmity: state.enmity,
@@ -1625,7 +1637,7 @@
       initialSeeds: state.initialSeeds,
       tolerance: state.tolerance,
       initialRadius: Math.max(64, estRadius),
-      maxRadius: 1200,
+      maxRadius: isDiag ? 1600 : 1200,
     });
 
     state.computing = true;
@@ -1687,9 +1699,19 @@
     renderCanvas();
   }
 
+  function isQuadLattice(lat) {
+    return lat === 'n2' || lat === 'quad_diag_oneway' || lat === 'quad_diag_zigzag';
+  }
+
+  function isDiagLat(lat) {
+    return lat === 'quad_diag_oneway' || lat === 'quad_diag_zigzag';
+  }
+
   function getStartXY() {
     const idx = Math.max(0, (state.startSquare || 1) - 1);
     if (state.lattice === 'n2') return fqToXY(idx);
+    if (state.lattice === 'quad_diag_oneway') return diagOneWayToXY(idx);
+    if (state.lattice === 'quad_diag_zigzag') return diagZigzagToXY(idx);
     if (state.lattice === 'rect') return rectToXY(idx, state.barLength);
     if (state.lattice === 'diamond') return diamondToXY(idx);
     return spiralToXY(idx);
@@ -1711,7 +1733,7 @@
     const includeSeeds = () => {
       for (let i = 0; i < state.initialSeeds.length; i++) {
         const sd = state.initialSeeds[i];
-        if (state.lattice === 'n2' && (sd.x < 0 || sd.y < 0)) continue;
+        if (isQuadLattice(state.lattice) && (sd.x < 0 || sd.y < 0)) continue;
         includePoint(sd.x, sd.y);
       }
     };
@@ -1747,7 +1769,7 @@
       } else {
         // Full board view: fit finalized shell extent for the active geometry + seeds
         if (k > 0) {
-          if (state.lattice === 'n2') {
+          if (isQuadLattice(state.lattice)) {
             minX = 0; maxX = k;
             minY = 0; maxY = k;
           } else if (state.lattice === 'rect') {
@@ -1820,6 +1842,8 @@
 
   function xyToSpiralIndex(x, y) {
     if (state.lattice === 'n2') return xyToFq(x, y);
+    if (state.lattice === 'quad_diag_oneway') return xyToDiagOneWay(x, y);
+    if (state.lattice === 'quad_diag_zigzag') return xyToDiagZigzag(x, y);
     if (state.lattice === 'rect') return xyToRect(x, y, state.barLength);
     if (state.lattice === 'diamond') return xyToDiamond(x, y);
     return xyToSpiral(x, y);
@@ -1857,7 +1881,8 @@
     }
 
     const lat = state.lattice;
-    const isN2 = lat === 'n2';
+    const isN2 = isQuadLattice(lat);
+    const isDiag = isDiagLat(lat);
     const isRect = lat === 'rect';
     const isDiamond = lat === 'diamond';
 
@@ -1920,7 +1945,7 @@
       const rowInGrid = sim ? (ay <= R) : true;
 
       for (let wx = wxMin; wx <= wxMax; wx++) {
-        if (!isTrapped && isDiamond) {
+        if (!isTrapped && (isDiamond || isDiag)) {
           const ax = wx < 0 ? -wx : wx;
           if (ax + ay > dispK) continue;
         }
@@ -2000,7 +2025,8 @@
 
     const buf = imgBuf32;
     const lat = state.lattice;
-    const isN2 = lat === 'n2';
+    const isQuad = isQuadLattice(lat);
+    const isDiag = isDiagLat(lat);
     const isRect = lat === 'rect';
     const isDiamond = lat === 'diamond';
     const rectXMax = (state.barLength - 1) + dispK;
@@ -2009,7 +2035,7 @@
       const rowOff = py * W;
       const ay = wy < 0 ? -wy : wy;
 
-      if ((isN2 && wy < 0) || ay > dispK || ay > R) {
+      if ((isQuad && wy < 0) || ay > dispK || ay > R) {
         buf.fill(out32, rowOff, rowOff + W);
         continue;
       }
@@ -2018,13 +2044,15 @@
       for (let px = 0; px < W; px++) {
         const wx = colX[px];
         const ax = wx < 0 ? -wx : wx;
-        const outOfBounds = isN2
-          ? (wx < 0 || wx > dispK || ax > R)
-          : isRect
-            ? (wx < -dispK || wx > rectXMax || ax > R)
-            : isDiamond
-              ? (ax + ay > dispK || ax > R)
-              : (ax > dispK || ax > R);
+        const outOfBounds = isDiag
+          ? (wx < 0 || wx + wy > dispK || ax > R)
+          : isQuad
+            ? (wx < 0 || wx > dispK || ax > R)
+            : isRect
+              ? (wx < -dispK || wx > rectXMax || ax > R)
+              : isDiamond
+                ? (ax + ay > dispK || ax > R)
+                : (ax > dispK || ax > R);
         if (outOfBounds) {
           buf[rowOff + px] = out32;
         } else {
@@ -2274,7 +2302,15 @@
 
     const sim = state.sim;
     const isN2 = sim.lattice === 'n2';
-    dom.sparkTitle.textContent = isN2 ? 'Shell Density c(k) / (2k+1)' : 'Shell Density c(k) / (8k)';
+    const isDiag = isDiagLat(sim.lattice);
+    const isDiam = sim.lattice === 'diamond';
+    dom.sparkTitle.textContent = isDiag
+      ? 'Shell Density c(d) / (d+1)'
+      : isN2
+        ? 'Shell Density c(k) / (2k+1)'
+        : isDiam
+          ? 'Shell Density c(d) / (4d)'
+          : 'Shell Density c(k) / (8k)';
     // Show last 80 shells (or all if K <= 80) so periodicity stands out sharply
     const startK = Math.max(1, K - 79);
     const span = Math.max(1, K - startK);
@@ -2285,7 +2321,7 @@
       sctx.lineWidth = 1.6;
       sctx.beginPath();
       for (let k = startK; k <= K; k++) {
-        const denom = isN2 ? (2 * k + 1) : (8 * k);
+        const denom = isDiag ? (k + 1) : isN2 ? (2 * k + 1) : isDiam ? (4 * k) : (8 * k);
         const val = Math.min(1, (series[k] || 0) / denom);
         const x = padL + ((k - startK) / span) * plotW;
         const y = padT + plotH * (1 - val);
@@ -2341,16 +2377,23 @@
 
   // Hover & selection inspector
   function updateInspector(x, y) {
-    const isN2 = state.lattice === 'n2';
+    const isQuad = isQuadLattice(state.lattice);
+    const isDiag = isDiagLat(state.lattice);
     dom.inspXY.textContent = `${x}, ${y}`;
-    if (isN2 && (x < 0 || y < 0)) {
+    if (isQuad && (x < 0 || y < 0)) {
       dom.inspN.textContent = '—';
       dom.inspK.textContent = '—';
       dom.inspOcc.textContent = 'Outside ℕ²';
       return;
     }
-    const n0 = isN2 ? xyToFq(x, y) : xyToSpiral(x, y);
-    const k = isN2 ? Math.max(x, y) : Math.max(Math.abs(x), Math.abs(y));
+    const n0 = xyToSpiralIndex(x, y);
+    const k = isDiag
+      ? (x + y)
+      : state.lattice === 'diamond'
+        ? (Math.abs(x) + Math.abs(y))
+        : isQuad
+          ? Math.max(x, y)
+          : Math.max(Math.abs(x), Math.abs(y));
     dom.inspK.textContent = k;
 
     if (state.mode === 'trapped') {
@@ -2457,12 +2500,23 @@
   }
 
   function updateHeaderForMode() {
-    const isN2 = state.lattice === 'n2';
+    const lat = state.lattice;
+    const isN2 = lat === 'n2';
+    const isDiag = isDiagLat(lat);
+    const latTag = lat === 'quad_diag_oneway' ? 'Diag 1W'
+      : lat === 'quad_diag_zigzag' ? 'Diag ZZ'
+      : isN2 ? 'ℕ²'
+      : lat === 'diamond' ? 'Diamond'
+      : lat === 'rect' ? `R_${state.barLength}`
+      : 'ℤ²';
     if (state.mode === 'trapped') {
       const res = state.trappedResult;
       const isKnight = (state.trappedA === 2 && state.trappedB === 1) || (state.trappedA === 1 && state.trappedB === 2);
-      if (isKnight) {
+      if (isKnight && (lat === 'z2' || lat === 'n2')) {
         dom.oeisBadge.textContent = isN2 ? 'OEIS A393433 (ℕ²)' : 'OEIS A316667 (ℤ²)';
+        dom.oeisBadge.style.display = 'inline-flex';
+      } else if (isDiag) {
+        dom.oeisBadge.textContent = lat === 'quad_diag_oneway' ? 'Quad Diag (One-Way)' : 'Quad Diag (Zigzag)';
         dom.oeisBadge.style.display = 'inline-flex';
       } else {
         dom.oeisBadge.style.display = 'none';
@@ -2473,13 +2527,16 @@
     } else {
       const preset = PRESETS.find(p => p.id === state.presetId);
       if (state.tolerance > 1) {
-        dom.oeisBadge.textContent = `r=${state.tolerance} Threshold (${isN2 ? 'ℕ²' : 'ℤ²'})`;
+        dom.oeisBadge.textContent = `r=${state.tolerance} Threshold (${latTag})`;
         dom.oeisBadge.style.display = 'inline-flex';
       } else if (isN2 && state.presetId === 'knight-1p') {
         dom.oeisBadge.textContent = 'OEIS A392181 (ℕ²)';
         dom.oeisBadge.style.display = 'inline-flex';
-      } else if (!isN2 && preset && preset.oeis) {
+      } else if (lat === 'z2' && preset && preset.oeis) {
         dom.oeisBadge.textContent = 'OEIS ' + preset.oeis;
+        dom.oeisBadge.style.display = 'inline-flex';
+      } else if (isDiag) {
+        dom.oeisBadge.textContent = lat === 'quad_diag_oneway' ? 'Quad Diag (One-Way)' : 'Quad Diag (Zigzag)';
         dom.oeisBadge.style.display = 'inline-flex';
       } else if (isN2) {
         dom.oeisBadge.textContent = 'First Quadrant ℕ²';
@@ -2488,7 +2545,11 @@
         dom.oeisBadge.style.display = 'none';
       }
       if (state.sim) {
-        const total = isN2 ? fqCellsUpToShell(state.maxFinalizedShell) : cellsUpToShell(state.maxFinalizedShell);
+        const total = isDiag
+          ? diagCellsUpToShell(state.maxFinalizedShell)
+          : isN2
+            ? fqCellsUpToShell(state.maxFinalizedShell)
+            : cellsUpToShell(state.maxFinalizedShell);
         dom.computeBadge.textContent = `${total.toLocaleString()} cells · ${state.lastComputeMs.toFixed(1)} ms`;
       }
     }
@@ -2511,6 +2572,8 @@
     dom.btnLatZ2.classList.toggle('active', state.lattice === 'z2');
     dom.btnLatRect.classList.toggle('active', state.lattice === 'rect');
     dom.btnLatN2.classList.toggle('active', state.lattice === 'n2');
+    dom.btnLatDiagOW.classList.toggle('active', state.lattice === 'quad_diag_oneway');
+    dom.btnLatDiagZZ.classList.toggle('active', state.lattice === 'quad_diag_zigzag');
     dom.btnLatDiamond.classList.toggle('active', state.lattice === 'diamond');
     dom.rectBarPanel.style.display = (state.lattice === 'rect') ? 'block' : 'none';
   }
@@ -3040,6 +3103,8 @@
   dom.btnLatZ2.addEventListener('click', () => setLattice('z2'));
   dom.btnLatRect.addEventListener('click', () => setLattice('rect'));
   dom.btnLatN2.addEventListener('click', () => setLattice('n2'));
+  dom.btnLatDiagOW.addEventListener('click', () => setLattice('quad_diag_oneway'));
+  dom.btnLatDiagZZ.addEventListener('click', () => setLattice('quad_diag_zigzag'));
   dom.btnLatDiamond.addEventListener('click', () => setLattice('diamond'));
 
   dom.barLenSlider.addEventListener('input', () => {

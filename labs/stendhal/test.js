@@ -14,6 +14,12 @@ const {
   xyToFq,
   fqToShell,
   fqCellsUpToShell,
+  diagOneWayToXY,
+  xyToDiagOneWay,
+  diagZigzagToXY,
+  xyToDiagZigzag,
+  diagToShell,
+  diagCellsUpToShell,
   rectToXY,
   xyToRect,
   diamondToXY,
@@ -495,6 +501,85 @@ test('Turn-by-turn history tracks exact alternating army placements (placedTurn 
     const idx = (y + sim.radius) * sim.stride + (x + sim.radius);
     assert.strictEqual(sim.placedTurn[idx], t + 1);
   }
+});
+
+// 25. First-Quadrant Diagonal Boards (One-Way & Zigzag) bijectivity on 0 <= n < 500
+test('Quad Diag (One-Way) & Quad Diag (Zigzag) coord <-> idx bijection on 0 <= n < 500', () => {
+  const expOneWay = [
+    [0, 0], [1, 0], [0, 1], [2, 0], [1, 1], [0, 2], [3, 0], [2, 1], [1, 2], [0, 3],
+  ];
+  const expZigzag = [
+    [0, 0], [1, 0], [0, 1], [0, 2], [1, 1], [2, 0], [3, 0], [2, 1], [1, 2], [0, 3],
+  ];
+  for (let n = 0; n < expOneWay.length; n++) {
+    assert.deepStrictEqual(diagOneWayToXY(n), expOneWay[n], `diagOneWayToXY(${n})`);
+    assert.strictEqual(xyToDiagOneWay(expOneWay[n][0], expOneWay[n][1]), n, `xyToDiagOneWay(${expOneWay[n]})`);
+    assert.deepStrictEqual(diagZigzagToXY(n), expZigzag[n], `diagZigzagToXY(${n})`);
+    assert.strictEqual(xyToDiagZigzag(expZigzag[n][0], expZigzag[n][1]), n, `xyToDiagZigzag(${expZigzag[n]})`);
+  }
+  assert.strictEqual(xyToDiagOneWay(-1, 0), -1);
+  assert.strictEqual(xyToDiagZigzag(0, -1), -1);
+
+  for (let n = 0; n < 500; n++) {
+    const [x1, y1] = diagOneWayToXY(n);
+    assert.ok(x1 >= 0 && y1 >= 0, `diagOneWayToXY(${n}) must be in N^2`);
+    assert.strictEqual(xyToDiagOneWay(x1, y1), n, `Quad Diag (One-Way) bijection failed at n=${n}`);
+    assert.strictEqual(diagToShell(n), x1 + y1);
+
+    const [x2, y2] = diagZigzagToXY(n);
+    assert.ok(x2 >= 0 && y2 >= 0, `diagZigzagToXY(${n}) must be in N^2`);
+    assert.strictEqual(xyToDiagZigzag(x2, y2), n, `Quad Diag (Zigzag) bijection failed at n=${n}`);
+    assert.strictEqual(diagToShell(n), x2 + y2);
+  }
+});
+
+// 26. Greedy Stendhal Knight (2,1) & r-tolerance on both diagonal boards
+test('Greedy Stendhal Knight (2,1) r=1 (exact density 1/4) & r=2 (exact density 1/2) on both diagonal boards', () => {
+  for (const lattice of ['quad_diag_oneway', 'quad_diag_zigzag']) {
+    const sim1 = new StendhalSim({
+      players: [{ name: 'Knight', a: 2, b: 1 }],
+      enmity: [[true]],
+      lattice,
+      tolerance: 1,
+    });
+    sim1.advanceToShell(40);
+    assert.strictEqual(sim1.verifyInvariants(40).ok, true, `${lattice} r=1 invariant violated`);
+    const m1 = sim1.getMetrics(40);
+    assert.strictEqual(m1.totalCells, diagCellsUpToShell(40));
+    assert.ok(m1.periodicity[0], `${lattice} r=1 periodicity should be detected`);
+    assert.strictEqual(m1.periodicity[0].period, 4);
+    assert.ok(Math.abs(m1.periodicity[0].exactDensity - 0.25) < 1e-9, `${lattice} r=1 expected density 1/4`);
+
+    const sim2 = new StendhalSim({
+      players: [{ name: 'Knight', a: 2, b: 1 }],
+      enmity: [[true]],
+      lattice,
+      tolerance: 2,
+    });
+    sim2.advanceToShell(40);
+    const m2 = sim2.getMetrics(40);
+    assert.ok(m2.periodicity[0], `${lattice} r=2 periodicity should be detected`);
+    assert.ok(Math.abs(m2.periodicity[0].exactDensity - 0.5) < 1e-9, `${lattice} r=2 expected density 1/2`);
+  }
+});
+
+// 27. Trapped Leaper Knight (2,1) on both diagonal boards
+test('Trapped Knight (2,1) exact traps on Quad Diag (One-Way: step 2401, sq 1378) & Quad Diag (Zigzag: step 342, sq 276)', () => {
+  const ow = runTrappedLeaper(2, 1, 25000, 'quad_diag_oneway');
+  assert.strictEqual(ow.trapped, true, 'Quad Diag (One-Way) Knight must trap');
+  assert.strictEqual(ow.steps, 2401);
+  assert.strictEqual(ow.visitedCount, 2402);
+  assert.strictEqual(ow.finalSquare, 1378);
+  assert.deepStrictEqual(ow.finalXY, [0, 51]);
+  assert.strictEqual(new Set(ow.seq).size, ow.seq.length, 'One-Way visited squares must be unique');
+
+  const zz = runTrappedLeaper(2, 1, 25000, 'quad_diag_zigzag');
+  assert.strictEqual(zz.trapped, true, 'Quad Diag (Zigzag) Knight must trap');
+  assert.strictEqual(zz.steps, 342);
+  assert.strictEqual(zz.visitedCount, 343);
+  assert.strictEqual(zz.finalSquare, 276);
+  assert.deepStrictEqual(zz.finalXY, [22, 0]);
+  assert.strictEqual(new Set(zz.seq).size, zz.seq.length, 'Zigzag visited squares must be unique');
 });
 
 console.log(`\nResults: ${passed} passed, ${failed} failed.`);

@@ -170,6 +170,107 @@
     return { n: 0, x: 0, y: 0, k: 0, r: 0 };
   }
 
+  /**
+   * First-quadrant Cantor antidiagonal enumerations on N^2 (d = x + y = 0, 1, 2, ...).
+   * Antidiagonal d has d + 1 cells; shells 0..d inclusive have (d + 1)(d + 2)/2 cells.
+   *
+   * 1. quad_diag_oneway: fixed direction on each antidiagonal (x = d down to 0, y = 0..d):
+   *    0=(0,0), 1=(1,0), 2=(0,1), 3=(2,0), 4=(1,1), 5=(0,2), 6=(3,0), ...
+   * 2. quad_diag_zigzag: boustrophedon alternating direction on each antidiagonal:
+   *    even d: x = 0..d; odd d: x = d..0
+   *    0=(0,0), 1=(1,0), 2=(0,1), 3=(0,2), 4=(1,1), 5=(2,0), 6=(3,0), 7=(2,1), 8=(1,2), 9=(0,3), ...
+   */
+  function diagCellsUpToShell(d) {
+    if (d < 0) return 0;
+    return ((d + 1) * (d + 2)) / 2;
+  }
+
+  function diagToShell(n) {
+    if (n <= 0) return 0;
+    let d = Math.floor((-1 + Math.sqrt(1 + 8 * n)) / 2);
+    while (((d + 1) * (d + 2)) / 2 <= n) d++;
+    while ((d * (d + 1)) / 2 > n) d--;
+    return d;
+  }
+
+  function diagOneWayToXY(n) {
+    if (n <= 0) return [0, 0];
+    const d = diagToShell(n);
+    const off = n - (d * (d + 1)) / 2;
+    return [d - off, off];
+  }
+
+  function xyToDiagOneWay(x, y) {
+    if (x < 0 || y < 0) return -1;
+    const d = x + y;
+    return (d * (d + 1)) / 2 + y;
+  }
+
+  function createDiagOneWayWalker() {
+    return { n: 0, x: 0, y: 0, d: 0 };
+  }
+
+  function advanceDiagOneWayWalker(w) {
+    w.n++;
+    if (w.x > 0) {
+      w.x--;
+      w.y++;
+    } else {
+      w.d++;
+      w.x = w.d;
+      w.y = 0;
+    }
+  }
+
+  function diagZigzagToXY(n) {
+    if (n <= 0) return [0, 0];
+    const d = diagToShell(n);
+    const off = n - (d * (d + 1)) / 2;
+    return (d & 1) === 0 ? [off, d - off] : [d - off, off];
+  }
+
+  function xyToDiagZigzag(x, y) {
+    if (x < 0 || y < 0) return -1;
+    const d = x + y;
+    const base = (d * (d + 1)) / 2;
+    return (d & 1) === 0 ? base + x : base + y;
+  }
+
+  function createDiagZigzagWalker() {
+    return { n: 0, x: 0, y: 0, d: 0 };
+  }
+
+  function advanceDiagZigzagWalker(w) {
+    w.n++;
+    if ((w.d & 1) === 0) {
+      if (w.y > 0) {
+        w.x++;
+        w.y--;
+      } else {
+        w.d++;
+        w.x = w.d;
+        w.y = 0;
+      }
+    } else {
+      if (w.x > 0) {
+        w.x--;
+        w.y++;
+      } else {
+        w.d++;
+        w.x = 0;
+        w.y = w.d;
+      }
+    }
+  }
+
+  function isFirstQuadrantLattice(lat) {
+    return lat === 'n2' || lat === 'quad_diag_oneway' || lat === 'quad_diag_zigzag';
+  }
+
+  function isDiagLattice(lat) {
+    return lat === 'quad_diag_oneway' || lat === 'quad_diag_zigzag';
+  }
+
   function advanceFqWalker(w) {
     w.n++;
     if (w.k === 0) {
@@ -712,7 +813,13 @@
       }
 
       const rawLat = config.lattice;
-      this.lattice = (rawLat === 'n2' || rawLat === 'rect' || rawLat === 'diamond') ? rawLat : 'z2';
+      this.lattice = (
+        rawLat === 'n2' ||
+        rawLat === 'rect' ||
+        rawLat === 'diamond' ||
+        rawLat === 'quad_diag_oneway' ||
+        rawLat === 'quad_diag_zigzag'
+      ) ? rawLat : 'z2';
       this.barLength = Math.max(1, Math.trunc(config.barLength || 2));
       this.startSquare = Math.max(1, Math.trunc(config.startSquare || 1));
       this.tolerance = Math.max(1, Math.trunc(config.tolerance || 1));
@@ -721,7 +828,7 @@
       const seedMaxR = Array.isArray(config.initialSeeds)
         ? config.initialSeeds.reduce((acc, s) => Math.max(acc, Math.abs(s.x || 0), Math.abs(s.y || 0)), 0)
         : 0;
-      const startEstR = Math.ceil(Math.sqrt(this.startSquare)) + 4;
+      const startEstR = Math.ceil(Math.sqrt(this.startSquare * (isDiagLattice(this.lattice) ? 2 : 1))) + 4;
       const initR = Math.max(32, config.initialRadius || 64, this.maxReach + 8, this.barLength + 8, seedMaxR + this.maxReach + 8, startEstR);
       this._allocGrid(initR);
 
@@ -729,12 +836,16 @@
       this.counts = new Int32Array(this.numPlayers);
       this.firstTerms = [];
       const advInit = (this.lattice === 'n2') ? advanceFqWalker
+        : (this.lattice === 'quad_diag_oneway') ? advanceDiagOneWayWalker
+        : (this.lattice === 'quad_diag_zigzag') ? advanceDiagZigzagWalker
         : (this.lattice === 'rect') ? advanceRectWalker
         : (this.lattice === 'diamond') ? advanceDiamondWalker
         : advanceWalker;
       for (let i = 0; i < this.numPlayers; i++) {
         let w;
         if (this.lattice === 'n2') w = createFqWalker();
+        else if (this.lattice === 'quad_diag_oneway') w = createDiagOneWayWalker();
+        else if (this.lattice === 'quad_diag_zigzag') w = createDiagZigzagWalker();
         else if (this.lattice === 'rect') w = createRectWalker(this.barLength);
         else if (this.lattice === 'diamond') w = createDiamondWalker();
         else w = createWalker();
@@ -752,7 +863,7 @@
           const sx = Math.trunc(sd.x || 0);
           const sy = Math.trunc(sd.y || 0);
           const sp = Math.max(0, Math.min(this.numPlayers - 1, Math.trunc(sd.player || 0)));
-          if (this.lattice === 'n2' && (sx < 0 || sy < 0)) continue;
+          if (isFirstQuadrantLattice(this.lattice) && (sx < 0 || sy < 0)) continue;
           const req = Math.max(Math.abs(sx), Math.abs(sy)) + this.maxReach + 2;
           if (req > this.radius) this._growGrid(req + 16);
           const cIdx = (sy + this.radius) * this.stride + (sx + this.radius);
@@ -876,6 +987,10 @@
         while (s * s > fin) s--;
         return s - 1;
       }
+      if (isDiagLattice(this.lattice)) {
+        let d = diagToShell(fin);
+        return diagCellsUpToShell(d) <= fin ? d : d - 1;
+      }
       if (this.lattice === 'rect') {
         if (fin < this.barLength) return -1;
         let k = rectToShell(fin, this.barLength);
@@ -910,6 +1025,8 @@
       const lat = this.lattice;
       const tol = this.tolerance;
       const adv = (lat === 'n2') ? advanceFqWalker
+        : (lat === 'quad_diag_oneway') ? advanceDiagOneWayWalker
+        : (lat === 'quad_diag_zigzag') ? advanceDiagZigzagWalker
         : (lat === 'rect') ? advanceRectWalker
         : (lat === 'diamond') ? advanceDiamondWalker
         : advanceWalker;
@@ -1030,6 +1147,7 @@
     advanceToShell(targetShell, maxTurns) {
       let cells;
       if (this.lattice === 'n2') cells = fqCellsUpToShell(targetShell);
+      else if (isDiagLattice(this.lattice)) cells = diagCellsUpToShell(targetShell);
       else if (this.lattice === 'rect') cells = rectCellsUpToShell(targetShell, this.barLength);
       else if (this.lattice === 'diamond') cells = diamondCellsUpToShell(targetShell);
       else cells = cellsUpToShell(targetShell);
@@ -1040,7 +1158,7 @@
      * Query occupant at (x, y): returns player id 0..k-1, or -1 if empty/out-of-bounds.
      */
     getCellXY(x, y) {
-      if (this.lattice === 'n2' && (x < 0 || y < 0)) return -1;
+      if (isFirstQuadrantLattice(this.lattice) && (x < 0 || y < 0)) return -1;
       const R = this.radius;
       if (x < -R || x > R || y < -R || y > R) return -1;
       return this.board[(y + R) * this.stride + (x + R)];
@@ -1052,6 +1170,8 @@
     getCellSpiral(n) {
       let xy;
       if (this.lattice === 'n2') xy = fqToXY(n);
+      else if (this.lattice === 'quad_diag_oneway') xy = diagOneWayToXY(n);
+      else if (this.lattice === 'quad_diag_zigzag') xy = diagZigzagToXY(n);
       else if (this.lattice === 'rect') xy = rectToXY(n, this.barLength);
       else if (this.lattice === 'diamond') xy = diamondToXY(n);
       else xy = spiralToXY(n);
@@ -1066,10 +1186,14 @@
       const limit = limitCount || Infinity;
       const lat = this.lattice;
       const w = (lat === 'n2') ? createFqWalker()
+        : (lat === 'quad_diag_oneway') ? createDiagOneWayWalker()
+        : (lat === 'quad_diag_zigzag') ? createDiagZigzagWalker()
         : (lat === 'rect') ? createRectWalker(this.barLength)
         : (lat === 'diamond') ? createDiamondWalker()
         : createWalker();
       const adv = (lat === 'n2') ? advanceFqWalker
+        : (lat === 'quad_diag_oneway') ? advanceDiagOneWayWalker
+        : (lat === 'quad_diag_zigzag') ? advanceDiagZigzagWalker
         : (lat === 'rect') ? advanceRectWalker
         : (lat === 'diamond') ? advanceDiamondWalker
         : advanceWalker;
@@ -1128,6 +1252,13 @@
           const rowN = (k + R) * S;
           for (let x = 0; x < k; x++) {
             const occ = board[rowN + (x + R)];
+            if (occ === -1) empty++; else counts[occ]++;
+          }
+        } else if (isDiagLattice(lat)) {
+          // Antidiagonal k: x + y = k, x >= 0, y >= 0 — total k + 1 cells
+          for (let y = 0; y <= k; y++) {
+            const x = k - y;
+            const occ = board[(y + R) * S + (x + R)];
             if (occ === -1) empty++; else counts[occ]++;
           }
         } else if (lat === 'rect') {
@@ -1219,6 +1350,7 @@
       }
       let totalCells;
       if (this.lattice === 'n2') totalCells = fqCellsUpToShell(K);
+      else if (isDiagLattice(this.lattice)) totalCells = diagCellsUpToShell(K);
       else if (this.lattice === 'rect') totalCells = rectCellsUpToShell(K, this.barLength);
       else if (this.lattice === 'diamond') totalCells = diamondCellsUpToShell(K);
       else totalCells = cellsUpToShell(K);
@@ -1296,7 +1428,10 @@
   function detectShellPeriodicity(series, maxShell, lattice) {
     const K = maxShell !== undefined ? Math.min(maxShell, series.length - 1) : series.length - 1;
     if (K < 12) return null;
-    const shellSlope = (lattice === 'n2') ? 2 : (lattice === 'diamond' ? 4 : 8);
+    const shellSlope = isDiagLattice(lattice) ? 1
+      : (lattice === 'n2') ? 2
+      : (lattice === 'diamond') ? 4
+      : 8;
 
     const maxP = Math.min(24, Math.floor(K / 3));
     for (let p = 1; p <= maxP; p++) {
@@ -1357,9 +1492,14 @@
   function runTrappedLeaper(a, b, maxSteps, latticeOrSpiral, barLen, startSquare) {
     a = Math.abs(Math.trunc(a));
     b = Math.abs(Math.trunc(b));
-    const lattice = (latticeOrSpiral === 'n2' || latticeOrSpiral === 'rect' || latticeOrSpiral === 'diamond')
-      ? latticeOrSpiral : 'z2';
-    const isN2 = (lattice === 'n2');
+    const lattice = (
+      latticeOrSpiral === 'n2' ||
+      latticeOrSpiral === 'rect' ||
+      latticeOrSpiral === 'diamond' ||
+      latticeOrSpiral === 'quad_diag_oneway' ||
+      latticeOrSpiral === 'quad_diag_zigzag'
+    ) ? latticeOrSpiral : 'z2';
+    const isQuad = isFirstQuadrantLattice(lattice);
     const bar = Math.max(1, Math.trunc(barLen || 2));
     const startSq = Math.max(1, Math.trunc(startSquare || 1));
     const limit = Math.max(1, Math.trunc(maxSteps || 25000));
@@ -1374,6 +1514,8 @@
     const maxReach = Math.max(1, a, b);
 
     const startXY = (lattice === 'n2') ? fqToXY(startSq - 1)
+      : (lattice === 'quad_diag_oneway') ? diagOneWayToXY(startSq - 1)
+      : (lattice === 'quad_diag_zigzag') ? diagZigzagToXY(startSq - 1)
       : (lattice === 'rect') ? rectToXY(startSq - 1, bar)
       : (lattice === 'diamond') ? diamondToXY(startSq - 1)
       : spiralToXY(startSq - 1);
@@ -1420,9 +1562,11 @@
       for (let m = 0; m < moveCount; m++) {
         const nx = x + dxArr[m];
         const ny = y + dyArr[m];
-        if (isN2 && (nx < 0 || ny < 0)) continue;
+        if (isQuad && (nx < 0 || ny < 0)) continue;
         if (visited[(ny + R) * S + (nx + R)] !== 0) continue;
         const val = (lattice === 'n2' ? xyToFq(nx, ny)
+          : lattice === 'quad_diag_oneway' ? xyToDiagOneWay(nx, ny)
+          : lattice === 'quad_diag_zigzag' ? xyToDiagZigzag(nx, ny)
           : lattice === 'rect' ? xyToRect(nx, ny, bar)
           : lattice === 'diamond' ? xyToDiamond(nx, ny)
           : xyToSpiral(nx, ny)) + 1;
@@ -1483,6 +1627,12 @@
     xyToFq,
     fqToShell,
     fqCellsUpToShell,
+    diagOneWayToXY,
+    xyToDiagOneWay,
+    diagZigzagToXY,
+    xyToDiagZigzag,
+    diagToShell,
+    diagCellsUpToShell,
     rectToXY,
     xyToRect,
     rectToShell,
