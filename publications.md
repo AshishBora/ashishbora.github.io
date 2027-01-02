@@ -168,39 +168,44 @@ permalink: /publications/
   <h2 class="research-section-title">Generative Models &amp; Inverse Problems</h2>
   <div class="pub-list">
 
-    <!-- Cambridge 2022 -->
     <article class="pub-card">
       <div class="pub-thumb">
         <svg viewBox="0 0 176 116" aria-hidden="true">
-          <defs>
-            <linearGradient id="manif-grad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#dbeafe"/>
-              <stop offset="100%" stop-color="#e0e7ff"/>
-            </linearGradient>
-          </defs>
           <rect width="176" height="116" fill="#f8fafc"/>
-          <line x1="16" y1="96" x2="160" y2="96" stroke="#e2e8f0" stroke-width="1"/>
-          <line x1="26" y1="16" x2="26" y2="104" stroke="#e2e8f0" stroke-width="1"/>
-          <path d="M24 84 C52 44, 96 96, 146 46 L158 64 C108 110, 62 62, 36 96 Z" fill="url(#manif-grad)" stroke="#2563eb" stroke-width="1.6"/>
-          <path d="M30 90 C58 52, 102 103, 152 55" fill="none" stroke="#60a5fa" stroke-width="1" stroke-dasharray="2 2"/>
-          <line x1="94" y1="24" x2="98" y2="71" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="3 2"/>
-          <circle cx="94" cy="24" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="1.5"/>
-          <circle cx="98" cy="71" r="4.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>
-          <text x="103" y="27" font-size="9.5" font-weight="600" fill="#be123c">y</text>
-          <text x="106" y="75" font-size="9.5" font-weight="600" fill="#1d4ed8">G(z*)</text>
+          <rect x="16" y="34" width="16" height="48" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+          <circle cx="24" cy="46" r="2.6" fill="#1d4ed8"/>
+          <circle cx="24" cy="58" r="2.6" fill="#3b82f6"/>
+          <circle cx="24" cy="70" r="2.6" fill="#60a5fa"/>
+          <text x="24" y="96" font-size="9" font-weight="600" fill="#1d4ed8" text-anchor="middle">z</text>
+          <line x1="35" y1="58" x2="48" y2="58" stroke="#64748b" stroke-width="1.5"/>
+          <polygon points="50,38 84,22 84,94 50,78" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.6"/>
+          <text x="67" y="62" font-size="12" font-weight="700" fill="#5b21b6" text-anchor="middle">G</text>
+          <line x1="86" y1="58" x2="98" y2="58" stroke="#64748b" stroke-width="1.5"/>
+          <rect x="100" y="24" width="60" height="68" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+          <path d="M106 70 Q116 32, 128 56 T154 44" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="114" cy="48" r="3" fill="#e11d48"/>
+          <circle cx="131" cy="58" r="3" fill="#e11d48"/>
+          <circle cx="148" cy="49" r="3" fill="#e11d48"/>
+          <text x="130" y="104" font-size="8.5" font-weight="600" fill="#475569" text-anchor="middle">O(k log L)</text>
         </svg>
       </div>
       <div class="pub-body">
         <div class="pub-header">
-          <h3 class="pub-title">Deep Generative Models and Inverse Problems</h3>
-          <span class="pub-venue">Cambridge Univ. Press 2022</span>
+          <h3 class="pub-title">Compressed Sensing using Generative Models</h3>
+          <span class="pub-venue">ICML 2017</span>
         </div>
-        <p class="pub-authors">Alexandros G. Dimakis, Ashish Bora, Dave Van Veen, Ajil Jalal, Sriram Vishwanath, Eric Price</p>
-        <p class="pub-summary">Book chapter in <em>Mathematical Aspects of Deep Learning</em> surveying the theory and algorithms behind using deep generative priors for compressed sensing and ill-posed inverse problems.</p>
+        <p class="pub-authors">Ashish Bora, Ajil Jalal, Eric Price, Alex Dimakis</p>
+        <p class="pub-summary">Replaces classical sparsity assumptions with pre-trained generative models for compressed sensing, achieving 5&ndash;10x fewer measurements than Lasso with optimal O(k log L) recovery guarantees.</p>
+        <div class="pub-links">
+          <a class="pub-link" href="/assets/csgm/paper.pdf">Paper</a>
+          <a class="pub-link" href="https://arxiv.org/abs/1703.03208">arXiv</a>
+          <a class="pub-link" href="https://github.com/AshishBora/csgm">Code</a>
+          <a class="pub-link" href="{{ "/assets/csgm/slides_google_ashish.pdf" | relative_url }}">Slides</a>
+          <a class="pub-link" href="{{ "/assets/csgm/poster_icml.pdf" | relative_url }}">Poster</a>
+        </div>
       </div>
     </article>
 
-    <!-- ICLR 2018: AmbientGAN -->
     <article class="pub-card">
       <div class="pub-thumb">
         <svg viewBox="0 0 176 116" aria-hidden="true">
@@ -250,41 +255,36 @@ permalink: /publications/
       </div>
     </article>
 
-    <!-- ICML 2017: CSGM -->
     <article class="pub-card">
       <div class="pub-thumb">
         <svg viewBox="0 0 176 116" aria-hidden="true">
+          <defs>
+            <linearGradient id="manif-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#dbeafe"/>
+              <stop offset="100%" stop-color="#e0e7ff"/>
+            </linearGradient>
+          </defs>
           <rect width="176" height="116" fill="#f8fafc"/>
-          <rect x="16" y="34" width="16" height="48" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
-          <circle cx="24" cy="46" r="2.6" fill="#1d4ed8"/>
-          <circle cx="24" cy="58" r="2.6" fill="#3b82f6"/>
-          <circle cx="24" cy="70" r="2.6" fill="#60a5fa"/>
-          <text x="24" y="96" font-size="9" font-weight="600" fill="#1d4ed8" text-anchor="middle">z</text>
-          <line x1="35" y1="58" x2="48" y2="58" stroke="#64748b" stroke-width="1.5"/>
-          <polygon points="50,38 84,22 84,94 50,78" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.6"/>
-          <text x="67" y="62" font-size="12" font-weight="700" fill="#5b21b6" text-anchor="middle">G</text>
-          <line x1="86" y1="58" x2="98" y2="58" stroke="#64748b" stroke-width="1.5"/>
-          <rect x="100" y="24" width="60" height="68" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
-          <path d="M106 70 Q116 32, 128 56 T154 44" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="114" cy="48" r="3" fill="#e11d48"/>
-          <circle cx="131" cy="58" r="3" fill="#e11d48"/>
-          <circle cx="148" cy="49" r="3" fill="#e11d48"/>
-          <text x="130" y="104" font-size="8.5" font-weight="600" fill="#475569" text-anchor="middle">O(k log L)</text>
+          <line x1="16" y1="96" x2="160" y2="96" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="26" y1="16" x2="26" y2="104" stroke="#e2e8f0" stroke-width="1"/>
+          <path d="M24 84 C52 44, 96 96, 146 46 L158 64 C108 110, 62 62, 36 96 Z" fill="url(#manif-grad)" stroke="#2563eb" stroke-width="1.6"/>
+          <path d="M30 90 C58 52, 102 103, 152 55" fill="none" stroke="#60a5fa" stroke-width="1" stroke-dasharray="2 2"/>
+          <line x1="94" y1="24" x2="98" y2="71" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="3 2"/>
+          <circle cx="94" cy="24" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="98" cy="71" r="4.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.5"/>
+          <text x="103" y="27" font-size="9.5" font-weight="600" fill="#be123c">y</text>
+          <text x="106" y="75" font-size="9.5" font-weight="600" fill="#1d4ed8">G(z*)</text>
         </svg>
       </div>
       <div class="pub-body">
         <div class="pub-header">
-          <h3 class="pub-title">Compressed Sensing using Generative Models</h3>
-          <span class="pub-venue">ICML 2017</span>
+          <h3 class="pub-title">Deep Generative Models and Inverse Problems</h3>
+          <span class="pub-venue">Cambridge Univ. Press 2022</span>
         </div>
-        <p class="pub-authors">Ashish Bora, Ajil Jalal, Eric Price, Alex Dimakis</p>
-        <p class="pub-summary">Replaces classical sparsity assumptions with pre-trained generative models for compressed sensing, achieving 5&ndash;10x fewer measurements than Lasso with optimal O(k log L) recovery guarantees.</p>
+        <p class="pub-authors">Alexandros G. Dimakis, Ashish Bora, Dave Van Veen, Ajil Jalal, Sriram Vishwanath, Eric Price</p>
+        <p class="pub-summary">Book chapter in <em>Mathematical Aspects of Deep Learning</em> surveying the theory and algorithms behind using deep generative priors for compressed sensing and ill-posed inverse problems.</p>
         <div class="pub-links">
-          <a class="pub-link" href="/assets/csgm/paper.pdf">Paper</a>
-          <a class="pub-link" href="https://arxiv.org/abs/1703.03208">arXiv</a>
-          <a class="pub-link" href="https://github.com/AshishBora/csgm">Code</a>
-          <a class="pub-link" href="{{ "/assets/csgm/slides_google_ashish.pdf" | relative_url }}">Slides</a>
-          <a class="pub-link" href="{{ "/assets/csgm/poster_icml.pdf" | relative_url }}">Poster</a>
+          <a class="pub-link" href="https://doi.org/10.1017/9781009025096.010">Chapter (DOI)</a>
         </div>
       </div>
     </article>
@@ -297,47 +297,6 @@ permalink: /publications/
   <h2 class="research-section-title">ML for Healthcare</h2>
   <div class="pub-list">
 
-    <!-- TVST 2023 -->
-    <article class="pub-card">
-      <div class="pub-thumb">
-        <svg viewBox="0 0 176 116" aria-hidden="true">
-          <rect width="176" height="116" fill="#f8fafc"/>
-          <circle cx="24" cy="28" r="5.5" fill="#10b981"/>
-          <circle cx="24" cy="48" r="5.5" fill="#ef4444"/>
-          <circle cx="24" cy="68" r="5.5" fill="#f59e0b"/>
-          <circle cx="24" cy="88" r="5.5" fill="#ef4444"/>
-          <path d="M32 48 C48 48, 50 28, 66 28" fill="none" stroke="#ef4444" stroke-width="1.6" opacity="0.75"/>
-          <path d="M32 88 C48 88, 50 48, 66 48" fill="none" stroke="#ef4444" stroke-width="1.6" opacity="0.75"/>
-          <path d="M32 68 L66 68" fill="none" stroke="#f59e0b" stroke-width="1.5" opacity="0.65"/>
-          <path d="M32 28 C48 28, 50 88, 66 88" fill="none" stroke="#10b981" stroke-width="1.4" opacity="0.45" stroke-dasharray="3 2"/>
-          <rect x="70" y="21" width="88" height="14" rx="4" fill="#fee2e2" stroke="#ef4444" stroke-width="1.3"/>
-          <rect x="75" y="26" width="54" height="4" rx="2" fill="#ef4444"/>
-          <rect x="70" y="41" width="88" height="14" rx="4" fill="#fee2e2" stroke="#ef4444" stroke-width="1.3"/>
-          <rect x="75" y="46" width="46" height="4" rx="2" fill="#f87171"/>
-          <rect x="70" y="61" width="88" height="14" rx="4" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2"/>
-          <rect x="75" y="66" width="32" height="4" rx="2" fill="#f59e0b"/>
-          <rect x="70" y="81" width="88" height="14" rx="4" fill="#d1fae5" stroke="#10b981" stroke-width="1.2"/>
-          <rect x="75" y="86" width="18" height="4" rx="2" fill="#10b981"/>
-          <text x="150" y="31" font-size="8.5" font-weight="700" fill="#b91c1c" text-anchor="end">1</text>
-          <text x="150" y="51" font-size="8.5" font-weight="700" fill="#b91c1c" text-anchor="end">2</text>
-          <text x="150" y="71" font-size="8.5" font-weight="700" fill="#b45309" text-anchor="end">3</text>
-          <text x="150" y="91" font-size="8.5" font-weight="700" fill="#047857" text-anchor="end">4</text>
-        </svg>
-      </div>
-      <div class="pub-body">
-        <div class="pub-header">
-          <h3 class="pub-title">Risk Stratification for Diabetic Retinopathy Screening Order Using Deep Learning: A Multicenter Prospective Study</h3>
-          <span class="pub-venue">TVST 2023</span>
-        </div>
-        <p class="pub-authors">Ashish Bora, Richa Tiwari, Pinal Bavishi, Sunny Virmani, Rayman Huang, Ilana Traynis, Greg S. Corrado, Lily Peng, Dale R. Webster, Avinash V. Varadarajan, Warisara Pattanapongpaiboon, Reena Chopra, Paisan Ruamviboonsuk</p>
-        <p class="pub-summary">Multicenter prospective clinical study across five regions of Thailand using deep learning risk scores to prioritize backlogged diabetic retinopathy screenings, boosting sensitivity at median backlog from 73% to 87%.</p>
-        <div class="pub-links">
-          <a class="pub-link" href="https://tvst.arvojournals.org/article.aspx?articleid=2793096">Paper</a>
-        </div>
-      </div>
-    </article>
-
-    <!-- Lancet Digital Health 2021 -->
     <article class="pub-card">
       <div class="pub-thumb">
         <svg viewBox="0 0 176 116" aria-hidden="true">
@@ -378,7 +337,6 @@ permalink: /publications/
       </div>
     </article>
 
-    <!-- Ophthalmology 2019 -->
     <article class="pub-card">
       <div class="pub-thumb">
         <svg viewBox="0 0 176 116" aria-hidden="true">
@@ -409,7 +367,45 @@ permalink: /publications/
       </div>
     </article>
 
-    <!-- IOVS / ARVO 2019: RVO -->
+    <article class="pub-card">
+      <div class="pub-thumb">
+        <svg viewBox="0 0 176 116" aria-hidden="true">
+          <rect width="176" height="116" fill="#f8fafc"/>
+          <circle cx="24" cy="28" r="5.5" fill="#10b981"/>
+          <circle cx="24" cy="48" r="5.5" fill="#ef4444"/>
+          <circle cx="24" cy="68" r="5.5" fill="#f59e0b"/>
+          <circle cx="24" cy="88" r="5.5" fill="#ef4444"/>
+          <path d="M32 48 C48 48, 50 28, 66 28" fill="none" stroke="#ef4444" stroke-width="1.6" opacity="0.75"/>
+          <path d="M32 88 C48 88, 50 48, 66 48" fill="none" stroke="#ef4444" stroke-width="1.6" opacity="0.75"/>
+          <path d="M32 68 L66 68" fill="none" stroke="#f59e0b" stroke-width="1.5" opacity="0.65"/>
+          <path d="M32 28 C48 28, 50 88, 66 88" fill="none" stroke="#10b981" stroke-width="1.4" opacity="0.45" stroke-dasharray="3 2"/>
+          <rect x="70" y="21" width="88" height="14" rx="4" fill="#fee2e2" stroke="#ef4444" stroke-width="1.3"/>
+          <rect x="75" y="26" width="54" height="4" rx="2" fill="#ef4444"/>
+          <rect x="70" y="41" width="88" height="14" rx="4" fill="#fee2e2" stroke="#ef4444" stroke-width="1.3"/>
+          <rect x="75" y="46" width="46" height="4" rx="2" fill="#f87171"/>
+          <rect x="70" y="61" width="88" height="14" rx="4" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2"/>
+          <rect x="75" y="66" width="32" height="4" rx="2" fill="#f59e0b"/>
+          <rect x="70" y="81" width="88" height="14" rx="4" fill="#d1fae5" stroke="#10b981" stroke-width="1.2"/>
+          <rect x="75" y="86" width="18" height="4" rx="2" fill="#10b981"/>
+          <text x="150" y="31" font-size="8.5" font-weight="700" fill="#b91c1c" text-anchor="end">1</text>
+          <text x="150" y="51" font-size="8.5" font-weight="700" fill="#b91c1c" text-anchor="end">2</text>
+          <text x="150" y="71" font-size="8.5" font-weight="700" fill="#b45309" text-anchor="end">3</text>
+          <text x="150" y="91" font-size="8.5" font-weight="700" fill="#047857" text-anchor="end">4</text>
+        </svg>
+      </div>
+      <div class="pub-body">
+        <div class="pub-header">
+          <h3 class="pub-title">Risk Stratification for Diabetic Retinopathy Screening Order Using Deep Learning: A Multicenter Prospective Study</h3>
+          <span class="pub-venue">TVST 2023</span>
+        </div>
+        <p class="pub-authors">Ashish Bora, Richa Tiwari, Pinal Bavishi, Sunny Virmani, Rayman Huang, Ilana Traynis, Greg S. Corrado, Lily Peng, Dale R. Webster, Avinash V. Varadarajan, Warisara Pattanapongpaiboon, Reena Chopra, Paisan Ruamviboonsuk</p>
+        <p class="pub-summary">Multicenter prospective clinical study across five regions of Thailand using deep learning risk scores to prioritize backlogged diabetic retinopathy screenings, boosting sensitivity at median backlog from 73% to 87%.</p>
+        <div class="pub-links">
+          <a class="pub-link" href="https://tvst.arvojournals.org/article.aspx?articleid=2793096">Paper</a>
+        </div>
+      </div>
+    </article>
+
     <article class="pub-card">
       <div class="pub-thumb">
         <svg viewBox="0 0 176 116" aria-hidden="true">
@@ -457,7 +453,34 @@ permalink: /publications/
   <h2 class="research-section-title">Graphs &amp; Earlier Work</h2>
   <div class="pub-list">
 
-    <!-- arXiv 2016: Graphical RNN -->
+    <article class="pub-card">
+      <div class="pub-thumb">
+        <svg viewBox="0 0 176 116" aria-hidden="true">
+          <rect width="176" height="116" fill="#f8fafc"/>
+          <ellipse cx="60" cy="58" rx="46" ry="36" fill="none" stroke="#fed7aa" stroke-width="1.4"/>
+          <ellipse cx="60" cy="58" rx="33" ry="25" fill="none" stroke="#fb923c" stroke-width="1.6" stroke-dasharray="3 2"/>
+          <ellipse cx="60" cy="58" rx="20" ry="15" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4"/>
+          <path d="M27 56 C29 36, 48 31, 62 33 C76 35, 92 44, 93 58 C94 70, 82 81, 66 83" fill="none" stroke="#0f766e" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="66" cy="83" r="3.5" fill="#0f766e"/>
+          <polyline points="116,66 122,66 125,38 128,74 131,66 138,66 141,40 144,74 147,66 153,66 156,42 159,74 162,66" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linejoin="round"/>
+          <text x="140" y="92" font-size="8.5" font-weight="600" fill="#1e40af" text-anchor="middle">spikes</text>
+        </svg>
+      </div>
+      <div class="pub-body">
+        <div class="pub-header">
+          <h3 class="pub-title">Mimicking the Worm &mdash; An Adaptive Spiking Neural Circuit for Contour Tracking Inspired by C. Elegans Thermotaxis</h3>
+          <span class="pub-venue">IJCNN 2014</span>
+        </div>
+        <p class="pub-authors">Ashish Bora, Arjun Rao, Bipin Rajendran</p>
+        <p class="pub-summary">Designs a 10-neuron adaptive spiking neural circuit inspired by <em>C. elegans</em> thermotaxis that tracks noisy 2D temperature contours using spike-timing dynamics.</p>
+        <div class="pub-links">
+          <a class="pub-link" href="/assets/contour_tracking/paper.pdf">Paper</a>
+          <a class="pub-link" href="{% post_url research/2014-11-10-bio-inspired-contour-tracking %}">Blogpost</a>
+          <a class="pub-link" href="/assets/contour_tracking/poster.pdf">Poster</a>
+        </div>
+      </div>
+    </article>
+
     <article class="pub-card">
       <div class="pub-thumb">
         <svg viewBox="0 0 176 116" aria-hidden="true">
@@ -497,7 +520,6 @@ permalink: /publications/
       </div>
     </article>
 
-    <!-- Allerton 2016 -->
     <article class="pub-card">
       <div class="pub-thumb">
         <svg viewBox="0 0 176 116" aria-hidden="true">
@@ -529,35 +551,6 @@ permalink: /publications/
           <a class="pub-link" href="{% post_url research/2015-12-05-edge-conductance-mcmc %}">Blogpost</a>
           <a class="pub-link" href="/assets/edge_conductance/presentation.pdf">Slides</a>
           <a class="pub-link" href="/assets/edge_conductance/poster.pdf">Poster</a>
-        </div>
-      </div>
-    </article>
-
-    <!-- IJCNN 2014 -->
-    <article class="pub-card">
-      <div class="pub-thumb">
-        <svg viewBox="0 0 176 116" aria-hidden="true">
-          <rect width="176" height="116" fill="#f8fafc"/>
-          <ellipse cx="60" cy="58" rx="46" ry="36" fill="none" stroke="#fed7aa" stroke-width="1.4"/>
-          <ellipse cx="60" cy="58" rx="33" ry="25" fill="none" stroke="#fb923c" stroke-width="1.6" stroke-dasharray="3 2"/>
-          <ellipse cx="60" cy="58" rx="20" ry="15" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4"/>
-          <path d="M27 56 C29 36, 48 31, 62 33 C76 35, 92 44, 93 58 C94 70, 82 81, 66 83" fill="none" stroke="#0f766e" stroke-width="2.4" stroke-linecap="round"/>
-          <circle cx="66" cy="83" r="3.5" fill="#0f766e"/>
-          <polyline points="116,66 122,66 125,38 128,74 131,66 138,66 141,40 144,74 147,66 153,66 156,42 159,74 162,66" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linejoin="round"/>
-          <text x="140" y="92" font-size="8.5" font-weight="600" fill="#1e40af" text-anchor="middle">spikes</text>
-        </svg>
-      </div>
-      <div class="pub-body">
-        <div class="pub-header">
-          <h3 class="pub-title">Mimicking the Worm &mdash; An Adaptive Spiking Neural Circuit for Contour Tracking Inspired by C. Elegans Thermotaxis</h3>
-          <span class="pub-venue">IJCNN 2014</span>
-        </div>
-        <p class="pub-authors">Ashish Bora, Arjun Rao, Bipin Rajendran</p>
-        <p class="pub-summary">Designs a 10-neuron adaptive spiking neural circuit inspired by <em>C. elegans</em> thermotaxis that tracks noisy 2D temperature contours using spike-timing dynamics.</p>
-        <div class="pub-links">
-          <a class="pub-link" href="/assets/contour_tracking/paper.pdf">Paper</a>
-          <a class="pub-link" href="{% post_url research/2014-11-10-bio-inspired-contour-tracking %}">Blogpost</a>
-          <a class="pub-link" href="/assets/contour_tracking/poster.pdf">Poster</a>
         </div>
       </div>
     </article>
