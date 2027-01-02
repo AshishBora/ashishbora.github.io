@@ -887,8 +887,16 @@
     renderBodyTable();
   });
 
-  // --- Physical Canvas Pointer Interaction (Place, Body Drag, 2D Pan, 3D Orbit) ---
+  // --- Physical Canvas Pointer Interaction (1-finger Place/Drag/Pan/3D-Orbit + 2-finger Pinch-Zoom) ---
   const physDrag = { active: false, mode: null, bodyIdx: -1, lastX: 0, lastY: 0, startX: 0, startY: 0 };
+  const activePointers = new Map();
+  let lastPinchDist = 0;
+
+  function getPinchDistance() {
+    if (activePointers.size < 2) return 0;
+    const pts = Array.from(activePointers.values());
+    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  }
 
   function screenToWorld2D(clientX, clientY) {
     const rect = el.physCanvas.getBoundingClientRect();
@@ -903,7 +911,19 @@
   }
 
   el.physCanvas.addEventListener('pointerdown', (ev) => {
-    el.physCanvas.setPointerCapture(ev.pointerId);
+    try { el.physCanvas.setPointerCapture(ev.pointerId); } catch (_) {}
+    activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+
+    // 2-finger pinch-zoom takes priority over 1-finger actions
+    if (activePointers.size === 2) {
+      lastPinchDist = getPinchDistance();
+      placePreview.active = false;
+      physDrag.mode = 'pinch';
+      physDrag.active = true;
+      el.physCanvas.classList.remove('panning');
+      return;
+    }
+
     physDrag.active = true;
     physDrag.lastX = ev.clientX;
     physDrag.lastY = ev.clientY;
@@ -932,7 +952,7 @@
 
     // Priority 3: 2D body hit-test vs background pan
     const w = screenToWorld2D(ev.clientX, ev.clientY);
-    let best = -1, bestDist = 18 / w.scale;
+    let best = -1, bestDist = 20 / w.scale;
     state.bodies.forEach((b, i) => {
       const d = Math.hypot(b.x - w.x, b.y - w.y);
       if (d < bestDist) {
@@ -950,7 +970,21 @@
   });
 
   el.physCanvas.addEventListener('pointermove', (ev) => {
+    if (activePointers.has(ev.pointerId)) {
+      activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    }
     if (!physDrag.active) return;
+
+    if (physDrag.mode === 'pinch' && activePointers.size >= 2) {
+      const dist = getPinchDistance();
+      if (lastPinchDist > 4 && dist > 4) {
+        const ratio = lastPinchDist / dist;
+        state.viewRadius = Math.max(0.35, Math.min(18.0, state.viewRadius * ratio));
+      }
+      lastPinchDist = dist;
+      return;
+    }
+
     const dx = ev.clientX - physDrag.lastX;
     const dy = ev.clientY - physDrag.lastY;
     physDrag.lastX = ev.clientX;
@@ -991,7 +1025,16 @@
     }
   });
 
-  el.physCanvas.addEventListener('pointerup', () => {
+  function endPhysPointer(ev) {
+    activePointers.delete(ev.pointerId);
+    if (physDrag.mode === 'pinch') {
+      if (activePointers.size < 2) {
+        lastPinchDist = 0;
+        physDrag.active = false;
+        physDrag.mode = null;
+      }
+      return;
+    }
     if (physDrag.mode === 'place' && placePreview.active) {
       const idx = state.bodies.length;
       const newBody = {
@@ -1019,7 +1062,11 @@
     physDrag.active = false;
     physDrag.mode = null;
     physDrag.bodyIdx = -1;
-  });
+  }
+
+  el.physCanvas.addEventListener('pointerup', endPhysPointer);
+  el.physCanvas.addEventListener('pointercancel', endPhysPointer);
+  el.physCanvas.addEventListener('lostpointercapture', endPhysPointer);
 
   el.physCanvas.addEventListener('wheel', (ev) => {
     ev.preventDefault();
@@ -1610,9 +1657,19 @@
     requestAnimationFrame(tick);
   }
 
-  window.addEventListener('resize', () => {
+  function resizeCanvases() {
+    resizeCanvas(el.physCanvas);
+    resizeCanvas(el.closeupCanvas);
+    resizeCanvas(el.shapeCanvas);
     drawAgekyanAnosova();
-  });
+  }
+
+  window.addEventListener('resize', resizeCanvases);
+  window.addEventListener('orientationchange', resizeCanvases);
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(() => drawAgekyanAnosova());
+    ro.observe(el.aaCanvas);
+  }
 
   // Boot on Moth I choreography
   loadPreset('moth');

@@ -595,5 +595,19 @@ test('Launch Showcase UI: 3 merged mode buttons (default U∝1/r^α at α=1), vi
   assert(fs.existsSync(ogPath) && fs.statSync(ogPath).size > 20000, 'og-preview.png must exist and be non-trivial');
 });
 
+// 22. Mobile Responsive UX Overhaul Regression
+test('Mobile Responsive UX: @media (max-width: 960px), overflow-x: hidden, panel order, touch-action: none, pinch-zoom, modal bounds', () => {
+  const css = fs.readFileSync(path.join(__dirname, 'style.css'), 'utf8');
+  const appJs = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+
+  assert(css.includes('@media (max-width: 960px)'), 'style.css must define @media (max-width: 960px) mobile/tablet layout');
+  assert(css.includes('@media (max-width: 640px)'), 'style.css must define @media (max-width: 640px) compact phone header');
+  assert(css.includes('overflow-x: hidden'), 'style.css must prevent horizontal overflow on mobile');
+  assert(css.includes('order: 1;') && css.includes('order: 2;') && css.includes('order: 3;'), 'Mobile layout must order stage-card (1), config-bar (2), right-col (3)');
+  assert(css.includes('touch-action: none'), 'Interactive canvases must set touch-action: none');
+  assert(css.includes('width: calc(100vw - 24px)') && css.includes('max-height: 82dvh'), 'Explainer modal must stay within mobile viewport bounds');
+  assert(appJs.includes('getPinchDistance') && appJs.includes('ResizeObserver'), 'app.js must support 2-finger pinch-zoom and ResizeObserver');
+});
+
 console.log(`\nResults: ${passed} passed, ${failed} failed.`);
 if (failed > 0) process.exit(1);
