@@ -24,7 +24,7 @@
         <div class="game-title">N-Body &amp; Montgomery Shape Space</div>
         <div id="statusText" class="status-text">Šuvakov–Dmitrašinović Moth I choreography</div>
       </div>
-      <div id="modePill" class="meta-pill newton">Newtonian 1/r</div>
+      <div id="modePill" class="meta-pill powerlaw">U &prop; 1/r&sup1; (F &prop; 1/r&sup2;)</div>
     </header>
 
     <div class="config-bar" role="toolbar" aria-label="Simulator controls">
@@ -75,13 +75,12 @@
         </label>
 
         <div class="seg-group" role="group" aria-label="Potential and geometry">
-          <button class="seg-btn active" data-mode="newton" type="button" title="Newtonian 1/r potential (1/r² inverse-square force)">U &prop; 1/r</button>
-          <button class="seg-btn" data-mode="powerlaw" type="button" title="Power-law potential U ∝ 1/r^α producing Force F ∝ 1/r^(α+1)">U &prop; 1/r<sup>&alpha;</sup></button>
+          <button class="seg-btn active" data-mode="powerlaw" type="button" title="Power-law potential U ∝ 1/r^α producing Force F ∝ 1/r^(α+1) (α = 1 is Newtonian gravity)">U &prop; 1/r<sup>&alpha;</sup></button>
           <button class="seg-btn" data-mode="vortex" type="button" title="2D logarithmic point vortices with signed circulations Γ">Vortices</button>
           <button class="seg-btn" data-mode="sphere" type="button" title="Unit sphere S² with cotangent potential">S&sup2;</button>
         </div>
 
-        <label id="alphaWrap" class="inline-slider" for="alphaSlider" hidden>
+        <label id="alphaWrap" class="inline-slider" for="alphaSlider">
           <span>&alpha;</span>
           <input id="alphaSlider" type="range" min="0.1" max="3.0" step="0.005" value="1.0" />
           <output id="alphaVal">1.00</output>
@@ -115,7 +114,7 @@
         </label>
       </div>
 
-      <div id="lawClarifier" class="law-clarifier" hidden>
+      <div id="lawClarifier" class="law-clarifier">
         <div class="law-top-row">
           <span id="alphaLawFormula" class="law-formula">Potential U &prop; 1/r&sup1; &rarr; Force F &prop; 1/r&sup2; (Newtonian inverse-square)</span>
           <span id="regimeBadge" class="regime-badge complete">Classical a.e. complete</span>

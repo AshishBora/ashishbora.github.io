@@ -563,9 +563,29 @@ test('Power-Law Showcase Presets (pl4_super, pl5_super, pl6_sub): COM/momentum (
 });
 
 // 21. Launch Showcase UI & OG/Twitter Meta Regression
-test('Launch Showcase UI: hatched-gray open bar, exact alpha=1 marker, OG/Twitter meta tags, and og-preview.png', () => {
+test('Launch Showcase UI: 3 merged mode buttons (default U∝1/r^α at α=1), visible phase bar, hatched-gray open bar, OG/Twitter meta', () => {
   const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(__dirname, 'style.css'), 'utf8');
+  const appJs = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+
+  // Exactly 3 force-law mode buttons (powerlaw, vortex, sphere — no separate newton button)
+  const modeMatches = html.match(/data-mode="[^"]+"/g) || [];
+  assert.deepStrictEqual(modeMatches, ['data-mode="powerlaw"', 'data-mode="vortex"', 'data-mode="sphere"'], `Expected 3 mode buttons, got ${modeMatches}`);
+  assert(html.includes('<label id="alphaWrap" class="inline-slider" for="alphaSlider">'), 'alphaWrap must be visible on initial page load');
+  assert(html.includes('<div id="lawClarifier" class="law-clarifier">'), 'lawClarifier & phase bar must be visible on initial page load');
+  assert(appJs.includes("mode: 'powerlaw'") && appJs.includes("loadPreset('moth')"), 'app.js must default to moth in powerlaw mode at alpha=1.0');
+
+  // Verify powerlaw at alpha=1 produces exact identical Newtonian acceleration & energy
+  const pMoth = presets.moth;
+  const aNewt = Engine.computeAccelerations(pMoth.bodies, { mode: 'newton', softening: 0 });
+  const aPow1 = Engine.computeAccelerations(pMoth.bodies, { mode: 'powerlaw', alpha: 1.0, softening: 0 });
+  for (let i = 0; i < aNewt.length; i++) {
+    assert.strictEqual(aPow1[i], aNewt[i], `powerlaw alpha=1 acceleration diverged at index ${i}`);
+  }
+  const dNewt = Engine.computeDiagnostics(pMoth.bodies, { mode: 'newton', softening: 0 });
+  const dPow1 = Engine.computeDiagnostics(pMoth.bodies, { mode: 'powerlaw', alpha: 1.0, softening: 0 });
+  assert.strictEqual(dPow1.H, dNewt.H, 'powerlaw alpha=1 energy must match newton identically');
+
   assert(html.includes('property="og:image"') && html.includes('https://ashishbora.github.io/labs/n-body/og-preview.png'));
   assert(html.includes('name="twitter:card" content="summary_large_image"'));
   assert(html.includes('id="regimeBadge"') && html.includes('id="phaseBarTrack"') && html.includes('id="alphaBtnCrit"'));

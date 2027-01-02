@@ -45,7 +45,7 @@
   // --- Application State ---
   const state = {
     presetId: 'moth',
-    mode: 'newton',
+    mode: 'powerlaw',
     alpha: 1.0,
     integrator: 'yoshida4',
     softening: 0.0,
@@ -465,22 +465,26 @@
   }
 
   function syncModeUI() {
+    const activeBtnMode = state.mode === 'newton' ? 'powerlaw' : state.mode;
     el.modeBtns.forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.mode === state.mode);
+      btn.classList.toggle('active', btn.dataset.mode === activeBtnMode);
     });
-    const isPower = state.mode === 'powerlaw';
+    const isPower = state.mode === 'powerlaw' || state.mode === 'newton';
     el.alphaWrap.hidden = !isPower;
     el.lawClarifier.hidden = !isPower;
     el.alphaSlider.value = String(state.alpha);
     el.alphaVal.textContent = state.alpha.toFixed(2);
-    updateAlphaClarifier();
+    if (isPower) updateAlphaClarifier();
     el.integratorSelect.value = state.integrator;
 
-    el.modePill.className = `meta-pill ${state.mode}`;
-    if (state.mode === 'newton') el.modePill.textContent = 'U ∝ 1/r (F ∝ 1/r²)';
-    else if (state.mode === 'powerlaw') el.modePill.textContent = `U ∝ 1/r^${state.alpha.toFixed(2)} (F ∝ 1/r^${(state.alpha + 1).toFixed(2)})`;
-    else if (state.mode === 'vortex') el.modePill.textContent = 'Point Vortices (Γ)';
-    else if (state.mode === 'sphere') el.modePill.textContent = 'Curved S² (cot d)';
+    el.modePill.className = `meta-pill ${isPower && Math.abs(state.alpha - 1.0) < 1e-6 ? 'newton' : state.mode}`;
+    if (isPower) {
+      el.modePill.textContent = `U ∝ 1/r^${state.alpha.toFixed(2)} (F ∝ 1/r^${(state.alpha + 1).toFixed(2)})`;
+    } else if (state.mode === 'vortex') {
+      el.modePill.textContent = 'Point Vortices (Γ)';
+    } else if (state.mode === 'sphere') {
+      el.modePill.textContent = 'Curved S² (cot d)';
+    }
 
     el.btn3D.classList.toggle('active', state.is3D);
     el.btnPlaceMode.classList.toggle('warn-active', state.placeMode);
@@ -521,8 +525,8 @@
     state.presetId = presetId;
     state.placeMode = false;
     state.customSnapshot = null;
-    state.mode = p.mode;
-    state.alpha = p.alpha;
+    state.mode = p.mode === 'newton' ? 'powerlaw' : p.mode;
+    state.alpha = p.alpha != null ? p.alpha : 1.0;
     state.integrator = p.integrator;
     state.dt = p.dt;
     state.is3D = p.is3D;
@@ -547,7 +551,7 @@
   function launchAgekyanAnosova(xi, eta) {
     state.placeMode = false;
     state.customSnapshot = null;
-    state.mode = 'newton';
+    state.mode = 'powerlaw';
     state.alpha = 1.0;
     state.integrator = 'rk45';
     state.dt = 0.005;
@@ -803,7 +807,7 @@
       state.running = false;
       el.btnPlay.textContent = 'Play';
       if (state.is3D) state.is3D = false;
-      if (state.mode === 'sphere') state.mode = 'newton';
+      if (state.mode === 'sphere') state.mode = 'powerlaw';
       state.customSnapshot = E.cloneBodies(state.bodies);
       clearTrails();
     } else if (state.customSnapshot) {
