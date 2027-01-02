@@ -483,5 +483,19 @@ test('Start Square n0: Trapped Knight basin coalescence (n0=3,5,7 -> 2740 steps,
   assert.strictEqual(sim.getCellXY(1, 0), 0, 'Square 2 = (1,0) should be placed');
 });
 
+test('Turn-by-turn history tracks exact alternating army placements (placedTurn & turnX/Y/Player)', () => {
+  const p2 = PRESETS.find(p => p.id === 'knights-2p');
+  const sim = new StendhalSim({ players: p2.players, enmity: p2.enmity, lattice: 'z2' });
+  sim.advanceToShell(6);
+  assert.strictEqual(sim.turnX.length, sim.turn);
+  assert.strictEqual(sim.turnPlayer.length, sim.turn);
+  for (let t = 0; t < Math.min(20, sim.turn); t++) {
+    assert.strictEqual(sim.turnPlayer[t], t % 2, `Turn ${t + 1} should belong to player ${t % 2}`);
+    const x = sim.turnX[t], y = sim.turnY[t];
+    const idx = (y + sim.radius) * sim.stride + (x + sim.radius);
+    assert.strictEqual(sim.placedTurn[idx], t + 1);
+  }
+});
+
 console.log(`\nResults: ${passed} passed, ${failed} failed.`);
 if (failed > 0) process.exit(1);

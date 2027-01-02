@@ -801,7 +801,7 @@
 
       <div class="slider-row">
         <div class="slider-meta">
-          <span>Display Shell k</span>
+          <span>Display Turn t</span>
           <span id="shellLabel">0 / 0</span>
         </div>
         <input type="range" id="shellSlider" min="0" max="0" value="0" />
@@ -809,16 +809,17 @@
 
       <div class="btn-row">
         <button class="primary" id="btnPlay" style="flex:1">▶ Play</button>
-        <button id="btnStep" title="Advance 1 shell">+1 Shell</button>
-        <button id="btnRestart" title="Replay from shell 0">↺</button>
+        <button id="btnStepBack" title="Step back 1 army turn">−1</button>
+        <button id="btnStep" title="Advance 1 army turn">+1 Turn</button>
+        <button id="btnRestart" title="Replay from turn 0">↺</button>
       </div>
 
       <div class="slider-row">
         <div class="slider-meta">
           <span>Replay Speed</span>
-          <span id="speedLabel">2 shells/frame</span>
+          <span id="speedLabel">1 turn/frame</span>
         </div>
-        <input type="range" id="speedSlider" min="1" max="20" value="2" />
+        <input type="range" id="speedSlider" min="1" max="200" value="1" />
       </div>
     </div>
 
@@ -1129,9 +1130,11 @@
     targetCells: 100000,
     displayShell: 0,
     maxFinalizedShell: 0,
+    displayTurn: 0,
+    maxTurn: 0,
     computing: false,
     playing: false,
-    playSpeed: 2,
+    playSpeed: 1,
     paperMode: false,
 
     // Trapped Leaper (A316667) state
@@ -1176,6 +1179,7 @@
     speedSlider: document.getElementById('speedSlider'),
     speedLabel: document.getElementById('speedLabel'),
     btnPlay: document.getElementById('btnPlay'),
+    btnStepBack: document.getElementById('btnStepBack'),
     btnStep: document.getElementById('btnStep'),
     btnRestart: document.getElementById('btnRestart'),
     btnAddPlayer: document.getElementById('btnAddPlayer'),
@@ -1629,10 +1633,12 @@
       const finShell = Math.max(0, state.sim.getFinalizedShell());
       state.maxFinalizedShell = finShell;
       state.displayShell = finShell;
+      state.maxTurn = state.sim.turn;
+      state.displayTurn = state.sim.turn;
 
-      dom.shellSlider.max = finShell;
-      dom.shellSlider.value = finShell;
-      dom.shellLabel.textContent = `${finShell} / ${finShell}`;
+      dom.shellSlider.max = state.maxTurn;
+      dom.shellSlider.value = state.displayTurn;
+      updateTurnLabel();
 
       const pct = Math.min(100, Math.round((fin / targetN) * 100));
       dom.progressBar.style.width = done ? '0%' : (pct + '%');
@@ -1733,7 +1739,9 @@
     const R = sim.radius;
     const S = sim.stride;
     const board = sim.board;
-    const dispK = state.displayShell;
+    const placedTurn = sim.placedTurn;
+    const dispK = state.maxFinalizedShell;
+    const dispT = state.displayTurn;
 
     const bg32 = hexToRgba32(state.paperMode ? '#f8fafc' : '#0b0f17');
     const out32 = hexToRgba32(state.paperMode ? '#e2e8f0' : '#06080d');
@@ -1784,8 +1792,9 @@
         if (outOfBounds) {
           buf[rowOff + px] = out32;
         } else {
-          const occ = board[boardRow + (wx + R)];
-          buf[rowOff + px] = occ === -1 ? bg32 : colors32[occ];
+          const flatIdx = boardRow + (wx + R);
+          const occ = board[flatIdx];
+          buf[rowOff + px] = (occ !== -1 && placedTurn[flatIdx] <= dispT) ? colors32[occ] : bg32;
         }
       }
     }
@@ -1869,6 +1878,21 @@
         ctx.arc(sx, sy, seedR, 0, Math.PI * 2);
         ctx.stroke();
       }
+      ctx.restore();
+    }
+
+    // 3c. Highlight most recently placed piece when scrubbing/replaying turns
+    if (dispT > 0 && dispT < sim.turn && dispT <= sim.turnX.length) {
+      const lx = sim.turnX[dispT - 1];
+      const ly = sim.turnY[dispT - 1];
+      const [sx, sy] = worldToScreen(lx, ly);
+      const hr = Math.max(5, zoom * 0.65);
+      ctx.save();
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(sx, sy, hr, 0, Math.PI * 2);
+      ctx.stroke();
       ctx.restore();
     }
 
@@ -2606,18 +2630,29 @@
     dom.btnPlay.textContent = state.playing ? '⏸ Pause' : '▶ Play';
   }
 
+  function updateTurnLabel() {
+    const t = state.displayTurn;
+    const maxT = state.maxTurn;
+    let armyTag = '';
+    if (t > 0 && state.sim && t <= state.sim.turnPlayer.length) {
+      const pIdx = state.sim.turnPlayer[t - 1];
+      const pName = state.players[pIdx] ? state.players[pIdx].name : ('P' + (pIdx + 1));
+      armyTag = ' · ' + pName;
+    }
+    dom.shellLabel.textContent = `${t.toLocaleString()} / ${maxT.toLocaleString()}${armyTag}`;
+  }
+
   function replayLoop() {
     if (!state.playing) return;
-    if (state.displayShell >= state.maxFinalizedShell) {
+    if (state.displayTurn >= state.maxTurn) {
       state.playing = false;
       updatePlayButton();
       return;
     }
-    state.displayShell = Math.min(state.maxFinalizedShell, state.displayShell + state.playSpeed);
-    dom.shellSlider.value = state.displayShell;
-    dom.shellLabel.textContent = `${state.displayShell} / ${state.maxFinalizedShell}`;
+    state.displayTurn = Math.min(state.maxTurn, state.displayTurn + state.playSpeed);
+    dom.shellSlider.value = state.displayTurn;
+    updateTurnLabel();
     renderCanvas();
-    renderMetrics();
     requestAnimationFrame(replayLoop);
   }
 
@@ -2635,49 +2670,58 @@
   dom.shellSlider.addEventListener('input', () => {
     state.playing = false;
     updatePlayButton();
-    state.displayShell = Number(dom.shellSlider.value);
-    dom.shellLabel.textContent = `${state.displayShell} / ${state.maxFinalizedShell}`;
+    state.displayTurn = Number(dom.shellSlider.value);
+    updateTurnLabel();
     renderCanvas();
-    renderMetrics();
   });
 
   dom.speedSlider.addEventListener('input', () => {
     state.playSpeed = Number(dom.speedSlider.value);
-    dom.speedLabel.textContent = `${state.playSpeed} shell${state.playSpeed > 1 ? 's' : ''}/frame`;
+    dom.speedLabel.textContent = `${state.playSpeed} turn${state.playSpeed > 1 ? 's' : ''}/frame`;
   });
 
   dom.btnPlay.addEventListener('click', () => {
     if (state.computing) return;
-    if (state.displayShell >= state.maxFinalizedShell) {
-      state.displayShell = 0;
+    if (state.displayTurn >= state.maxTurn) {
+      state.displayTurn = 0;
     }
     state.playing = !state.playing;
     updatePlayButton();
     if (state.playing) requestAnimationFrame(replayLoop);
   });
 
+  dom.btnStepBack.addEventListener('click', () => {
+    if (state.computing) return;
+    state.playing = false;
+    updatePlayButton();
+    if (state.displayTurn > 0) {
+      state.displayTurn--;
+      dom.shellSlider.value = state.displayTurn;
+      updateTurnLabel();
+      renderCanvas();
+    }
+  });
+
   dom.btnStep.addEventListener('click', () => {
     if (state.computing) return;
     state.playing = false;
     updatePlayButton();
-    if (state.displayShell < state.maxFinalizedShell) {
-      state.displayShell++;
-      dom.shellSlider.value = state.displayShell;
-      dom.shellLabel.textContent = `${state.displayShell} / ${state.maxFinalizedShell}`;
+    if (state.displayTurn < state.maxTurn) {
+      state.displayTurn++;
+      dom.shellSlider.value = state.displayTurn;
+      updateTurnLabel();
       renderCanvas();
-      renderMetrics();
     }
   });
 
   dom.btnRestart.addEventListener('click', () => {
     if (state.computing) return;
-    state.displayShell = 0;
+    state.displayTurn = 0;
     dom.shellSlider.value = 0;
-    dom.shellLabel.textContent = `0 / ${state.maxFinalizedShell}`;
+    updateTurnLabel();
     state.playing = true;
     updatePlayButton();
     renderCanvas();
-    renderMetrics();
     requestAnimationFrame(replayLoop);
   });
 

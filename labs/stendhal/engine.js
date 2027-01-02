@@ -758,6 +758,7 @@
           const cIdx = (sy + this.radius) * this.stride + (sx + this.radius);
           if (this.board[cIdx] !== -1) continue;
           this.board[cIdx] = sp;
+          this.placedTurn[cIdx] = 0;
           this.counts[sp]++;
           if (this.tolerance === 1) {
             const pObj = this.players[sp];
@@ -774,6 +775,9 @@
       this.nextPlayer = 0;    // whose turn is next
       this.maxPlacedIndex = -1;
       this.maxPlacedShell = 0;
+      this.turnX = [];        // x-coordinate of turn t (0-indexed: turn t+1)
+      this.turnY = [];        // y-coordinate of turn t
+      this.turnPlayer = [];   // player id of turn t
 
       // Shell statistics cache (computed lazily up to finalizedShell)
       this._statsComputedShell = -1;
@@ -790,6 +794,8 @@
       const total = this.stride * this.stride;
       this.board = new Int8Array(total);
       this.board.fill(-1);
+      this.placedTurn = new Int32Array(total);
+      this.placedTurn.fill(-1);
       this.attackedMask = new Uint8Array(total);
       // Precompute flat grid offsets for each player's moves
       this._updateMoveOffsets();
@@ -818,11 +824,14 @@
       const oldR = this.radius;
       const oldS = this.stride;
       const oldBoard = this.board;
+      const oldTurn = this.placedTurn;
       const oldMask = this.attackedMask;
 
       const newS = (newR << 1) + 1;
       const newBoard = new Int8Array(newS * newS);
       newBoard.fill(-1);
+      const newTurn = new Int32Array(newS * newS);
+      newTurn.fill(-1);
       const newMask = new Uint8Array(newS * newS);
 
       const shift = newR - oldR;
@@ -830,12 +839,14 @@
         const srcStart = row * oldS;
         const dstStart = (row + shift) * newS + shift;
         newBoard.set(oldBoard.subarray(srcStart, srcStart + oldS), dstStart);
+        newTurn.set(oldTurn.subarray(srcStart, srcStart + oldS), dstStart);
         newMask.set(oldMask.subarray(srcStart, srcStart + oldS), dstStart);
       }
 
       this.radius = newR;
       this.stride = newS;
       this.board = newBoard;
+      this.placedTurn = newTurn;
       this.attackedMask = newMask;
       this._updateMoveOffsets();
       return true;
@@ -969,6 +980,10 @@
           if (legal) {
             // Place piece!
             board[cellIdx] = i;
+            this.placedTurn[cellIdx] = this.turn + 1;
+            this.turnX.push(x);
+            this.turnY.push(y);
+            this.turnPlayer.push(i);
             if (tol === 1) {
               for (let m = 0; m < moveCount; m++) {
                 mask[cellIdx + offsets[m]] |= bitI;
