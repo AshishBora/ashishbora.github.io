@@ -516,6 +516,7 @@ permalink: /publications/
         <div class="pub-links">
           <a class="pub-link" href="/assets/gRNN/paper.pdf">Paper</a>
           <a class="pub-link" href="https://arxiv.org/abs/1612.05054">arXiv</a>
+          <a class="pub-link" href="https://github.com/AshishBora/grnn">LaTeX</a>
         </div>
       </div>
     </article>
