@@ -660,7 +660,7 @@ description: "Interactive mathematical & physics simulators (N-Body & Shape Spac
     </a>
     <div class="game-main">
       <h3><a href="{{ "/labs/stendhal/" | relative_url }}">Stendhal: Greedy Spiral Leapers</a></h3>
-      <p>Fast interactive explorer for greedy chess-piece placement on the infinite square spiral (OEIS A308885 &amp; A392177). Explore 1&ndash;4 players, 11 named and custom (<em>a</em>,<em>b</em>)-leapers, directed enmity graphs, and emergent half-plane phase separation across 200,000+ cells.</p>
+      <p>Fast interactive explorer for greedy chess-piece placement on the infinite square spiral (OEIS A308885 &amp; A392177). Explore 1&ndash;8 players, 11 named and custom (<em>a</em>,<em>b</em>)-leapers, directed enmity graphs, and emergent half-plane phase separation across 200,000+ cells.</p>
       <div class="game-play-row">
         <a class="game-play-btn" href="{{ "/labs/stendhal/" | relative_url }}">Launch Stendhal Lab &rarr;</a>
       </div>
