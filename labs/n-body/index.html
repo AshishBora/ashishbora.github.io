@@ -32,6 +32,12 @@
         <label class="inline-select" for="presetSelect">
           <span>Preset</span>
           <select id="presetSelect" aria-label="Orbit preset">
+            <optgroup label="Power-Law Extensions (OpenAI α=1 → 1/r^α)">
+              <option value="pl4_super">4-Body Super-Newtonian Slingshot (α=1.25, 3D)</option>
+              <option value="pl5_super">5-Body Super-Newtonian Close Encounter (α=1.015, 3D)</option>
+              <option value="pl6_sub">6-Body Sub-Newtonian Complete Regime (α=0.55, 3D)</option>
+              <option value="roberts_saari">Roberts α=2 Saari Rhombus (4-Body)</option>
+            </optgroup>
             <optgroup label="Newtonian 2-Body (Mass Ratios)">
               <option value="binary_5to1">2-Body Eccentric Binary (5:1)</option>
               <option value="planet_20to1">2-Body Star + Elliptical Planet (20:1)</option>
@@ -56,12 +62,6 @@
               <option value="trapezium5">5-Body Nested Binary + Trio (4:2:1:0.6:0.4)</option>
               <option value="klemperer6">6-Body Klemperer Rosette</option>
               <option value="saturn7">7-Body Maxwell Saturn Ring</option>
-            </optgroup>
-            <optgroup label="Power-Law Potential U ∝ 1/r^α">
-              <option value="pl4_super">4-Body Super-Newtonian Slingshot (α=1.25, 3D)</option>
-              <option value="pl5_super">5-Body Super-Newtonian Close Encounter (α=1.015, 3D)</option>
-              <option value="pl6_sub">6-Body Sub-Newtonian Complete Regime (α=0.55, 3D)</option>
-              <option value="roberts_saari">Roberts α=2 Saari Rhombus (4-Body)</option>
             </optgroup>
             <optgroup label="Point Vortices">
               <option value="vortex_crystal">4-Body Vortex Crystal (Paper 2 Witness)</option>
@@ -115,6 +115,13 @@
         </label>
       </div>
 
+      <div class="ext-quick-bar" aria-label="Power-law extension quick presets">
+        <span class="ext-quick-label">1/r<sup>&alpha;</sup> Extensions (past OpenAI &alpha;=1):</span>
+        <button class="ext-quick-btn" data-preset="pl4_super" type="button" title="3D 4-body super-Newtonian completeness regime (α < 4/3)">4-Body 3D (&alpha;=1.25)</button>
+        <button class="ext-quick-btn" data-preset="pl5_super" type="button" title="3D 5-body super-Newtonian completeness regime (α < 1.0169)">5-Body 3D (&alpha;=1.015)</button>
+        <button class="ext-quick-btn" data-preset="pl6_sub" type="button" title="3D 6-body sub-Newtonian complete regime (α < 10/17, vs blowup at α=1)">6-Body 3D (&alpha;=0.55)</button>
+      </div>
+
       <div id="lawClarifier" class="law-clarifier" hidden>
         <div class="law-top-row">
           <span id="alphaLawFormula" class="law-formula">Potential U &prop; 1/r&sup1; &rarr; Force F &prop; 1/r&sup2; (Newtonian inverse-square)</span>
@@ -126,12 +133,18 @@
             <div id="phaseSegGreen" class="phase-seg green"></div>
             <div id="phaseSegOpen" class="phase-seg open"></div>
             <div id="phaseSegBlue" class="phase-seg blue"></div>
-            <div id="phaseTickOpenAI" class="phase-tick openai" title="Newtonian α = 1"><span>α=1</span></div>
+            <div id="phaseTickOpenAI" class="phase-tick openai" title="OpenAI Dec 29 Newtonian benchmark (α = 1)"><span>OpenAI &alpha;=1</span></div>
             <div id="phaseAlpha1Marker" class="phase-alpha1-marker" hidden title="Exact α = 1 proven point"></div>
             <div id="phaseTickCrit" class="phase-tick crit" title="Extended a.e.-completeness threshold α_crit"><span id="phaseTickCritText">α_c</span></div>
             <div id="phaseDot" class="phase-dot" title="Current α"></div>
           </div>
           <span id="regimeDetail" class="law-examples">&alpha; = 1: Newtonian 1/r potential &harr; 1/r&sup2; force</span>
+        </div>
+        <div class="phase-legend" aria-label="Phase bar legend">
+          <span class="legend-item"><i class="swatch green"></i>Our 1/r<sup>&alpha;</sup> extension (a.e. complete)</span>
+          <span class="legend-item"><i class="swatch openai-dot"></i>OpenAI Dec 29 (&alpha;=1: complete N&le;5, blowup N&ge;6)</span>
+          <span class="legend-item"><i class="swatch open"></i>Open / unknown</span>
+          <span class="legend-item"><i class="swatch blue"></i>L&ndash;J wall (&alpha;&ge;2)</span>
         </div>
       </div>
     </div>

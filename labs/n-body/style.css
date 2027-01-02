@@ -313,6 +313,83 @@ html, body {
   background: #4ade80;
 }
 
+.ext-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ext-quick-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--dim);
+  letter-spacing: 0.2px;
+}
+
+.ext-quick-btn {
+  border: 1px solid rgba(74, 222, 128, 0.32);
+  background: rgba(74, 222, 128, 0.08);
+  color: #bbf7d0;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.ext-quick-btn:hover {
+  background: rgba(74, 222, 128, 0.18);
+  border-color: rgba(74, 222, 128, 0.65);
+  color: #ffffff;
+}
+
+.ext-quick-btn.active {
+  background: rgba(74, 222, 128, 0.28);
+  border-color: #4ade80;
+  color: #ffffff;
+}
+
+.phase-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 2px;
+  font-size: 11px;
+  color: var(--dim);
+}
+
+.phase-legend .legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.phase-legend .swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.phase-legend .swatch.green { background: rgba(74, 222, 128, 0.8); }
+.phase-legend .swatch.open { background: repeating-linear-gradient(-45deg, #4b5563 0 2px, #333b4a 2px 4px); border: 1px solid #64748b; }
+.phase-legend .swatch.blue { background: rgba(96, 165, 250, 0.85); }
+.phase-legend .swatch.openai-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f87171;
+  box-shadow: 0 0 0 1.5px rgba(236, 234, 228, 0.85);
+}
+
 .phase-tick span {
   position: absolute;
   top: 13px;
