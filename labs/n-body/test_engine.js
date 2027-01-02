@@ -331,8 +331,8 @@ test('UI Regression: items 1-8 (no main reticle box, alpha=1 default, potential/
   // Polish items: default preset Moth I, 5x calmer speed calibration, per-preset defaultCloseup
   assert(html.includes('<option value="moth" selected>') && appJs.includes("loadPreset('moth')"), 'Default preset on load must be Moth I');
   assert(appJs.includes('0.0032 * state.speed') && html.includes('max="10.0"'), 'Speed must be calibrated 5x calmer (0.0032 * speed, max 10.0)');
-  const expectedTrue = ['moth', 'butterfly', 'broucke_henon', 'schubart', 'sitnikov', 'vortex4', 'burrau', 'sun_planet_moon', 'trapezium5'];
-  const expectedFalse = ['binary_5to1', 'planet_20to1', 'figure8', 'lagrange', 'euler', 'trojan_l4', 'roberts_saari', 'vortex3', 'vortex_crystal', 'sphere_eq', 'square4', 'circumbinary4', 'solar5', 'klemperer6', 'saturn7'];
+  const expectedTrue = ['moth', 'butterfly', 'broucke_henon', 'schubart', 'sitnikov', 'vortex4', 'burrau', 'sun_planet_moon', 'trapezium5', 'pl4_super', 'pl5_super'];
+  const expectedFalse = ['binary_5to1', 'planet_20to1', 'figure8', 'lagrange', 'euler', 'trojan_l4', 'roberts_saari', 'pl6_sub', 'vortex3', 'vortex_crystal', 'sphere_eq', 'square4', 'circumbinary4', 'solar5', 'klemperer6', 'saturn7'];
   for (const k of expectedTrue) assert.strictEqual(presets[k].defaultCloseup, true, `Preset ${k} should have defaultCloseup: true`);
   for (const k of expectedFalse) assert.strictEqual(presets[k].defaultCloseup, false, `Preset ${k} should have defaultCloseup: false`);
   // Close-Up log-scale zoom damping (deadband 0.20, rate cap 0.25/s) + Lock Zoom toggle
@@ -456,7 +456,7 @@ test('Varied mass-ratio presets (7 new): exact COM/momentum (< 1e-9), conservati
 
 // 18. Arena containment for ALL N >= 4 presets over t = 0..15
 test('Arena containment: ALL N >= 4 presets stay within 0.88 * viewRadius over t = 0..15', () => {
-  const n4Keys = ['roberts_saari', 'vortex4', 'vortex_crystal', 'square4', 'circumbinary4', 'solar5', 'trapezium5', 'klemperer6', 'saturn7'];
+  const n4Keys = ['roberts_saari', 'pl4_super', 'pl5_super', 'pl6_sub', 'vortex4', 'vortex_crystal', 'square4', 'circumbinary4', 'solar5', 'trapezium5', 'klemperer6', 'saturn7'];
   for (const key of n4Keys) {
     const p = presets[key];
     const bodies = Engine.cloneBodies(p.bodies);
@@ -474,6 +474,94 @@ test('Arena containment: ALL N >= 4 presets stay within 0.88 * viewRadius over t
     const ratio = maxXY / p.viewRadius;
     assert(ratio < 0.88, `Preset '${key}' exited arena: maxXY=${maxXY.toFixed(3)}, viewRadius=${p.viewRadius} (ratio=${ratio.toFixed(2)})`);
   }
+});
+
+// 19. Completeness Regime classifier across all (N, dim, alpha) regimes
+test('getCompletenessRegime(N, dim, alpha): exact thresholds, theta values, and status across N=3..7 (2D & 3D)', () => {
+  // Wall at alpha >= 2
+  assert.strictEqual(Engine.getCompletenessRegime(6, 3, 2.0).status, 'wall');
+  assert.strictEqual(Engine.getCompletenessRegime(4, 2, 2.5).status, 'wall');
+
+  // N <= 3 classical complete
+  assert.strictEqual(Engine.getCompletenessRegime(3, 2, 1.0).status, 'complete');
+  assert.strictEqual(Engine.getCompletenessRegime(3, 3, 1.9).status, 'complete');
+
+  // N = 4 (2D: 6/5, 3D: 4/3)
+  const r42 = Engine.getCompletenessRegime(4, 2, 1.0);
+  assert.strictEqual(r42.status, 'complete');
+  assert(Math.abs(r42.alphaCrit - 1.2) < 1e-12);
+  assert(Math.abs(r42.theta - 1 / 7) < 1e-12);
+  assert.strictEqual(Engine.getCompletenessRegime(4, 2, 1.25).status, 'open');
+
+  const r43 = Engine.getCompletenessRegime(4, 3, 1.25);
+  assert.strictEqual(r43.status, 'complete');
+  assert(Math.abs(r43.alphaCrit - 4 / 3) < 1e-12);
+  assert(r43.theta > 0);
+  assert.strictEqual(Engine.getCompletenessRegime(4, 3, 1.4).status, 'open');
+
+  // N = 5 (2D: 0.699392, 3D: 1.016928)
+  const r52 = Engine.getCompletenessRegime(5, 2, 0.5);
+  assert.strictEqual(r52.status, 'complete');
+  assert(r52.theta > 0);
+  assert.strictEqual(Engine.getCompletenessRegime(5, 2, 1.0).status, 'open');
+
+  const r53 = Engine.getCompletenessRegime(5, 3, 1.0);
+  assert.strictEqual(r53.status, 'complete');
+  assert(Math.abs(r53.theta - 10 / 377) < 1e-9, `Expected theta_{5,3}(1) = 10/377, got ${r53.theta}`);
+  assert.strictEqual(Engine.getCompletenessRegime(5, 3, 1.015).status, 'complete');
+  assert.strictEqual(Engine.getCompletenessRegime(5, 3, 1.05).status, 'open');
+
+  // N = 6, 7 general formulas
+  const r62 = Engine.getCompletenessRegime(6, 2, 0.4);
+  assert.strictEqual(r62.status, 'complete');
+  assert(Math.abs(r62.alphaCrit - 6 / 13) < 1e-12);
+  assert.strictEqual(Engine.getCompletenessRegime(6, 2, 1.0).status, 'open');
+
+  const r63 = Engine.getCompletenessRegime(6, 3, 0.55);
+  assert.strictEqual(r63.status, 'complete');
+  assert(Math.abs(r63.alphaCrit - 10 / 17) < 1e-12);
+  assert.strictEqual(Engine.getCompletenessRegime(6, 3, 1.0).status, 'open');
+
+  const r73 = Engine.getCompletenessRegime(7, 3, 0.4);
+  assert.strictEqual(r73.status, 'complete');
+  assert(Math.abs(r73.alphaCrit - 10 / 23) < 1e-12);
+});
+
+// 20. 3 Power-Law Showcase Presets: exact COM/momentum, energy conservation, zero NaNs
+test('Power-Law Showcase Presets (pl4_super, pl5_super, pl6_sub): COM/momentum (< 1e-9), H conservation (< 1e-6), zero NaN', () => {
+  for (const key of ['pl4_super', 'pl5_super', 'pl6_sub']) {
+    const p = presets[key];
+    assert(p && p.mode === 'powerlaw' && p.is3D, `Preset ${key} must be 3D powerlaw`);
+    const bodies = Engine.cloneBodies(p.bodies);
+    let tm = 0, cx = 0, cy = 0, cz = 0, vx = 0, vy = 0, vz = 0;
+    for (const b of bodies) {
+      tm += b.m; cx += b.m * b.x; cy += b.m * b.y; cz += b.m * b.z;
+      vx += b.m * b.vx; vy += b.m * b.vy; vz += b.m * b.vz;
+    }
+    assert(Math.hypot(cx / tm, cy / tm, cz / tm) < 1e-9, `${key} COM not centered`);
+    assert(Math.hypot(vx / tm, vy / tm, vz / tm) < 1e-9, `${key} momentum not zero`);
+
+    const reg = Engine.getCompletenessRegime(bodies.length, 3, p.alpha);
+    assert.strictEqual(reg.status, 'complete', `${key} should lie inside proven complete regime`);
+
+    const opts = { mode: 'powerlaw', alpha: p.alpha, integrator: p.integrator, tol: 1e-10, softening: 0 };
+    const d0 = Engine.computeDiagnostics(bodies, opts);
+    for (let s = 0; s < 1500; s++) Engine.step(bodies, p.dt, opts);
+    for (const b of bodies) assert(Number.isFinite(b.x) && Number.isFinite(b.y) && Number.isFinite(b.z));
+    const d1 = Engine.computeDiagnostics(bodies, opts);
+    const relH = Math.abs(d1.H - d0.H) / Math.max(1, Math.abs(d0.H));
+    assert(relH < 1e-6, `${key} energy drift: ${relH}`);
+  }
+});
+
+// 21. Launch Showcase UI & OG/Twitter Meta Regression
+test('Launch Showcase UI: phase bar, alpha quick-jump buttons, OG/Twitter meta tags, and og-preview.png', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  assert(html.includes('property="og:image"') && html.includes('https://ashishbora.github.io/labs/n-body/og-preview.png'));
+  assert(html.includes('name="twitter:card" content="summary_large_image"'));
+  assert(html.includes('id="regimeBadge"') && html.includes('id="phaseBarTrack"') && html.includes('id="alphaBtnCrit"'));
+  const ogPath = path.join(__dirname, 'og-preview.png');
+  assert(fs.existsSync(ogPath) && fs.statSync(ogPath).size > 20000, 'og-preview.png must exist and be non-trivial');
 });
 
 console.log(`\nResults: ${passed} passed, ${failed} failed.`);

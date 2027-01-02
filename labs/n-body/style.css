@@ -143,14 +143,20 @@ html, body {
 .law-clarifier {
   width: 100%;
   display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(38, 43, 58, 0.75);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.law-top-row {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 6px;
-  border-top: 1px solid rgba(38, 43, 58, 0.75);
-  font-size: 13px;
-  color: var(--ink);
 }
 
 .law-formula {
@@ -161,7 +167,133 @@ html, body {
 
 .law-examples {
   color: var(--dim);
-  font-size: 12.5px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.regime-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.regime-badge.complete {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.12);
+  border-color: rgba(74, 222, 128, 0.45);
+}
+
+.regime-badge.open {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.regime-badge.wall {
+  color: #60a5fa;
+  background: rgba(96, 165, 250, 0.12);
+  border-color: rgba(96, 165, 250, 0.45);
+}
+
+.phase-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+}
+
+.phase-dim-label {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+.phase-bar-track {
+  position: relative;
+  flex: 0 0 260px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.phase-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.phase-seg.green {
+  left: 0;
+  background: rgba(74, 222, 128, 0.72);
+  border-radius: 999px 0 0 999px;
+}
+
+.phase-seg.amber {
+  background: rgba(251, 191, 36, 0.65);
+}
+
+.phase-seg.blue {
+  right: 0;
+  background: rgba(96, 165, 250, 0.78);
+  border-radius: 0 999px 999px 0;
+}
+
+.phase-tick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.phase-tick.openai {
+  left: 40%;
+  background: rgba(236, 234, 228, 0.85);
+}
+
+.phase-tick.crit {
+  background: #4ade80;
+}
+
+.phase-tick span {
+  position: absolute;
+  top: 13px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+.phase-tick.crit span {
+  color: #4ade80;
+}
+
+.phase-dot {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid #0b0d14;
+  box-shadow: 0 0 0 1.5px rgba(255, 212, 121, 0.7);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .seg-group {

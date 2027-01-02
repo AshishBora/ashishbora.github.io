@@ -1025,6 +1025,52 @@
       });
     }
 
+    // 3D Power-Law Extension Presets (alpha = 1.25, 1.015, 0.55)
+    const pl4SuperBodies = centerComAndMomentum([
+      { id: 1, m: 1.15, x: 1.0, y: 0, z: 0.15, vx: 0, vy: 1.02, vz: 0.45, color: BODY_COLORS[0] },
+      { id: 2, m: 1.15, x: -1.0, y: 0, z: 0.15, vx: 0, vy: -1.02, vz: 0.45, color: BODY_COLORS[1] },
+      { id: 3, m: 0.95, x: 0, y: 1.0, z: -0.18, vx: -1.02, vy: 0, vz: -0.54, color: BODY_COLORS[2] },
+      { id: 4, m: 0.95, x: 0, y: -1.0, z: -0.18, vx: 1.02, vy: 0, vz: -0.54, color: BODY_COLORS[3] },
+    ]);
+
+    const pl5SuperBodies = centerComAndMomentum([
+      ...[0, 1, 2].map((k) => {
+        const th = (2 * Math.PI * k) / 3;
+        return {
+          id: k + 1,
+          m: 1.2,
+          x: 1.2 * Math.cos(th),
+          y: 1.2 * Math.sin(th),
+          z: 0,
+          vx: -1.08 * Math.sin(th),
+          vy: 1.08 * Math.cos(th),
+          vz: 0,
+          color: BODY_COLORS[k],
+        };
+      }),
+      { id: 4, m: 0.9, x: 0.05, y: 0, z: 0.95, vx: 0, vy: 0.25, vz: 0, color: BODY_COLORS[3] },
+      { id: 5, m: 0.9, x: -0.05, y: 0, z: -0.95, vx: 0, vy: -0.25, vz: 0, color: BODY_COLORS[4] },
+    ]);
+
+    const pl6SubBodies = centerComAndMomentum(
+      [0, 1, 2, 3, 4, 5].map((k) => {
+        const th = (k * Math.PI) / 3;
+        const even = k % 2 === 0;
+        const v = 0.92;
+        return {
+          id: k + 1,
+          m: 1.0,
+          x: 1.2 * Math.cos(th),
+          y: 1.2 * Math.sin(th),
+          z: even ? 0.55 : -0.55,
+          vx: -v * Math.sin(th),
+          vy: v * Math.cos(th),
+          vz: even ? 0.18 : -0.18,
+          color: BODY_COLORS[k % BODY_COLORS.length],
+        };
+      })
+    );
+
     // 4-Vortex Chaotic Bounded: 4 unequal positive vortices centered at vorticity center (sum Gamma_i q_i = 0)
     // Positive-definite angular impulse L = sum Gamma_i r_i^2 guarantees strict boundedness for all t!
     const v4Raw = [
@@ -1322,6 +1368,54 @@
           { id: 4, m: 1, x: 0, y: -1, z: 0, vx: wRob, vy: 0, vz: -vzRob, color: BODY_COLORS[3] },
         ],
       },
+      pl4_super: {
+        id: 'pl4_super',
+        name: '4-Body Super-Newtonian Slingshot (α=1.25)',
+        shortName: '4-Body α=1.25 (3D)',
+        category: 'Power-Law 1/r^α',
+        mode: 'powerlaw',
+        alpha: 1.25,
+        integrator: 'rk45',
+        dt: 0.003,
+        is3D: true,
+        defaultCloseup: true,
+        softening: 0,
+        viewRadius: 4.0,
+        description: '3D 4-body super-Newtonian slingshot at α = 1.25 < α_crit = 4/3: strictly inside the proven a.e. complete regime above Newtonian gravity.',
+        bodies: pl4SuperBodies,
+      },
+      pl5_super: {
+        id: 'pl5_super',
+        name: '5-Body Super-Newtonian Close Encounter (α=1.015)',
+        shortName: '5-Body α=1.015 (3D)',
+        category: 'Power-Law 1/r^α',
+        mode: 'powerlaw',
+        alpha: 1.015,
+        integrator: 'rk45',
+        dt: 0.003,
+        is3D: true,
+        defaultCloseup: true,
+        softening: 0,
+        viewRadius: 3.3,
+        description: '3D 5-body bipyramid close encounter at α = 1.015 < α_crit ≈ 1.0169: super-Newtonian regime where a.e. global completeness still holds in 3D.',
+        bodies: pl5SuperBodies,
+      },
+      pl6_sub: {
+        id: 'pl6_sub',
+        name: '6-Body Sub-Newtonian Complete Regime (α=0.55)',
+        shortName: '6-Body α=0.55 (3D)',
+        category: 'Power-Law 1/r^α',
+        mode: 'powerlaw',
+        alpha: 0.55,
+        integrator: 'rk45',
+        dt: 0.003,
+        is3D: true,
+        defaultCloseup: false,
+        softening: 0,
+        viewRadius: 2.0,
+        description: '3D 6-body tilted octahedron at α = 0.55 < α_crit = 10/17 ≈ 0.588: inside the proven a.e. complete sub-Newtonian window for N = 6 in 3D.',
+        bodies: pl6SubBodies,
+      },
       vortex3: {
         id: 'vortex3',
         name: '3-Vortex Integrable Triangle',
@@ -1517,6 +1611,134 @@
     };
   }
 
+  /**
+   * Compute the Power-Law N-Body Completeness Regime for (N, dim, alpha).
+   * Returns { status, label, detail, theta, alphaCrit, alphaCritLabel, alphaExpl, regimeColor }.
+   */
+  function getCompletenessRegime(N, dim, alpha) {
+    const n = Math.max(2, Math.round(N));
+    const d = dim === 3 ? 3 : 2;
+    const a = Number(alpha);
+
+    let alphaCrit, alphaCritLabel, alphaExpl;
+    if (n <= 3) {
+      alphaCrit = 2.0;
+      alphaCritLabel = '2';
+      alphaExpl = Infinity;
+    } else if (n === 4 && d === 2) {
+      alphaCrit = 6 / 5;
+      alphaCritLabel = '6/5';
+      alphaExpl = 2.0;
+    } else if (n === 4 && d === 3) {
+      alphaCrit = 4 / 3;
+      alphaCritLabel = '4/3';
+      alphaExpl = 14 / 3;
+    } else if (n === 5 && d === 2) {
+      alphaCrit = 0.699392;
+      alphaCritLabel = '0.6994';
+      alphaExpl = 1.0;
+    } else if (n === 5 && d === 3) {
+      alphaCrit = 1.016928;
+      alphaCritLabel = '1.0169';
+      alphaExpl = 14 / 9;
+    } else if (d === 2) {
+      const denom = 4 * n - 11;
+      alphaCrit = 6 / denom;
+      alphaCritLabel = `6/${denom}`;
+      alphaExpl = 2 / (n - 3);
+    } else {
+      const denom = 6 * n - 19;
+      alphaCrit = 10 / denom;
+      alphaCritLabel = `10/${denom}`;
+      alphaExpl = 14 / (6 * n - 21);
+    }
+
+    if (a >= 2.0) {
+      return {
+        status: 'wall',
+        label: 'Lagrange–Jacobi no-blowup wall',
+        detail: `α ≥ 2: strong-force Lagrange–Jacobi wall prevents finite-time blowup for all N = ${n}.`,
+        theta: null,
+        alphaCrit,
+        alphaCritLabel,
+        alphaExpl,
+        regimeColor: '#60a5fa',
+      };
+    }
+
+    if (n <= 3) {
+      return {
+        status: 'complete',
+        label: 'Classical a.e. complete',
+        detail: `N = ${n} (${d}D): classically a.e. complete for all α < 2 (no non-collision singularities).`,
+        theta: null,
+        alphaCrit,
+        alphaCritLabel,
+        alphaExpl,
+        regimeColor: '#4ade80',
+      };
+    }
+
+    if (a < alphaCrit) {
+      let theta = 0;
+      if (n === 4 && d === 2) {
+        theta = ((2 - a) * (6 - 5 * a)) / (a * (6 + a));
+      } else if (n === 4 && d === 3) {
+        theta = ((2 - a) * (4 - 3 * a)) / (2 * a);
+      } else if (n === 5 && d === 2) {
+        let delta;
+        if (a <= 0.544044) {
+          delta = 1 / (a + 1);
+        } else if (a <= 0.644743) {
+          delta = (4 - 5 * a) / (a * (3 * a + 2));
+        } else if (a <= 0.674655) {
+          delta = (3 * (2 - a) * (4 - 5 * a)) / (a * (18 * a * a + 7 * a + 4));
+        } else {
+          delta = (-3 * (41 * a * a * a - 36 * a * a + 28 * a - 16)) / (a * (17 * a * a + 4 * a + 8));
+        }
+        theta = Math.min(delta, ((2 / a - 1) * delta) / (10 + delta));
+      } else if (n === 5 && d === 3) {
+        const tSmall = ((4 - 2 * a) * (10 - 11 * a)) / (a * (10 + a));
+        const cubicNum = -(24 * a * a * a - 9 * a * a + 4 * a - 20);
+        const tCubic = (10 * cubicNum) / (a * (377 - 120 * (1 - a) * (1 - a)));
+        theta = Math.max(0, Math.max(tSmall, tCubic));
+      } else if (d === 2) {
+        theta = ((2 - a) * (6 - (4 * n - 11) * a)) / (a * (6 + a));
+      } else {
+        theta = ((4 - 2 * a) * (10 - (6 * n - 19) * a)) / (a * (10 + a));
+      }
+      theta = Math.max(0, theta);
+      return {
+        status: 'complete',
+        label: `Proven a.e. complete · θ ≈ ${theta < 0.01 ? theta.toExponential(2) : theta.toFixed(4)}`,
+        detail: `N = ${n} (${d}D): α = ${a.toFixed(3)} < α_crit = ${alphaCritLabel} (${alphaCrit.toFixed(4)}). Singular set has measure zero (tail exponent θ ≈ ${theta.toFixed(4)}).`,
+        theta,
+        alphaCrit,
+        alphaCritLabel,
+        alphaExpl,
+        regimeColor: '#4ade80',
+      };
+    }
+
+    // Open / explosion-possible regime: alphaCrit <= a < 2
+    let extra = '';
+    if (n === 5 && d === 2 && Math.abs(a - 1.0) < 0.04) {
+      extra = ' — OpenAI (log log W)⁻² critical boundary at α = 1.';
+    } else if (n >= 6 && Math.abs(a - 1.0) < 0.04) {
+      extra = ' — OpenAI positive-volume blowup regime at α = 1!';
+    }
+    return {
+      status: 'open',
+      label: 'Open / explosion-possible',
+      detail: `N = ${n} (${d}D): α_crit = ${alphaCritLabel} (${alphaCrit.toFixed(4)}) ≤ α < 2${extra}`,
+      theta: null,
+      alphaCrit,
+      alphaCritLabel,
+      alphaExpl,
+      regimeColor: '#fbbf24',
+    };
+  }
+
   return {
     BODY_COLORS,
     cloneBodies,
@@ -1533,6 +1755,7 @@
     detectSyzygy,
     isInsideAgekyanAnosova,
     agekyanAnosovaToBodies,
+    getCompletenessRegime,
     getPresets,
   };
 }));

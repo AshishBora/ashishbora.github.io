@@ -121,10 +121,20 @@
     alphaWrap: document.getElementById('alphaWrap'),
     alphaSlider: document.getElementById('alphaSlider'),
     alphaVal: document.getElementById('alphaVal'),
+    alphaBtnCrit: document.getElementById('alphaBtnCrit'),
     alphaBtn1: document.getElementById('alphaBtn1'),
     alphaBtn2: document.getElementById('alphaBtn2'),
     lawClarifier: document.getElementById('lawClarifier'),
     alphaLawFormula: document.getElementById('alphaLawFormula'),
+    regimeBadge: document.getElementById('regimeBadge'),
+    regimeDetail: document.getElementById('regimeDetail'),
+    phaseDimLabel: document.getElementById('phaseDimLabel'),
+    phaseSegGreen: document.getElementById('phaseSegGreen'),
+    phaseSegAmber: document.getElementById('phaseSegAmber'),
+    phaseSegBlue: document.getElementById('phaseSegBlue'),
+    phaseTickCrit: document.getElementById('phaseTickCrit'),
+    phaseTickCritText: document.getElementById('phaseTickCritText'),
+    phaseDot: document.getElementById('phaseDot'),
     integratorSelect: document.getElementById('integratorSelect'),
     btnPlay: document.getElementById('btnPlay'),
     btnReset: document.getElementById('btnReset'),
@@ -390,7 +400,32 @@
     let desc = '';
     if (Math.abs(a - 1.0) < 1e-6) desc = ' (Newtonian inverse-square)';
     else if (Math.abs(a - 2.0) < 1e-6) desc = ' (inverse-cube force)';
-    el.alphaLawFormula.textContent = `Potential U ∝ 1/r^${a.toFixed(2)} → Force F ∝ 1/r^${fExp.toFixed(2)}${desc}`;
+    el.alphaLawFormula.textContent = `Potential U ∝ 1/r^${a.toFixed(3).replace(/0+$/, '').replace(/\.$/, '')} → Force F ∝ 1/r^${fExp.toFixed(3).replace(/0+$/, '').replace(/\.$/, '')}${desc}`;
+
+    const N = Math.max(2, state.bodies.length);
+    const dim = state.is3D ? 3 : 2;
+    const reg = E.getCompletenessRegime(N, dim, a);
+
+    el.regimeBadge.textContent = reg.label;
+    el.regimeBadge.className = `regime-badge ${reg.status}`;
+    el.regimeDetail.textContent = reg.detail;
+    el.phaseDimLabel.textContent = `N=${N} · ${dim}D`;
+    el.alphaBtnCrit.textContent = `α_c (${reg.alphaCritLabel})`;
+    el.alphaBtnCrit.dataset.crit = String(reg.alphaCrit);
+
+    // Phase bar spans alpha in [0, 2.5]
+    const maxA = 2.5;
+    const pct = (v) => `${Math.max(0, Math.min(100, (v / maxA) * 100)).toFixed(2)}%`;
+    const critClamped = Math.min(2.0, reg.alphaCrit);
+    el.phaseSegGreen.style.width = pct(critClamped);
+    el.phaseSegAmber.style.left = pct(critClamped);
+    el.phaseSegAmber.style.width = pct(Math.max(0, 2.0 - critClamped));
+    el.phaseSegBlue.style.left = pct(2.0);
+    el.phaseSegBlue.style.width = pct(maxA - 2.0);
+
+    el.phaseTickCrit.style.left = pct(critClamped);
+    el.phaseTickCritText.textContent = reg.alphaCritLabel;
+    el.phaseDot.style.left = pct(Math.min(maxA, Math.max(0, a)));
   }
 
   function updatePlaceStatus() {
@@ -684,6 +719,16 @@
     state.alpha = parseFloat(el.alphaSlider.value);
     syncModeUI();
     resetDiagnosticsBaseline();
+  });
+
+  el.alphaBtnCrit.addEventListener('click', () => {
+    const crit = parseFloat(el.alphaBtnCrit.dataset.crit);
+    if (Number.isFinite(crit)) {
+      // Jump to just below alpha_crit (or 2.0 if N <= 3) so user lands inside proven complete regime
+      state.alpha = crit >= 2.0 ? 1.95 : Math.max(0.1, Number((crit - 0.005).toFixed(4)));
+      syncModeUI();
+      resetDiagnosticsBaseline();
+    }
   });
 
   el.alphaBtn1.addEventListener('click', () => {

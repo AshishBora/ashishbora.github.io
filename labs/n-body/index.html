@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>N-Body &amp; Shape Space Simulator</title>
+  <meta name="description" content="Interactive N-body simulator with Montgomery Shape Sphere, Close-Up Encounter camera, Power-Law 1/r^α completeness phase landscape, point vortices, and curved S² gravity." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="N-Body Problem Explorer &amp; Power-Law Phase Landscape" />
+  <meta property="og:description" content="Explore 3-body choreographies on the Montgomery Shape Sphere, live a.e.-completeness phase regimes for 1/r^α potentials, point vortices, and curved S² gravity." />
+  <meta property="og:url" content="https://ashishbora.github.io/labs/n-body/" />
+  <meta property="og:image" content="https://ashishbora.github.io/labs/n-body/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="N-Body Problem Explorer &amp; Power-Law Phase Landscape" />
+  <meta name="twitter:description" content="Interactive N-body simulator with Montgomery Shape Sphere, Close-Up Encounter camera, and live 1/r^α completeness phase landscape." />
+  <meta name="twitter:image" content="https://ashishbora.github.io/labs/n-body/og-preview.png" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -48,6 +58,9 @@
               <option value="saturn7">7-Body Maxwell Saturn Ring</option>
             </optgroup>
             <optgroup label="Power-Law Potential U ∝ 1/r^α">
+              <option value="pl4_super">4-Body Super-Newtonian Slingshot (α=1.25, 3D)</option>
+              <option value="pl5_super">5-Body Super-Newtonian Close Encounter (α=1.015, 3D)</option>
+              <option value="pl6_sub">6-Body Sub-Newtonian Complete Regime (α=0.55, 3D)</option>
               <option value="roberts_saari">Roberts α=2 Saari Rhombus (4-Body)</option>
             </optgroup>
             <optgroup label="Point Vortices">
@@ -70,10 +83,11 @@
 
         <label id="alphaWrap" class="inline-slider" for="alphaSlider" hidden>
           <span>&alpha;</span>
-          <input id="alphaSlider" type="range" min="0.1" max="3.0" step="0.05" value="1.0" />
+          <input id="alphaSlider" type="range" min="0.1" max="3.0" step="0.005" value="1.0" />
           <output id="alphaVal">1.00</output>
-          <button id="alphaBtn1" class="mini-btn" type="button" title="Set α = 1 (Newtonian 1/r potential, 1/r² force)">1</button>
-          <button id="alphaBtn2" class="mini-btn" type="button" title="Set α = 2 (1/r² potential, 1/r³ inverse-cube force)">2</button>
+          <button id="alphaBtnCrit" class="mini-btn" type="button" title="Jump just below extended completeness threshold α_crit">&alpha;<sub>crit</sub></button>
+          <button id="alphaBtn1" class="mini-btn" type="button" title="Set α = 1 (Newtonian 1/r potential, 1/r² force)">&alpha; = 1</button>
+          <button id="alphaBtn2" class="mini-btn" type="button" title="Set α = 2 (1/r² potential, 1/r³ inverse-cube force)">&alpha; = 2</button>
         </label>
 
         <label class="inline-select" for="integratorSelect">
@@ -102,8 +116,22 @@
       </div>
 
       <div id="lawClarifier" class="law-clarifier" hidden>
-        <span id="alphaLawFormula" class="law-formula">Potential U &prop; 1/r&sup1; &rarr; Force F &prop; 1/r&sup2; (Newtonian inverse-square)</span>
-        <span class="law-examples">&alpha; = 1: Newtonian 1/r potential &harr; 1/r&sup2; force &nbsp;|&nbsp; &alpha; = 2: 1/r&sup2; potential &harr; 1/r&sup3; inverse-cube force</span>
+        <div class="law-top-row">
+          <span id="alphaLawFormula" class="law-formula">Potential U &prop; 1/r&sup1; &rarr; Force F &prop; 1/r&sup2; (Newtonian inverse-square)</span>
+          <span id="regimeBadge" class="regime-badge complete">Classical a.e. complete</span>
+        </div>
+        <div class="phase-bar-row">
+          <span id="phaseDimLabel" class="phase-dim-label">N=3 · 2D</span>
+          <div class="phase-bar-track" id="phaseBarTrack" aria-label="Power-law completeness phase bar for alpha in [0, 2.5]">
+            <div id="phaseSegGreen" class="phase-seg green"></div>
+            <div id="phaseSegAmber" class="phase-seg amber"></div>
+            <div id="phaseSegBlue" class="phase-seg blue"></div>
+            <div id="phaseTickOpenAI" class="phase-tick openai" title="Newtonian / OpenAI benchmark α = 1"><span>α=1</span></div>
+            <div id="phaseTickCrit" class="phase-tick crit" title="Extended a.e.-completeness threshold α_crit"><span id="phaseTickCritText">α_c</span></div>
+            <div id="phaseDot" class="phase-dot" title="Current α"></div>
+          </div>
+          <span id="regimeDetail" class="law-examples">&alpha; = 1: Newtonian 1/r potential &harr; 1/r&sup2; force</span>
+        </div>
       </div>
     </div>
 
