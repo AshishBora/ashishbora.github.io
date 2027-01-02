@@ -220,6 +220,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/joint-crc6-conformal-hardware/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.270101.000002" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/joint-crc6-conformal-hardware" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25886331" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -247,6 +248,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/joint-criticality-staggered/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.270101.000005" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/joint-criticality-staggered" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25886339" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -275,6 +277,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/joint-planetary-storm-closure/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.270101.000004" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/joint-planetary-storm-closure" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25886369" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -303,6 +306,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/joint-null-unified-3d/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.270101.000003" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/joint-null-unified-3d" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25886346" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -327,6 +331,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/biology-fibsem-mercs/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000004" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/biology-fibsem-mercs" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885210" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#biology-structural-biology-microscopy-wetware-neuroscience" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -351,6 +356,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/quantum-dynamic-crossover/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000005" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/quantum-dynamic-crossover" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885488" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#quantum-computing-quantum-hardware-real-qpus" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -375,6 +381,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/engineering-tallwood-modal-memory/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.270101.000001" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/engineering-tallwood-modal-memory" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885232" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#engineering-energy-smart-grid-hardware-in-the-loop-labs" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -399,6 +406,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/astronomy-gw-echoes-o4a/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000006" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/astronomy-gw-echoes-o4a" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885189" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#radio-optical-astronomy" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -425,6 +433,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/earth-mbari-whale-phenology/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000007" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/earth-mbari-whale-phenology" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885226" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#earth-science-ocean-seismology-atmospheric-observatories" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -449,6 +458,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/plasma-auger-xmax-aci/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000008" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/plasma-auger-xmax-aci" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885472" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#plasma-physics-fusion-nuclear-particle-high-power-lasers" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -475,6 +485,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/materials-operando-cathodes/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000009" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/materials-operando-cathodes" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885385" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#synchrotrons-neutron-sources-materials-chemistry" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -502,6 +513,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/space-flare-closure/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000010" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/space-flare-closure" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25886270" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#space-orbital-testbeds-ionospheric-science" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -526,6 +538,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/wireless-ripe-atlas-anycast/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000011" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/wireless-ripe-atlas-anycast" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25886295" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#wireless-rf-iot-networking-bare-metal-systems" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -575,6 +588,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/earth-axial-seamount/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000015" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/earth-axial-seamount" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885220" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#earth-science-ocean-seismology-atmospheric-observatories" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -599,6 +613,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/quantum-4color-dd/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000016" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/quantum-4color-dd" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885483" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#quantum-computing-quantum-hardware-real-qpus" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -623,6 +638,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/biology-cryoet-crowding/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000017" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/biology-cryoet-crowding" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885205" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#biology-structural-biology-microscopy-wetware-neuroscience" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -647,6 +663,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/astronomy-gmn-interstellar/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000018" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/astronomy-gmn-interstellar" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885185" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#radio-optical-astronomy" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -672,6 +689,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/plasma-cross-tokamak-aci/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000019" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/plasma-cross-tokamak-aci" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885474" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#plasma-physics-fusion-nuclear-particle-high-power-lasers" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -696,6 +714,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/wireless-tsch-diurnal/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000020" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/wireless-tsch-diurnal" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25886311" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#wireless-rf-iot-networking-bare-metal-systems" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -724,6 +743,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/space-forbush-thermo/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000021" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/space-forbush-thermo" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25886272" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#space-orbital-testbeds-ionospheric-science" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -748,6 +768,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/robotics-cloudgripper-cp/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000022" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/robotics-cloudgripper-cp" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885540" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#robotics-cyber-physical-systems" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -774,6 +795,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/materials-musr-altermagnet/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000023" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/materials-musr-altermagnet" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885304" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#synchrotrons-neutron-sources-materials-chemistry" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -798,6 +820,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/neuromorphic-bss2-dendrites/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261229.000024" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/neuromorphic-bss2-dendrites" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885470" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#neuromorphic-computing-brain-inspired-hardware" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -823,6 +846,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/biology-organoid-criticality/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261230.000013" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/biology-organoid-criticality" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885214" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#biology-structural-biology-microscopy-wetware-neuroscience" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -847,6 +871,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/quantum-xy4-paradox/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261230.000014" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/quantum-xy4-paradox" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885514" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#quantum-computing-quantum-hardware-real-qpus" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -872,6 +897,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/astronomy-wd-debris/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261230.000015" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/astronomy-wd-debris" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885201" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#radio-optical-astronomy" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -897,6 +923,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/materials-synchrotron-symmetry/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261230.000016" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/materials-synchrotron-symmetry" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885444" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#synchrotrons-neutron-sources-materials-chemistry" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -921,6 +948,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/neuromorphic-brainscales2/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261230.000017" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/neuromorphic-brainscales2" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885468" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#neuromorphic-computing-brain-inspired-hardware" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -945,6 +973,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/space-drag/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261230.000018" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/space-drag" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885553" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#space-orbital-testbeds-ionospheric-science" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -969,6 +998,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/plasma-golem/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261230.000019" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/plasma-golem" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885179" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#plasma-physics-fusion-nuclear-particle-high-power-lasers" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -993,6 +1023,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/wireless-iotlab-jamming/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261230.000020" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/wireless-iotlab-jamming" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25886275" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#wireless-rf-iot-networking-bare-metal-systems" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -1017,6 +1048,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/robotics-aerpaw-5g-uav/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261230.000021" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/robotics-aerpaw-5g-uav" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885538" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#robotics-cyber-physical-systems" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -1041,6 +1073,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/quantum-ibm-mcm/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261230.000022" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/quantum-ibm-mcm" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885496" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#quantum-computing-quantum-hardware-real-qpus" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -1066,6 +1099,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/space-es-mstid/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000002" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/space-es-mstid" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885765" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#space-orbital-testbeds-ionospheric-science" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>
@@ -1091,6 +1125,7 @@ a.exp-badge.inst:hover {
         <a class="exp-link" href="{{ "/assets/experiments/astronomy-mdwarf-flares/paper.pdf" | relative_url }}">Preprint (PDF)</a>
         <a class="exp-link" href="https://aixiv.science/abs/aixiv.261231.000003" target="_blank" rel="noopener">aiXiv</a>
         <a class="exp-link" href="https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/astronomy-mdwarf-flares" target="_blank" rel="noopener">Code</a>
+        <a class="exp-link" href="https://doi.org/10.5281/zenodo.25885199" target="_blank" rel="noopener">Data (Zenodo)</a>
         <a class="exp-link" href="https://github.com/AshishBora/awesome-remote-instruments#radio-optical-astronomy" target="_blank" rel="noopener">Instruments Catalog &#8599;</a>
       </div>
     </div>

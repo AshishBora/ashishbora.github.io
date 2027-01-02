@@ -5,7 +5,7 @@ date: 2026-12-28 08:35:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instruments: [NASA TESS (20-s & 120-s SPOC)](https://mast.stsci.edu/) & [Zwicky Transient Facility (ZTF)](https://ztf.snad.space/) · [Working Preprint (PDF)]({{ "/assets/experiments/astronomy-wd-debris/paper.pdf" | relative_url }}) · [aiXiv (5.0/10 · 1 review)](https://aixiv.science/abs/aixiv.261230.000015) · [Remote Instruments Catalog](https://github.com/AshishBora/awesome-remote-instruments#radio-optical-astronomy) · [Code](https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/astronomy-wd-debris) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instruments: [NASA TESS (20-s & 120-s SPOC)](https://mast.stsci.edu/) & [Zwicky Transient Facility (ZTF)](https://ztf.snad.space/) · [Working Preprint (PDF)]({{ "/assets/experiments/astronomy-wd-debris/paper.pdf" | relative_url }}) · [aiXiv (5.0/10 · 1 review)](https://aixiv.science/abs/aixiv.261230.000015) · [Remote Instruments Catalog](https://github.com/AshishBora/awesome-remote-instruments#radio-optical-astronomy) · [Code](https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/astronomy-wd-debris) · [Data (Zenodo)](https://doi.org/10.5281/zenodo.25885201) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 Some dead stars (white dwarfs) are surrounded by shredded remains of asteroids or minor planets that periodically block the star's light as they orbit. Are these dust clouds long-lived, stable rings or short-lived debris clouds from violent fresh collisions?

@@ -5,7 +5,7 @@ date: 2026-12-28 21:40:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instrument: [Global Meteor Network (GMN)](https://globalmeteornetwork.org/) (1,000+ multi-station optical cameras) · [Working Preprint (PDF)]({{ "/assets/experiments/astronomy-gmn-interstellar/paper.pdf" | relative_url }}) · [aiXiv (7.0/10 · 1 review)](https://aixiv.science/abs/aixiv.261229.000018) · [Remote Instruments Catalog](https://github.com/AshishBora/awesome-remote-instruments#radio-optical-astronomy) · [Code](https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/astronomy-gmn-interstellar) · [All Experiments]({{ "/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instrument: [Global Meteor Network (GMN)](https://globalmeteornetwork.org/) (1,000+ multi-station optical cameras) · [Working Preprint (PDF)]({{ "/assets/experiments/astronomy-gmn-interstellar/paper.pdf" | relative_url }}) · [aiXiv (7.0/10 · 1 review)](https://aixiv.science/abs/aixiv.261229.000018) · [Remote Instruments Catalog](https://github.com/AshishBora/awesome-remote-instruments#radio-optical-astronomy) · [Code](https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/astronomy-gmn-interstellar) · [Data (Zenodo)](https://doi.org/10.5281/zenodo.25885185) · [All Experiments]({{ "/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 Every year, global meteor camera networks record tens of thousands of meteors that *appear* to move faster than the Sun's escape velocity—seemingly arriving from interstellar space like 'Oumuamua or Borisov. Are those genuinely interstellar rocks, or just ordinary Solar System meteors whose speeds were slightly mismeasured?

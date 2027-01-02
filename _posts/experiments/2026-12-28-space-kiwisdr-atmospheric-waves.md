@@ -5,7 +5,7 @@ date: 2026-12-28 09:00:00 -0800
 categories: experiments
 ---
 
-*AI-assisted remote science note · Instruments: [KiwiSDR Global Network](http://rx.kiwisdr.com/) (23 de-clustered NH + SH sites, 1.67 GB raw IQ) & [GIRO Digisondes](https://giro.uml.edu/) · [Working Preprint (PDF)]({{ "/assets/experiments/space-es-mstid/paper.pdf" | relative_url }}) · [aiXiv (5.0/10 · 1 review)](https://aixiv.science/abs/aixiv.261231.000002) · [Code](https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/space-es-mstid) · [All Experiments]({{ "/assets/experiments/" | relative_url }})*
+*AI-assisted remote science note · Instruments: [KiwiSDR Global Network](http://rx.kiwisdr.com/) (23 de-clustered NH + SH sites, 1.67 GB raw IQ) & [GIRO Digisondes](https://giro.uml.edu/) · [Working Preprint (PDF)]({{ "/assets/experiments/space-es-mstid/paper.pdf" | relative_url }}) · [aiXiv (5.0/10 · 1 review)](https://aixiv.science/abs/aixiv.261231.000002) · [Code](https://github.com/AshishBora/remote-science-experiments/tree/main/experiments/space-es-mstid) · [Data (Zenodo)](https://doi.org/10.5281/zenodo.25885765) · [All Experiments]({{ "/assets/experiments/" | relative_url }})*
 
 ### What Question Was Probed
 Earth's upper atmosphere constantly ripples with winter gravity waves (MSTIDs) in one hemisphere and thin summer metallic-ion sheets ("Sporadic-E") in the other. Can a zero-cost, GPS-locked grid of volunteer public shortwave receivers (KiwiSDRs) suppress spatial aliasing and separate winter F-region wave trains from summer Sporadic-E reflection in real time?
