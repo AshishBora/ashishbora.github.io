@@ -117,7 +117,6 @@
     statusText: document.getElementById('statusText'),
     modePill: document.getElementById('modePill'),
     presetSelect: document.getElementById('presetSelect'),
-    extQuickBtns: Array.from(document.querySelectorAll('.ext-quick-btn[data-preset]')),
     modeBtns: Array.from(document.querySelectorAll('[data-mode]')),
     alphaWrap: document.getElementById('alphaWrap'),
     alphaSlider: document.getElementById('alphaSlider'),
@@ -537,9 +536,6 @@
     state.bodies = E.cloneBodies(p.bodies);
 
     el.presetSelect.value = presetId;
-    el.extQuickBtns.forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.preset === presetId);
-    });
     el.statusText.textContent = p.description;
     syncModeUI();
     clearTrails();
@@ -1614,21 +1610,8 @@
     drawAgekyanAnosova();
   });
 
-  el.extQuickBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      loadPreset(btn.dataset.preset);
-    });
-  });
-
-  // Boot on URL ?preset=... if valid, otherwise Moth I choreography
-  const urlPreset = typeof window !== 'undefined' && window.location && window.location.search
-    ? new URLSearchParams(window.location.search).get('preset')
-    : null;
-  if (urlPreset && PRESETS[urlPreset]) {
-    loadPreset(urlPreset);
-  } else {
-    loadPreset('moth');
-  }
+  // Boot on Moth I choreography
+  loadPreset('moth');
   updateDiagnostics();
   requestAnimationFrame(tick);
 })();
