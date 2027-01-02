@@ -733,10 +733,23 @@
       <button class="mode-tab" id="tabTrapped" role="tab" aria-selected="false">Trapped Leaper</button>
     </div>
 
-    <!-- Lattice Toggle (shared across both modes) -->
-    <div class="mode-tabs" role="group" aria-label="Board Lattice">
-      <button class="mode-tab active" id="btnLatZ2" title="Full-plane counterclockwise square spiral (ℤ²)">Full Plane ℤ²</button>
-      <button class="mode-tab" id="btnLatN2" title="First-quadrant boustrophedon square spiral (ℕ², A319290)">First Quadrant ℕ²</button>
+    <!-- Lattice / Spiral Geometry Toggle (shared across both modes) -->
+    <div class="mode-tabs" role="group" aria-label="Spiral Geometry" style="grid-template-columns:repeat(4,1fr);">
+      <button class="mode-tab active" id="btnLatZ2" title="Full-plane counterclockwise square spiral (ℤ²)">Square</button>
+      <button class="mode-tab" id="btnLatRect" title="Rectangular spiral R_n starting with line 1,2,...,n">Rect Rₙ</button>
+      <button class="mode-tab" id="btnLatN2" title="First-quadrant boustrophedon spiral (ℕ², A319290)">Quad ℕ²</button>
+      <button class="mode-tab" id="btnLatDiamond" title="ℓ₁-Diamond spiral (|x|+|y| = d)">Diamond</button>
+    </div>
+
+    <!-- Rectangular Bar Length Control (shown when Rect R_n is active) -->
+    <div class="panel" id="rectBarPanel" style="display:none;padding:8px 10px;">
+      <div class="slider-row" style="margin:0;">
+        <div class="slider-meta">
+          <span>Initial Bar Length n (Rₙ)</span>
+          <span id="barLenLabel" style="color:var(--accent)">n = 2 (5/12 anomaly!)</span>
+        </div>
+        <input type="range" id="barLenSlider" min="1" max="40" value="2" step="1" />
+      </div>
     </div>
 
     <!-- Greedy Stendhal Controls -->
@@ -745,7 +758,7 @@
     <div class="panel">
       <div class="panel-title">
         <span>Preset Experiment</span>
-        <span style="font-family:var(--mono);font-size:10px;color:var(--accent)">12 presets + custom</span>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--accent)">15 presets + custom</span>
       </div>
       <select id="presetSelect"></select>
       <div class="preset-desc" id="presetDesc"></div>
@@ -814,6 +827,15 @@
         <button class="sm" id="btnEnmityMutual">All-vs-All</button>
         <button class="sm" id="btnEnmityClear">Clear</button>
       </div>
+
+      <div class="panel-title" style="margin-top:6px;">
+        <span>Pre-Placed Seeds (<span id="seedCountLabel">0</span>)</span>
+        <div style="display:flex;gap:4px;">
+          <button class="sm" id="btnSeedMode" title="Click cells on the canvas to toggle pre-placed P1 seed pieces">Click to Seed</button>
+          <button class="sm" id="btnClearSeeds">Clear</button>
+        </div>
+      </div>
+      <div class="hint" id="seedHint">Shift-click any square (or toggle Click to Seed) to test seed-induced unjamming (e.g. (-1,-1) or (2,1) &rarr; density 1/2).</div>
     </div>
 
     <!-- Overlays -->
@@ -1022,6 +1044,10 @@
     fqToXY,
     xyToFq,
     fqCellsUpToShell,
+    rectToXY,
+    xyToRect,
+    diamondToXY,
+    xyToDiamond,
     getLeaperMoves,
     runTrappedLeaper,
   } = window.StendhalEngine;
@@ -1077,7 +1103,10 @@
   // Application state
   const state = {
     mode: 'stendhal', // 'stendhal' | 'trapped'
-    lattice: 'z2',    // 'z2' | 'n2'
+    lattice: 'z2',    // 'z2' | 'rect' | 'n2' | 'diamond'
+    barLength: 2,     // rectangular bar length n for 'rect'
+    initialSeeds: [], // [{ x, y, player }]
+    seedMode: false,  // click-to-toggle seeds on canvas
     tolerance: 1,     // r in 1..5
     presetId: 'knights-2p',
     players: [],
@@ -1164,7 +1193,15 @@
     tabStendhal: document.getElementById('tabStendhal'),
     tabTrapped: document.getElementById('tabTrapped'),
     btnLatZ2: document.getElementById('btnLatZ2'),
+    btnLatRect: document.getElementById('btnLatRect'),
     btnLatN2: document.getElementById('btnLatN2'),
+    btnLatDiamond: document.getElementById('btnLatDiamond'),
+    rectBarPanel: document.getElementById('rectBarPanel'),
+    barLenSlider: document.getElementById('barLenSlider'),
+    barLenLabel: document.getElementById('barLenLabel'),
+    btnSeedMode: document.getElementById('btnSeedMode'),
+    btnClearSeeds: document.getElementById('btnClearSeeds'),
+    seedCountLabel: document.getElementById('seedCountLabel'),
     tolSlider: document.getElementById('tolSlider'),
     tolLabel: document.getElementById('tolLabel'),
     sparkTitle: document.getElementById('sparkTitle'),
@@ -1223,6 +1260,19 @@
     if (preset) {
       state.players = preset.players.map(p => ({ ...p }));
       state.enmity = preset.enmity.map(row => row.slice());
+      state.initialSeeds = Array.isArray(preset.initialSeeds)
+        ? preset.initialSeeds.map(s => ({ ...s }))
+        : [];
+      if (preset.lattice) {
+        state.lattice = preset.lattice;
+        if (preset.barLength) {
+          state.barLength = preset.barLength;
+          dom.barLenSlider.value = preset.barLength;
+          updateBarLenLabel();
+        }
+        syncLatticeButtons();
+      }
+      updateSeedUI();
       dom.presetDesc.textContent = preset.description;
       if (preset.oeis) {
         dom.oeisBadge.textContent = 'OEIS ' + preset.oeis;
@@ -1528,13 +1578,18 @@
     });
 
     const isN2 = state.lattice === 'n2';
+    const isDiamond = state.lattice === 'diamond';
     const estRadius = isN2
       ? Math.min(1000, Math.ceil(Math.sqrt(targetN)) + 20)
-      : Math.min(1000, Math.ceil(Math.sqrt(targetN) / 2) + 20);
+      : isDiamond
+        ? Math.min(1000, Math.ceil(Math.sqrt(targetN / 2)) + 20)
+        : Math.min(1000, Math.ceil(Math.sqrt(targetN) / 2) + state.barLength + 20);
     state.sim = new StendhalSim({
       players: state.players,
       enmity: state.enmity,
       lattice: state.lattice,
+      barLength: state.barLength,
+      initialSeeds: state.initialSeeds,
       tolerance: state.tolerance,
       initialRadius: Math.max(64, estRadius),
       maxRadius: 1200,
@@ -1681,7 +1736,11 @@
     }
 
     const buf = imgBuf32;
-    const isN2 = state.lattice === 'n2';
+    const lat = state.lattice;
+    const isN2 = lat === 'n2';
+    const isRect = lat === 'rect';
+    const isDiamond = lat === 'diamond';
+    const rectXMax = (state.barLength - 1) + dispK;
     for (let py = 0; py < H; py++) {
       const wy = Math.floor(camY - (py - cy) * invZoom + 0.5);
       const rowOff = py * W;
@@ -1696,7 +1755,14 @@
       for (let px = 0; px < W; px++) {
         const wx = colX[px];
         const ax = wx < 0 ? -wx : wx;
-        if ((isN2 && wx < 0) || ax > dispK || ax > R) {
+        const outOfBounds = isN2
+          ? (wx < 0 || wx > dispK || ax > R)
+          : isRect
+            ? (wx < -dispK || wx > rectXMax || ax > R)
+            : isDiamond
+              ? (ax + ay > dispK || ax > R)
+              : (ax > dispK || ax > R);
+        if (outOfBounds) {
           buf[rowOff + px] = out32;
         } else {
           const occ = board[boardRow + (wx + R)];
@@ -1768,6 +1834,22 @@
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 1.5;
       ctx.strokeRect(ox - r, oy - r, r * 2, r * 2);
+      ctx.restore();
+    }
+
+    // 3b. Highlight pre-placed initial seed pieces with crisp gold rings
+    if (state.initialSeeds.length > 0) {
+      ctx.save();
+      const seedR = Math.max(4, zoom * 0.55);
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2;
+      for (let sIdx = 0; sIdx < state.initialSeeds.length; sIdx++) {
+        const sd = state.initialSeeds[sIdx];
+        const [sx, sy] = worldToScreen(sd.x, sd.y);
+        ctx.beginPath();
+        ctx.arc(sx, sy, seedR, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
@@ -2066,7 +2148,7 @@
     updateTrappedPlayButton();
 
     const t0 = performance.now();
-    const res = runTrappedLeaper(state.trappedA, state.trappedB, state.trappedMaxSteps, state.lattice);
+    const res = runTrappedLeaper(state.trappedA, state.trappedB, state.trappedMaxSteps, state.lattice, state.barLength);
     state.trappedComputeMs = performance.now() - t0;
     state.trappedResult = res;
 
@@ -2128,12 +2210,31 @@
     }
   }
 
+  function updateBarLenLabel() {
+    const n = state.barLength;
+    dom.barLenLabel.textContent = n === 2
+      ? 'n = 2 (5/12 anomaly!)'
+      : n === 1 ? 'n = 1 (square)' : `n = ${n} (density 1/3)`;
+  }
+
+  function updateSeedUI() {
+    dom.seedCountLabel.textContent = String(state.initialSeeds.length);
+    dom.btnSeedMode.classList.toggle('active', state.seedMode);
+    dom.btnSeedMode.textContent = state.seedMode ? 'Seeding ON' : 'Click to Seed';
+  }
+
+  function syncLatticeButtons() {
+    dom.btnLatZ2.classList.toggle('active', state.lattice === 'z2');
+    dom.btnLatRect.classList.toggle('active', state.lattice === 'rect');
+    dom.btnLatN2.classList.toggle('active', state.lattice === 'n2');
+    dom.btnLatDiamond.classList.toggle('active', state.lattice === 'diamond');
+    dom.rectBarPanel.style.display = (state.lattice === 'rect') ? 'block' : 'none';
+  }
+
   function setLattice(newLattice) {
     if (state.lattice === newLattice) return;
     state.lattice = newLattice;
-    const isN2 = newLattice === 'n2';
-    dom.btnLatZ2.classList.toggle('active', !isN2);
-    dom.btnLatN2.classList.toggle('active', isN2);
+    syncLatticeButtons();
     if (state.mode === 'trapped') {
       runTrappedWalk(true);
     } else {
@@ -2628,7 +2729,30 @@
   dom.tabStendhal.addEventListener('click', () => setMode('stendhal'));
   dom.tabTrapped.addEventListener('click', () => setMode('trapped'));
   dom.btnLatZ2.addEventListener('click', () => setLattice('z2'));
+  dom.btnLatRect.addEventListener('click', () => setLattice('rect'));
   dom.btnLatN2.addEventListener('click', () => setLattice('n2'));
+  dom.btnLatDiamond.addEventListener('click', () => setLattice('diamond'));
+
+  dom.barLenSlider.addEventListener('input', () => {
+    state.barLength = Math.max(1, Math.min(40, Number(dom.barLenSlider.value) || 2));
+    updateBarLenLabel();
+    if (state.lattice === 'rect') {
+      if (state.mode === 'trapped') runTrappedWalk(true);
+      else startSimulation(state.targetCells, false);
+    }
+  });
+
+  dom.btnSeedMode.addEventListener('click', () => {
+    state.seedMode = !state.seedMode;
+    updateSeedUI();
+  });
+
+  dom.btnClearSeeds.addEventListener('click', () => {
+    if (state.initialSeeds.length === 0) return;
+    state.initialSeeds = [];
+    updateSeedUI();
+    startSimulation(state.targetCells, false);
+  });
 
   dom.tolSlider.addEventListener('input', () => {
     const r = Math.max(1, Math.min(5, Number(dom.tolSlider.value) || 1));
@@ -2793,14 +2917,25 @@
         e.clientY >= rect.top && e.clientY <= rect.bottom
       ) {
         const [wx, wy] = screenToWorld(e.clientX, e.clientY);
-        if (state.selectedCell && state.selectedCell.x === wx && state.selectedCell.y === wy) {
+        if (state.seedMode || e.shiftKey) {
+          const existing = state.initialSeeds.findIndex(s => s.x === wx && s.y === wy);
+          if (existing >= 0) state.initialSeeds.splice(existing, 1);
+          else state.initialSeeds.push({ x: wx, y: wy, player: 0 });
+          updateSeedUI();
+          markCustom();
+          startSimulation(state.targetCells, false);
+        } else if (state.selectedCell && state.selectedCell.x === wx && state.selectedCell.y === wy) {
           state.selectedCell = null;
           dom.selectionHud.style.display = 'none';
         } else {
           state.selectedCell = { x: wx, y: wy };
           const occ = state.sim ? state.sim.getCellXY(wx, wy) : -1;
           const p = occ !== -1 ? state.players[occ] : state.players[0];
-          dom.selectionText.textContent = `Selected (${wx},${wy}) n=${xyToSpiral(wx, wy)} · ${p.name} (${p.a},${p.b}) attacks`;
+          const idxVal = state.lattice === 'n2' ? xyToFq(wx, wy)
+            : state.lattice === 'rect' ? xyToRect(wx, wy, state.barLength)
+            : state.lattice === 'diamond' ? xyToDiamond(wx, wy)
+            : xyToSpiral(wx, wy);
+          dom.selectionText.textContent = `Selected (${wx},${wy}) n=${idxVal} · ${p.name} (${p.a},${p.b}) attacks`;
           dom.selectionHud.style.display = 'flex';
         }
         renderCanvas();

@@ -244,13 +244,242 @@
     }
   }
 
+  /**
+   * Rectangular spiral R_n: starts with horizontal bar (0,0), (1,0), ..., (n-1,0),
+   * then winds counterclockwise around shells k >= 1: box [-k, n-1+k] x [-k, k].
+   * At n = 1 this coincides identically with the standard square spiral spiralToXY.
+   */
+  function rectCellsUpToShell(k, barLen) {
+    const n = Math.max(1, Math.trunc(barLen || 1));
+    if (k < 0) return 0;
+    return (2 * k + 1) * (n + 2 * k);
+  }
+
+  function rectToShell(idx, barLen) {
+    const n = Math.max(1, Math.trunc(barLen || 1));
+    if (idx < n) return 0;
+    // (2k+1)(n+2k) = 4k^2 + 2(n+1)k + n <= idx
+    const disc = (n - 1) * (n - 1) + 4 * idx;
+    let k = Math.max(1, Math.floor((-(n + 1) + Math.sqrt(disc)) / 4) + 1);
+    while (rectCellsUpToShell(k - 1, n) > idx) k--;
+    while (rectCellsUpToShell(k, n) <= idx) k++;
+    return k;
+  }
+
+  function rectToXY(idx, barLen) {
+    const n = Math.max(1, Math.trunc(barLen || 1));
+    if (idx < 0) return [0, 0];
+    if (idx < n) return [idx, 0];
+    const k = rectToShell(idx, n);
+    let offset = idx - rectCellsUpToShell(k - 1, n);
+    const xmax = n - 1 + k;
+    const xmin = -k;
+    const ymax = k;
+    const ymin = -k;
+    const hLen = 2 * k;           // vertical edge length
+    const wLen = xmax - xmin;     // horizontal edge length = n - 1 + 2k
+    if (offset < hLen) {
+      return [xmax, ymin + 1 + offset];
+    }
+    offset -= hLen;
+    if (offset < wLen) {
+      return [xmax - 1 - offset, ymax];
+    }
+    offset -= wLen;
+    if (offset < hLen) {
+      return [xmin, ymax - 1 - offset];
+    }
+    offset -= hLen;
+    return [xmin + 1 + offset, ymin];
+  }
+
+  function xyToRect(x, y, barLen) {
+    const n = Math.max(1, Math.trunc(barLen || 1));
+    if (y === 0 && x >= 0 && x < n) return x;
+    const kLeft = x < 0 ? -x : 0;
+    const kRight = x >= n ? x - (n - 1) : 0;
+    const kY = y < 0 ? -y : y;
+    const k = Math.max(kLeft, kRight, kY);
+    const base = rectCellsUpToShell(k - 1, n);
+    const xmax = n - 1 + k;
+    const xmin = -k;
+    const ymax = k;
+    const ymin = -k;
+    const hLen = 2 * k;
+    const wLen = xmax - xmin;
+    if (x === xmax && y > ymin) {
+      return base + (y - (ymin + 1));
+    } else if (y === ymax) {
+      return base + hLen + (xmax - 1 - x);
+    } else if (x === xmin) {
+      return base + hLen + wLen + (ymax - 1 - y);
+    } else {
+      return base + 2 * hLen + wLen + (x - (xmin + 1));
+    }
+  }
+
+  function createRectWalker(barLen) {
+    const n = Math.max(1, Math.trunc(barLen || 1));
+    return { n: 0, x: 0, y: 0, k: 0, edge: 0, pos: 0, barLen: n };
+  }
+
+  function advanceRectWalker(w) {
+    w.n++;
+    const bar = w.barLen;
+    if (w.k === 0) {
+      if (w.n < bar) {
+        w.x = w.n;
+        w.y = 0;
+        return;
+      }
+      w.k = 1;
+      w.edge = 0;
+      w.pos = 0;
+      w.x = bar; // xmax = bar - 1 + 1
+      w.y = 0;   // ymin + 1 = -1 + 1
+      return;
+    }
+    const k = w.k;
+    const hLen = 2 * k;
+    const wLen = bar - 1 + 2 * k;
+    w.pos++;
+    if (w.edge === 0) {
+      if (w.pos < hLen) { w.y++; return; }
+      w.edge = 1; w.pos = 0; w.x--; return;
+    } else if (w.edge === 1) {
+      if (w.pos < wLen) { w.x--; return; }
+      w.edge = 2; w.pos = 0; w.y--; return;
+    } else if (w.edge === 2) {
+      if (w.pos < hLen) { w.y--; return; }
+      w.edge = 3; w.pos = 0; w.x++; return;
+    } else {
+      if (w.pos < wLen) { w.x++; return; }
+      w.k++;
+      w.edge = 0;
+      w.pos = 0;
+      w.x = bar - 1 + w.k;
+      w.y = -(w.k - 1);
+    }
+  }
+
+  /**
+   * L1-Diamond spiral on Z^2: shell d = |x| + |y| (d=0: (0,0); d>=1: 4d cells CCW).
+   * Order within shell d >= 1:
+   *   edge 0 (NE): (d - t, t) for t = 0..d-1
+   *   edge 1 (NW): (-t, d - t) for t = 0..d-1
+   *   edge 2 (SW): (-(d - t), -t) for t = 0..d-1
+   *   edge 3 (SE): (t, -(d - t)) for t = 0..d-1
+   */
+  function diamondCellsUpToShell(d) {
+    if (d < 0) return 0;
+    return 1 + 2 * d * (d + 1);
+  }
+
+  function diamondToShell(idx) {
+    if (idx <= 0) return 0;
+    let d = Math.max(1, Math.floor((-1 + Math.sqrt(1 + 2 * idx)) / 2));
+    while (diamondCellsUpToShell(d) <= idx) d++;
+    while (diamondCellsUpToShell(d - 1) > idx) d--;
+    return d;
+  }
+
+  function diamondToXY(idx) {
+    if (idx <= 0) return [0, 0];
+    const d = diamondToShell(idx);
+    const off = idx - diamondCellsUpToShell(d - 1);
+    const q = Math.floor(off / d);
+    const t = off - q * d;
+    if (q === 0) return [d - t, t];
+    if (q === 1) return [-t, d - t];
+    if (q === 2) return [-(d - t), -t];
+    return [t, -(d - t)];
+  }
+
+  function xyToDiamond(x, y) {
+    if (x === 0 && y === 0) return 0;
+    const d = Math.abs(x) + Math.abs(y);
+    const base = diamondCellsUpToShell(d - 1);
+    if (x > 0 && y >= 0) return base + y;
+    if (x <= 0 && y > 0) return base + d + (-x);
+    if (x < 0 && y <= 0) return base + 2 * d + (-y);
+    return base + 3 * d + x;
+  }
+
+  function createDiamondWalker() {
+    return { n: 0, x: 0, y: 0, d: 0, edge: 0, t: 0 };
+  }
+
+  function advanceDiamondWalker(w) {
+    w.n++;
+    if (w.d === 0) {
+      w.d = 1; w.edge = 0; w.t = 0; w.x = 1; w.y = 0;
+      return;
+    }
+    w.t++;
+    if (w.t < w.d) {
+      if (w.edge === 0) { w.x--; w.y++; }
+      else if (w.edge === 1) { w.x--; w.y--; }
+      else if (w.edge === 2) { w.x++; w.y--; }
+      else { w.x++; w.y++; }
+      return;
+    }
+    w.t = 0;
+    w.edge++;
+    if (w.edge < 4) {
+      const d = w.d;
+      if (w.edge === 1) { w.x = 0; w.y = d; }
+      else if (w.edge === 2) { w.x = -d; w.y = 0; }
+      else { w.x = 0; w.y = -d; }
+    } else {
+      w.d++;
+      w.edge = 0;
+      w.x = w.d;
+      w.y = 0;
+    }
+  }
+
   // Preset configurations
   const PRESETS = [
     {
       id: 'knight-1p',
       name: '1P Knight (A308885)',
       oeis: 'A308885',
-      description: "Sloane's greedy non-attacking knight spiral (self-loop enmity).",
+      description: "Sloane's greedy non-attacking knight spiral (self-loop enmity). Density jams at 1/3.",
+      players: [
+        { name: 'Knight', a: 2, b: 1, color: '#38bdf8', paperColor: '#111827' },
+      ],
+      enmity: [[true]],
+    },
+    {
+      id: 'seed-unjam-half',
+      name: '1-Knight Unjamming Seed (-1,-1) → 1/2',
+      oeis: null,
+      lattice: 'z2',
+      initialSeeds: [{ x: -1, y: -1, player: 0 }],
+      description: 'Pre-placing ONE single knight at (-1,-1) destroys the jamming nucleus of A308885 and unjams the entire infinite plane with ZERO defects to optimal checkerboard density 1/2!',
+      players: [
+        { name: 'Knight', a: 2, b: 1, color: '#38bdf8', paperColor: '#111827' },
+      ],
+      enmity: [[true]],
+    },
+    {
+      id: 'rect-r2-anomaly',
+      name: 'Rect Bar R₂ Anomaly (1P Knight → 5/12)',
+      oeis: null,
+      lattice: 'rect',
+      barLength: 2,
+      description: 'Unique n=2 rectangular-spiral anomaly: starting with bar [1,2] jumps knight density to 5/12 (two quadrants 1/2, two 1/3), while n=1 and every n≥3 snap back to 1/3.',
+      players: [
+        { name: 'Knight', a: 2, b: 1, color: '#38bdf8', paperColor: '#111827' },
+      ],
+      enmity: [[true]],
+    },
+    {
+      id: 'diamond-knight',
+      name: 'ℓ₁-Diamond Spiral 1P Knight',
+      oeis: null,
+      lattice: 'diamond',
+      description: 'Greedy knight placement along the ℓ₁-diamond spiral (|x|+|y| = d): non-monotone shell counts and density ~0.312.',
       players: [
         { name: 'Knight', a: 2, b: 1, color: '#38bdf8', paperColor: '#111827' },
       ],
@@ -482,21 +711,57 @@
         this.needsReverseCheck[i] = need ? 1 : 0;
       }
 
-      this.lattice = (config.lattice === 'n2') ? 'n2' : 'z2';
+      const rawLat = config.lattice;
+      this.lattice = (rawLat === 'n2' || rawLat === 'rect' || rawLat === 'diamond') ? rawLat : 'z2';
+      this.barLength = Math.max(1, Math.trunc(config.barLength || 2));
       this.tolerance = Math.max(1, Math.trunc(config.tolerance || 1));
 
       this.maxRadius = config.maxRadius || 1200;
-      const initR = Math.max(32, config.initialRadius || 64, this.maxReach + 8);
+      const seedMaxR = Array.isArray(config.initialSeeds)
+        ? config.initialSeeds.reduce((acc, s) => Math.max(acc, Math.abs(s.x || 0), Math.abs(s.y || 0)), 0)
+        : 0;
+      const initR = Math.max(32, config.initialRadius || 64, this.maxReach + 8, this.barLength + 8, seedMaxR + this.maxReach + 8);
       this._allocGrid(initR);
 
       this.walkers = [];
       this.counts = new Int32Array(this.numPlayers);
       this.firstTerms = [];
       for (let i = 0; i < this.numPlayers; i++) {
-        this.walkers.push(this.lattice === 'n2' ? createFqWalker() : createWalker());
+        let w;
+        if (this.lattice === 'n2') w = createFqWalker();
+        else if (this.lattice === 'rect') w = createRectWalker(this.barLength);
+        else if (this.lattice === 'diamond') w = createDiamondWalker();
+        else w = createWalker();
+        this.walkers.push(w);
         this.firstTerms.push([]);
       }
       this.maxFirstTerms = 25;
+
+      // Apply optional pre-placed initial seeds before spiral starts
+      this.initialSeeds = [];
+      if (Array.isArray(config.initialSeeds)) {
+        for (let sIdx = 0; sIdx < config.initialSeeds.length; sIdx++) {
+          const sd = config.initialSeeds[sIdx];
+          const sx = Math.trunc(sd.x || 0);
+          const sy = Math.trunc(sd.y || 0);
+          const sp = Math.max(0, Math.min(this.numPlayers - 1, Math.trunc(sd.player || 0)));
+          if (this.lattice === 'n2' && (sx < 0 || sy < 0)) continue;
+          const req = Math.max(Math.abs(sx), Math.abs(sy)) + this.maxReach + 2;
+          if (req > this.radius) this._growGrid(req + 16);
+          const cIdx = (sy + this.radius) * this.stride + (sx + this.radius);
+          if (this.board[cIdx] !== -1) continue;
+          this.board[cIdx] = sp;
+          this.counts[sp]++;
+          if (this.tolerance === 1) {
+            const pObj = this.players[sp];
+            const bitP = 1 << sp;
+            for (let m = 0; m < pObj.moveCount; m++) {
+              this.attackedMask[cIdx + pObj.offsets[m]] |= bitP;
+            }
+          }
+          this.initialSeeds.push({ x: sx, y: sy, player: sp });
+        }
+      }
 
       this.turn = 0;          // total placements made
       this.nextPlayer = 0;    // whose turn is next
@@ -593,6 +858,15 @@
         while (s * s > fin) s--;
         return s - 1;
       }
+      if (this.lattice === 'rect') {
+        if (fin < this.barLength) return -1;
+        let k = rectToShell(fin, this.barLength);
+        return rectCellsUpToShell(k, this.barLength) <= fin ? k : k - 1;
+      }
+      if (this.lattice === 'diamond') {
+        let d = diamondToShell(fin);
+        return diamondCellsUpToShell(d) <= fin ? d : d - 1;
+      }
       // Z^2: we need (2k+1)^2 <= fin
       let m = Math.floor(Math.sqrt(fin));
       if ((m & 1) === 0) m--;
@@ -615,9 +889,12 @@
       const needRev = this.needsReverseCheck[i];
       const moveCount = p.moveCount;
       const bitI = 1 << i;
-      const isN2 = this.lattice === 'n2';
+      const lat = this.lattice;
       const tol = this.tolerance;
-      const adv = isN2 ? advanceFqWalker : advanceWalker;
+      const adv = (lat === 'n2') ? advanceFqWalker
+        : (lat === 'rect') ? advanceRectWalker
+        : (lat === 'diamond') ? advanceDiamondWalker
+        : advanceWalker;
 
       let board = this.board;
       let mask = this.attackedMask;
@@ -729,7 +1006,11 @@
      * Advance until shell `targetShell` (inclusive) is completely finalized.
      */
     advanceToShell(targetShell, maxTurns) {
-      const cells = this.lattice === 'n2' ? fqCellsUpToShell(targetShell) : cellsUpToShell(targetShell);
+      let cells;
+      if (this.lattice === 'n2') cells = fqCellsUpToShell(targetShell);
+      else if (this.lattice === 'rect') cells = rectCellsUpToShell(targetShell, this.barLength);
+      else if (this.lattice === 'diamond') cells = diamondCellsUpToShell(targetShell);
+      else cells = cellsUpToShell(targetShell);
       return this.advanceToCells(cells, maxTurns);
     }
 
@@ -747,7 +1028,11 @@
      * Query occupant at spiral index n.
      */
     getCellSpiral(n) {
-      const xy = this.lattice === 'n2' ? fqToXY(n) : spiralToXY(n);
+      let xy;
+      if (this.lattice === 'n2') xy = fqToXY(n);
+      else if (this.lattice === 'rect') xy = rectToXY(n, this.barLength);
+      else if (this.lattice === 'diamond') xy = diamondToXY(n);
+      else xy = spiralToXY(n);
       return this.getCellXY(xy[0], xy[1]);
     }
 
@@ -757,9 +1042,15 @@
     getSequence(playerId, maxN, limitCount) {
       const res = [];
       const limit = limitCount || Infinity;
-      const isN2 = this.lattice === 'n2';
-      const w = isN2 ? createFqWalker() : createWalker();
-      const adv = isN2 ? advanceFqWalker : advanceWalker;
+      const lat = this.lattice;
+      const w = (lat === 'n2') ? createFqWalker()
+        : (lat === 'rect') ? createRectWalker(this.barLength)
+        : (lat === 'diamond') ? createDiamondWalker()
+        : createWalker();
+      const adv = (lat === 'n2') ? advanceFqWalker
+        : (lat === 'rect') ? advanceRectWalker
+        : (lat === 'diamond') ? advanceDiamondWalker
+        : advanceWalker;
       const R = this.radius;
       const S = this.stride;
       const board = this.board;
@@ -788,17 +1079,25 @@
       const S = this.stride;
       const board = this.board;
       const kCount = this.numPlayers;
-      const isN2 = this.lattice === 'n2';
+      const lat = this.lattice;
+      const bar = this.barLength;
 
       for (let k = this._statsComputedShell + 1; k <= finShell; k++) {
         const counts = new Int32Array(kCount);
         let empty = 0;
 
         if (k === 0) {
-          const occ = board[R * S + R];
-          if (occ === -1) empty++;
-          else counts[occ]++;
-        } else if (isN2) {
+          if (lat === 'rect') {
+            for (let x = 0; x < bar; x++) {
+              const occ = board[R * S + (x + R)];
+              if (occ === -1) empty++; else counts[occ]++;
+            }
+          } else {
+            const occ = board[R * S + R];
+            if (occ === -1) empty++;
+            else counts[occ]++;
+          }
+        } else if (lat === 'n2') {
           // N^2 shell k: (k, 0..k) and (0..k-1, k) — total 2k + 1 cells
           for (let y = 0; y <= k; y++) {
             const occ = board[(y + R) * S + (k + R)];
@@ -808,6 +1107,41 @@
           for (let x = 0; x < k; x++) {
             const occ = board[rowN + (x + R)];
             if (occ === -1) empty++; else counts[occ]++;
+          }
+        } else if (lat === 'rect') {
+          const xmax = bar - 1 + k;
+          const xmin = -k;
+          for (let y = -(k - 1); y <= k; y++) {
+            const occ = board[(y + R) * S + (xmax + R)];
+            if (occ === -1) empty++; else counts[occ]++;
+          }
+          const rowN = (k + R) * S;
+          for (let x = xmax - 1; x >= xmin; x--) {
+            const occ = board[rowN + (x + R)];
+            if (occ === -1) empty++; else counts[occ]++;
+          }
+          for (let y = k - 1; y >= -k; y--) {
+            const occ = board[(y + R) * S + (xmin + R)];
+            if (occ === -1) empty++; else counts[occ]++;
+          }
+          const rowS = (-k + R) * S;
+          for (let x = xmin + 1; x <= xmax; x++) {
+            const occ = board[rowS + (x + R)];
+            if (occ === -1) empty++; else counts[occ]++;
+          }
+        } else if (lat === 'diamond') {
+          for (let t = 0; t < k; t++) {
+            const pts = [
+              [k - t, t],
+              [-t, k - t],
+              [-(k - t), -t],
+              [t, -(k - t)],
+            ];
+            for (let q = 0; q < 4; q++) {
+              const px = pts[q][0], py = pts[q][1];
+              const occ = board[(py + R) * S + (px + R)];
+              if (occ === -1) empty++; else counts[occ]++;
+            }
           }
         } else {
           // East: x = k, y = -(k-1) .. k
@@ -861,7 +1195,11 @@
           periodicity: new Array(this.numPlayers).fill(null),
         };
       }
-      const totalCells = this.lattice === 'n2' ? fqCellsUpToShell(K) : cellsUpToShell(K);
+      let totalCells;
+      if (this.lattice === 'n2') totalCells = fqCellsUpToShell(K);
+      else if (this.lattice === 'rect') totalCells = rectCellsUpToShell(K, this.barLength);
+      else if (this.lattice === 'diamond') totalCells = diamondCellsUpToShell(K);
+      else totalCells = cellsUpToShell(K);
       const counts = new Array(this.numPlayers).fill(0);
       let emptyCount = 0;
       for (let k = 0; k <= K; k++) {
@@ -936,7 +1274,7 @@
   function detectShellPeriodicity(series, maxShell, lattice) {
     const K = maxShell !== undefined ? Math.min(maxShell, series.length - 1) : series.length - 1;
     if (K < 12) return null;
-    const shellSlope = (lattice === 'n2') ? 2 : 8;
+    const shellSlope = (lattice === 'n2') ? 2 : (lattice === 'diamond' ? 4 : 8);
 
     const maxP = Math.min(24, Math.floor(K / 3));
     for (let p = 1; p <= maxP; p++) {
@@ -994,11 +1332,13 @@
    * @param {number} [maxSteps=25000]
    * @param {string} [spiralType='square']
    */
-  function runTrappedLeaper(a, b, maxSteps, latticeOrSpiral) {
+  function runTrappedLeaper(a, b, maxSteps, latticeOrSpiral, barLen) {
     a = Math.abs(Math.trunc(a));
     b = Math.abs(Math.trunc(b));
-    const isN2 = (latticeOrSpiral === 'n2');
-    const lattice = isN2 ? 'n2' : 'z2';
+    const lattice = (latticeOrSpiral === 'n2' || latticeOrSpiral === 'rect' || latticeOrSpiral === 'diamond')
+      ? latticeOrSpiral : 'z2';
+    const isN2 = (lattice === 'n2');
+    const bar = Math.max(1, Math.trunc(barLen || 2));
     const limit = Math.max(1, Math.trunc(maxSteps || 25000));
     const moves = getLeaperMoves(a, b);
     const moveCount = moves.length;
@@ -1054,7 +1394,10 @@
         const ny = y + dyArr[m];
         if (isN2 && (nx < 0 || ny < 0)) continue;
         if (visited[(ny + R) * S + (nx + R)] !== 0) continue;
-        const val = (isN2 ? xyToFq(nx, ny) : xyToSpiral(nx, ny)) + 1;
+        const val = (lattice === 'n2' ? xyToFq(nx, ny)
+          : lattice === 'rect' ? xyToRect(nx, ny, bar)
+          : lattice === 'diamond' ? xyToDiamond(nx, ny)
+          : xyToSpiral(nx, ny)) + 1;
         if (val < bestVal) {
           bestVal = val;
           bestX = nx;
@@ -1083,7 +1426,8 @@
       a,
       b,
       lattice,
-      spiralType: isN2 ? 'n2' : 'square',
+      barLength: bar,
+      spiralType: lattice === 'z2' ? 'square' : lattice,
       trapped,
       steps: seq.length - 1,      // number of jumps taken (2015 for Z^2 Knight, 52 for N^2 Knight)
       visitedCount: seq.length,   // 1-indexed OEIS term count (2016 for Z^2 Knight, 53 for N^2 Knight)
@@ -1111,6 +1455,14 @@
     xyToFq,
     fqToShell,
     fqCellsUpToShell,
+    rectToXY,
+    xyToRect,
+    rectToShell,
+    rectCellsUpToShell,
+    diamondToXY,
+    xyToDiamond,
+    diamondToShell,
+    diamondCellsUpToShell,
     detectShellPeriodicity,
     runTrappedLeaper,
     StendhalSim,

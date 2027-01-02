@@ -14,6 +14,10 @@ const {
   xyToFq,
   fqToShell,
   fqCellsUpToShell,
+  rectToXY,
+  xyToRect,
+  diamondToXY,
+  xyToDiamond,
   getLeaperMoves,
   runTrappedLeaper,
 } = require('./engine.js');
@@ -390,6 +394,75 @@ test('r-Tolerance Stendhal (Paper 5): r=5 saturation, Vazir r=2 domain wall, and
   }
   const mk2 = k2.getMetrics(25);
   assert.strictEqual(2 * mk2.counts[0] + (26 % 2), 26 * 26 + 8);
+});
+
+test('Rectangular R_n and L1-Diamond spiral bijections match exact inverses', () => {
+  for (const bar of [1, 2, 3, 10]) {
+    for (let i = 0; i < 1500; i++) {
+      const [x, y] = rectToXY(i, bar);
+      assert.strictEqual(xyToRect(x, y, bar), i, `rect(${bar}) inverse failed at i=${i}`);
+      if (bar === 1) {
+        const [sx, sy] = spiralToXY(i);
+        assert.strictEqual(x, sx);
+        assert.strictEqual(y, sy);
+      }
+    }
+  }
+  for (let i = 0; i < 1500; i++) {
+    const [x, y] = diamondToXY(i);
+    assert.strictEqual(xyToDiamond(x, y), i, `diamond inverse failed at i=${i}`);
+  }
+});
+
+test('Track 2A: R_2 anomaly (density 5/12) vs R_3 universal y≡0 (mod 3) crystal (density 1/3)', () => {
+  const r2 = new StendhalSim({
+    players: [{ name: 'Knight', a: 2, b: 1 }],
+    enmity: [[true]],
+    lattice: 'rect',
+    barLength: 2,
+  });
+  r2.advanceToShell(30);
+  const m2 = r2.getMetrics(30);
+  assert.ok(m2.periodicity[0], 'R_2 periodicity should be detected');
+  assert.ok(Math.abs(m2.periodicity[0].exactDensity - 5 / 12) < 1e-9, `R_2 exact density expected 5/12, got ${m2.periodicity[0].exactDensity}`);
+
+  const r3 = new StendhalSim({
+    players: [{ name: 'Knight', a: 2, b: 1 }],
+    enmity: [[true]],
+    lattice: 'rect',
+    barLength: 3,
+  });
+  r3.advanceToShell(20);
+  for (let y = -20; y <= 20; y++) {
+    for (let x = -20; x <= 22; x++) {
+      const want = (((y % 3) + 3) % 3 === 0) ? 0 : -1;
+      assert.strictEqual(r3.getCellXY(x, y), want, `R_3 y≡0(mod 3) failed at (${x},${y})`);
+    }
+  }
+});
+
+test('Track 2A: 1-Knight seed at (-1,-1) unjams A308885 with zero defects to density 1/2', () => {
+  const sim = new StendhalSim({
+    players: [{ name: 'Knight', a: 2, b: 1 }],
+    enmity: [[true]],
+    lattice: 'z2',
+    initialSeeds: [{ x: -1, y: -1, player: 0 }],
+  });
+  sim.advanceToShell(25);
+  for (let x = -25; x <= 25; x++) {
+    for (let y = -25; y <= 25; y++) {
+      const want = (((x + y) & 1) === 0) ? 0 : -1;
+      assert.strictEqual(sim.getCellXY(x, y), want, `(-1,-1) unjamming mismatch at (${x},${y})`);
+    }
+  }
+  const m = sim.getMetrics(25);
+  assert.ok(m.periodicity[0] && Math.abs(m.periodicity[0].exactDensity - 0.5) < 1e-9);
+});
+
+test('Track 2B: Trapped Knight on Rectangular R_4 traps cleanly', () => {
+  const res = runTrappedLeaper(2, 1, 5000, 'rect', 4);
+  assert.strictEqual(res.trapped, true);
+  assert.ok(res.steps > 100 && res.steps < 5000);
 });
 
 console.log(`\nResults: ${passed} passed, ${failed} failed.`);
