@@ -2,7 +2,7 @@
 layout: page
 title: Labs
 permalink: /labs/
-description: "Interactive mathematical & combinatorial game simulators (Dynamical Billiards, 3D Steiner Trees, Sprouts, Pursuit-Evasion, Lights Out, ReduceIt, Stendhal) paired with Hexagon papers and zero-dependency Lean 4 proofs."
+description: "Interactive mathematical & physics simulators (N-Body & Shape Space, Dynamical Billiards, 3D Steiner Trees, Sprouts, Pursuit-Evasion, Lights Out, ReduceIt, Stendhal) paired with 41 Hexagon papers and zero-dependency Lean 4 proofs."
 ---
 
 <style>
