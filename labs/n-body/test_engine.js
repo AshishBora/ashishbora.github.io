@@ -499,11 +499,14 @@ test('getCompletenessRegime(N, dim, alpha): exact thresholds, theta values, and 
   assert(r43.theta > 0);
   assert.strictEqual(Engine.getCompletenessRegime(4, 3, 1.4).status, 'open');
 
-  // N = 5 (2D: 0.699392, 3D: 1.016928)
+  // N = 5 (2D: 0.699392, plus exact isolated complete point at alpha = 1; 3D: 1.016928)
   const r52 = Engine.getCompletenessRegime(5, 2, 0.5);
   assert.strictEqual(r52.status, 'complete');
   assert(r52.theta > 0);
-  assert.strictEqual(Engine.getCompletenessRegime(5, 2, 1.0).status, 'open');
+  assert.strictEqual(Engine.getCompletenessRegime(5, 2, 0.85).status, 'open');
+  assert.strictEqual(Engine.getCompletenessRegime(5, 2, 0.85).regimeColor, '#9ca3af');
+  assert.strictEqual(Engine.getCompletenessRegime(5, 2, 1.0).status, 'complete');
+  assert.strictEqual(Engine.getCompletenessRegime(5, 2, 1.0).regimeColor, '#4ade80');
 
   const r53 = Engine.getCompletenessRegime(5, 3, 1.0);
   assert.strictEqual(r53.status, 'complete');
@@ -511,20 +514,25 @@ test('getCompletenessRegime(N, dim, alpha): exact thresholds, theta values, and 
   assert.strictEqual(Engine.getCompletenessRegime(5, 3, 1.015).status, 'complete');
   assert.strictEqual(Engine.getCompletenessRegime(5, 3, 1.05).status, 'open');
 
-  // N = 6, 7 general formulas
+  // N = 6, 7 general formulas: open in (alphaCrit, 2) \ {1}, exact blowup at alpha = 1
   const r62 = Engine.getCompletenessRegime(6, 2, 0.4);
   assert.strictEqual(r62.status, 'complete');
   assert(Math.abs(r62.alphaCrit - 6 / 13) < 1e-12);
-  assert.strictEqual(Engine.getCompletenessRegime(6, 2, 1.0).status, 'open');
+  assert.strictEqual(Engine.getCompletenessRegime(6, 2, 0.8).status, 'open');
+  assert.strictEqual(Engine.getCompletenessRegime(6, 2, 0.8).regimeColor, '#9ca3af');
+  assert.strictEqual(Engine.getCompletenessRegime(6, 2, 1.0).status, 'blowup');
+  assert.strictEqual(Engine.getCompletenessRegime(6, 2, 1.0).regimeColor, '#f87171');
 
   const r63 = Engine.getCompletenessRegime(6, 3, 0.55);
   assert.strictEqual(r63.status, 'complete');
   assert(Math.abs(r63.alphaCrit - 10 / 17) < 1e-12);
-  assert.strictEqual(Engine.getCompletenessRegime(6, 3, 1.0).status, 'open');
+  assert.strictEqual(Engine.getCompletenessRegime(6, 3, 0.8).status, 'open');
+  assert.strictEqual(Engine.getCompletenessRegime(6, 3, 1.0).status, 'blowup');
 
   const r73 = Engine.getCompletenessRegime(7, 3, 0.4);
   assert.strictEqual(r73.status, 'complete');
   assert(Math.abs(r73.alphaCrit - 10 / 23) < 1e-12);
+  assert.strictEqual(Engine.getCompletenessRegime(7, 3, 1.0).status, 'blowup');
 });
 
 // 20. 3 Power-Law Showcase Presets: exact COM/momentum, energy conservation, zero NaNs
@@ -555,11 +563,14 @@ test('Power-Law Showcase Presets (pl4_super, pl5_super, pl6_sub): COM/momentum (
 });
 
 // 21. Launch Showcase UI & OG/Twitter Meta Regression
-test('Launch Showcase UI: phase bar, alpha quick-jump buttons, OG/Twitter meta tags, and og-preview.png', () => {
+test('Launch Showcase UI: hatched-gray open bar, exact alpha=1 marker, OG/Twitter meta tags, and og-preview.png', () => {
   const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, 'style.css'), 'utf8');
   assert(html.includes('property="og:image"') && html.includes('https://ashishbora.github.io/labs/n-body/og-preview.png'));
   assert(html.includes('name="twitter:card" content="summary_large_image"'));
   assert(html.includes('id="regimeBadge"') && html.includes('id="phaseBarTrack"') && html.includes('id="alphaBtnCrit"'));
+  assert(html.includes('id="phaseSegOpen"') && html.includes('id="phaseAlpha1Marker"'), 'Must include hatched-gray open segment and exact alpha=1 marker');
+  assert(css.includes('repeating-linear-gradient(-45deg, #4b5563 0 3px, #333b4a 3px 6px)'), 'style.css must use hatched-gray pattern for open regime');
   const ogPath = path.join(__dirname, 'og-preview.png');
   assert(fs.existsSync(ogPath) && fs.statSync(ogPath).size > 20000, 'og-preview.png must exist and be non-trivial');
 });

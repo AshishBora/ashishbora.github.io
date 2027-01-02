@@ -130,8 +130,9 @@
     regimeDetail: document.getElementById('regimeDetail'),
     phaseDimLabel: document.getElementById('phaseDimLabel'),
     phaseSegGreen: document.getElementById('phaseSegGreen'),
-    phaseSegAmber: document.getElementById('phaseSegAmber'),
+    phaseSegOpen: document.getElementById('phaseSegOpen'),
     phaseSegBlue: document.getElementById('phaseSegBlue'),
+    phaseAlpha1Marker: document.getElementById('phaseAlpha1Marker'),
     phaseTickCrit: document.getElementById('phaseTickCrit'),
     phaseTickCritText: document.getElementById('phaseTickCritText'),
     phaseDot: document.getElementById('phaseDot'),
@@ -418,10 +419,24 @@
     const pct = (v) => `${Math.max(0, Math.min(100, (v / maxA) * 100)).toFixed(2)}%`;
     const critClamped = Math.min(2.0, reg.alphaCrit);
     el.phaseSegGreen.style.width = pct(critClamped);
-    el.phaseSegAmber.style.left = pct(critClamped);
-    el.phaseSegAmber.style.width = pct(Math.max(0, 2.0 - critClamped));
+    el.phaseSegOpen.style.left = pct(critClamped);
+    el.phaseSegOpen.style.width = pct(Math.max(0, 2.0 - critClamped));
     el.phaseSegBlue.style.left = pct(2.0);
     el.phaseSegBlue.style.width = pct(maxA - 2.0);
+
+    // Exact alpha = 1 isolated point markers: red blowup for N>=6, green complete for N=5 2D
+    if (N >= 6) {
+      el.phaseAlpha1Marker.hidden = false;
+      el.phaseAlpha1Marker.className = 'phase-alpha1-marker is-blowup';
+      el.phaseAlpha1Marker.title = 'Blowup proven (α = 1, OpenAI)';
+    } else if (N === 5 && dim === 2) {
+      el.phaseAlpha1Marker.hidden = false;
+      el.phaseAlpha1Marker.className = 'phase-alpha1-marker is-complete';
+      el.phaseAlpha1Marker.title = 'Proven a.e. complete at exact α = 1 (OpenAI (log log W)⁻²)';
+    } else {
+      el.phaseAlpha1Marker.hidden = true;
+      el.phaseAlpha1Marker.className = 'phase-alpha1-marker';
+    }
 
     el.phaseTickCrit.style.left = pct(critClamped);
     el.phaseTickCritText.textContent = reg.alphaCritLabel;

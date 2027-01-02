@@ -193,9 +193,15 @@ html, body {
 }
 
 .regime-badge.open {
-  color: #fbbf24;
-  background: rgba(251, 191, 36, 0.12);
-  border-color: rgba(251, 191, 36, 0.45);
+  color: #cbd5e1;
+  background: rgba(156, 163, 175, 0.14);
+  border-color: rgba(156, 163, 175, 0.45);
+}
+
+.regime-badge.blowup {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.55);
 }
 
 .regime-badge.wall {
@@ -240,14 +246,53 @@ html, body {
   border-radius: 999px 0 0 999px;
 }
 
-.phase-seg.amber {
-  background: rgba(251, 191, 36, 0.65);
+.phase-seg.open {
+  background: repeating-linear-gradient(-45deg, #4b5563 0 3px, #333b4a 3px 6px);
 }
 
 .phase-seg.blue {
   right: 0;
   background: rgba(96, 165, 250, 0.78);
   border-radius: 0 999px 999px 0;
+}
+
+.phase-alpha1-marker {
+  position: absolute;
+  left: 40%;
+  top: -4px;
+  bottom: -4px;
+  width: 2.5px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.phase-alpha1-marker::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 1.5px solid #0b0d14;
+}
+
+.phase-alpha1-marker.is-blowup {
+  background: #ef4444;
+}
+
+.phase-alpha1-marker.is-blowup::after {
+  background: #f87171;
+}
+
+.phase-alpha1-marker.is-complete {
+  background: #4ade80;
+}
+
+.phase-alpha1-marker.is-complete::after {
+  background: #4ade80;
 }
 
 .phase-tick {

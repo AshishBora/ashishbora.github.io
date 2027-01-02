@@ -1720,22 +1720,43 @@
       };
     }
 
-    // Open / explosion-possible regime: alphaCrit <= a < 2
-    let extra = '';
-    if (n === 5 && d === 2 && Math.abs(a - 1.0) < 0.04) {
-      extra = ' — OpenAI (log log W)⁻² critical boundary at α = 1.';
-    } else if (n >= 6 && Math.abs(a - 1.0) < 0.04) {
-      extra = ' — OpenAI positive-volume blowup regime at α = 1!';
+    // Exact isolated proven points inside [alphaCrit, 2)
+    if (n >= 6 && Math.abs(a - 1.0) < 1e-3) {
+      return {
+        status: 'blowup',
+        label: 'Proven blowup (α = 1, OpenAI)',
+        detail: `N = ${n} (${d}D): exact Newtonian α = 1 has positive-volume finite-time blowup (OpenAI).`,
+        theta: null,
+        alphaCrit,
+        alphaCritLabel,
+        alphaExpl,
+        regimeColor: '#f87171',
+      };
     }
+
+    if (n === 5 && d === 2 && Math.abs(a - 1.0) < 1e-3) {
+      return {
+        status: 'complete',
+        label: 'Proven a.e. complete (α = 1, OpenAI (log log W)⁻²)',
+        detail: 'N = 5 (2D): exact Newtonian α = 1 is proven a.e. complete via the OpenAI (log log W)⁻² bound, giving disjoint proven set (0, 0.6994) ∪ {1}.',
+        theta: null,
+        alphaCrit,
+        alphaCritLabel,
+        alphaExpl,
+        regimeColor: '#4ade80',
+      };
+    }
+
+    // Open / unknown regime: alphaCrit <= a < 2 (excluding exact proven points above)
     return {
       status: 'open',
-      label: 'Open / explosion-possible',
-      detail: `N = ${n} (${d}D): α_crit = ${alphaCritLabel} (${alphaCrit.toFixed(4)}) ≤ α < 2${extra}`,
+      label: 'Open / unknown regime',
+      detail: `N = ${n} (${d}D): α_crit = ${alphaCritLabel} (${alphaCrit.toFixed(4)}) ≤ α < 2 — completeness vs. blowup is open.`,
       theta: null,
       alphaCrit,
       alphaCritLabel,
       alphaExpl,
-      regimeColor: '#fbbf24',
+      regimeColor: '#9ca3af',
     };
   }
 
