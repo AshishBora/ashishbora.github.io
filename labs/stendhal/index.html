@@ -961,7 +961,7 @@
       <div class="hud-group">
         <button class="sm" id="btnZoomIn" title="Zoom In">+</button>
         <button class="sm" id="btnZoomOut" title="Zoom Out">−</button>
-        <button class="sm" id="btnFit" title="Fit current shell to viewport">Fit Shell</button>
+        <button class="sm" id="btnFit" title="Fit visible board/pieces to viewport (R)">Fit View</button>
         <button class="sm" id="btnResetView" title="Reset pan & zoom (R)">Reset</button>
         <span style="font-family:var(--mono);font-size:11px;color:var(--text-2);margin-left:4px;" id="zoomLabel">1.0×</span>
       </div>
@@ -1677,26 +1677,100 @@
     renderCanvas();
   }
 
+  function getStartXY() {
+    const idx = Math.max(0, (state.startSquare || 1) - 1);
+    if (state.lattice === 'n2') return fqToXY(idx);
+    if (state.lattice === 'rect') return rectToXY(idx, state.barLength);
+    if (state.lattice === 'diamond') return diamondToXY(idx);
+    return spiralToXY(idx);
+  }
+
   function fitShellToViewport() {
     const w = dom.simCanvas.width;
     const h = dom.simCanvas.height;
-    let k;
-    if (state.mode === 'trapped' && state.trappedResult) {
-      k = Math.max(8, state.trappedResult.maxRadius + 2);
+    if (!w || !h) return;
+
+    let minX = Infinity, maxX = -Infinity;
+    let minY = Infinity, maxY = -Infinity;
+    const includePoint = (x, y) => {
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    };
+    const includeSeeds = () => {
+      for (let i = 0; i < state.initialSeeds.length; i++) {
+        const sd = state.initialSeeds[i];
+        if (state.lattice === 'n2' && (sd.x < 0 || sd.y < 0)) continue;
+        includePoint(sd.x, sd.y);
+      }
+    };
+
+    if (state.mode === 'trapped') {
+      const res = state.trappedResult;
+      if (res && res.xs && res.xs.length > 0) {
+        const maxIdx = Math.max(0, Math.min(state.trappedDisplayStep, res.steps, res.xs.length - 1));
+        for (let i = 0; i <= maxIdx; i++) {
+          includePoint(res.xs[i], res.ys[i]);
+        }
+      } else {
+        const [sx, sy] = getStartXY();
+        includePoint(sx, sy);
+      }
     } else {
-      k = Math.max(10, state.displayShell);
+      const sim = state.sim;
+      const dispT = state.displayTurn;
+      const maxT = state.maxTurn;
+      const k = state.maxFinalizedShell;
+
+      if (sim && dispT < maxT) {
+        // Turn-scrubbed / replay view: fit initial seeds + visible turns 1..dispT
+        includeSeeds();
+        const limit = Math.min(dispT, sim.turnX.length);
+        for (let i = 0; i < limit; i++) {
+          includePoint(sim.turnX[i], sim.turnY[i]);
+        }
+        if (minX === Infinity) {
+          const [sx, sy] = getStartXY();
+          includePoint(sx, sy);
+        }
+      } else {
+        // Full board view: fit finalized shell extent for the active geometry + seeds
+        if (k > 0) {
+          if (state.lattice === 'n2') {
+            minX = 0; maxX = k;
+            minY = 0; maxY = k;
+          } else if (state.lattice === 'rect') {
+            minX = -k; maxX = (state.barLength - 1) + k;
+            minY = -k; maxY = k;
+          } else {
+            // 'z2' and 'diamond' both span [-k, k] x [-k, k]
+            minX = -k; maxX = k;
+            minY = -k; maxY = k;
+          }
+        } else if (sim && sim.turnX.length > 0) {
+          for (let i = 0; i < sim.turnX.length; i++) {
+            includePoint(sim.turnX[i], sim.turnY[i]);
+          }
+        } else {
+          const [sx, sy] = getStartXY();
+          includePoint(sx, sy);
+        }
+        includeSeeds();
+      }
     }
-    if (state.lattice === 'n2') {
-      const span = k + 3;
-      state.camX = k * 0.5;
-      state.camY = k * 0.5;
-      state.zoom = Math.max(0.5, Math.min(48, (Math.min(w, h) * 0.88) / span));
-    } else {
-      const span = 2 * k + 3;
-      state.camX = 0;
-      state.camY = 0;
-      state.zoom = Math.max(0.5, Math.min(48, (Math.min(w, h) * 0.90) / span));
-    }
+
+    const rawSpanX = maxX - minX + 1;
+    const rawSpanY = maxY - minY + 1;
+    const padX = Math.max(2, rawSpanX * 0.06);
+    const padY = Math.max(2, rawSpanY * 0.06);
+    const spanX = Math.max(10, rawSpanX + padX);
+    const spanY = Math.max(10, rawSpanY + padY);
+
+    state.camX = (minX + maxX) * 0.5;
+    state.camY = (minY + maxY) * 0.5;
+    const fitZoom = Math.min((w * 0.92) / spanX, (h * 0.92) / spanY);
+    state.zoom = Math.max(0.4, Math.min(64, fitZoom));
     updateZoomLabel();
   }
 
