@@ -865,6 +865,10 @@
           <input type="checkbox" id="chkShells" />
         </label>
         <label class="toggle-item">
+          <span>Spiral Square Numbers (zoomed in)</span>
+          <input type="checkbox" id="chkNumbers" />
+        </label>
+        <label class="toggle-item">
           <span>Click-a-Cell Attack Neighborhood</span>
           <input type="checkbox" id="chkAttack" checked />
         </label>
@@ -946,6 +950,10 @@
           <label class="toggle-item">
             <span>Visited Square Dots</span>
             <input type="checkbox" id="chkTrappedDots" checked />
+          </label>
+          <label class="toggle-item">
+            <span>Spiral Square Numbers (zoomed in)</span>
+            <input type="checkbox" id="chkTrappedNumbers" />
           </label>
         </div>
       </div>
@@ -1190,6 +1198,7 @@
     btnEnmityClear: document.getElementById('btnEnmityClear'),
     chkAxes: document.getElementById('chkAxes'),
     chkShells: document.getElementById('chkShells'),
+    chkNumbers: document.getElementById('chkNumbers'),
     chkAttack: document.getElementById('chkAttack'),
     simCanvas: document.getElementById('simCanvas'),
     sparkCanvas: document.getElementById('sparkCanvas'),
@@ -1249,6 +1258,7 @@
     trappedSpeedLabel: document.getElementById('trappedSpeedLabel'),
     chkTrappedAxes: document.getElementById('chkTrappedAxes'),
     chkTrappedDots: document.getElementById('chkTrappedDots'),
+    chkTrappedNumbers: document.getElementById('chkTrappedNumbers'),
     trappedStatsContainer: document.getElementById('trappedStatsContainer'),
     trappedSparkCanvas: document.getElementById('trappedSparkCanvas'),
     trappedSeqContainer: document.getElementById('trappedSeqContainer'),
@@ -1800,6 +1810,158 @@
     ];
   }
 
+  function isLightHex(hex) {
+    const clean = hex.replace('#', '');
+    const r = parseInt(clean.slice(0, 2), 16) || 0;
+    const g = parseInt(clean.slice(2, 4), 16) || 0;
+    const b = parseInt(clean.slice(4, 6), 16) || 0;
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 145;
+  }
+
+  function xyToSpiralIndex(x, y) {
+    if (state.lattice === 'n2') return xyToFq(x, y);
+    if (state.lattice === 'rect') return xyToRect(x, y, state.barLength);
+    if (state.lattice === 'diamond') return xyToDiamond(x, y);
+    return xyToSpiral(x, y);
+  }
+
+  function renderSpiralNumbers(isTrapped) {
+    const zoom = state.zoom;
+    const W = dom.simCanvas.width;
+    const H = dom.simCanvas.height;
+    if (zoom < 14) {
+      const dpr = window.devicePixelRatio || 1;
+      ctx.save();
+      const fontPx = Math.round(11 * dpr);
+      ctx.font = `500 ${fontPx}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      const msg = 'Zoom in to show spiral numbers';
+      const tw = ctx.measureText(msg).width;
+      const padX = Math.round(10 * dpr);
+      const boxH = Math.round(22 * dpr);
+      const bx = Math.round((W - tw) * 0.5 - padX);
+      const by = Math.round(52 * dpr);
+      ctx.fillStyle = state.paperMode ? 'rgba(248,250,252,0.88)' : 'rgba(17,22,34,0.84)';
+      ctx.strokeStyle = state.paperMode ? 'rgba(15,23,42,0.18)' : 'rgba(148,163,184,0.25)';
+      ctx.lineWidth = Math.max(1, dpr);
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, by, tw + padX * 2, boxH, 6 * dpr);
+      else ctx.rect(bx, by, tw + padX * 2, boxH);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = state.paperMode ? '#334155' : '#94a3b8';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(msg, W * 0.5, by + boxH * 0.5);
+      ctx.restore();
+      return;
+    }
+
+    const lat = state.lattice;
+    const isN2 = lat === 'n2';
+    const isRect = lat === 'rect';
+    const isDiamond = lat === 'diamond';
+
+    const cx = W * 0.5;
+    const cy = H * 0.5;
+    const invZoom = 1 / zoom;
+    let wxMin = Math.floor(state.camX - cx * invZoom) - 1;
+    let wxMax = Math.ceil(state.camX + cx * invZoom) + 1;
+    let wyMin = Math.floor(state.camY - cy * invZoom) - 1;
+    let wyMax = Math.ceil(state.camY + cy * invZoom) + 1;
+
+    if (isN2) {
+      if (wxMin < 0) wxMin = 0;
+      if (wyMin < 0) wyMin = 0;
+    }
+
+    let sim = null, R = 0, S = 0, board = null, placedTurn = null, dispK = 0, dispT = 0;
+    let playerTextColors = null;
+    if (!isTrapped) {
+      sim = state.sim;
+      if (!sim) return;
+      R = sim.radius;
+      S = sim.stride;
+      board = sim.board;
+      placedTurn = sim.placedTurn;
+      dispK = state.maxFinalizedShell;
+      dispT = state.displayTurn;
+      const xLo = isN2 ? 0 : -dispK;
+      const xHi = isRect ? (state.barLength - 1) + dispK : dispK;
+      const yLo = isN2 ? 0 : -dispK;
+      const yHi = dispK;
+      if (wxMin < xLo) wxMin = xLo;
+      if (wxMax > xHi) wxMax = xHi;
+      if (wyMin < yLo) wyMin = yLo;
+      if (wyMax > yHi) wyMax = yHi;
+      if (wxMin > wxMax || wyMin > wyMax) return;
+
+      playerTextColors = new Array(sim.numPlayers);
+      for (let i = 0; i < sim.numPlayers; i++) {
+        playerTextColors[i] = isLightHex(getPlayerColor(i)) ? '#0f172a' : '#f8fafc';
+      }
+    }
+
+    const emptyColor = state.paperMode ? 'rgba(15, 23, 42, 0.56)' : 'rgba(148, 163, 184, 0.64)';
+    const baseFont = Math.min(Math.floor(zoom * 0.36), 18);
+    const maxTextW = zoom * 0.88;
+    const oneIndexed = isTrapped ? 1 : 0;
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    let lastFontPx = -1;
+    let lastFill = '';
+
+    for (let wy = wyMin; wy <= wyMax; wy++) {
+      const sy = cy - (wy - state.camY) * zoom;
+      if (sy < -zoom || sy > H + zoom) continue;
+      const ay = wy < 0 ? -wy : wy;
+      const boardRow = sim ? (wy + R) * S : 0;
+      const rowInGrid = sim ? (ay <= R) : true;
+
+      for (let wx = wxMin; wx <= wxMax; wx++) {
+        if (!isTrapped && isDiamond) {
+          const ax = wx < 0 ? -wx : wx;
+          if (ax + ay > dispK) continue;
+        }
+        const sx = cx + (wx - state.camX) * zoom;
+        if (sx < -zoom || sx > W + zoom) continue;
+
+        const idx = xyToSpiralIndex(wx, wy);
+        if (idx < 0) continue;
+
+        const label = String(idx + oneIndexed);
+        const fitPx = Math.floor(maxTextW / Math.max(1, label.length * 0.62));
+        const fontPx = Math.min(baseFont, fitPx);
+        if (fontPx < 6) continue;
+
+        if (fontPx !== lastFontPx) {
+          ctx.font = `600 ${fontPx}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+          lastFontPx = fontPx;
+        }
+
+        let fill = emptyColor;
+        if (sim && rowInGrid) {
+          const ax = wx < 0 ? -wx : wx;
+          if (ax <= R) {
+            const flatIdx = boardRow + (wx + R);
+            const occ = board[flatIdx];
+            if (occ !== -1 && placedTurn[flatIdx] <= dispT) {
+              fill = playerTextColors[occ];
+            }
+          }
+        }
+        if (fill !== lastFill) {
+          ctx.fillStyle = fill;
+          lastFill = fill;
+        }
+
+        ctx.fillText(label, sx, sy, maxTextW);
+      }
+    }
+    ctx.restore();
+  }
+
   // Fast ImageData pixel renderer (Stendhal) or vector trajectory renderer (Trapped Leaper)
   function renderCanvas() {
     if (state.mode === 'trapped') {
@@ -1937,6 +2099,11 @@
       ctx.lineWidth = 1.5;
       ctx.strokeRect(ox - r, oy - r, r * 2, r * 2);
       ctx.restore();
+    }
+
+    // 3a. Spiral square numbers overlay (0-indexed)
+    if (dom.chkNumbers.checked) {
+      renderSpiralNumbers(false);
     }
 
     // 3b. Highlight pre-placed initial seed pieces with crisp gold rings
@@ -2442,6 +2609,11 @@
       ctx.lineTo(ox, H);
       ctx.stroke();
       ctx.restore();
+    }
+
+    // 1b. Spiral square numbers overlay (1-indexed)
+    if (dom.chkTrappedNumbers.checked) {
+      renderSpiralNumbers(true);
     }
 
     // 2. Color-graded trajectory segments (chunked into 48 color buckets for high FPS)
@@ -2993,6 +3165,7 @@
 
   dom.chkTrappedAxes.addEventListener('change', renderCanvas);
   dom.chkTrappedDots.addEventListener('change', renderCanvas);
+  dom.chkTrappedNumbers.addEventListener('change', renderCanvas);
 
   dom.btnCopyTrappedSeq.addEventListener('click', () => {
     if (!state.trappedResult) return;
@@ -3004,6 +3177,7 @@
 
   dom.chkAxes.addEventListener('change', renderCanvas);
   dom.chkShells.addEventListener('change', renderCanvas);
+  dom.chkNumbers.addEventListener('change', renderCanvas);
   dom.chkAttack.addEventListener('change', renderCanvas);
 
   // Canvas interactions: wheel zoom, drag pan, click attack highlight
